@@ -1,0 +1,48 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { bancos, curto, fecharBancos, SENHA } from './apoio';
+import { criarUsuario, entrar } from '../src/identidade/servico';
+import { redefinirSenha, solicitarRedefinicao } from '../src/identidade/redefinicao';
+
+afterAll(fecharBancos);
+
+const NOVA = 'nova-senha-de-teste-456';
+
+async function usuarioComEmail(): Promise<string> {
+  const email = `redef-${curto()}@teste.invalid`;
+  await criarUsuario(bancos.dono, { email, nome: 'Teste', senha: SENHA });
+  return email;
+}
+
+describe('redefinição de senha', () => {
+  it('não revela se o e-mail existe e não envia nada para e-mail desconhecido', async () => {
+    let enviados = 0;
+    await solicitarRedefinicao(bancos.dono, `nao-existe-${curto()}@teste.invalid`, async () => { enviados++; }, 'http://localhost:3000');
+    expect(enviados).toBe(0);
+  });
+
+  it('envia link com token; o token troca a senha uma única vez e encerra sessões', async () => {
+    const email = await usuarioComEmail();
+    await entrar(bancos.dono, { email, senha: SENHA });
+    let link = '';
+    await solicitarRedefinicao(bancos.dono, email, async (p) => { link = p.link; }, 'http://localhost:3000');
+    const token = new URL(link).searchParams.get('token')!;
+    expect(token.length).toBeGreaterThan(20);
+
+    await redefinirSenha(bancos.dono, token, NOVA);
+    await expect(entrar(bancos.dono, { email, senha: SENHA })).rejects.toThrow();
+    const ok = await entrar(bancos.dono, { email, senha: NOVA });
+    expect(ok.status).toBe('ok');
+
+    await expect(redefinirSenha(bancos.dono, token, 'outra-senha-de-teste-789')).rejects.toThrow(/inválido|expirado/);
+  });
+
+  it('recusa token expirado e senha curta', async () => {
+    const email = await usuarioComEmail();
+    let link = '';
+    await solicitarRedefinicao(bancos.dono, email, async (p) => { link = p.link; }, 'http://localhost:3000');
+    const token = new URL(link).searchParams.get('token')!;
+    await expect(redefinirSenha(bancos.dono, token, 'curta')).rejects.toThrow(/12 caracteres/);
+    await bancos.dono.query("UPDATE identidade.redefinicoes_senha SET expira_em = now() - interval '1 minute' WHERE usado_em IS NULL AND usuario_id = (SELECT id FROM identidade.usuarios WHERE email = $1)", [email]);
+    await expect(redefinirSenha(bancos.dono, token, NOVA)).rejects.toThrow(/inválido|expirado/);
+  });
+});
