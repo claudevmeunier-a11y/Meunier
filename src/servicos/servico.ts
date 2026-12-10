@@ -47,7 +47,7 @@ export async function meusComunicadosSaida(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
     const r = await c.query(
-      'SELECT protocolo, data_saida, estado, motivo_recusa FROM servicos.comunicados_saida WHERE organizacao_id = $1 AND usuario_id = $2 ORDER BY criado_em DESC',
+      'SELECT protocolo, data_saida::text AS data_saida, estado, motivo_recusa FROM servicos.comunicados_saida WHERE organizacao_id = $1 AND usuario_id = $2 ORDER BY criado_em DESC',
       [ctx.organizacaoId, ctx.usuarioId],
     );
     return r.rows as { protocolo: string; data_saida: string; estado: string; motivo_recusa: string | null }[];
@@ -59,7 +59,7 @@ export async function filaComunicadosSaida(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
     const r = await c.query(
-      `SELECT s.id, s.protocolo, s.data_saida, s.estado, v.tipo AS vinculo_tipo, u.identificador
+      `SELECT s.id, s.protocolo, s.data_saida::text AS data_saida, s.estado, v.tipo AS vinculo_tipo, u.identificador
          FROM servicos.comunicados_saida s
          JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
          JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
@@ -137,7 +137,7 @@ export async function filaAutorizacoesMudanca(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
     const r = await c.query(
-      `SELECT id, protocolo, nome, email, unidade_identificador, data_prevista, estado, criado_em
+      `SELECT id, protocolo, nome, email, unidade_identificador, data_prevista::text AS data_prevista, estado, criado_em
          FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 ORDER BY criado_em DESC`,
       [ctx.organizacaoId],
     );

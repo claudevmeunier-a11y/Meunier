@@ -5,6 +5,7 @@
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.
+- Correção: datas dos serviços online quebravam a tela (valor Date); agora chegam como texto AAAA-MM-DD.
 - Fotos no CMS: envio (JPEG, PNG, WebP; até 3 MB, conferido pelo conteúdo do arquivo), publicação por outra pessoa, galeria em Nossa estrutura. Migração 0011. Fotos ficam no banco por enquanto (armazenamento em R2 fica para depois).
 - Importação de unidades por CSV com prévia e confirmação (/admin/unidades/importar). Apenas linhas válidas e novas são gravadas, em uma transação.
 - Serviços online: comunicado de saída (/portal/saida, com validação e encerramento só de ocupação) e autorização de mudança pública (/servicos-online), com fila em /admin/servicos. Migração 0010; permissão servicos.decidir.

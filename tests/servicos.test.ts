@@ -49,6 +49,7 @@ describe('serviços online', () => {
     expect(protocolo).toMatch(/^SAI-\d{4}-[0-9A-F]{6}$/);
     const meus = await meusComunicadosSaida(app, locatario);
     expect(meus[0].estado).toBe('aguardando_validacao');
+    expect(typeof meus[0].data_saida).toBe('string');
   });
 
   it('não aceita data no passado nem vínculo de outra pessoa', async () => {
@@ -60,6 +61,7 @@ describe('serviços online', () => {
     const fila = await filaComunicadosSaida(app, admin);
     const id = (await bancos.dono.query('SELECT id FROM servicos.comunicados_saida WHERE organizacao_id = $1 LIMIT 1', [org.id])).rows[0].id;
     expect(fila.length).toBeGreaterThan(0);
+    expect(typeof fila[0].data_saida).toBe('string');
     await expect(decidirComunicadoSaida(app, locatario, id, 'validado')).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 
