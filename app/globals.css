@@ -11,10 +11,10 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 a { color: var(--verde); }
 .pular { position: absolute; left: -999px; }
 .pular:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
-.cabecalho { background: #fff; color: var(--texto); padding: 16px 16px 0; border-bottom: 4px solid var(--dourado); box-shadow: 0 2px 6px rgba(31, 61, 43, 0.08); }
+.cabecalho { background: linear-gradient(180deg, #2a5238 0%, var(--verde-escuro) 100%); color: #fff; padding: 20px 16px 0; border-bottom: 4px solid var(--dourado); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
 .topo { display: flex; justify-content: center; }
-.marca img { display: block; max-width: 200px; height: auto; }
-.menu { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; justify-content: center; background: var(--verde-escuro); border-radius: 8px 8px 0 0; margin-top: 12px; }
+.marca img { display: block; max-width: 200px; height: auto; background: #fff; border: 3px solid var(--dourado); border-radius: 14px; padding: 10px 14px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+.menu { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0; justify-content: center; background: #162e21; border-radius: 8px 8px 0 0; margin-top: 18px; }
 .menu li + li { border-left: 1px solid rgba(201, 160, 64, 0.35); }
 .menu a { display: block; color: #f3e7c4; text-decoration: none; font-weight: 600; padding: 12px 16px; }
 .menu a:hover, .menu a:focus-visible { background: rgba(201, 160, 64, 0.2); color: #fff; }
