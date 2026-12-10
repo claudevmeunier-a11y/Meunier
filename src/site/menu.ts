@@ -3,8 +3,8 @@
  * `pronto: false` oculta o item até a funcionalidade estar disponível (sem aviso de "em breve").
  */
 export const MENU = [
-  { href: '/estrutura', rotulo: 'Nossa estrutura', pronto: true },
-  { href: '/servicos', rotulo: 'Serviços', pronto: true },
+  { href: '/estrutura', rotulo: 'Nossa estrutura', pronto: false },
+  { href: '/servicos', rotulo: 'Serviços', pronto: false },
   { href: '/servicos-online', rotulo: 'Serviços online', pronto: false },
   { href: '/localizacao', rotulo: 'Localização', pronto: true },
   { href: '/contato', rotulo: 'Contato', pronto: true },
