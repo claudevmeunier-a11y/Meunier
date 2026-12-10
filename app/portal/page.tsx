@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
+import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
+import { CamposFicha } from '@/src/site/campos-ficha';
+import { solicitarItemAcao, solicitarSaidaAcao } from './acoes-ficha';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -8,15 +11,18 @@ import { sessaoBase } from '@/src/site/sessao';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Portal do morador · Golden Park Ecolazer Residence' };
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal');
 
   let comunicados;
   let unidades;
+  let fichas: Record<string, Awaited<ReturnType<typeof minhaFicha>>> = {};
   try {
     comunicados = await listarPublicados(obterPool(), sessao.ctx);
     unidades = await minhasUnidades(obterPool(), sessao.ctx);
+    for (const v of unidades) fichas[v.unidade.id] = await minhaFicha(obterPool(), sessao.ctx, v.unidade.id);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao) {
       return <p role="alert">Sua conta ainda não tem acesso ao portal. Fale com a administração.</p>;
@@ -27,6 +33,8 @@ export default async function Pagina() {
   return (
     <>
       <h1>Portal do morador</h1>
+      {ok && <p role="status">{ok}</p>}
+      {erro && <p role="alert">{erro}</p>}
       <section aria-labelledby="comunicados">
         <h2 id="comunicados">Comunicados</h2>
         {comunicados.length === 0 && <p>Nenhum comunicado publicado no momento.</p>}
@@ -50,6 +58,31 @@ export default async function Pagina() {
               {v.unidade.numero ? ` · nº ${v.unidade.numero}` : ''}
             </p>
             <p><small>Vínculo: {v.tipo}</small></p>
+            <h4>Ficha da unidade</h4>
+            {(fichas[v.unidade.id] ?? []).length === 0 && <p>Nenhum item cadastrado.</p>}
+            <ul>
+              {(fichas[v.unidade.id] ?? []).map((i) => (
+                <li key={i.id}>
+                  {ROTULOS_CATEGORIA[i.categoria]}: {Object.values(i.dados).join(' · ')}
+                  {i.estado === 'pendente' ? ' (aguardando validação)' : ''}
+                  {i.estado === 'validado' && !i.saidaSolicitadaEm && (
+                    <form action={solicitarSaidaAcao} style={{ display: 'inline' }}>
+                      <input type="hidden" name="itemId" value={i.id} />{' '}
+                      <button type="submit">Pedir saída</button>
+                    </form>
+                  )}
+                  {i.saidaSolicitadaEm ? ' (saída solicitada)' : ''}
+                </li>
+              ))}
+            </ul>
+            <details>
+              <summary>Incluir pessoa, pet ou veículo</summary>
+              <form action={solicitarItemAcao}>
+                <input type="hidden" name="unidadeId" value={v.unidade.id} />
+                <CamposFicha />
+                <button type="submit">Enviar para validação</button>
+              </form>
+            </details>
           </article>
         ))}
         <p><small>Em breve: solicitação de atualização cadastral.</small></p>

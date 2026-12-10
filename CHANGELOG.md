@@ -5,6 +5,7 @@
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.
+- Ficha cadastral da unidade (migração 0013): categorias com campos mínimos, inclusão validada por outra pessoa, pedido de saída pelo morador, morador só vê itens desde o início do próprio vínculo.
 - Autorização de mudança com documentos (PDF, JPEG, PNG, WebP; até 5 MB; até 5 por pedido), checklist e protocolo em PDF. Aprovação exige documento de identidade e saída anterior validada. Migração 0012.
 - Correção: datas dos serviços online quebravam a tela (valor Date); agora chegam como texto AAAA-MM-DD.
 - Fotos no CMS: envio (JPEG, PNG, WebP; até 3 MB, conferido pelo conteúdo do arquivo), publicação por outra pessoa, galeria em Nossa estrutura. Migração 0011. Fotos ficam no banco por enquanto (armazenamento em R2 fica para depois).

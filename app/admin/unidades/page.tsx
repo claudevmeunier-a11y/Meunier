@@ -49,7 +49,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {unidades.length === 0 && <p>Nenhuma unidade cadastrada.</p>}
         {unidades.map((x) => (
           <article className="cartao" key={x.unidade.id}>
-            <h3>{x.unidade.identificador}</h3>
+            <h3>{x.unidade.identificador} · <a href={`/admin/unidades/${x.unidade.id}`}>Ficha</a></h3>
             <p>{x.unidade.tipo}{x.unidade.agrupamento ? ` · ${x.unidade.agrupamento}` : ''}{x.unidade.numero ? ` · nº ${x.unidade.numero}` : ''}</p>
             <ul>
               {x.vinculos.length === 0 && <li>Sem vínculos ativos.</li>}

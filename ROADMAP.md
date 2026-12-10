@@ -33,7 +33,8 @@
 - [ ] Ficha cadastral completa e solicitações de atualização pelo morador (próxima etapa)
 - [x] Serviços online: comunicado de saída (autenticado, com validação) e autorização de mudança (pedido público, sem aprovação automática)
 - [x] Autorização de mudança: documentos anexados pelo futuro morador (protocolo + e-mail), checklist, aprovação só com identidade e saída anterior validada, e protocolo em PDF
-- [ ] Ficha cadastral completa no pedido e decisão em PDF (próxima etapa)
+- [x] Ficha cadastral da unidade: responsável, cônjuge, dependentes, moradores, contatos de emergência, pets e veículos; inclusão validada por outra pessoa; pedido de saída pelo morador
+- [ ] Decisão da autorização de mudança em PDF; coleta de CPF/RG e documentos da ficha (pendente, depende de base legal)
 - [x] PWA instalável (manifesto, ícones, service worker e aviso sem conexão; áreas autenticadas nunca ficam em cache)
 - [ ] Serviços online (autorização de mudança)
 
