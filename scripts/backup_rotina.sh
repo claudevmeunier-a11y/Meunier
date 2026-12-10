@@ -17,5 +17,10 @@ chmod 600 "$TEMP"
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MEUNIER_CHAVE_BACKUP -in "$ARQUIVO" -out "$TEMP"
 pg_restore --list "$TEMP" >/dev/null
 
+if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_BUCKET:-}" ]; then
+  "$HERE/enviar_r2.sh" "$ARQUIVO" "$(basename "$ARQUIVO")"
+  "$HERE/enviar_r2.sh" "$ARQUIVO.sha256" "$(basename "$ARQUIVO").sha256"
+fi
+
 find "$DESTINO" -maxdepth 1 -name 'meunier-*.dump.enc*' -mtime +"$DIAS" -print -delete
 echo "ok: $ARQUIVO"

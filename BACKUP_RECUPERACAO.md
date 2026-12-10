@@ -14,6 +14,12 @@
 - A chave é `MEUNIER_CHAVE_BACKUP`, mantida fora do repositório. **Sem a chave, o backup não é recuperável.** Guarde uma cópia separada e segura.
 - Testado em `tests/backup.test.ts`: geração, restauração em outra base, comparação de contagens, recusa sem chave, retenção e adulteração.
 
+## Armazenamento externo (Cloudflare R2, nível gratuito)
+- Bucket privado `meunier-backups`, na conta padrão.
+- Envio pela API com token de permissão de edição só no R2. O token fica no proxy de rede, não no repositório.
+- Defina `R2_ACCOUNT_ID` e `R2_BUCKET` para ativar o envio na rotina.
+- Teste realizado: envio e remoção de objeto de teste funcionaram.
+
 ## Uso
 ```bash
 export MEUNIER_CHAVE_BACKUP='...'
