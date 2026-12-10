@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não publicado] — Fase 1 (fundação, backend)
+## [Não publicado] — Fase 1 (fundação, backend) — aceita em 10/12/2026
 ### Adicionado
 - Migrações 0001 a 0005: plataforma, identidade, auditoria, RLS e catálogo inicial.
 - Autenticação com scrypt, sessões opacas, bloqueio por falhas e TOTP (MFA).

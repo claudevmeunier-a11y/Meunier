@@ -3,8 +3,8 @@
 | Fase | Escopo | Estado |
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
-| 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Núcleo e pendências técnicas concluídos; aguarda GitHub, backup externo e aceite** |
-| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | Aguarda aprovação |
+| 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Aceita pelo proprietário em 10/12/2026** |
+| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | Aguarda início (autorização pendente) |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
 | 5 | Contratos | Pendente |
@@ -30,7 +30,7 @@
 - [x] Repositório remoto no GitHub (privado, conta claudevmeunier-a11y)
 - [x] CI executando `npm test` a cada alteração (verificado no GitHub Actions)
 - [x] Pendências de segurança da Fase 1 resolvidas (ver SEGURANCA.md); restam as de produção
-- [ ] Demonstração e aceite pelo proprietário
+- [x] Revisão e aceite pelo proprietário (10/12/2026)
 
 ## Pendências técnicas da Fase 1
 - [x] Limite de taxa por IP no login e proteção contra reuso de TOTP
