@@ -15,6 +15,7 @@ const ROTULOS: Record<BlocoConteudo, string> = {
   endereco: 'Endereço',
   estrutura: 'Nossa estrutura (itens)',
   servicos: 'Serviços (itens)',
+  galeria: 'Galeria de fotos (estrutura)',
 };
 
 const ESTADOS: Record<Versao['estado'], string> = {
@@ -32,6 +33,15 @@ function Campos({ chave, valores }: { chave: BlocoConteudo; valores: Record<stri
         <p><label>E-mail<br /><input name="email" defaultValue={valores.email} /></label></p>
         <p><label>Horário<br /><input name="horario" defaultValue={valores.horario} /></label></p>
       </>
+    );
+  }
+  if (chave === 'galeria') {
+    return (
+      <p>
+        <label>Uma foto por linha, no formato <code>ID da foto | Legenda</code> (IDs em Fotos)<br />
+          <textarea name="itens" rows={6} defaultValue={valores.itens} />
+        </label>
+      </p>
     );
   }
   if (chave === 'estrutura' || chave === 'servicos') {
@@ -71,7 +81,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <h1>Conteúdo do site</h1>
-      <p><a href="/admin/comunicados">Comunicados do portal</a> · <a href="/admin/unidades">Unidades e moradores</a> · <a href="/admin/servicos">Serviços online</a></p>
+      <p><a href="/admin/comunicados">Comunicados do portal</a> · <a href="/admin/unidades">Unidades e moradores</a> · <a href="/admin/servicos">Serviços online</a> · <a href="/admin/conteudo/fotos">Fotos do site</a></p>
       <p>Edite o rascunho, envie para revisão e depois publique. Quem escreveu não pode publicar.</p>
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}

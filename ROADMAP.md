@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
 | 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Aceita pelo proprietário em 10/12/2026** |
-| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: site, CMS, portal básico, cadastro de unidades e PWA prontos. Faltam fotos no CMS, importação de cadastro e serviços online** |
+| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: itens técnicos prontos (site, CMS com fotos, portal, cadastro, importação, serviços online, PWA). Faltam conteúdo oficial e autorização de mudança completa (checklist, documentos, PDF)** |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
 | 5 | Contratos | Pendente |
@@ -24,7 +24,7 @@
 - [x] CMS (backend): rascunho, revisão, publicação e histórico, com separação de quem escreve e quem publica
 - [x] Tela de edição do CMS (/entrar e /admin/conteudo), sem fotos
 - [x] Site público lendo o conteúdo publicado do banco (MEUNIER_ORG_ID)
-- [ ] Fotos no CMS
+- [x] Fotos no CMS: envio com validação do tipo real (JPEG, PNG, WebP; até 3 MB), publicação por outra pessoa e galeria na página Nossa estrutura
 - [x] MFA obrigatório para a administração do site (tela /admin/mfa; sem MFA verificado o acesso é bloqueado)
 - [x] Portal do morador básico: login, comunicados publicados com revisão (módulo portal_morador)
 - [x] Cadastro básico de unidades e vínculos temporais (proprietário, morador, locatário) com /admin/unidades

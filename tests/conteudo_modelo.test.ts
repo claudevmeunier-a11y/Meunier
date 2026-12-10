@@ -7,6 +7,7 @@ const PADRAO: Blocos = {
   endereco: { texto: '[endereço a confirmar]' },
   estrutura: { itens: [{ titulo: 'Lazer', texto: 'x' }] },
   servicos: { itens: [] },
+  galeria: { itens: [] },
 };
 
 describe('itens de texto (Título | Texto)', () => {
@@ -47,5 +48,14 @@ describe('mesclar conteúdo publicado com o padrão', () => {
     const r = mesclar(PADRAO, { contato: { telefone: '(19) 3333-4444', email: 'x@y.invalid', horario: '9h às 18h' } });
     expect(r.contato.telefone).toBe('(19) 3333-4444');
     expect(r.apresentacao.texto).toBe('padrão');
+  });
+});
+
+describe('galeria', () => {
+  it('lê "ID | legenda" e ignora IDs inválidos', () => {
+    const id = '11111111-2222-3333-4444-555555555555';
+    expect(dadosDoFormulario('galeria', { itens: `${id} | Piscina\nnao-é-id | x` })).toEqual({
+      itens: [{ imagemId: id, legenda: 'Piscina' }],
+    });
   });
 });

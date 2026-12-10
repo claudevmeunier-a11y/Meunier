@@ -19,6 +19,20 @@ export default async function Pagina() {
           </article>
         ))}
       </div>
+      {site.galeria.itens.length > 0 && (
+        <section aria-labelledby="galeria">
+          <h2 id="galeria">Fotos</h2>
+          <div className="cartoes">
+            {site.galeria.itens.map((f) => (
+              <figure className="cartao" key={f.imagemId}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/imagens/${f.imagemId}`} alt={f.legenda || 'Foto do Golden Park'} style={{ width: '100%', height: 'auto', borderRadius: 8 }} />
+                {f.legenda && <figcaption>{f.legenda}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

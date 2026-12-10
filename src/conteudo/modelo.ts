@@ -9,6 +9,7 @@ export type Blocos = {
   endereco: { texto: string };
   estrutura: { itens: Item[] };
   servicos: { itens: Item[] };
+  galeria: { itens: { imagemId: string; legenda: string }[] };
 };
 
 /** Lê "Título | Texto", uma linha por item. Linhas vazias são ignoradas. */
@@ -43,7 +44,22 @@ export function dadosDoFormulario(chave: BlocoConteudo, campos: Record<string, s
     case 'estrutura':
     case 'servicos':
       return { itens: lerItens(campos.itens ?? '') };
+    case 'galeria':
+      return { itens: lerGaleria(campos.itens ?? '') };
   }
+}
+
+/** Galeria: uma imagem por linha, no formato "ID da imagem | legenda". */
+export function lerGaleria(texto: string): { imagemId: string; legenda: string }[] {
+  return texto
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [id, ...resto] = l.split('|');
+      return { imagemId: id.trim(), legenda: resto.join('|').trim() };
+    })
+    .filter((i) => /^[0-9a-f-]{36}$/i.test(i.imagemId));
 }
 
 /**
@@ -71,5 +87,9 @@ export function camposDoBloco(chave: BlocoConteudo, dados: Record<string, unknow
     case 'estrutura':
     case 'servicos':
       return { itens: itensParaTexto(Array.isArray(d.itens) ? d.itens : []) };
+    case 'galeria':
+      return {
+        itens: (Array.isArray(d.itens) ? d.itens : []).map((i: any) => `${i.imagemId} | ${i.legenda ?? ''}`).join('\n'),
+      };
   }
 }

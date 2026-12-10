@@ -10,6 +10,7 @@ const PADRAO: Blocos = {
   endereco: { texto: CONTEUDO.endereco },
   estrutura: { itens: CONTEUDO.estrutura.map((i) => ({ ...i })) },
   servicos: { itens: CONTEUDO.servicos.map((i) => ({ ...i })) },
+  galeria: { itens: [] },
 };
 
 /**

@@ -5,10 +5,20 @@ import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 
 /** Blocos editáveis do site. Qualquer outra chave é recusada. */
-export const BLOCOS_CONTEUDO = ['apresentacao', 'contato', 'endereco', 'estrutura', 'servicos'] as const;
+export const BLOCOS_CONTEUDO = ['apresentacao', 'contato', 'endereco', 'estrutura', 'servicos', 'galeria'] as const;
 export type BlocoConteudo = (typeof BLOCOS_CONTEUDO)[number];
 
 const LIMITE_BYTES = 50_000;
+
+/** Tipos de imagem aceitos, pela assinatura real do arquivo (não pelo nome). */
+export function tipoImagemReal(dados: Buffer): 'image/jpeg' | 'image/png' | 'image/webp' | null {
+  if (dados.length > 3 && dados[0] === 0xff && dados[1] === 0xd8 && dados[2] === 0xff) return 'image/jpeg';
+  if (dados.length > 8 && dados.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (dados.length > 12 && dados.subarray(0, 4).toString('ascii') === 'RIFF' && dados.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+  return null;
+}
+
+export const LIMITE_BYTES_IMAGEM = 3 * 1024 * 1024;
 
 export type Versao = {
   id: string;
@@ -160,5 +170,62 @@ export async function historico(pool: pg.Pool, ctx: Contexto, chave: string): Pr
       [ctx.organizacaoId, chave],
     );
     return r.rows.map(mapear);
+  });
+}
+
+/** Envia uma imagem para revisão (rascunho). Exige conteudo.editar. Aceita só JPEG, PNG ou WebP de até 3 MB. */
+export async function enviarImagem(pool: pg.Pool, ctx: Contexto, d: { nome: string; dados: Buffer; legenda?: string }): Promise<string> {
+  if (d.dados.length === 0 || d.dados.length > LIMITE_BYTES_IMAGEM) throw new ErroValidacao('Imagem vazia ou acima de 3 MB');
+  const tipo = tipoImagemReal(d.dados);
+  if (!tipo) throw new ErroValidacao('Formato não aceito. Use JPEG, PNG ou WebP');
+  const nome = d.nome.trim().slice(0, 200) || 'imagem';
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'conteudo.editar');
+    const id = (
+      await c.query(
+        `INSERT INTO conteudo.imagens (organizacao_id, nome, tipo_mime, tamanho, dados, legenda, estado, autor_id)
+         VALUES ($1, $2, $3, $4, $5, $6, 'rascunho', $7) RETURNING id`,
+        [ctx.organizacaoId, nome, tipo, d.dados.length, d.dados, d.legenda?.trim().slice(0, 300) || null, ctx.usuarioId],
+      )
+    ).rows[0].id;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'imagem_enviada', alvoTipo: 'imagem', alvoId: id });
+    return id;
+  });
+}
+
+/** Publica uma imagem em rascunho. Exige conteudo.publicar e que não seja de quem publica. */
+export async function publicarImagem(pool: pg.Pool, ctx: Contexto, id: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'conteudo.publicar');
+    const l = (await c.query(`SELECT autor_id FROM conteudo.imagens WHERE organizacao_id = $1 AND id = $2 AND estado = 'rascunho'`, [ctx.organizacaoId, id])).rows[0];
+    if (!l) throw new ErroValidacao('Imagem não está em rascunho');
+    if (l.autor_id === ctx.usuarioId) throw new ErroAutorizacao('Quem enviou a imagem não pode publicá-la');
+    await c.query(
+      `UPDATE conteudo.imagens SET estado = 'publicada', publicador_id = $3, publicado_em = now() WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id, ctx.usuarioId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'imagem_publicada', alvoTipo: 'imagem', alvoId: id });
+  });
+}
+
+/** Lista imagens (sem o conteúdo binário). Exige conteudo.ver. */
+export async function listarImagens(pool: pg.Pool, ctx: Contexto) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'conteudo.ver');
+    return (await c.query(
+      'SELECT id, nome, tipo_mime, tamanho, legenda, estado, autor_id FROM conteudo.imagens WHERE organizacao_id = $1 ORDER BY criado_em DESC',
+      [ctx.organizacaoId],
+    )).rows as { id: string; nome: string; tipo_mime: string; tamanho: number; legenda: string | null; estado: string; autor_id: string }[];
+  });
+}
+
+/** Imagem publicada para o site público. Nunca retorna rascunhos nem arquivadas. */
+export async function imagemPublicada(pool: pg.Pool, organizacaoId: string, id: string): Promise<{ tipo: string; dados: Buffer } | null> {
+  return comOrganizacao(pool, organizacaoId, async (c) => {
+    const r = await c.query(
+      `SELECT tipo_mime, dados FROM conteudo.imagens WHERE organizacao_id = $1 AND id = $2 AND estado = 'publicada'`,
+      [organizacaoId, id],
+    );
+    return r.rows[0] ? { tipo: r.rows[0].tipo_mime, dados: r.rows[0].dados } : null;
   });
 }
