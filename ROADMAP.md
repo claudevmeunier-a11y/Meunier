@@ -23,7 +23,8 @@
 - [x] Auditoria somente de inclusão
 - [x] Segregação de funções no banco
 - [x] Backup e restauração testados (base local)
-- [ ] Backup automático com armazenamento externo (aguarda decisão)
+- [x] Backup cifrado e rotina com retenção e verificação (testado)
+- [ ] Armazenamento externo e agendamento em produção (aguarda decisão do proprietário)
 - [x] Repositório remoto no GitHub (privado, conta claudevmeunier-a11y)
 - [x] CI executando `npm test` a cada alteração (verificado no GitHub Actions)
 - [x] Pendências de segurança da Fase 1 resolvidas (ver SEGURANCA.md); restam as de produção
@@ -33,4 +34,5 @@
 - [x] Limite de taxa por IP no login e proteção contra reuso de TOTP
 - [x] Exportação completa dos dados da organização
 - [x] Criação de papéis customizados pela organização
-- [ ] Backup automático e armazenamento externo (depende de escolha de local e aprovação de custo)
+- [x] Backup cifrado com retenção e verificação
+- [ ] Armazenamento externo (depende de escolha de local e aprovação de custo)

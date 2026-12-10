@@ -39,7 +39,9 @@ jobs:
         run: sudo apt-get install -y postgresql-client-16
 
       - name: Chave de cifra efêmera
-        run: echo "MEUNIER_CHAVE_CIFRA=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+        run: |
+          echo "MEUNIER_CHAVE_CIFRA=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "MEUNIER_CHAVE_BACKUP=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - run: npm ci
       - run: npm run typecheck

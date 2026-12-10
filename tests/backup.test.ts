@@ -1,4 +1,4 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readdir, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -49,13 +49,29 @@ describe('backup e restauração', () => {
     const origem = await contagens(process.env.DATABASE_OWNER_URL!);
     const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup.sh'), process.env.DATABASE_OWNER_URL!, dir]);
     const arquivo = stdout.trim();
-    expect(arquivo.endsWith('.dump')).toBe(true);
+    expect(arquivo.endsWith('.dump.enc')).toBe(true);
 
     await exec('bash', [join(RAIZ, 'scripts/restaurar.sh'), arquivo, URL_RESTAURACAO]);
     const restaurado = await contagens(URL_RESTAURACAO);
 
     expect(restaurado).toEqual(origem);
     expect(origem.auditoria).toBeGreaterThan(0);
+  });
+
+  it('recusa gerar backup sem chave de cifra', async () => {
+    const env = { ...process.env, MEUNIER_CHAVE_BACKUP: '' };
+    await expect(exec('bash', [join(RAIZ, 'scripts/backup.sh'), process.env.DATABASE_OWNER_URL!, dir], { env })).rejects.toThrow();
+  });
+
+  it('a rotina remove backups além da retenção e mantém os recentes', async () => {
+    const velho = join(dir, 'meunier-19990101T000000Z.dump.enc');
+    await writeFile(velho, 'antigo');
+    await exec('touch', ['-d', '60 days ago', velho]);
+    const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup_rotina.sh'), process.env.DATABASE_OWNER_URL!, dir, '14']);
+    expect(stdout).toContain('ok:');
+    await expect(stat(velho)).rejects.toThrow();
+    const recentes = (await readdir(dir)).filter((f) => f.endsWith('.dump.enc'));
+    expect(recentes.length).toBeGreaterThan(0);
   });
 
   it('recusa restaurar backup com soma de integridade adulterada', async () => {

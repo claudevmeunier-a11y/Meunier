@@ -25,7 +25,7 @@ Os arquivos `.env*` nunca são versionados.
 | `npm test` | Recria a base `meunier_test`, aplica as migrações e roda todos os testes |
 | `npm run typecheck` | Checagem de tipos |
 | `npm run migrar` | Aplica migrações pendentes na base indicada em `DATABASE_OWNER_URL` |
-| `scripts/backup.sh <url> <dir>` | Gera backup verificado (ver [BACKUP_RECUPERACAO.md](BACKUP_RECUPERACAO.md)) |
+| `scripts/backup_rotina.sh <url> <dir> [dias]` | Gera backup cifrado, verifica e aplica retenção (ver [BACKUP_RECUPERACAO.md](BACKUP_RECUPERACAO.md)) |
 | `scripts/restaurar.sh <arquivo> <url>` | Restaura backup após verificar integridade |
 
 ## Documentação
