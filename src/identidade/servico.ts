@@ -1,13 +1,16 @@
 import type pg from 'pg';
 import { transacao } from '../nucleo/db.js';
-import { ErroAutenticacao, ErroValidacao } from '../nucleo/erros.js';
+import { ErroAutenticacao, ErroLimite, ErroValidacao } from '../nucleo/erros.js';
 import { cifrar, decifrar, hashSenha, hashToken, novoToken, verificarSenha } from '../seguranca/cripto.js';
-import { novoSegredo, verificarCodigo } from '../seguranca/totp.js';
+import { novoSegredo, passoDoCodigo } from '../seguranca/totp.js';
 import { registrar } from '../auditoria/registro.js';
 
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;
 const SESSAO_HORAS = 8;
+const LIMITE_POR_IP = 30;
+const JANELA_IP_MINUTOS = 15;
+const SESSOES_MAX = 5;
 
 export type ResultadoEntrada =
   | { status: 'ok'; token: string; sessaoId: string; usuarioId: string }
@@ -18,7 +21,7 @@ type Desfecho = ResultadoEntrada | { status: 'invalido' };
 let senhaDeReferencia: string | undefined;
 
 export async function criarUsuario(pool: pg.Pool, p: { email: string; nome: string; senha: string }): Promise<string> {
-  if (p.senha.length < 12) throw new ErroValidacao('A senha deve ter pelo menos 12 caracteres');
+  validarSenha(p.senha);
   const r = await pool.query(
     'INSERT INTO identidade.usuarios (email, nome, senha_hash) VALUES ($1, $2, $3) RETURNING id',
     [p.email.trim().toLowerCase(), p.nome, await hashSenha(p.senha)],
@@ -26,26 +29,45 @@ export async function criarUsuario(pool: pg.Pool, p: { email: string; nome: stri
   return r.rows[0].id as string;
 }
 
-/** Após 5 falhas, a conta fica bloqueada por 15 minutos. O contador zera ao acertar. */
+function validarSenha(senha: string): void {
+  if (senha.length < 12) throw new ErroValidacao('A senha deve ter pelo menos 12 caracteres');
+}
+
+/**
+ * Entrada no sistema. Limites: 5 falhas por conta (bloqueio de 15 min),
+ * 30 tentativas por IP em 15 min, 5 sessões ativas por usuário.
+ */
 export async function entrar(
   pool: pg.Pool,
-  p: { email: string; senha: string; codigoMfa?: string },
+  p: { email: string; senha: string; codigoMfa?: string; ip?: string },
 ): Promise<ResultadoEntrada> {
   const email = p.email.trim().toLowerCase();
 
-  // O desfecho é devolvido (e não lançado) para que a falha e o bloqueio sejam gravados.
+  if (p.ip) {
+    const r = await pool.query(
+      `SELECT count(*)::int AS n FROM identidade.tentativas_acesso
+        WHERE ip = $1 AND criado_em > now() - make_interval(mins => $2::int)`,
+      [p.ip, JANELA_IP_MINUTOS],
+    );
+    if (r.rows[0].n >= LIMITE_POR_IP) throw new ErroLimite('Muitas tentativas. Aguarde alguns minutos.');
+  }
+
+  // O desfecho é devolvido (e não lançado) para que falhas e bloqueios sejam gravados.
   const desfecho = await transacao(pool, async (c): Promise<Desfecho> => {
     const u = (
       await c.query(
-        `SELECT id, senha_hash, mfa_ativo, mfa_segredo_cifrado, tentativas_falhas, bloqueado_ate, ativo
+        `SELECT id, senha_hash, mfa_ativo, mfa_segredo_cifrado, mfa_ultimo_passo,
+                tentativas_falhas, bloqueado_ate, ativo
            FROM identidade.usuarios WHERE email = $1 FOR UPDATE`,
         [email],
       )
     ).rows[0];
 
+    await c.query('INSERT INTO identidade.tentativas_acesso (ip, usuario_id) VALUES ($1, $2)', [p.ip ?? null, u?.id ?? null]);
+
     if (!u) {
       await verificarSenha(p.senha, await senhaFantasma());
-      await registrar(c, { acao: 'login_falhou', dados: { emailHash: hashToken(email) } });
+      await registrar(c, { acao: 'login_falhou', dados: { ip: p.ip ?? null } });
       return { status: 'invalido' };
     }
     if (!u.ativo) {
@@ -57,12 +79,14 @@ export async function entrar(
       return { status: 'invalido' };
     }
 
-    if (!(await verificarSenha(p.senha, u.senha_hash))) {
-      return falha(c, u, 'login_falhou');
-    }
+    if (!(await verificarSenha(p.senha, u.senha_hash))) return falha(c, u, 'login_falhou');
+
+    let passo: number | null = null;
     if (u.mfa_ativo) {
       if (!p.codigoMfa) return { status: 'mfa_requerido' };
-      if (!verificarCodigo(decifrar(u.mfa_segredo_cifrado), p.codigoMfa)) {
+      passo = passoDoCodigo(decifrar(u.mfa_segredo_cifrado), p.codigoMfa);
+      // Passo inválido ou já usado (reuso dentro da janela) é tratado como falha.
+      if (passo === null || (u.mfa_ultimo_passo !== null && passo <= Number(u.mfa_ultimo_passo))) {
         return falha(c, u, 'mfa_falhou');
       }
     }
@@ -75,7 +99,21 @@ export async function entrar(
         [u.id, hashToken(token), u.mfa_ativo, SESSAO_HORAS],
       )
     ).rows[0].id as string;
-    await c.query('UPDATE identidade.usuarios SET tentativas_falhas = 0, bloqueado_ate = NULL WHERE id = $1', [u.id]);
+    await c.query(
+      `UPDATE identidade.usuarios
+          SET tentativas_falhas = 0, bloqueado_ate = NULL, mfa_ultimo_passo = COALESCE($2, mfa_ultimo_passo)
+        WHERE id = $1`,
+      [u.id, passo],
+    );
+    await c.query(
+      `UPDATE identidade.sessoes SET revogada_em = now()
+        WHERE id IN (
+          SELECT id FROM identidade.sessoes
+           WHERE usuario_id = $1 AND revogada_em IS NULL AND expira_em > now()
+           ORDER BY criado_em DESC OFFSET $2
+        )`,
+      [u.id, SESSOES_MAX],
+    );
     await registrar(c, { usuarioId: u.id, acao: 'login_ok', alvoTipo: 'sessao', alvoId: sessaoId });
     return { status: 'ok', token, sessaoId, usuarioId: u.id };
   });
@@ -119,6 +157,24 @@ export async function revogarSessao(pool: pg.Pool, sessaoId: string): Promise<vo
   await pool.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE id = $1 AND revogada_em IS NULL', [sessaoId]);
 }
 
+/** Troca a senha exigindo a atual e encerra todas as sessões do usuário. */
+export async function trocarSenha(
+  pool: pg.Pool,
+  usuarioId: string,
+  p: { senhaAtual: string; novaSenha: string },
+): Promise<void> {
+  validarSenha(p.novaSenha);
+  await transacao(pool, async (c) => {
+    const u = (await c.query('SELECT senha_hash FROM identidade.usuarios WHERE id = $1 FOR UPDATE', [usuarioId])).rows[0];
+    if (!u || !(await verificarSenha(p.senhaAtual, u.senha_hash))) {
+      throw new ErroAutenticacao('Senha atual incorreta');
+    }
+    await c.query('UPDATE identidade.usuarios SET senha_hash = $2 WHERE id = $1', [usuarioId, await hashSenha(p.novaSenha)]);
+    await c.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE usuario_id = $1 AND revogada_em IS NULL', [usuarioId]);
+    await registrar(c, { usuarioId, acao: 'senha_alterada' });
+  });
+}
+
 /** Gera o segredo de MFA. Só fica ativo após confirmação com um código válido. */
 export async function iniciarMfa(pool: pg.Pool, usuarioId: string): Promise<{ segredo: string; uri: string }> {
   return transacao(pool, async (c) => {
@@ -138,9 +194,9 @@ export async function confirmarMfa(pool: pg.Pool, usuarioId: string, codigo: str
       await c.query('SELECT mfa_segredo_cifrado, mfa_ativo FROM identidade.usuarios WHERE id = $1', [usuarioId])
     ).rows[0];
     if (!u?.mfa_segredo_cifrado || u.mfa_ativo) throw new ErroValidacao('Não há MFA pendente de confirmação');
-    if (!verificarCodigo(decifrar(u.mfa_segredo_cifrado), codigo)) throw new ErroValidacao('Código inválido');
-    await c.query('UPDATE identidade.usuarios SET mfa_ativo = true WHERE id = $1', [usuarioId]);
+    const passo = passoDoCodigo(decifrar(u.mfa_segredo_cifrado), codigo);
+    if (passo === null) throw new ErroValidacao('Código inválido');
+    await c.query('UPDATE identidade.usuarios SET mfa_ativo = true, mfa_ultimo_passo = $2 WHERE id = $1', [usuarioId, passo]);
     await registrar(c, { usuarioId, acao: 'mfa_ativado' });
   });
 }
-

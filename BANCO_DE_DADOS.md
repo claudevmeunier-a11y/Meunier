@@ -1,6 +1,6 @@
 # Banco de dados
 
-Versão atual: migrações 0001 a 0005 (ver `db/migrations/`).
+Versão atual: migrações 0001 a 0006 (ver `db/migrations/`).
 
 ## Schemas e tabelas
 **plataforma** (catálogo e licenças)
@@ -18,6 +18,9 @@ Versão atual: migrações 0001 a 0005 (ver `db/migrations/`).
 - `papeis` e `papel_permissoes` (por organização)
 - `participacoes` (usuário × organização) e `participacao_papeis`
 - Trigger `participacao_papeis_conflitos`: impede que um participante acumule permissões conflitantes
+- Trigger `papel_permissoes_conflitos`: revalida participantes ao acrescentar permissão a um papel atribuído
+- `tentativas_acesso`: registro de tentativas de login por IP (limite de 30 em 15 min)
+- `usuarios.mfa_ultimo_passo`: último código TOTP aceito, para impedir reuso
 
 **auditoria**
 - `eventos`: somente inclusão. Triggers bloqueiam UPDATE, DELETE e TRUNCATE, inclusive para o dono

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Credenciais descartáveis, usadas somente no banco efêmero do CI.
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      DATABASE_OWNER_URL: postgres://postgres:postgres@localhost:5432/meunier_test
+      DATABASE_URL: postgres://meunier_app:meunier_app_ci@localhost:5432/meunier_test
+      DATABASE_PLATAFORMA_URL: postgres://meunier_plataforma:meunier_plataforma_ci@localhost:5432/meunier_test
+      MEUNIER_APP_SENHA: meunier_app_ci
+      MEUNIER_PLATAFORMA_SENHA: meunier_plataforma_ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Ferramentas de backup (pg_dump e pg_restore 16)
+        run: sudo apt-get install -y postgresql-client-16
+
+      - name: Chave de cifra efêmera
+        run: echo "MEUNIER_CHAVE_CIFRA=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

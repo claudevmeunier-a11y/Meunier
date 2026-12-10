@@ -12,6 +12,9 @@
 |---|---|---|
 | Adicionar participante com papéis | Administrador | `adicionarParticipante` |
 | Desativar participante (sem apagar histórico) | Administrador | `desativarParticipante` |
+| Criar papel customizado | Administrador | `criarPapel` |
+| Exportar todos os dados da organização (JSON) | Administrador | `exportarOrganizacao` |
+| Trocar a própria senha (encerra as sessões) | Qualquer participante | `trocarSenha` |
 | Habilitar ou desabilitar módulo | Super admin de plataforma | `definirModulo` |
 | Criar licença | Super admin de plataforma | `criarLicenca` |
 | Suspender organização | Super admin de plataforma | `alterarStatusOrganizacao` |
@@ -19,8 +22,9 @@
 ## Regras que o sistema aplica
 - Um participante não pode acumular `financeiro.lancar` e `financeiro.aprovar_fechamento`.
 - Um módulo só funciona com licença vigente, habilitação e dependências ativas.
+- Cinco falhas de senha bloqueiam a conta por 15 minutos. Trinta tentativas de um mesmo IP em 15 minutos são bloqueadas.
+- Cada usuário tem no máximo cinco sessões ativas. A sexta mais recente revoga a mais antiga.
 - Desativar participante ou módulo não apaga dados.
 
 ## Pendente
-- Exportação completa dos dados da organização.
-- Interface para as operações acima.
+- Interface para as operações acima (Fase 2).

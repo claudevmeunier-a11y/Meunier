@@ -7,3 +7,6 @@ export class ErroValidacao extends Error {
 export class ErroAutenticacao extends Error {
   override name = 'ErroAutenticacao';
 }
+export class ErroLimite extends Error {
+  override name = 'ErroLimite';
+}

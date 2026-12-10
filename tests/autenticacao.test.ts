@@ -74,7 +74,7 @@ describe('autenticação', () => {
     expect(await entrar(app, { email: u.email, senha: SENHA })).toEqual({ status: 'mfa_requerido' });
     await expect(entrar(app, { email: u.email, senha: SENHA, codigoMfa: '000000' })).rejects.toBeInstanceOf(ErroAutenticacao);
 
-    const ok = await entrar(app, { email: u.email, senha: SENHA, codigoMfa: codigo(segredo, Date.now()) });
+    const ok = await entrar(app, { email: u.email, senha: SENHA, codigoMfa: codigo(segredo, Date.now() + 30_000) });
     expect(ok.status).toBe('ok');
     if (ok.status === 'ok') {
       const sessao = await validarSessao(app, ok.token);

@@ -8,19 +8,22 @@
 - **Sessões:** token aleatório de 256 bits; banco guarda somente o hash; validade de 8 horas; revogáveis.
 - **MFA (TOTP RFC 6238):** segredo cifrado com AES-256-GCM; ativação só após código válido; login exige código quando ativo.
 - **Segregação de funções:** pares conflitantes de permissão são bloqueados no banco.
+- **Limites:** 5 falhas por conta (bloqueio de 15 min); 30 tentativas por IP em 15 min; máximo de 5 sessões ativas por usuário.
+- **MFA sem reuso:** cada código TOTP vale uma única vez.
+- **Troca de senha:** exige a senha atual e encerra todas as sessões.
+- **Papéis customizados:** recusam permissões conflitantes; gatilho no banco revalida participantes ao acrescentar permissão.
+- **Exportação:** completa da própria organização, sem senhas, MFA ou tokens; registrada na auditoria.
 - **Módulos:** permissão de módulo só vale com o módulo ativo, verificada no servidor.
 - **Auditoria:** eventos de login, falhas, MFA, participações, módulos e licenças. Somente inclusão.
 - **Privilégio mínimo:** papéis de banco separados; super admin sem acesso a dados pessoais.
 - **Segredos:** fora do repositório (`.env*` ignorado). Chave de cifra por variável de ambiente.
 
 ## Pendências de segurança (antes de produção)
-- Limite de taxa por IP nas rotas de login (hoje só há bloqueio por conta).
-- Proteção contra reutilização de código TOTP dentro da janela.
-- Revogação de todas as sessões ao trocar senha ou desativar participante.
-- Trocar senhas de desenvolvimento dos papéis de banco por segredos gerenciados.
-- Limite de sessões simultâneas e renovação de sessão.
-- Verificação de conflito também ao alterar as permissões de um papel já atribuído.
-- Varredura de dependências e revisão de código de terceiros.
+Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao trocar senha, limite de 5 sessões, conflito ao alterar papel já atribuído.
+- Trocar as senhas de desenvolvimento dos papéis de banco por segredos gerenciados.
+- Renovação de sessão (hoje a sessão expira em 8 horas, sem renovação).
+- Varredura de dependências e revisão de código de terceiros (`npm audit`) antes de produção.
+- Desativar participante remove o acesso à organização, mas não encerra a sessão global do usuário. Quem tem outras participações continua logado. Avaliar encerramento de sessão por organização.
 - Teste de penetração externo, após a Fase 2.
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 

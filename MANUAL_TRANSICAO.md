@@ -14,10 +14,9 @@ Objetivo: garantir que a organização continue com acesso aos seus dados, docum
 4. Registrar a troca na auditoria (feito automaticamente pelo sistema).
 
 ## Passos para encerrar uma organização
-1. Solicitar a exportação dos dados (**funcionalidade pendente**).
+1. Gerar a exportação dos dados com `exportarOrganizacao` (permissão `exportacao.solicitar`).
 2. Confirmar o recebimento pela organização.
 3. Suspender a organização. Os dados permanecem.
 
 ## Pendências
-- Exportação completa e documentada.
 - Procedimento de entrega de chaves de cifra e credenciais à nova administração, quando houver.

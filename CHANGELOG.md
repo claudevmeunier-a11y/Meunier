@@ -8,7 +8,12 @@
 - Licenças, habilitação de módulos e regra de dependências no banco.
 - Auditoria somente de inclusão.
 - Scripts de migração, backup e restauração com verificação de integridade.
-- 43 testes automatizados (isolamento, autorização, módulos, autenticação, criptografia, auditoria e backup).
+- 58 testes automatizados (isolamento, autorização, módulos, autenticação, criptografia, auditoria, backup e pendências).
+- Migração 0006: reuso de TOTP, limite por IP, conflitos ao alterar papel.
+- Troca de senha com encerramento de sessões e limite de 5 sessões ativas.
+- Papéis customizados com verificação de conflito.
+- Exportação completa dos dados da organização, com auditoria.
+- Workflow de CI (GitHub Actions) com PostgreSQL 16.
 - Documentação obrigatória.
 
 ### Observações

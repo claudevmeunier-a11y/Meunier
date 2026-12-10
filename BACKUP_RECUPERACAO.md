@@ -20,6 +20,13 @@ scripts/restaurar.sh ./backups/meunier-AAAAMMDDTHHMMSSZ.dump "$URL_DESTINO"
 ```
 Após restaurar em um novo cluster, verificar os papéis de banco (`meunier_app`, `meunier_plataforma`) e reaplicar senhas com as variáveis de ambiente correspondentes.
 
+## Teste trimestral de restauração (procedimento)
+1. Baixar o backup mais recente da cópia externa.
+2. Verificar a soma (`sha256sum -c`).
+3. Restaurar em base separada (nunca na produção).
+4. Comparar contagens de `plataforma.organizacoes`, `identidade.usuarios` e `auditoria.eventos` com o registro do backup.
+5. Registrar o resultado no CHANGELOG.
+
 ## Pendências
 - Escolher o local de armazenamento externo e validar custo.
 - Agendar backup diário e cópia semanal.

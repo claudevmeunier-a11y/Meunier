@@ -3,7 +3,7 @@
 | Fase | Escopo | Estado |
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
-| 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Em andamento: núcleo concluído, pendências listadas abaixo** |
+| 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Núcleo e pendências técnicas concluídos; aguarda GitHub, backup externo e aceite** |
 | 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | Aguarda aprovação |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
@@ -23,12 +23,14 @@
 - [x] Auditoria somente de inclusão
 - [x] Segregação de funções no banco
 - [x] Backup e restauração testados (base local)
+- [ ] Backup automático com armazenamento externo (aguarda decisão)
 - [ ] Repositório remoto no GitHub (aguarda conexão da conta)
-- [ ] CI executando `npm test` a cada alteração
-- [ ] Revisão das pendências de segurança listadas em SEGURANCA.md
+- [~] CI executando `npm test` a cada alteração (workflow escrito; execução depende do repositório no GitHub)
+- [x] Pendências de segurança da Fase 1 resolvidas (ver SEGURANCA.md); restam as de produção
 - [ ] Demonstração e aceite pelo proprietário
 
 ## Pendências técnicas da Fase 1
-- Limite de taxa por IP no login e proteção contra reuso de TOTP.
-- Exportação completa dos dados da organização (permissão existe; funcionalidade pendente).
-- Criação de papéis customizados pela organização (`papeis.gerenciar` existe; API pendente).
+- [x] Limite de taxa por IP no login e proteção contra reuso de TOTP
+- [x] Exportação completa dos dados da organização
+- [x] Criação de papéis customizados pela organização
+- [ ] Backup automático e armazenamento externo (depende de escolha de local e aprovação de custo)

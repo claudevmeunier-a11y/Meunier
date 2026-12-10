@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 
 // TOTP (RFC 6238), SHA-1, 6 dígitos, passo de 30 s.
 const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const PASSO_SEGUNDOS = 30;
 
 export function base32Codificar(buf: Buffer): string {
   let bits = 0;
@@ -40,20 +41,31 @@ export function novoSegredo(): string {
   return base32Codificar(randomBytes(20));
 }
 
-export function codigo(segredo: string, instanteMs: number, passo = 30, digitos = 6): string {
-  const contador = Math.floor(instanteMs / 1000 / passo);
+/** Número do passo de tempo (contador) para o instante informado. */
+export function passoDoInstante(instanteMs: number): number {
+  return Math.floor(instanteMs / 1000 / PASSO_SEGUNDOS);
+}
+
+export function codigo(segredo: string, instanteMs: number, digitos = 6): string {
   const b = Buffer.alloc(8);
-  b.writeBigUInt64BE(BigInt(contador));
+  b.writeBigUInt64BE(BigInt(passoDoInstante(instanteMs)));
   const h = createHmac('sha1', base32Decodificar(segredo)).update(b).digest();
   const off = h[h.length - 1] & 0x0f;
   const binario = ((h[off] & 0x7f) << 24) | (h[off + 1] << 16) | (h[off + 2] << 8) | h[off + 3];
   return String(binario % 10 ** digitos).padStart(digitos, '0');
 }
 
-export function verificarCodigo(segredo: string, entrada: string, instanteMs = Date.now(), janela = 1): boolean {
-  if (!/^\d{6}$/.test(entrada)) return false;
+/** Devolve o passo que validou o código (para bloquear reuso), ou null se inválido. */
+export function passoDoCodigo(segredo: string, entrada: string, instanteMs = Date.now(), janela = 1): number | null {
+  if (!/^\d{6}$/.test(entrada)) return null;
+  const base = passoDoInstante(instanteMs);
   for (let i = -janela; i <= janela; i++) {
-    if (codigo(segredo, instanteMs + i * 30_000) === entrada) return true;
+    const passo = base + i;
+    if (codigo(segredo, passo * PASSO_SEGUNDOS * 1000) === entrada) return passo;
   }
-  return false;
+  return null;
+}
+
+export function verificarCodigo(segredo: string, entrada: string, instanteMs = Date.now(), janela = 1): boolean {
+  return passoDoCodigo(segredo, entrada, instanteMs, janela) !== null;
 }
