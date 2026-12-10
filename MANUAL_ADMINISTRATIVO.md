@@ -25,6 +25,8 @@ Para entrar, use seu e-mail, sua senha e o código de 6 números do aplicativo a
 | Criar papel customizado | Administrador | `criarPapel` |
 | Exportar todos os dados da organização (JSON) | Administrador | `exportarOrganizacao` |
 | Trocar a própria senha (encerra as sessões) | Qualquer participante | `trocarSenha` |
+| Emitir senha temporária aleatória (7 dias, troca obrigatória no primeiro acesso) | Quem tem `usuarios.gerenciar` | `emitirSenhaTemporaria` |
+| Registrar entrega do comunicado com a senha | Quem tem `usuarios.gerenciar` | `registrarEntregaSenha` |
 | Habilitar ou desabilitar módulo | Super admin de plataforma | `definirModulo` |
 | Criar licença | Super admin de plataforma | `criarLicenca` |
 | Suspender organização | Super admin de plataforma | `alterarStatusOrganizacao` |
@@ -38,3 +40,9 @@ Para entrar, use seu e-mail, sua senha e o código de 6 números do aplicativo a
 
 ## Pendente
 - Interface para as operações acima (Fase 2).
+
+## Primeiro acesso do morador (senha temporária)
+1. A administração gera a senha temporária para o morador. O sistema mostra a senha uma única vez.
+2. Imprima o comunicado com a senha e entregue no envelope individual na sala de encomendas. O sistema registra a entrega.
+3. No primeiro acesso, o morador entra com a senha temporária e é levado a criar a própria senha (mínimo 12 caracteres).
+4. A senha temporária vale 7 dias. Depois disso, a administração deve emitir uma nova.

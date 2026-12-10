@@ -13,7 +13,8 @@ const JANELA_IP_MINUTOS = 15;
 const SESSOES_MAX = 5;
 
 export type ResultadoEntrada =
-  | { status: 'ok'; token: string; sessaoId: string; usuarioId: string }
+  | { status: 'ok'; token: string; sessaoId: string; usuarioId: string; trocaObrigatoria: boolean }
+  | { status: 'senha_expirada' }
   | { status: 'mfa_requerido' };
 
 type Desfecho = ResultadoEntrada | { status: 'invalido' };
@@ -57,7 +58,8 @@ export async function entrar(
     const u = (
       await c.query(
         `SELECT id, senha_hash, mfa_ativo, mfa_segredo_cifrado, mfa_ultimo_passo,
-                tentativas_falhas, bloqueado_ate, ativo
+                tentativas_falhas, bloqueado_ate, ativo,
+                troca_senha_obrigatoria, senha_temporaria_expira_em
            FROM identidade.usuarios WHERE email = $1 FOR UPDATE`,
         [email],
       )
@@ -91,6 +93,11 @@ export async function entrar(
       }
     }
 
+    if (u.senha_temporaria_expira_em && new Date(u.senha_temporaria_expira_em) < new Date()) {
+      await registrar(c, { usuarioId: u.id, acao: 'login_senha_temporaria_expirada' });
+      return { status: 'senha_expirada' };
+    }
+
     const token = novoToken();
     const sessaoId = (
       await c.query(
@@ -115,7 +122,7 @@ export async function entrar(
       [u.id, SESSOES_MAX],
     );
     await registrar(c, { usuarioId: u.id, acao: 'login_ok', alvoTipo: 'sessao', alvoId: sessaoId });
-    return { status: 'ok', token, sessaoId, usuarioId: u.id };
+    return { status: 'ok', token, sessaoId, usuarioId: u.id, trocaObrigatoria: u.troca_senha_obrigatoria };
   });
 
   if (desfecho.status === 'invalido') throw new ErroAutenticacao('Credenciais inválidas');

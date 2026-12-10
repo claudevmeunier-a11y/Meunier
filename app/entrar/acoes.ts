@@ -26,6 +26,9 @@ export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Pro
   if (resultado.status === 'mfa_requerido') {
     return { pedirMfa: true, erro: 'Digite o código do seu aplicativo autenticador.' };
   }
+  if (resultado.status === 'senha_expirada') {
+    return { erro: 'Sua senha temporária expirou. Procure a administração para receber uma nova.' };
+  }
 
   (await cookies()).set(NOME_COOKIE, resultado.token, {
     httpOnly: true,
@@ -34,5 +37,6 @@ export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Pro
     path: '/',
     maxAge: 8 * 60 * 60,
   });
+  if (resultado.trocaObrigatoria) redirect('/entrar/nova-senha');
   redirect(destinoSeguro(dados.get('destino')));
 }

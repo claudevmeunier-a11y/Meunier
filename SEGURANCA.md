@@ -11,6 +11,7 @@
 - **Limites:** 5 falhas por conta (bloqueio de 15 min); 30 tentativas por IP em 15 min; máximo de 5 sessões ativas por usuário.
 - **MFA sem reuso:** cada código TOTP vale uma única vez.
 - **Troca de senha:** exige a senha atual e encerra todas as sessões.
+- **Senha temporária:** gerada aleatoriamente (12 caracteres, sem letras ambíguas), guardada só como hash, válida por 7 dias, com troca obrigatória no primeiro acesso. Entrega registrada na auditoria.
 - **Papéis customizados:** recusam permissões conflitantes; gatilho no banco revalida participantes ao acrescentar permissão.
 - **Exportação:** completa da própria organização, sem senhas, MFA ou tokens; registrada na auditoria.
 - **Módulos:** permissão de módulo só vale com o módulo ativo, verificada no servidor.
