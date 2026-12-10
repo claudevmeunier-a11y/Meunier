@@ -5,6 +5,7 @@
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.
+- Tela de edição do CMS (/entrar e /admin/conteudo) e leitura do conteúdo publicado pelo site (MEUNIER_ORG_ID).
 - CMS (backend): versões de conteúdo com estados rascunho, em revisão, publicada e arquivada; quem escreve não publica; histórico preservado; permissões conteudo.ver/editar/publicar (migração 0007).
 
 ## [Não publicado] — Fase 1 (fundação, backend) — aceita em 10/12/2026

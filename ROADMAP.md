@@ -22,8 +22,10 @@
 - [x] Testes do menu e das exclusões exigidas pela spec
 - [ ] Conteúdo oficial (textos, contatos, horários, fotos) — aguarda o proprietário
 - [x] CMS (backend): rascunho, revisão, publicação e histórico, com separação de quem escreve e quem publica
-- [ ] CMS (tela de edição e fotos): pendente
-- [ ] Site público lendo o conteúdo publicado do banco
+- [x] Tela de edição do CMS (/entrar e /admin/conteudo), sem fotos
+- [x] Site público lendo o conteúdo publicado do banco (MEUNIER_ORG_ID)
+- [ ] Fotos no CMS
+- [ ] MFA obrigatório para a administração do site (hoje é opcional)
 - [ ] Portal autenticado (Minha Unidade, comunicados, etc.)
 - [ ] PWA instalável
 - [ ] Serviços online (autorização de mudança)

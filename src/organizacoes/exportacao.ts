@@ -1,7 +1,7 @@
 import type pg from 'pg';
-import { comOrganizacao } from '../nucleo/db.js';
-import { exigir, type Contexto } from '../autorizacao/permissoes.js';
-import { registrar } from '../auditoria/registro.js';
+import { comOrganizacao } from '../nucleo/db';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { registrar } from '../auditoria/registro';
 
 /**
  * Exportação completa dos dados da organização (JSON).

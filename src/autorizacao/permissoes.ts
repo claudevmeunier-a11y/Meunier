@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { ErroAutorizacao } from '../nucleo/erros.js';
+import { ErroAutorizacao } from '../nucleo/erros';
 
 export type Contexto = { organizacaoId: string; usuarioId: string };
 

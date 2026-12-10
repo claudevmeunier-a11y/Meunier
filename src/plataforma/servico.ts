@@ -1,8 +1,8 @@
 import type pg from 'pg';
-import { transacao } from '../nucleo/db.js';
-import { ErroValidacao } from '../nucleo/erros.js';
-import { registrar } from '../auditoria/registro.js';
-import { aplicarModelosDePapeis } from '../identidade/modelos.js';
+import { transacao } from '../nucleo/db';
+import { ErroValidacao } from '../nucleo/erros';
+import { registrar } from '../auditoria/registro';
+import { aplicarModelosDePapeis } from '../identidade/modelos';
 
 /**
  * Operações de plataforma (super admin). Devem ser executadas com a conexão

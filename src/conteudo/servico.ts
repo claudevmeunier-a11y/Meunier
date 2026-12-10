@@ -1,8 +1,8 @@
 import type pg from 'pg';
-import { comOrganizacao } from '../nucleo/db.js';
-import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros.js';
-import { exigir, type Contexto } from '../autorizacao/permissoes.js';
-import { registrar } from '../auditoria/registro.js';
+import { comOrganizacao } from '../nucleo/db';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { registrar } from '../auditoria/registro';
 
 /** Blocos editáveis do site. Qualquer outra chave é recusada. */
 export const BLOCOS_CONTEUDO = ['apresentacao', 'contato', 'endereco', 'estrutura', 'servicos'] as const;

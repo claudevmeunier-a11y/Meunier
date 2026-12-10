@@ -1,9 +1,9 @@
 import type pg from 'pg';
-import { transacao } from '../nucleo/db.js';
-import { ErroAutenticacao, ErroLimite, ErroValidacao } from '../nucleo/erros.js';
-import { cifrar, decifrar, hashSenha, hashToken, novoToken, verificarSenha } from '../seguranca/cripto.js';
-import { novoSegredo, passoDoCodigo } from '../seguranca/totp.js';
-import { registrar } from '../auditoria/registro.js';
+import { transacao } from '../nucleo/db';
+import { ErroAutenticacao, ErroLimite, ErroValidacao } from '../nucleo/erros';
+import { cifrar, decifrar, hashSenha, hashToken, novoToken, verificarSenha } from '../seguranca/cripto';
+import { novoSegredo, passoDoCodigo } from '../seguranca/totp';
+import { registrar } from '../auditoria/registro';
 
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;

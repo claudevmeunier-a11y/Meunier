@@ -1,0 +1,135 @@
+import { redirect } from 'next/navigation';
+import { BLOCOS_CONTEUDO, historico, conteudoPublicado, type BlocoConteudo, type Versao } from '@/src/conteudo/servico';
+import { camposDoBloco } from '@/src/conteudo/modelo';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { obterPool } from '@/src/nucleo/pool';
+import { sessaoAtual } from '@/src/site/sessao';
+import { enviarAcao, devolverAcao, publicarAcao, salvarAcao } from './acoes';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Conteúdo do site · Administração' };
+
+const ROTULOS: Record<BlocoConteudo, string> = {
+  apresentacao: 'Apresentação (página inicial)',
+  contato: 'Contato',
+  endereco: 'Endereço',
+  estrutura: 'Nossa estrutura (itens)',
+  servicos: 'Serviços (itens)',
+};
+
+const ESTADOS: Record<Versao['estado'], string> = {
+  rascunho: 'Rascunho',
+  em_revisao: 'Em revisão',
+  publicada: 'Publicada',
+  arquivada: 'Arquivada',
+};
+
+function Campos({ chave, valores }: { chave: BlocoConteudo; valores: Record<string, string> }) {
+  if (chave === 'contato') {
+    return (
+      <>
+        <p><label>Telefone<br /><input name="telefone" defaultValue={valores.telefone} /></label></p>
+        <p><label>E-mail<br /><input name="email" defaultValue={valores.email} /></label></p>
+        <p><label>Horário<br /><input name="horario" defaultValue={valores.horario} /></label></p>
+      </>
+    );
+  }
+  if (chave === 'estrutura' || chave === 'servicos') {
+    return (
+      <p>
+        <label>Um item por linha, no formato <code>Título | Descrição</code><br />
+          <textarea name="itens" rows={6} defaultValue={valores.itens} />
+        </label>
+      </p>
+    );
+  }
+  return (
+    <p><label>Texto<br /><textarea name="texto" rows={4} defaultValue={valores.texto} /></label></p>
+  );
+}
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const sessao = await sessaoAtual();
+  if (!sessao) redirect('/entrar');
+  const { ctx } = sessao;
+  const pool = obterPool();
+  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('conteudo.ver')) {
+    return <p role="alert">Sua conta não tem permissão para ver o conteúdo do site.</p>;
+  }
+  const podePublicar = permissoes.has('conteudo.publicar');
+  const podeEditar = permissoes.has('conteudo.editar');
+  const { ok, erro } = await searchParams;
+
+  const blocos = await Promise.all(
+    BLOCOS_CONTEUDO.map(async (chave) => {
+      const versoes = await historico(pool, ctx, chave);
+      const aberta = versoes.find((v) => v.estado === 'rascunho' || v.estado === 'em_revisao');
+      const publicada = versoes.find((v) => v.estado === 'publicada');
+      return { chave, versoes, aberta, publicada, base: aberta?.dados ?? publicada?.dados ?? (await conteudoPublicado(pool, ctx.organizacaoId, chave)) };
+    }),
+  );
+
+  return (
+    <>
+      <h1>Conteúdo do site</h1>
+      <p>Edite o rascunho, envie para revisão e depois publique. Quem escreveu não pode publicar.</p>
+      {ok && <p role="status">{ok}</p>}
+      {erro && <p role="alert">{erro}</p>}
+
+      {blocos.map((b) => {
+        const autorDoAberta = b.aberta?.autorId === ctx.usuarioId;
+        return (
+          <section key={b.chave} className="cartao" aria-labelledby={`bloco-${b.chave}`}>
+            <h2 id={`bloco-${b.chave}`}>{ROTULOS[b.chave]}</h2>
+            <p>
+              Situação: {b.aberta ? `${ESTADOS[b.aberta.estado]} (de ${b.aberta.autorId === ctx.usuarioId ? 'você' : 'outro usuário'})` : 'sem alteração pendente'}
+              {' · '}Publicada: {b.publicada ? 'sim' : 'não'}
+            </p>
+
+            {podeEditar && (
+              <form action={salvarAcao}>
+                <input type="hidden" name="chave" value={b.chave} />
+                <Campos chave={b.chave} valores={camposDoBloco(b.chave, b.base)} />
+                <button className="botao" type="submit">Salvar rascunho</button>
+              </form>
+            )}
+
+            {b.aberta?.estado === 'rascunho' && podeEditar && autorDoAberta && (
+              <form action={enviarAcao}>
+                <input type="hidden" name="versao" value={b.aberta.id} />
+                <button className="botao" type="submit">Enviar para revisão</button>
+              </form>
+            )}
+
+            {b.aberta?.estado === 'em_revisao' && podePublicar && !autorDoAberta && (
+              <>
+                <form action={publicarAcao}>
+                  <input type="hidden" name="versao" value={b.aberta.id} />
+                  <button className="botao" type="submit">Publicar</button>
+                </form>
+                <form action={devolverAcao}>
+                  <input type="hidden" name="versao" value={b.aberta.id} />
+                  <button className="botao" type="submit">Devolver ao autor</button>
+                </form>
+              </>
+            )}
+
+            <details>
+              <summary>Histórico ({b.versoes.length})</summary>
+              <ul>
+                {b.versoes.map((v) => (
+                  <li key={v.id}>
+                    {new Date(v.criadoEm).toLocaleString('pt-BR')} · {ESTADOS[v.estado]}
+                    {v.publicadoEm ? ` · publicada em ${new Date(v.publicadoEm).toLocaleString('pt-BR')}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
+        );
+      })}
+    </>
+  );
+}

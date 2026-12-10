@@ -1,8 +1,8 @@
 import type pg from 'pg';
-import { comOrganizacao } from '../nucleo/db.js';
-import { ErroValidacao } from '../nucleo/erros.js';
-import { exigir, type Contexto } from '../autorizacao/permissoes.js';
-import { registrar } from '../auditoria/registro.js';
+import { comOrganizacao } from '../nucleo/db';
+import { ErroValidacao } from '../nucleo/erros';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { registrar } from '../auditoria/registro';
 
 /** Cria um papel customizado. Recusa combinações de permissões conflitantes. */
 export async function criarPapel(

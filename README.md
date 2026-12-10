@@ -34,3 +34,7 @@ Os arquivos `.env*` nunca são versionados.
 - [ARQUITETURA.md](ARQUITETURA.md), [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md), [SEGURANCA.md](SEGURANCA.md)
 - [BACKUP_RECUPERACAO.md](BACKUP_RECUPERACAO.md), [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)
 - [MANUAL_ADMINISTRATIVO.md](MANUAL_ADMINISTRATIVO.md), [MANUAL_TRANSICAO.md](MANUAL_TRANSICAO.md)
+
+## Site e administração do conteúdo (Fase 2)
+- Para o site mostrar o conteúdo publicado, defina `MEUNIER_ORG_ID` (uuid da organização) e `DATABASE_URL` (papel `meunier_app`). Sem isso, o site usa o conteúdo padrão de `src/site/conteudo.ts`.
+- Administração: `/entrar` e depois `/admin/conteudo`. Fluxo: salvar rascunho → enviar para revisão → outra pessoa publica.
