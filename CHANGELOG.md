@@ -1,5 +1,11 @@
 # Changelog
 
+## [Não publicado] — Fase 2 (em andamento)
+### Adicionado
+- Next.js com páginas públicas do Golden Park (conteúdo provisório).
+- Logomarca Golden Park e árvore da Olívia.
+- Testes do menu público e das exclusões da spec.
+
 ## [Não publicado] — Fase 1 (fundação, backend) — aceita em 10/12/2026
 ### Adicionado
 - Migrações 0001 a 0005: plataforma, identidade, auditoria, RLS e catálogo inicial.

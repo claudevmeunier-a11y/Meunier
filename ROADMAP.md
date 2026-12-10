@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
 | 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Aceita pelo proprietário em 10/12/2026** |
-| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | Aguarda início (autorização pendente) |
+| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: site público básico concluído (conteúdo provisório). Faltam CMS, portal autenticado e PWA** |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
 | 5 | Contratos | Pendente |
@@ -14,6 +14,17 @@
 | 9 | Agenda avançada, food trucks e reservas | Pendente |
 | 10 | Olívia, integrações e automações | Pendente |
 | 11 | Validação com segundo tenant fictício (condomínio de 24 unidades) e piloto externo | Pendente |
+
+## Fase 2: progresso
+- [x] Next.js instalado (sem custo)
+- [x] Páginas públicas: início, estrutura, serviços, serviços online, localização, contato e portal (placeholder)
+- [x] Logomarca Golden Park e árvore da Olívia (reservada à assistente)
+- [x] Testes do menu e das exclusões exigidas pela spec
+- [ ] Conteúdo oficial (textos, contatos, horários, fotos) — aguarda o proprietário
+- [ ] CMS com revisão e histórico
+- [ ] Portal autenticado (Minha Unidade, comunicados, etc.)
+- [ ] PWA instalável
+- [ ] Serviços online (autorização de mudança)
 
 ## Critérios de aceite da Fase 1
 - [x] Isolamento entre organizações, inclusive por IDs conhecidos
