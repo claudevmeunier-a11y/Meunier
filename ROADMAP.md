@@ -21,7 +21,9 @@
 - [x] Logomarca Golden Park e árvore da Olívia (reservada à assistente)
 - [x] Testes do menu e das exclusões exigidas pela spec
 - [ ] Conteúdo oficial (textos, contatos, horários, fotos) — aguarda o proprietário
-- [ ] CMS com revisão e histórico
+- [x] CMS (backend): rascunho, revisão, publicação e histórico, com separação de quem escreve e quem publica
+- [ ] CMS (tela de edição e fotos): pendente
+- [ ] Site público lendo o conteúdo publicado do banco
 - [ ] Portal autenticado (Minha Unidade, comunicados, etc.)
 - [ ] PWA instalável
 - [ ] Serviços online (autorização de mudança)

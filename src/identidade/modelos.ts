@@ -8,6 +8,7 @@ export const MODELOS_PAPEL = [
     permissoes: [
       'org.ver', 'org.configurar', 'usuarios.ver', 'usuarios.gerenciar',
       'papeis.gerenciar', 'auditoria.ver', 'modulos.ver', 'exportacao.solicitar',
+      'conteudo.ver', 'conteudo.editar', 'conteudo.publicar',
     ],
   },
   {
