@@ -2,6 +2,16 @@
 
 > Ainda não há interface. As operações abaixo são feitas pelo código (serviços). A interface chega na Fase 2.
 
+## Área administrativa do site
+
+Esta área serve para editar o conteúdo público do site Golden Park Ecolazer Residence.
+
+1. Escreva ou ajuste o texto no campo do bloco desejado e clique em "Salvar rascunho".
+2. Envie o rascunho para revisão. Quem escreveu não pode revisar nem publicar o próprio texto.
+3. Depois da revisão, publique. Apenas o conteúdo publicado aparece para os visitantes.
+
+Para entrar, use seu e-mail, sua senha e o código de 6 números do aplicativo autenticador. Não compartilhe sua senha nem o código.
+
 ## Papéis padrão de cada organização
 - **Administrador:** gerencia participantes, papéis, configurações e auditoria.
 - **Diretoria:** consulta indicadores e aprova fechamento financeiro. Não lança despesas.
