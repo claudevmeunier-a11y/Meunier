@@ -3,14 +3,13 @@ import { redirect } from 'next/navigation';
 import { BLOCOS_CONTEUDO, devolverParaRascunho, enviarParaRevisao, publicar, salvarRascunho, type BlocoConteudo } from '@/src/conteudo/servico';
 import { dadosDoFormulario } from '@/src/conteudo/modelo';
 import { obterPool } from '@/src/nucleo/pool';
-import { sessaoAtual } from '@/src/site/sessao';
+import { exigirAdministracao } from '@/src/site/sessao';
 
 type Acao = (ctx: { organizacaoId: string; usuarioId: string }, fd: FormData) => Promise<void>;
 
 /** Executa a ação com a sessão atual e volta à tela com a mensagem de resultado. */
 async function executar(fd: FormData, acao: Acao, rotulo: string): Promise<never> {
-  const sessao = await sessaoAtual();
-  if (!sessao) redirect('/entrar');
+  const sessao = await exigirAdministracao();
   let msg = `${rotulo}: feito.`;
   let tipo = 'ok';
   try {

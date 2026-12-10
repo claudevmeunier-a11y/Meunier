@@ -25,7 +25,7 @@
 - [x] Tela de edição do CMS (/entrar e /admin/conteudo), sem fotos
 - [x] Site público lendo o conteúdo publicado do banco (MEUNIER_ORG_ID)
 - [ ] Fotos no CMS
-- [ ] MFA obrigatório para a administração do site (hoje é opcional)
+- [x] MFA obrigatório para a administração do site (tela /admin/mfa; sem MFA verificado o acesso é bloqueado)
 - [ ] Portal autenticado (Minha Unidade, comunicados, etc.)
 - [ ] PWA instalável
 - [ ] Serviços online (autorização de mudança)

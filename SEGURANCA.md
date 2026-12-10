@@ -27,7 +27,7 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - Teste de penetração externo, após a Fase 2.
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 
-- **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. Pendente: exigir MFA.
+- **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
 - **CMS:** quem escreve um bloco não pode publicá-lo (regra no servidor e restrição no banco). Versões antigas são arquivadas, nunca apagadas.
 
 ## Matriz de permissões (fase 1)

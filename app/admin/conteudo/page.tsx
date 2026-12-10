@@ -1,10 +1,9 @@
-import { redirect } from 'next/navigation';
 import { BLOCOS_CONTEUDO, historico, conteudoPublicado, type BlocoConteudo, type Versao } from '@/src/conteudo/servico';
 import { camposDoBloco } from '@/src/conteudo/modelo';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
-import { sessaoAtual } from '@/src/site/sessao';
+import { exigirAdministracao } from '@/src/site/sessao';
 import { enviarAcao, devolverAcao, publicarAcao, salvarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -50,9 +49,7 @@ function Campos({ chave, valores }: { chave: BlocoConteudo; valores: Record<stri
 }
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const sessao = await sessaoAtual();
-  if (!sessao) redirect('/entrar');
-  const { ctx } = sessao;
+  const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('conteudo.ver')) {
