@@ -77,11 +77,8 @@ export async function adicionarSegundoAdministrador(
 
 async function main(): Promise<void> {
   const url = process.env.DATABASE_OWNER_URL;
-  const adminEmail = process.env.MEUNIER_ADMIN_EMAIL;
-  const adminNome = process.env.MEUNIER_ADMIN_NOME;
-  const adminSenha = process.env.MEUNIER_ADMIN_SENHA;
-  if (!url || !adminEmail || !adminNome || !adminSenha) {
-    console.error('Defina DATABASE_OWNER_URL, MEUNIER_ADMIN_EMAIL, MEUNIER_ADMIN_NOME e MEUNIER_ADMIN_SENHA');
+  if (!url) {
+    console.error('Defina DATABASE_OWNER_URL');
     process.exit(1);
   }
   const pool = criarPool(url);
@@ -98,6 +95,13 @@ async function main(): Promise<void> {
       await adicionarSegundoAdministrador(pool, { orgId, email, nome, senha });
       console.log('Segundo administrador criado.');
       return;
+    }
+    const adminEmail = process.env.MEUNIER_ADMIN_EMAIL;
+    const adminNome = process.env.MEUNIER_ADMIN_NOME;
+    const adminSenha = process.env.MEUNIER_ADMIN_SENHA;
+    if (!adminEmail || !adminNome || !adminSenha) {
+      console.error('Defina MEUNIER_ADMIN_EMAIL, MEUNIER_ADMIN_NOME e MEUNIER_ADMIN_SENHA');
+      process.exit(1);
     }
     const orgId = await configurarOrganizacaoInicial(pool, { adminEmail, adminNome, adminSenha });
     console.log('Organização criada. Adicione esta linha ao .env.local:');
