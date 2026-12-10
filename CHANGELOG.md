@@ -5,6 +5,7 @@
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.
+- Cadastro básico de unidades (identificador permanente) e vínculos temporais de moradores (/admin/unidades). Minha unidade no portal. Migração 0009; permissão cadastro.gerenciar (módulo cadastro_basico).
 - Portal do morador básico (/portal): login de morador, comunicados publicados. Tela de comunicados em /admin/comunicados, com publicação por outra pessoa. Migração 0008; papel 'morador'.
 - MFA obrigatório para a administração do site (/admin/mfa) e botão Sair.
 - Tela de edição do CMS (/entrar e /admin/conteudo) e leitura do conteúdo publicado pelo site (MEUNIER_ORG_ID).

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
+import { minhasUnidades } from '@/src/cadastro/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -12,8 +13,10 @@ export default async function Pagina() {
   if (!sessao) redirect('/entrar?destino=/portal');
 
   let comunicados;
+  let unidades;
   try {
     comunicados = await listarPublicados(obterPool(), sessao.ctx);
+    unidades = await minhasUnidades(obterPool(), sessao.ctx);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao) {
       return <p role="alert">Sua conta ainda não tem acesso ao portal. Fale com a administração.</p>;
@@ -37,7 +40,19 @@ export default async function Pagina() {
       </section>
       <section aria-labelledby="unidade">
         <h2 id="unidade">Minha unidade</h2>
-        <p>Em breve: dados da unidade e solicitações de atualização cadastral.</p>
+        {unidades.length === 0 && <p>Nenhuma unidade vinculada à sua conta. Fale com a administração.</p>}
+        {unidades.map((v) => (
+          <article className="cartao" key={v.vinculoId}>
+            <h3>{v.unidade.identificador}</h3>
+            <p>
+              {v.unidade.tipo}
+              {v.unidade.agrupamento ? ` · ${v.unidade.agrupamento}` : ''}
+              {v.unidade.numero ? ` · nº ${v.unidade.numero}` : ''}
+            </p>
+            <p><small>Vínculo: {v.tipo}</small></p>
+          </article>
+        ))}
+        <p><small>Em breve: solicitação de atualização cadastral.</small></p>
       </section>
     </>
   );

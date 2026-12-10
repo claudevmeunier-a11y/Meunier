@@ -1,0 +1,78 @@
+import { listarUnidadesAdmin, TIPOS_UNIDADE, TIPOS_VINCULO } from '@/src/cadastro/servico';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { obterPool } from '@/src/nucleo/pool';
+import { exigirAdministracao } from '@/src/site/sessao';
+import { criarUnidadeAcao, encerrarAcao, vincularAcao } from './acoes';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Unidades · Administração' };
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ctx } = await exigirAdministracao();
+  const pool = obterPool();
+  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('cadastro.gerenciar')) {
+    return <p role="alert">Sua conta não tem permissão para gerenciar unidades.</p>;
+  }
+  const { ok, erro } = await searchParams;
+  const unidades = await listarUnidadesAdmin(pool, ctx);
+
+  return (
+    <>
+      <h1>Unidades e moradores</h1>
+      {ok && <p role="status">{ok}</p>}
+      {erro && <p role="alert">{erro}</p>}
+
+      <section className="cartao" aria-labelledby="nova">
+        <h2 id="nova">Nova unidade</h2>
+        <form action={criarUnidadeAcao}>
+          <p><label>Identificador (permanente, único)<br /><input name="identificador" required maxLength={40} /></label></p>
+          <p>
+            <label>Tipo<br />
+              <select name="tipo" required defaultValue="lote">
+                {TIPOS_UNIDADE.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </label>
+          </p>
+          <p><label>Quadra, bloco ou torre<br /><input name="agrupamento" maxLength={60} /></label></p>
+          <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
+          <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
+          <p><label>Complemento<br /><input name="complemento" maxLength={100} /></label></p>
+          <button className="botao" type="submit">Cadastrar unidade</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="lista">
+        <h2 id="lista">Unidades cadastradas</h2>
+        {unidades.length === 0 && <p>Nenhuma unidade cadastrada.</p>}
+        {unidades.map((x) => (
+          <article className="cartao" key={x.unidade.id}>
+            <h3>{x.unidade.identificador}</h3>
+            <p>{x.unidade.tipo}{x.unidade.agrupamento ? ` · ${x.unidade.agrupamento}` : ''}{x.unidade.numero ? ` · nº ${x.unidade.numero}` : ''}</p>
+            <ul>
+              {x.vinculos.length === 0 && <li>Sem vínculos ativos.</li>}
+              {x.vinculos.map((v) => (
+                <li key={v.vinculoId}>
+                  {v.email} ({v.tipo})
+                  <form action={encerrarAcao} style={{ display: 'inline' }}>
+                    <input type="hidden" name="vinculoId" value={v.vinculoId} />
+                    {' '}<button type="submit">Encerrar vínculo</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+            <form action={vincularAcao}>
+              <input type="hidden" name="unidadeId" value={x.unidade.id} />
+              <label>E-mail da pessoa <input name="email" type="email" required /></label>{' '}
+              <select name="tipo" defaultValue="morador">
+                {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>{' '}
+              <button type="submit">Vincular</button>
+            </form>
+          </article>
+        ))}
+      </section>
+    </>
+  );
+}

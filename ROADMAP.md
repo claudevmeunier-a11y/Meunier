@@ -27,7 +27,9 @@
 - [ ] Fotos no CMS
 - [x] MFA obrigatório para a administração do site (tela /admin/mfa; sem MFA verificado o acesso é bloqueado)
 - [x] Portal do morador básico: login, comunicados publicados com revisão (módulo portal_morador)
-- [ ] Minha Unidade: depende do cadastro de unidades e vínculos (próxima etapa)
+- [x] Cadastro básico de unidades e vínculos temporais (proprietário, morador, locatário) com /admin/unidades
+- [x] Minha unidade no portal (somente unidades vinculadas à própria pessoa)
+- [ ] Importação CSV/Excel, ficha cadastral completa, solicitações de atualização (próximas etapas)
 - [ ] PWA instalável
 - [ ] Serviços online (autorização de mudança)
 
