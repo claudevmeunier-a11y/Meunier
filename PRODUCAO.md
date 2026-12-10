@@ -43,3 +43,7 @@ Após a produção estar no ar, um administrador envia e outro publica, em `/adm
 ## 4. Próximo passo
 
 Escolher as opções de P-01 a P-05 e autorizar expressamente cada contratação. Só depois disso a produção será criada.
+
+## 5. Organização inicial (ambiente de testes)
+
+Comando `npm run criar-organizacao`, com as variáveis `DATABASE_OWNER_URL`, `MEUNIER_ADMIN_EMAIL`, `MEUNIER_ADMIN_NOME` e `MEUNIER_ADMIN_SENHA` (mínimo 12 caracteres). Cria a organização `golden-park`, o administrador e a licença especial com os módulos da fase 2. Não contém dados de moradores. Ao final, imprime a linha `MEUNIER_ORG_ID=...` para o `.env.local`. Coberto por `tests/criar_organizacao.test.ts`.

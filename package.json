@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "migrar": "node --env-file-if-exists=.env --import tsx scripts/migrar.ts",
+    "criar-organizacao": "node --env-file-if-exists=.env --import tsx scripts/criar_organizacao.ts",
     "test": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run",
     "typecheck": "tsc --noEmit"
   },
