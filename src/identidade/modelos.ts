@@ -10,7 +10,7 @@ export const MODELOS_PAPEL = [
       'papeis.gerenciar', 'auditoria.ver', 'modulos.ver', 'exportacao.solicitar',
       'conteudo.ver', 'conteudo.editar', 'conteudo.publicar',
       'portal.acessar', 'comunicados.editar', 'comunicados.publicar',
-      'cadastro.gerenciar',
+      'cadastro.gerenciar', 'servicos.decidir',
     ],
   },
   {

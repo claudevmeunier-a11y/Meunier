@@ -71,7 +71,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <h1>Conteúdo do site</h1>
-      <p><a href="/admin/comunicados">Comunicados do portal</a> · <a href="/admin/unidades">Unidades e moradores</a></p>
+      <p><a href="/admin/comunicados">Comunicados do portal</a> · <a href="/admin/unidades">Unidades e moradores</a> · <a href="/admin/servicos">Serviços online</a></p>
       <p>Edite o rascunho, envie para revisão e depois publique. Quem escreveu não pode publicar.</p>
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}

@@ -1,0 +1,60 @@
+import { filaAutorizacoesMudanca, filaComunicadosSaida } from '@/src/servicos/servico';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { obterPool } from '@/src/nucleo/pool';
+import { exigirAdministracao } from '@/src/site/sessao';
+import { decidirMudancaAcao, decidirSaidaAcao } from './acoes';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Serviços online · Administração' };
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ctx } = await exigirAdministracao();
+  const pool = obterPool();
+  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('servicos.decidir')) return <p role="alert">Sua conta não tem permissão para decidir serviços online.</p>;
+  const { ok, erro } = await searchParams;
+  const saidas = await filaComunicadosSaida(pool, ctx);
+  const mudancas = (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta');
+
+  return (
+    <>
+      <h1>Serviços online</h1>
+      {ok && <p role="status">{ok}</p>}
+      {erro && <p role="alert">{erro}</p>}
+
+      <section aria-labelledby="saidas">
+        <h2 id="saidas">Comunicados de saída aguardando validação</h2>
+        {saidas.length === 0 && <p>Nenhum pedido pendente.</p>}
+        {saidas.map((s) => (
+          <article className="cartao" key={s.id}>
+            <p><strong>{s.protocolo}</strong> · unidade {s.identificador} ({s.vinculo_tipo}) · saída em {s.data_saida}</p>
+            <form action={decidirSaidaAcao}>
+              <input type="hidden" name="id" value={s.id} />
+              <button className="botao" type="submit" name="decisao" value="validado">Validar</button>{' '}
+              <label>Motivo da recusa <input name="motivo" /></label>{' '}
+              <button type="submit" name="decisao" value="recusado">Recusar</button>
+            </form>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="mudancas">
+        <h2 id="mudancas">Autorizações de mudança em aberto</h2>
+        {mudancas.length === 0 && <p>Nenhum pedido em aberto.</p>}
+        {mudancas.map((m) => (
+          <article className="cartao" key={m.id}>
+            <p><strong>{m.protocolo}</strong> · {m.nome} · unidade {m.unidade_identificador} · mudança em {m.data_prevista}</p>
+            <p><small>Contato: {m.email}</small></p>
+            <form action={decidirMudancaAcao}>
+              <input type="hidden" name="id" value={m.id} />
+              <button className="botao" type="submit" name="decisao" value="aprovada">Aprovar</button>{' '}
+              <label>Motivo da recusa <input name="motivo" /></label>{' '}
+              <button type="submit" name="decisao" value="recusada">Recusar</button>
+            </form>
+          </article>
+        ))}
+      </section>
+    </>
+  );
+}

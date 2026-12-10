@@ -28,6 +28,7 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 
 - **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
+- **Serviços online:** comunicado de saída exige login e vínculo próprio; validar nunca apaga a propriedade. Autorização de mudança é pública e nunca aprovada automaticamente. Pendente: limite de pedidos públicos contra abuso.
 - **PWA:** o service worker não guarda em cache /admin, /portal, /entrar nem /api (testado).
 - **Cadastro:** o morador só vê unidades com vínculo ativo dele. Encerrar vínculo mantém o histórico (sem apagar).
 - **Portal do morador:** comunicados não publicados não aparecem para moradores; o módulo portal_morador precisa estar ativo e licenciado; o destino após login aceita só caminhos internos.

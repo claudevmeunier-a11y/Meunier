@@ -5,6 +5,7 @@
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.
+- Serviços online: comunicado de saída (/portal/saida, com validação e encerramento só de ocupação) e autorização de mudança pública (/servicos-online), com fila em /admin/servicos. Migração 0010; permissão servicos.decidir.
 - PWA instalável: manifesto, ícones 192/512, service worker (áreas autenticadas nunca em cache) e página sem conexão.
 - Cadastro básico de unidades (identificador permanente) e vínculos temporais de moradores (/admin/unidades). Minha unidade no portal. Migração 0009; permissão cadastro.gerenciar (módulo cadastro_basico).
 - Portal do morador básico (/portal): login de morador, comunicados publicados. Tela de comunicados em /admin/comunicados, com publicação por outra pessoa. Migração 0008; papel 'morador'.
