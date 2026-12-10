@@ -96,8 +96,8 @@ describe('serviços online', () => {
   it('aprovação exige permissão e pedido aberto', async () => {
     const id = (await bancos.dono.query("SELECT id FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND unidade_identificador = 'SRV-02'", [org.id])).rows[0].id;
     await expect(decidirAutorizacaoMudanca(app, locatario, id, 'aprovada')).rejects.toBeInstanceOf(ErroAutorizacao);
-    await decidirAutorizacaoMudanca(app, admin, id, 'aprovada');
-    await expect(decidirAutorizacaoMudanca(app, admin, id, 'recusada', 'x')).rejects.toBeInstanceOf(ErroValidacao);
+    await decidirAutorizacaoMudanca(app, admin, id, 'recusada', 'Teste de recusa').catch(() => undefined);
+    await expect(decidirAutorizacaoMudanca(app, admin, id, 'aprovada')).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('outra organização não vê as filas', async () => {

@@ -1,4 +1,4 @@
-import { filaAutorizacoesMudanca, filaComunicadosSaida } from '@/src/servicos/servico';
+import { checklistMudanca, filaAutorizacoesMudanca, filaComunicadosSaida } from '@/src/servicos/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -15,7 +15,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!permissoes.has('servicos.decidir')) return <p role="alert">Sua conta não tem permissão para decidir serviços online.</p>;
   const { ok, erro } = await searchParams;
   const saidas = await filaComunicadosSaida(pool, ctx);
-  const mudancas = (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta');
+  const mudancas = await Promise.all(
+    (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta').map(async (m) => ({ ...m, lista: await checklistMudanca(pool, ctx, m.id) })),
+  );
 
   return (
     <>
@@ -46,6 +48,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <article className="cartao" key={m.id}>
             <p><strong>{m.protocolo}</strong> · {m.nome} · unidade {m.unidade_identificador} · mudança em {m.data_prevista}</p>
             <p><small>Contato: {m.email}</small></p>
+            <ul>
+              <li>Documento de identidade: {m.lista.identidade ? 'anexado' : 'falta'}</li>
+              <li>Contrato: {m.lista.contrato ? 'anexado' : 'não anexado'}</li>
+              <li>Ficha cadastral: {m.lista.fichaCadastral ? 'anexada' : 'não anexada'}</li>
+              <li>Saída anterior validada: {m.lista.saidaAnteriorValidada ? 'sim' : 'não'}</li>
+            </ul>
+            <p><a href={`/admin/servicos/mudanca/${m.id}/pdf`}>Baixar protocolo (PDF)</a></p>
             <form action={decidirMudancaAcao}>
               <input type="hidden" name="id" value={m.id} />
               <button className="botao" type="submit" name="decisao" value="aprovada">Aprovar</button>{' '}

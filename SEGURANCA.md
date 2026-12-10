@@ -28,6 +28,7 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 
 - **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
+- **Documentos de mudança:** envio exige protocolo e o e-mail do pedido; tipo real conferido; máximo de 5 por pedido; aprovação bloqueada sem requisitos; PDF só para quem decide. Pendente: limite de envios por IP e download dos documentos na administração.
 - **Fotos:** só JPEG, PNG e WebP, conferidos pela assinatura do arquivo; a rota pública entrega apenas fotos publicadas.
 - **Serviços online:** comunicado de saída exige login e vínculo próprio; validar nunca apaga a propriedade. Autorização de mudança é pública e nunca aprovada automaticamente. Pendente: limite de pedidos públicos contra abuso.
 - **PWA:** o service worker não guarda em cache /admin, /portal, /entrar nem /api (testado).

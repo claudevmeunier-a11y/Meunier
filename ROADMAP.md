@@ -32,7 +32,8 @@
 - [x] Importação de unidades por CSV: prévia, validação, duplicidades e confirmação (Excel fica para depois; salvar como CSV)
 - [ ] Ficha cadastral completa e solicitações de atualização pelo morador (próxima etapa)
 - [x] Serviços online: comunicado de saída (autenticado, com validação) e autorização de mudança (pedido público, sem aprovação automática)
-- [ ] Autorização de mudança completa: checklist, documentos, contrato e PDF (pendente)
+- [x] Autorização de mudança: documentos anexados pelo futuro morador (protocolo + e-mail), checklist, aprovação só com identidade e saída anterior validada, e protocolo em PDF
+- [ ] Ficha cadastral completa no pedido e decisão em PDF (próxima etapa)
 - [x] PWA instalável (manifesto, ícones, service worker e aviso sem conexão; áreas autenticadas nunca ficam em cache)
 - [ ] Serviços online (autorização de mudança)
 

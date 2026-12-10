@@ -4,6 +4,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { gerarPdfTexto } from './pdf';
 
 const novoProtocolo = (prefixo: string) => {
   const ano = new Date().getFullYear();
@@ -122,10 +123,21 @@ export async function solicitarAutorizacaoMudanca(pool: pg.Pool, organizacaoId: 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dataPrevista)) throw new ErroValidacao('Data prevista inválida');
   const protocolo = novoProtocolo('MUD');
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    const saida = (
+      await c.query(
+        `SELECT EXISTS (
+           SELECT 1 FROM servicos.comunicados_saida s
+             JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
+             JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+            WHERE s.organizacao_id = $1 AND s.estado = 'validado' AND upper(u.identificador) = upper($2)
+         ) AS ok`,
+        [organizacaoId, unidade],
+      )
+    ).rows[0].ok;
     await c.query(
-      `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta')`,
-      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista],
+      `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado, saida_anterior_validada)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8)`,
+      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida],
     );
     await registrar(c, { organizacaoId, acao: 'autorizacao_mudanca_solicitada', alvoTipo: 'autorizacao_mudanca', alvoId: protocolo });
     return protocolo;
@@ -156,6 +168,14 @@ export async function decidirAutorizacaoMudanca(
   if (decisao === 'recusada' && !motivo?.trim()) throw new ErroValidacao('Informe o motivo da recusa');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
+    if (decisao === 'aprovada') {
+      const lista = await checklistNo(c, ctx.organizacaoId, id);
+      const faltas = [
+        !lista.identidade && 'documento de identidade anexado',
+        !lista.saidaAnteriorValidada && 'saída anterior validada',
+      ].filter(Boolean);
+      if (faltas.length) throw new ErroValidacao(`Não é possível aprovar: falta ${faltas.join(' e ')}`);
+    }
     const r = await c.query(
       `UPDATE servicos.autorizacoes_mudanca SET estado = $3, decidido_por = $4, decidido_em = now(), motivo = $5
         WHERE organizacao_id = $1 AND id = $2 AND estado = 'aberta'`,
@@ -163,5 +183,112 @@ export async function decidirAutorizacaoMudanca(
     );
     if (!r.rowCount) throw new ErroValidacao('Pedido não está aberto');
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `autorizacao_mudanca_${decisao}`, alvoTipo: 'autorizacao_mudanca', alvoId: id });
+  });
+}
+
+type Checklist = { protocolo: string; identidade: boolean; contrato: boolean; fichaCadastral: boolean; saidaAnteriorValidada: boolean; totalDocumentos: number };
+
+async function checklistNo(c: pg.PoolClient, organizacaoId: string, id: string): Promise<Checklist> {
+  const a = (await c.query('SELECT protocolo, saida_anterior_validada FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [organizacaoId, id])).rows[0];
+  if (!a) throw new ErroValidacao('Pedido não encontrado');
+  const docs = (await c.query('SELECT tipo FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, id])).rows.map((r) => r.tipo as string);
+  return {
+    protocolo: a.protocolo,
+    identidade: docs.includes('documento_identidade'),
+    contrato: docs.includes('contrato'),
+    fichaCadastral: docs.includes('ficha_cadastral'),
+    saidaAnteriorValidada: a.saida_anterior_validada,
+    totalDocumentos: docs.length,
+  };
+}
+
+/** Checklist do pedido para a administração. Exige servicos.decidir. */
+export async function checklistMudanca(pool: pg.Pool, ctx: Contexto, id: string): Promise<Checklist> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    return checklistNo(c, ctx.organizacaoId, id);
+  });
+}
+
+const MAX_DOCUMENTOS_POR_PEDIDO = 5;
+const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'ficha_cadastral', 'outro'] as const;
+export const LIMITE_BYTES_DOCUMENTO = 5 * 1024 * 1024;
+
+/** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
+export function tipoDocumentoReal(dados: Buffer): string | null {
+  if (dados.length > 5 && dados.subarray(0, 5).toString('latin1') === '%PDF-') return 'application/pdf';
+  if (dados.length > 3 && dados[0] === 0xff && dados[1] === 0xd8 && dados[2] === 0xff) return 'image/jpeg';
+  if (dados.length > 8 && dados.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (dados.length > 12 && dados.subarray(0, 4).toString('ascii') === 'RIFF' && dados.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+  return null;
+}
+
+/**
+ * Anexa um documento ao próprio pedido. Não exige login, mas exige protocolo E o e-mail
+ * informado no pedido, para que o protocolo sozinho não permita anexar nada.
+ */
+export async function anexarDocumentoMudanca(
+  pool: pg.Pool,
+  organizacaoId: string,
+  d: { protocolo: string; email: string; tipo: string; nome: string; dados: Buffer },
+): Promise<void> {
+  if (!(TIPOS_DOCUMENTO as readonly string[]).includes(d.tipo)) throw new ErroValidacao('Tipo de documento inválido');
+  if (d.dados.length === 0 || d.dados.length > LIMITE_BYTES_DOCUMENTO) throw new ErroValidacao('Arquivo vazio ou acima de 5 MB');
+  const tipoMime = tipoDocumentoReal(d.dados);
+  if (!tipoMime) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG, PNG ou WebP');
+  await comOrganizacao(pool, organizacaoId, async (c) => {
+    const pedido = (
+      await c.query(
+        `SELECT id FROM servicos.autorizacoes_mudanca
+          WHERE organizacao_id = $1 AND protocolo = $2 AND lower(email) = lower($3) AND estado = 'aberta'`,
+        [organizacaoId, d.protocolo.trim().toUpperCase(), d.email.trim()],
+      )
+    ).rows[0];
+    if (!pedido) throw new ErroValidacao('Protocolo e e-mail não conferem com um pedido em aberto');
+    const total = (await c.query('SELECT count(*)::int AS n FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, pedido.id])).rows[0].n;
+    if (total >= MAX_DOCUMENTOS_POR_PEDIDO) throw new ErroValidacao(`Máximo de ${MAX_DOCUMENTOS_POR_PEDIDO} documentos por pedido`);
+    await c.query(
+      `INSERT INTO servicos.documentos_mudanca (organizacao_id, autorizacao_id, tipo, nome, tipo_mime, tamanho, dados)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [organizacaoId, pedido.id, d.tipo, d.nome.trim().slice(0, 200) || 'documento', tipoMime, d.dados.length, d.dados],
+    );
+    await registrar(c, { organizacaoId, acao: 'documento_mudanca_anexado', alvoTipo: 'autorizacao_mudanca', alvoId: pedido.id, dados: { tipo: d.tipo } });
+  });
+}
+
+/** Protocolo em PDF com o resumo e o checklist. Exige servicos.decidir. */
+export async function protocoloPdfMudanca(pool: pg.Pool, ctx: Contexto, id: string): Promise<Buffer> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const p = (await c.query(
+      `SELECT protocolo, nome, email, unidade_identificador, data_prevista::text AS data_prevista, estado, criado_em
+         FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id],
+    )).rows[0];
+    if (!p) throw new ErroValidacao('Pedido não encontrado');
+    const lista = await checklistNo(c, ctx.organizacaoId, id);
+    const sim = (b: boolean) => (b ? 'sim' : 'não');
+    const linhas = [
+      'MEUNIER - Autorização de mudança',
+      '',
+      `Protocolo: ${p.protocolo}`,
+      `Solicitante: ${p.nome}`,
+      `Contato: ${p.email}`,
+      `Unidade: ${p.unidade_identificador}`,
+      `Data prevista da mudança: ${p.data_prevista}`,
+      `Situação: ${p.estado}`,
+      `Pedido recebido em: ${new Date(p.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`,
+      '',
+      'Checklist',
+      `- Documento de identidade anexado: ${sim(lista.identidade)}`,
+      `- Contrato anexado: ${sim(lista.contrato)}`,
+      `- Ficha cadastral anexada: ${sim(lista.fichaCadastral)}`,
+      `- Saída anterior validada: ${sim(lista.saidaAnteriorValidada)}`,
+      `- Total de documentos: ${lista.totalDocumentos}`,
+      '',
+      'Documento emitido pelo sistema. A autorização depende da análise administrativa.',
+    ];
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'protocolo_mudanca_emitido', alvoTipo: 'autorizacao_mudanca', alvoId: id });
+    return gerarPdfTexto(linhas);
   });
 }

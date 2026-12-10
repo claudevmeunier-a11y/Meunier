@@ -1,16 +1,21 @@
 'use client';
 import { useActionState } from 'react';
 import { solicitarMudancaAcao, type EstadoMudanca } from './acoes';
+import { FormularioDocumentos } from './documentos';
 
 const inicial: EstadoMudanca = {};
 
 export function FormularioMudanca() {
   const [estado, acao, pendente] = useActionState(solicitarMudancaAcao, inicial);
-  if (estado.protocolo) {
+  if (estado.protocolo && estado.email) {
     return (
-      <p role="status">
-        Pedido recebido. Protocolo: <strong>{estado.protocolo}</strong>. A administração analisará e entrará em contato.
-      </p>
+      <>
+        <p role="status">
+          Pedido recebido. Protocolo: <strong>{estado.protocolo}</strong>. Guarde este número.
+          A administração analisará e entrará em contato.
+        </p>
+        <FormularioDocumentos protocolo={estado.protocolo} email={estado.email} />
+      </>
     );
   }
   return (
