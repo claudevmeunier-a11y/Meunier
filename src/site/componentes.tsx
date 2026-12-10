@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CONTEUDO } from './conteudo';
-import { MENU } from './menu';
+import { MENU_VISIVEL } from './menu';
 import { obterPool } from '../nucleo/pool';
 import { emailDoUsuario } from '../identidade/servico';
 import { sessaoBase } from './sessao';
@@ -37,7 +37,7 @@ export async function Cabecalho() {
       </div>
       <nav aria-label="Principal">
         <ul className="menu">
-          {MENU.map((item) => (
+          {MENU_VISIVEL.map((item) => (
             <li key={item.href}>
               <Link href={item.href}>{item.rotulo}</Link>
             </li>

@@ -19,7 +19,6 @@ export default async function Inicio() {
         <div className="cartoes">
           <a className="cartao" href="/estrutura">Nossa estrutura</a>
           <a className="cartao" href="/servicos">Serviços</a>
-          <a className="cartao" href="/servicos-online">Serviços online</a>
           <a className="cartao" href="/localizacao">Localização</a>
           <a className="cartao" href="/contato">Contato</a>
         </div>

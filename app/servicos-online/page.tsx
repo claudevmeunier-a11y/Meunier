@@ -13,10 +13,6 @@ export default function Pagina() {
         <p>Para futuros moradores. O pedido é analisado pela administração; não há aprovação automática.</p>
         <FormularioMudanca />
       </section>
-      <section aria-labelledby="saida">
-        <h2 id="saida">Comunicado de saída</h2>
-        <p>Para moradores. Disponível em breve.</p>
-      </section>
     </>
   );
 }

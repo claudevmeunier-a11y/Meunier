@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
@@ -13,14 +14,7 @@ export const metadata = { title: 'Portal do morador · Golden Park Ecolazer Resi
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) {
-    return (
-      <>
-        <h1>Portal do morador</h1>
-        <p>O portal do morador estará disponível em breve.</p>
-      </>
-    );
-  }
+  if (!sessao) notFound();
 
   let comunicados;
   let unidades;

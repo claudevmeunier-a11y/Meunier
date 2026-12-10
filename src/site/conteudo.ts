@@ -8,7 +8,7 @@ export const CONTEUDO = {
   nomeOficial: 'Golden Park Ecolazer Residence',
   localidade: 'Mirassol – SP',
   contato: {
-    telefone: '[a confirmar]',
+    telefone: '(17) 3512-0112',
     email: 'adm@goldenpark.eco.br',
     horario: 'Seg a sex 07h30 às 16h54 · Sáb, dom e feriados fechado',
   },
