@@ -24,8 +24,8 @@
 - [x] Segregação de funções no banco
 - [x] Backup e restauração testados (base local)
 - [ ] Backup automático com armazenamento externo (aguarda decisão)
-- [ ] Repositório remoto no GitHub (aguarda conexão da conta)
-- [~] CI executando `npm test` a cada alteração (workflow escrito; execução depende do repositório no GitHub)
+- [x] Repositório remoto no GitHub (privado, conta claudevmeunier-a11y)
+- [x] CI executando `npm test` a cada alteração (verificado no GitHub Actions)
 - [x] Pendências de segurança da Fase 1 resolvidas (ver SEGURANCA.md); restam as de produção
 - [ ] Demonstração e aceite pelo proprietário
 
