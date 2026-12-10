@@ -157,7 +157,7 @@ export async function filaAutorizacoesMudanca(pool: pg.Pool, ctx: Contexto) {
   });
 }
 
-/** Decide uma autorização de mudança. Exige servicos.decidir. */
+/** Decide uma autorização de mudança e emite o PDF da decisão (cópia imutável). Exige servicos.decidir. */
 export async function decidirAutorizacaoMudanca(
   pool: pg.Pool,
   ctx: Contexto,
@@ -178,11 +178,48 @@ export async function decidirAutorizacaoMudanca(
     }
     const r = await c.query(
       `UPDATE servicos.autorizacoes_mudanca SET estado = $3, decidido_por = $4, decidido_em = now(), motivo = $5
-        WHERE organizacao_id = $1 AND id = $2 AND estado = 'aberta'`,
+        WHERE organizacao_id = $1 AND id = $2 AND estado = 'aberta'
+        RETURNING protocolo, nome, email, unidade_identificador, data_prevista::text AS data_prevista`,
       [ctx.organizacaoId, id, decisao, ctx.usuarioId, decisao === 'recusada' ? motivo!.trim() : null],
     );
     if (!r.rowCount) throw new ErroValidacao('Pedido não está aberto');
+    const p = r.rows[0];
+    const lista = await checklistNo(c, ctx.organizacaoId, id);
+    const sim = (b: boolean) => (b ? 'sim' : 'não');
+    const linhas = [
+      'MEUNIER - Decisão da autorização de mudança',
+      '',
+      `Protocolo: ${p.protocolo}`,
+      `Solicitante: ${p.nome}`,
+      `Unidade: ${p.unidade_identificador}`,
+      `Data prevista da mudança: ${p.data_prevista}`,
+      '',
+      `Decisão: ${decisao === 'aprovada' ? 'APROVADA' : 'RECUSADA'}`,
+      `Data da decisão: ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`,
+      ...(decisao === 'recusada' ? [`Motivo: ${motivo!.trim()}`] : []),
+      '',
+      'Requisitos verificados',
+      `- Documento de identidade anexado: ${sim(lista.identidade)}`,
+      `- Saída anterior validada: ${sim(lista.saidaAnteriorValidada)}`,
+      `- Total de documentos anexados: ${lista.totalDocumentos}`,
+      '',
+      'Documento emitido pelo sistema. Cópia imutável arquivada pela organização.',
+    ];
+    await c.query(
+      `INSERT INTO servicos.decisoes_mudanca (organizacao_id, autorizacao_id, decisao, protocolo, pdf, decidido_por)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [ctx.organizacaoId, id, decisao, p.protocolo, gerarPdfTexto(linhas), ctx.usuarioId],
+    );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `autorizacao_mudanca_${decisao}`, alvoTipo: 'autorizacao_mudanca', alvoId: id });
+  });
+}
+
+/** PDF da decisão já emitida (cópia arquivada). Exige servicos.decidir. Null se ainda não decidida. */
+export async function decisaoPdfMudanca(pool: pg.Pool, ctx: Contexto, id: string): Promise<Buffer | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const r = await c.query('SELECT pdf FROM servicos.decisoes_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [ctx.organizacaoId, id]);
+    return r.rows[0]?.pdf ?? null;
   });
 }
 

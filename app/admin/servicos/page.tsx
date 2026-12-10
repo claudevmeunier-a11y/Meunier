@@ -14,6 +14,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('servicos.decidir')) return <p role="alert">Sua conta não tem permissão para decidir serviços online.</p>;
   const { ok, erro } = await searchParams;
+  const todas = await filaAutorizacoesMudanca(pool, ctx);
+  const decididas = todas.filter((m) => m.estado !== 'aberta');
   const saidas = await filaComunicadosSaida(pool, ctx);
   const mudancas = await Promise.all(
     (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta').map(async (m) => ({ ...m, lista: await checklistMudanca(pool, ctx, m.id) })),
@@ -37,6 +39,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <label>Motivo da recusa <input name="motivo" /></label>{' '}
               <button type="submit" name="decisao" value="recusado">Recusar</button>
             </form>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="decididas">
+        <h2 id="decididas">Decisões emitidas</h2>
+        {decididas.length === 0 && <p>Nenhuma decisão emitida.</p>}
+        {decididas.map((m) => (
+          <article className="cartao" key={m.id}>
+            <p><strong>{m.protocolo}</strong> · {m.nome} · {m.estado === 'aprovada' ? 'Aprovada' : 'Recusada'}</p>
+            <p><a href={`/admin/servicos/mudanca/${m.id}/decisao/pdf`}>Baixar decisão (PDF)</a></p>
           </article>
         ))}
       </section>

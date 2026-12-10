@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
 | 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Aceita pelo proprietário em 10/12/2026** |
-| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: itens técnicos prontos (site, CMS com fotos, portal, cadastro, importação, serviços online, PWA). Faltam conteúdo oficial e autorização de mudança completa (checklist, documentos, PDF)** |
+| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: itens técnicos prontos. Faltam conteúdo oficial do Golden Park, decisão sobre CPF/documentos da ficha (base legal) e aceitação da Fase 2** |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
 | 5 | Contratos | Pendente |
@@ -34,7 +34,8 @@
 - [x] Serviços online: comunicado de saída (autenticado, com validação) e autorização de mudança (pedido público, sem aprovação automática)
 - [x] Autorização de mudança: documentos anexados pelo futuro morador (protocolo + e-mail), checklist, aprovação só com identidade e saída anterior validada, e protocolo em PDF
 - [x] Ficha cadastral da unidade: responsável, cônjuge, dependentes, moradores, contatos de emergência, pets e veículos; inclusão validada por outra pessoa; pedido de saída pelo morador
-- [ ] Decisão da autorização de mudança em PDF; coleta de CPF/RG e documentos da ficha (pendente, depende de base legal)
+- [x] Decisão da autorização de mudança em PDF: emitida no momento da decisão, cópia imutável, com motivo e requisitos
+- [ ] Coleta de CPF/RG e documentos da ficha (pendente: depende de base legal, LGPD)
 - [x] PWA instalável (manifesto, ícones, service worker e aviso sem conexão; áreas autenticadas nunca ficam em cache)
 - [ ] Serviços online (autorização de mudança)
 
