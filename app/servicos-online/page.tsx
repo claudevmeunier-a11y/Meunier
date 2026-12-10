@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { AvisoProvisorio } from '@/src/site/componentes';
 import { FormularioMudanca } from './formulario';
 
@@ -16,7 +15,7 @@ export default function Pagina() {
       </section>
       <section aria-labelledby="saida">
         <h2 id="saida">Comunicado de saída</h2>
-        <p>Para moradores. <Link href="/portal/saida">Acesse o portal</Link> para registrar a saída da unidade.</p>
+        <p>Para moradores. Disponível em breve.</p>
       </section>
     </>
   );

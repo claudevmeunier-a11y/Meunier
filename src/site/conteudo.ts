@@ -10,11 +10,11 @@ export const CONTEUDO = {
   contato: {
     telefone: '[a confirmar]',
     email: '[a confirmar]',
-    horario: '[a confirmar]',
+    horario: 'Seg a sex 07h30 às 16h54 · Sáb, dom e feriados fechado',
   },
-  endereco: '[endereço a confirmar]',
+  endereco: 'Avenida Marginal Rodovia Washington Luís – Sul, 445, Perímetro Urbano, Mirassol/SP, CEP 15135-759',
   apresentacao:
-    'Bem-vindo ao Golden Park Ecolazer Residence. Conheça nossa estrutura, os serviços disponíveis e como acessar o portal do morador.',
+    'Bem-vindo ao Golden Park Ecolazer Residence. Conheça nossa estrutura e os serviços disponíveis.',
   estrutura: [
     { titulo: 'Áreas de lazer', texto: '[descrição a confirmar]' },
     { titulo: 'Espaços esportivos', texto: '[descrição a confirmar]' },
