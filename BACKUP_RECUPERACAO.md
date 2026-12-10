@@ -30,7 +30,7 @@ Após restaurar em um novo cluster, verifique os papéis de banco (`meunier_app`
 5. Registrar o resultado no CHANGELOG.
 
 ## Pendências
-- **Local de armazenamento externo** (decisão do proprietário, com custo a validar antes da contratação).
+- **Armazenamento externo:** Cloudflare R2, nível gratuito (até 10 GB). Conta e bucket privado a criar pelo proprietário. Envio automático a implementar após a criação. Ao ultrapassar o limite, só contratar o plano pago com nova autorização expressa.
 - **Agendamento** diário em ambiente de produção (depende da infraestrutura escolhida).
 - **Cópia semanal independente** e retenção mensal.
 - **Backup de documentos** (Fase 4).

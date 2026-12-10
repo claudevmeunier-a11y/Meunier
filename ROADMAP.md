@@ -24,7 +24,9 @@
 - [x] Segregação de funções no banco
 - [x] Backup e restauração testados (base local)
 - [x] Backup cifrado e rotina com retenção e verificação (testado)
-- [ ] Armazenamento externo e agendamento em produção (aguarda decisão do proprietário)
+- [ ] Armazenamento externo: Cloudflare R2 gratuito (conta a criar pelo proprietário)
+- [ ] Envio automático do backup ao armazenamento externo
+- [ ] Agendamento diário em produção
 - [x] Repositório remoto no GitHub (privado, conta claudevmeunier-a11y)
 - [x] CI executando `npm test` a cada alteração (verificado no GitHub Actions)
 - [x] Pendências de segurança da Fase 1 resolvidas (ver SEGURANCA.md); restam as de produção

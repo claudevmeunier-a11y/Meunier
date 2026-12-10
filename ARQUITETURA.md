@@ -11,6 +11,7 @@
 | D-06 | Fase 1 somente backend; Next.js entra na Fase 2 | Foco na fundação testada antes da interface | Proposta para revisão |
 | D-07 | Autenticação própria (scrypt + sessões opacas + TOTP) | Sem dependência externa nesta fase; MFA exigido pela spec | Aprovada na Fase 1 |
 | D-08 | Isolamento em três camadas: RLS, chaves compostas e autorização no servidor | Spec seção 4 | Aprovada |
+| D-09 | Backup externo: Cloudflare R2, nível gratuito (10 GB), backups cifrados | Custo zero no início; volume atual de poucos MB. Plano pago somente com nova autorização expressa | Aprovada (conta a criar) |
 
 ## Estrutura de código
 ```
