@@ -9,7 +9,13 @@ export const MODELOS_PAPEL = [
       'org.ver', 'org.configurar', 'usuarios.ver', 'usuarios.gerenciar',
       'papeis.gerenciar', 'auditoria.ver', 'modulos.ver', 'exportacao.solicitar',
       'conteudo.ver', 'conteudo.editar', 'conteudo.publicar',
+      'portal.acessar', 'comunicados.editar', 'comunicados.publicar',
     ],
+  },
+  {
+    codigo: 'morador',
+    nome: 'Morador',
+    permissoes: ['portal.acessar'],
   },
   {
     codigo: 'diretoria',

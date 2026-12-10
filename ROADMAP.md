@@ -26,7 +26,8 @@
 - [x] Site público lendo o conteúdo publicado do banco (MEUNIER_ORG_ID)
 - [ ] Fotos no CMS
 - [x] MFA obrigatório para a administração do site (tela /admin/mfa; sem MFA verificado o acesso é bloqueado)
-- [ ] Portal autenticado (Minha Unidade, comunicados, etc.)
+- [x] Portal do morador básico: login, comunicados publicados com revisão (módulo portal_morador)
+- [ ] Minha Unidade: depende do cadastro de unidades e vínculos (próxima etapa)
 - [ ] PWA instalável
 - [ ] Serviços online (autorização de mudança)
 

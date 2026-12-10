@@ -28,6 +28,7 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 
 - **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
+- **Portal do morador:** comunicados não publicados não aparecem para moradores; o módulo portal_morador precisa estar ativo e licenciado; o destino após login aceita só caminhos internos.
 - **CMS:** quem escreve um bloco não pode publicá-lo (regra no servidor e restrição no banco). Versões antigas são arquivadas, nunca apagadas.
 
 ## Matriz de permissões (fase 1)

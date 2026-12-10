@@ -5,8 +5,10 @@ import { entrar } from '@/src/identidade/servico';
 import { ErroAutenticacao, ErroLimite } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { NOME_COOKIE } from '@/src/site/sessao';
+import { destinoSeguro } from '@/src/site/destino';
 
 export type EstadoEntrada = { erro?: string; pedirMfa?: boolean };
+
 
 export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Promise<EstadoEntrada> {
   const email = String(dados.get('email') ?? '');
@@ -32,5 +34,5 @@ export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Pro
     path: '/',
     maxAge: 8 * 60 * 60,
   });
-  redirect('/admin/conteudo');
+  redirect(destinoSeguro(dados.get('destino')));
 }
