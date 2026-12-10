@@ -1,0 +1,68 @@
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bancos, fecharBancos, novaOrganizacao } from './apoio.js';
+
+const exec = promisify(execFile);
+const RAIZ = join(import.meta.dirname, '..');
+const URL_RESTAURACAO = process.env.DATABASE_ADMIN_URL!.replace(/\/postgres$/, '/meunier_restauracao');
+
+async function contagens(url: string) {
+  const c = new pg.Client({ connectionString: url });
+  await c.connect();
+  try {
+    const org = await c.query('SELECT count(*)::int AS n FROM plataforma.organizacoes');
+    const aud = await c.query('SELECT count(*)::int AS n FROM auditoria.eventos');
+    const usr = await c.query('SELECT count(*)::int AS n FROM identidade.usuarios');
+    return { organizacoes: org.rows[0].n, auditoria: aud.rows[0].n, usuarios: usr.rows[0].n };
+  } finally {
+    await c.end();
+  }
+}
+
+describe('backup e restauração', () => {
+  let dir: string;
+
+  beforeAll(async () => {
+    await novaOrganizacao();
+    dir = await mkdtemp(join(tmpdir(), 'meunier-backup-'));
+    const admin = new pg.Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+    await admin.connect();
+    await admin.query('DROP DATABASE IF EXISTS meunier_restauracao WITH (FORCE)');
+    await admin.query('CREATE DATABASE meunier_restauracao');
+    await admin.end();
+  });
+
+  afterAll(async () => {
+    const admin = new pg.Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+    await admin.connect();
+    await admin.query('DROP DATABASE IF EXISTS meunier_restauracao WITH (FORCE)');
+    await admin.end();
+    await fecharBancos();
+  });
+
+  it('gera backup, restaura em outra base e preserva as contagens', async () => {
+    const origem = await contagens(process.env.DATABASE_OWNER_URL!);
+    const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup.sh'), process.env.DATABASE_OWNER_URL!, dir]);
+    const arquivo = stdout.trim();
+    expect(arquivo.endsWith('.dump')).toBe(true);
+
+    await exec('bash', [join(RAIZ, 'scripts/restaurar.sh'), arquivo, URL_RESTAURACAO]);
+    const restaurado = await contagens(URL_RESTAURACAO);
+
+    expect(restaurado).toEqual(origem);
+    expect(origem.auditoria).toBeGreaterThan(0);
+  });
+
+  it('recusa restaurar backup com soma de integridade adulterada', async () => {
+    const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup.sh'), process.env.DATABASE_OWNER_URL!, dir]);
+    const arquivo = stdout.trim();
+    const { appendFile } = await import('node:fs/promises');
+    await appendFile(arquivo, 'adulterado');
+    await expect(exec('bash', [join(RAIZ, 'scripts/restaurar.sh'), arquivo, URL_RESTAURACAO])).rejects.toThrow();
+  });
+});
