@@ -207,3 +207,9 @@ export async function confirmarMfa(pool: pg.Pool, usuarioId: string, codigo: str
     await registrar(c, { usuarioId, acao: 'mfa_ativado' });
   });
 }
+
+/** E-mail do usuário logado, para mostrar no cabeçalho. */
+export async function emailDoUsuario(pool: pg.Pool, usuarioId: string): Promise<string | null> {
+  const r = await pool.query('SELECT email FROM identidade.usuarios WHERE id = $1 AND ativo', [usuarioId]);
+  return r.rows[0]?.email ?? null;
+}

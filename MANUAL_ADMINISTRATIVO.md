@@ -46,3 +46,6 @@ Para entrar, use seu e-mail, sua senha e o código de 6 números do aplicativo a
 2. Imprima o comunicado com a senha e entregue no envelope individual na sala de encomendas. O sistema registra a entrega.
 3. No primeiro acesso, o morador entra com a senha temporária e é levado a criar a própria senha (mínimo 12 caracteres).
 4. A senha temporária vale 7 dias. Depois disso, a administração deve emitir uma nova.
+
+## Cabeçalho
+Quando alguém está logado, o topo mostra o e-mail da conta e o botão **Sair**. O botão encerra a sessão atual.

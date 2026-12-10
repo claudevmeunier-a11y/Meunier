@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { CONTEUDO } from './conteudo';
 import { MENU } from './menu';
+import { obterPool } from '../nucleo/pool';
+import { emailDoUsuario } from '../identidade/servico';
+import { sessaoBase } from './sessao';
+import { sairAcao } from './acoes-sessao';
 
 export function AvisoProvisorio() {
   if (!CONTEUDO.provisorio) return null;
@@ -11,10 +15,20 @@ export function AvisoProvisorio() {
   );
 }
 
-export function Cabecalho() {
+export async function Cabecalho() {
+  const sessao = await sessaoBase();
+  const email = sessao ? await emailDoUsuario(obterPool(), sessao.ctx.usuarioId) : null;
   return (
     <header className="cabecalho">
       <a href="#conteudo" className="pular">Pular para o conteúdo</a>
+      {email && (
+        <div className="conta">
+          <span>Conectado como <strong>{email}</strong></span>
+          <form action={sairAcao}>
+            <button type="submit">Sair</button>
+          </form>
+        </div>
+      )}
       <div className="topo">
         <Link href="/" className="marca" aria-label="Página inicial">
           {/* eslint-disable-next-line @next/next/no-img-element */}
