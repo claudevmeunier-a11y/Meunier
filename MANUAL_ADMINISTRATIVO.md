@@ -49,3 +49,6 @@ Para entrar, use seu e-mail, sua senha e o código de 6 números do aplicativo a
 
 ## Cabeçalho
 Quando alguém está logado, o topo mostra o e-mail da conta e o botão **Sair**. O botão encerra a sessão atual.
+
+## Documentos anexados
+Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHAVE_CIFRA` deve ser guardada com segurança: sem ela, os arquivos não podem ser lidos.

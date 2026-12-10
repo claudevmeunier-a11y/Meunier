@@ -4,6 +4,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
 import { gerarPdfTexto } from './pdf';
 
 const novoProtocolo = (prefixo: string) => {
@@ -252,6 +253,11 @@ const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'ficha_cadastral', 
 export const LIMITE_BYTES_DOCUMENTO = 5 * 1024 * 1024;
 
 /** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
+/** Devolve o conteúdo original de um documento guardado (decifra se estiver cifrado). */
+export function conteudoDocumentoMudanca(dados: Buffer, cifrado: boolean): Buffer {
+  return cifrado ? decifrarBytes(dados) : dados;
+}
+
 export function tipoDocumentoReal(dados: Buffer): string | null {
   if (dados.length > 5 && dados.subarray(0, 5).toString('latin1') === '%PDF-') return 'application/pdf';
   if (dados.length > 3 && dados[0] === 0xff && dados[1] === 0xd8 && dados[2] === 0xff) return 'image/jpeg';
@@ -285,9 +291,9 @@ export async function anexarDocumentoMudanca(
     const total = (await c.query('SELECT count(*)::int AS n FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, pedido.id])).rows[0].n;
     if (total >= MAX_DOCUMENTOS_POR_PEDIDO) throw new ErroValidacao(`Máximo de ${MAX_DOCUMENTOS_POR_PEDIDO} documentos por pedido`);
     await c.query(
-      `INSERT INTO servicos.documentos_mudanca (organizacao_id, autorizacao_id, tipo, nome, tipo_mime, tamanho, dados)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [organizacaoId, pedido.id, d.tipo, d.nome.trim().slice(0, 200) || 'documento', tipoMime, d.dados.length, d.dados],
+      `INSERT INTO servicos.documentos_mudanca (organizacao_id, autorizacao_id, tipo, nome, tipo_mime, tamanho, dados, cifrado)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, true)`,
+      [organizacaoId, pedido.id, d.tipo, d.nome.trim().slice(0, 200) || 'documento', tipoMime, d.dados.length, cifrarBytes(d.dados)],
     );
     await registrar(c, { organizacaoId, acao: 'documento_mudanca_anexado', alvoTipo: 'autorizacao_mudanca', alvoId: pedido.id, dados: { tipo: d.tipo } });
   });

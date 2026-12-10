@@ -56,3 +56,22 @@ export function decifrar(valor: string): string {
   decifra.setAuthTag(Buffer.from(tag, 'base64'));
   return Buffer.concat([decifra.update(Buffer.from(ct, 'base64')), decifra.final()]).toString('utf8');
 }
+
+const VERSAO_BYTES = 0x01;
+
+/** Cifra binária (AES-256-GCM) para arquivos. Formato: versão(1) | iv(12) | tag(16) | conteúdo. */
+export function cifrarBytes(dados: Buffer): Buffer {
+  const iv = randomBytes(12);
+  const cifra = createCipheriv('aes-256-gcm', chaveDeCifra(), iv);
+  const ct = Buffer.concat([cifra.update(dados), cifra.final()]);
+  return Buffer.concat([Buffer.from([VERSAO_BYTES]), iv, cifra.getAuthTag(), ct]);
+}
+
+export function decifrarBytes(valor: Buffer): Buffer {
+  if (valor.length < 29 || valor[0] !== VERSAO_BYTES) throw new Error('formato de cifra desconhecido');
+  const iv = valor.subarray(1, 13);
+  const tag = valor.subarray(13, 29);
+  const decifra = createDecipheriv('aes-256-gcm', chaveDeCifra(), iv);
+  decifra.setAuthTag(tag);
+  return Buffer.concat([decifra.update(valor.subarray(29)), decifra.final()]);
+}

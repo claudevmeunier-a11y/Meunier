@@ -31,7 +31,7 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
 - **Decisão em PDF:** cópia gravada no momento da decisão, sem permissão de alteração ou exclusão no banco; baixa só para quem decide.
 - **Ficha cadastral:** só campos necessários por categoria (CPF, RG e data de nascimento não são coletados); inclusão e saída validadas por outra pessoa; novo ocupante não vê itens anteriores ao próprio vínculo.
-- **Documentos de mudança:** envio exige protocolo e o e-mail do pedido; tipo real conferido; máximo de 5 por pedido; aprovação bloqueada sem requisitos; PDF só para quem decide. Pendente: limite de envios por IP e download dos documentos na administração.
+- **Documentos de mudança:** envio exige protocolo e o e-mail do pedido; tipo real conferido; máximo de 5 por pedido; aprovação bloqueada sem requisitos; PDF só para quem decide. Os arquivos são guardados cifrados (AES-256-GCM, chave `MEUNIER_CHAVE_CIFRA`, com IV aleatório e verificação de integridade). Pendente: limite de envios por IP e download dos documentos na administração (com registro de cada acesso).
 - **Fotos:** só JPEG, PNG e WebP, conferidos pela assinatura do arquivo; a rota pública entrega apenas fotos publicadas.
 - **Serviços online:** comunicado de saída exige login e vínculo próprio; validar nunca apaga a propriedade. Autorização de mudança é pública e nunca aprovada automaticamente. Pendente: limite de pedidos públicos contra abuso.
 - **PWA:** o service worker não guarda em cache /admin, /portal, /entrar nem /api (testado).
