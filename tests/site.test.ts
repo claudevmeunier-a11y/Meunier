@@ -25,8 +25,8 @@ describe('site público do Golden Park', () => {
     expect(CONTEUDO.provisorio).toBe(true);
   });
 
-  it('campos de contato sem dado oficial estão marcados como a confirmar', () => {
+  it('telefone sem dado oficial está marcado como a confirmar', () => {
     expect(CONTEUDO.contato.telefone).toMatch(/a confirmar/);
-    expect(CONTEUDO.contato.email).toMatch(/a confirmar/);
+    expect(CONTEUDO.contato.email).toBe('adm@goldenpark.eco.br');
   });
 });
