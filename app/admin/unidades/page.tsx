@@ -21,6 +21,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <h1>Unidades e moradores</h1>
+      <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}
 

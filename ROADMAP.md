@@ -29,7 +29,8 @@
 - [x] Portal do morador básico: login, comunicados publicados com revisão (módulo portal_morador)
 - [x] Cadastro básico de unidades e vínculos temporais (proprietário, morador, locatário) com /admin/unidades
 - [x] Minha unidade no portal (somente unidades vinculadas à própria pessoa)
-- [ ] Importação CSV/Excel, ficha cadastral completa, solicitações de atualização (próximas etapas)
+- [x] Importação de unidades por CSV: prévia, validação, duplicidades e confirmação (Excel fica para depois; salvar como CSV)
+- [ ] Ficha cadastral completa e solicitações de atualização pelo morador (próxima etapa)
 - [x] Serviços online: comunicado de saída (autenticado, com validação) e autorização de mudança (pedido público, sem aprovação automática)
 - [ ] Autorização de mudança completa: checklist, documentos, contrato e PDF (pendente)
 - [x] PWA instalável (manifesto, ícones, service worker e aviso sem conexão; áreas autenticadas nunca ficam em cache)
