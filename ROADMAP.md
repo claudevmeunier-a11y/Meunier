@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Planejamento: inventário, stack, custos, arquitetura, riscos | Concluída (aprovada em 10/12/2026) |
 | 1 | Fundação: repositório, ambientes, autenticação, tenants, permissões, módulos, auditoria, backup, testes de isolamento | **Aceita pelo proprietário em 10/12/2026** |
-| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: site público básico concluído (conteúdo provisório). Faltam CMS, portal autenticado e PWA** |
+| 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: site, CMS, portal básico, cadastro de unidades e PWA prontos. Faltam fotos no CMS, importação de cadastro e serviços online** |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
 | 5 | Contratos | Pendente |
@@ -30,7 +30,7 @@
 - [x] Cadastro básico de unidades e vínculos temporais (proprietário, morador, locatário) com /admin/unidades
 - [x] Minha unidade no portal (somente unidades vinculadas à própria pessoa)
 - [ ] Importação CSV/Excel, ficha cadastral completa, solicitações de atualização (próximas etapas)
-- [ ] PWA instalável
+- [x] PWA instalável (manifesto, ícones, service worker e aviso sem conexão; áreas autenticadas nunca ficam em cache)
 - [ ] Serviços online (autorização de mudança)
 
 ## Critérios de aceite da Fase 1

@@ -1,12 +1,18 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
+import { RegistroServiceWorker } from '@/src/site/registro-sw';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Golden Park Ecolazer Residence',
   description: 'Site institucional do Golden Park Ecolazer Residence, em Mirassol.',
+  applicationName: 'Golden Park',
+  appleWebApp: { capable: true, title: 'Golden Park', statusBarStyle: 'default' },
+  icons: { icon: '/marca/icone-192.png', apple: '/marca/icone-192.png' },
 };
+
+export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialScale: 1 };
 
 export default function RaizLayout({ children }: { children: ReactNode }) {
   return (
@@ -15,6 +21,7 @@ export default function RaizLayout({ children }: { children: ReactNode }) {
         <Cabecalho />
         <main id="conteudo">{children}</main>
         <Rodape />
+        <RegistroServiceWorker />
       </body>
     </html>
   );
