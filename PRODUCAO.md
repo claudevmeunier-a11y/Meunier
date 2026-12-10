@@ -1,0 +1,45 @@
+# Preparação de produção — MEUNIER
+
+Este documento prepara a publicação em produção. Nada foi contratado nem criado em serviço de terceiros. Cada item marcado como **decisão do proprietário** depende de autorização expressa antes de ser executado.
+
+## 1. Decisões pendentes do proprietário
+
+| # | Decisão | Opções | Custo estimado | Situação |
+|---|---------|--------|----------------|----------|
+| P-01 | Hospedagem da aplicação Next.js | Vercel Pro ou outra | Vercel Pro: cerca de US$ 20/usuário/mês | **Decisão do proprietário** |
+| P-02 | Banco PostgreSQL gerenciado | Supabase Pro ou outro com PostgreSQL 16 | Supabase Pro: US$ 25/mês por organização | **Decisão do proprietário** |
+| P-03 | Domínio do site | Registrar novo ou usar existente | A cotar | **Decisão do proprietário** |
+| P-04 | Armazenamento externo de backup | Cloudflare R2 (plano gratuito) | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta |
+| P-05 | Validação jurídica de LGPD | Escritório ou consultoria | A cotar | **Decisão do proprietário** |
+
+Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de atender clientes reais, validar o enquadramento.
+
+## 2. Itens técnicos a fazer antes da publicação
+
+- [ ] Trocar as senhas de desenvolvimento dos papéis de banco por segredos gerenciados (`meunier_app`, `meunier_plataforma`).
+- [ ] Definir a chave de cifra de backup (`MEUNIER_CHAVE_BACKUP`) somente no cofre de segredos da produção. Ela fica sob guarda do proprietário, fora do repositório.
+- [ ] Definir `MEUNIER_ORG_ID`, `DATABASE_URL` e `NODE_ENV=production` no ambiente de produção.
+- [ ] Executar `npm audit` e revisar as dependências de terceiros.
+- [ ] Aplicar as migrações (`scripts/migrar.ts`) no banco de produção.
+- [ ] Confirmar que o cookie de sessão é `secure` em produção (HTTPS obrigatório).
+- [ ] Agendar o backup diário e o teste de restauração trimestral (ver `BACKUP_RECUPERACAO.md`).
+- [ ] Pendências de segurança do `SEGURANCA.md` marcadas "antes de produção".
+
+## 3. Publicação das fotos da galeria
+
+Após a produção estar no ar, um administrador envia e outro publica, em `/admin/conteudo/fotos`:
+
+| Arquivo | Legenda |
+|---------|---------|
+| IMG_1263 | Ilha da Represa 3 |
+| IMG_1262 | Golden Gourmet |
+| IMG_1261 | Golden Restaurante |
+| IMG_1259 | Quadras de tênis |
+| IMG_1258 | Quadra de tênis |
+| IMG_1260 | Quadra poliesportiva |
+| IMG_1257 | Represa 2 |
+| IMG_1256 | Portaria |
+
+## 4. Próximo passo
+
+Escolher as opções de P-01 a P-05 e autorizar expressamente cada contratação. Só depois disso a produção será criada.
