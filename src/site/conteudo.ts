@@ -9,7 +9,7 @@ export const CONTEUDO = {
   localidade: 'Mirassol – SP',
   contato: {
     telefone: '[a confirmar]',
-    email: '[a confirmar]',
+    email: 'adm@goldenpark.eco.br',
     horario: 'Seg a sex 07h30 às 16h54 · Sáb, dom e feriados fechado',
   },
   endereco: 'Avenida Marginal Rodovia Washington Luís – Sul, 445, Perímetro Urbano, Mirassol/SP, CEP 15135-759',
