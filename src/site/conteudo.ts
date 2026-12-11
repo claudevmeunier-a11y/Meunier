@@ -4,7 +4,7 @@
  * Enquanto for true, as páginas exibem aviso de conteúdo provisório.
  */
 export const CONTEUDO = {
-  provisorio: true,
+  provisorio: false,
   nomeOficial: 'Golden Park Ecolazer Residence',
   localidade: 'Mirassol – SP',
   contato: {

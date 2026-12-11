@@ -21,8 +21,8 @@ describe('site público do Golden Park', () => {
     expect(CONTEUDO.nomeOficial).toBe('Golden Park Ecolazer Residence');
   });
 
-  it('conteúdo provisório está sinalizado enquanto não houver texto oficial', () => {
-    expect(CONTEUDO.provisorio).toBe(true);
+  it('aviso de conteúdo provisório removido após confirmação do contato oficial', () => {
+    expect(CONTEUDO.provisorio).toBe(false);
   });
 
   it('telefone e e-mail oficiais estão preenchidos', () => {
