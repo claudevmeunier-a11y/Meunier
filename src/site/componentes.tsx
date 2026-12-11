@@ -53,6 +53,7 @@ export function Rodape() {
     <footer className="rodape">
       <p>{CONTEUDO.nomeOficial} · {CONTEUDO.localidade}</p>
       <p>© Golden Park Ecolazer Residence</p>
+      <p><a className="botao botao-secundario" href="/entrar">Acesso restrito: diretoria e funcionários</a></p>
     </footer>
   );
 }
