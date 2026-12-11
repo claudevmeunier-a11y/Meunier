@@ -1,4 +1,4 @@
-import { ROTULOS_CATEGORIA, fichaDaUnidade } from '@/src/cadastro/ficha';
+import { dadosMoradoresDaUnidade, fichaDaUnidade, idadeEm, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
 import { historicoDaUnidade, obterUnidade } from '@/src/cadastro/historico_unidade';
 import { ciclosDaUnidade } from '@/src/cadastro/ficha';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -29,6 +29,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const unidade = await obterUnidade(pool, ctx, id);
   if (!unidade) return <p role="alert">Unidade não encontrada.</p>;
   const itens = await fichaDaUnidade(pool, ctx, id);
+  const dadosMoradores = await dadosMoradoresDaUnidade(pool, ctx, id);
+  const rotuloSexo: Record<string, string> = { masculino: 'masculino', feminino: 'feminino', outro: 'outro', nao_informado: 'prefere não informar' };
   const historico = await historicoDaUnidade(pool, ctx, id);
   const ciclos = await ciclosDaUnidade(pool, ctx, id);
 
@@ -77,6 +79,11 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <p>
               <strong>{ROTULOS_CATEGORIA[i.categoria]}</strong> · {Object.entries(i.dados).map(([k, v]) => `${k}: ${v}`).join(' · ')}
             </p>
+            {dadosMoradores[i.id] && (
+              <p>
+                Documento: {dadosMoradores[i.id].cpfMascarado} · nascimento {new Date(`${dadosMoradores[i.id].nascimento}T00:00:00`).toLocaleDateString('pt-BR')} ({idadeEm(dadosMoradores[i.id].nascimento)} anos) · {rotuloSexo[dadosMoradores[i.id].sexo]}
+              </p>
+            )}
             <p><small>{i.estado === 'pendente' ? 'Aguardando validação' : 'Validado'}{i.saidaSolicitadaEm ? ' · saída solicitada pelo morador' : ''}</small></p>
             {i.estado === 'pendente' && i.solicitadoPor !== ctx.usuarioId && (
               <form action={decidirFichaAcao}>

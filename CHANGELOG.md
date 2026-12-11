@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Dados do morador: CPF (cifrado, mostrado mascarado), data de nascimento e sexo. Estatísticas de moradores em /admin/unidades (idade média, sexo, crianças). Migração 0024.
 - Endereço da unidade simplificado: rua, número e CEP (migração 0023). Campos quadra e complemento saíram do cadastro; a unidade já é quadra e lote.
 - Ciclo de ocupação da unidade: abre com o responsável ou inquilino aceito, dependentes entram nele, e fecha com o comunicado de saída aceito. Histórico de ciclos na ficha. Migração 0022.
 - Cadastro de morador na ficha da unidade (papel: responsável, inquilino ou dependente). Ao ser aceito pela administração, preenche a ficha da unidade. Sem acesso ao sistema. Migração 0021 (categoria inquilino). Testes em tests/ficha_morador.test.ts.

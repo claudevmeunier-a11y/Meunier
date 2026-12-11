@@ -3,21 +3,23 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade } from '../src/cadastro/servico.js';
-import { ciclosDaUnidade, decidirItemFicha, fichaDaUnidade, incluirItemFicha, validarItemFicha } from '../src/cadastro/ficha.js';
+import { ciclosDaUnidade, decidirItemFicha, dadosMoradoresDaUnidade, fichaDaUnidade, idadeEm, incluirItemFicha, resumoMoradores, validarCpf, validarItemFicha } from '../src/cadastro/ficha.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
+/** CPF sintético com dígitos verificadores válidos. */
+const M = { cpf: '111.444.777-35', nascimento: '1980-05-10', sexo: 'masculino' };
 
 describe('ficha: regras do cadastro de morador (sem DB)', () => {
   it('aceita morador com telefone e papel', () => {
-    expect(validarItemFicha('morador', { nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino' }))
-      .toEqual({ nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino' });
+    expect(validarItemFicha('morador', { nome: 'Pessoa Teste', telefone: '(00) 00000-0000', ...M, papel: 'inquilino' }))
+      .toEqual({ nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
   });
 
   it('exige papel válido e descarta datas', () => {
     expect(() => validarItemFicha('morador', { nome: 'X' })).toThrow(ErroValidacao);
-    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'visitante' })).toThrow(ErroValidacao);
-    expect(validarItemFicha('morador', { nome: 'X', papel: 'dependente', entrada: '2024-01-01' })).toEqual({ nome: 'X', papel: 'dependente' });
+    expect(() => validarItemFicha('morador', { nome: 'X', ...M, papel: 'visitante' })).toThrow(ErroValidacao);
+    expect(validarItemFicha('morador', { nome: 'X', ...M, papel: 'dependente', entrada: '2024-01-01' })).toEqual({ nome: 'X', papel: 'dependente', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
   });
 });
 
@@ -39,7 +41,7 @@ describe('ficha: aceite do morador preenche a ficha da unidade', () => {
   });
 
   it('inquilino aceito vira item de inquilino na ficha da unidade', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Inquilina', telefone: '000', papel: 'inquilino' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Inquilina', telefone: '000', ...M, papel: 'inquilino' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     const ficha = await fichaDaUnidade(app, admin, unidadeId);
     const inquilino = ficha.find((i) => i.categoria === 'inquilino');
@@ -48,7 +50,7 @@ describe('ficha: aceite do morador preenche a ficha da unidade', () => {
   });
 
   it('dependente aceito vira item de dependente só com o nome', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Dependente', papel: 'dependente' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Dependente', ...M, papel: 'dependente' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     const ficha = await fichaDaUnidade(app, admin, unidadeId);
     expect(ficha.find((i) => i.categoria === 'dependente')?.dados).toEqual({ nome: 'Pessoa Dependente' });
@@ -76,14 +78,14 @@ describe('ciclo de ocupação da unidade', () => {
     (await bancos.dono.query('SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = $2 AND encerrado_em IS NULL', [unidadeId, categoria])).rows[0]?.id as string;
 
   it('dependente não entra sem ocupação aberta', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', papel: 'dependente' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', ...M, papel: 'dependente' });
     await expect(decidirItemFicha(app, outroAdmin, id, 'incluir')).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('responsável aceito abre o ciclo; dependente entra nele', async () => {
-    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Teste', telefone: '000', papel: 'responsavel' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Teste', telefone: '000', ...M, papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
-    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Teste', papel: 'dependente' });
+    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Teste', ...M, papel: 'dependente' });
     await decidirItemFicha(app, outroAdmin, dep, 'incluir');
 
     const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
@@ -103,7 +105,7 @@ describe('ciclo de ocupação da unidade', () => {
   });
 
   it('nova entrada abre um novo ciclo e o histórico guarda os dois', async () => {
-    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Novo Responsável', papel: 'responsavel' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Novo Responsável', ...M, papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
     const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
     expect(ciclos).toHaveLength(2);
@@ -112,6 +114,66 @@ describe('ciclo de ocupação da unidade', () => {
   });
 });
 
-afterAll(async () => {
-  await fecharBancos();
+describe('morador: CPF, idade e estatísticas', () => {
+  it('valida CPF pelos dígitos verificadores', () => {
+    expect(validarCpf('111.444.777-35')).toBe('11144477735');
+    expect(validarCpf('111.444.777-36')).toBeNull();
+    expect(validarCpf('111.111.111-11')).toBeNull();
+    expect(validarCpf('123')).toBeNull();
+  });
+
+  it('calcula idade em anos completos', () => {
+    expect(idadeEm('2000-06-15', new Date('2026-06-14T12:00:00Z'))).toBe(25);
+    expect(idadeEm('2000-06-15', new Date('2026-06-15T12:00:00Z'))).toBe(26);
+  });
+
+  it('rejeita CPF inválido, data futura e sexo fora da lista', () => {
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, cpf: '111.444.777-36' })).toThrow(ErroValidacao);
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, nascimento: '2999-01-01' })).toThrow(ErroValidacao);
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, sexo: 'x' })).toThrow(ErroValidacao);
+  });
+});
+
+describe('morador: dados sensíveis e estatísticas (banco)', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let admin: { organizacaoId: string; usuarioId: string };
+  let outroAdmin: { organizacaoId: string; usuarioId: string };
+  let unidadeId: string;
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const outro = await novoUsuario('estat-outro-admin');
+    await adicionarParticipante(app, admin, { email: outro.email, papeis: ['administrador'] });
+    outroAdmin = { organizacaoId: org.id, usuarioId: outro.id };
+    unidadeId = await criarUnidade(app, admin, { identificador: 'E-1', tipo: 'casa' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Adulta', papel: 'responsavel', ...M, sexo: 'feminino', nascimento: '1990-01-01' });
+    await decidirItemFicha(app, outroAdmin, resp, 'incluir');
+    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Criança', papel: 'dependente', ...M, sexo: 'masculino', nascimento: '2020-01-01' });
+    await decidirItemFicha(app, outroAdmin, dep, 'incluir');
+  });
+
+  afterAll(async () => {
+    await fecharBancos();
+  });
+
+  it('CPF nunca aparece em texto: só o final mascarado', async () => {
+    const dados = await dadosMoradoresDaUnidade(app, admin, unidadeId);
+    const valores = Object.values(dados);
+    expect(valores.map((v) => v.cpfMascarado)).toEqual(['***.***.***-35', '***.***.***-35']);
+    const bruto = (await bancos.dono.query("SELECT dados::text AS t FROM cadastro.ficha_itens WHERE unidade_id = $1", [unidadeId])).rows.map((r) => r.t).join(' ');
+    expect(bruto).not.toContain('11144477735');
+    expect(bruto).not.toContain('cpf');
+  });
+
+  it('estatísticas contam moradores, sexo, idade média e crianças', async () => {
+    const r = await resumoMoradores(app, admin);
+    expect(r.total).toBe(2);
+    expect(r.mulheres).toBe(1);
+    expect(r.homens).toBe(1);
+    expect(r.criancas).toBe(1);
+    expect(r.idadeMedia).not.toBeNull();
+  });
 });

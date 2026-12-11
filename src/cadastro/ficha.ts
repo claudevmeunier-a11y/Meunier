@@ -3,16 +3,17 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { cifrar } from '../seguranca/cripto';
 
 /**
  * Campos coletados por categoria. Só o necessário: qualquer outro campo enviado é descartado.
- * CPF, RG e data de nascimento não são coletados nesta versão (ver SEGURANCA.md).
+ * O CPF, a data de nascimento e o sexo do morador são guardados em tabela própria, cifrados (ver SEGURANCA.md).
  */
 export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
   dependente: ['nome', 'parentesco'],
-  morador: ['nome', 'telefone', 'papel'],
+  morador: ['nome', 'telefone', 'papel', 'cpf', 'nascimento', 'sexo'],
   inquilino: ['nome', 'telefone'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
   pet: ['nome', 'especie', 'raca', 'porte'],
@@ -28,6 +29,31 @@ export const ROTULOS_CATEGORIA = ROTULO_CATEGORIA;
 const PORTES = ['pequeno', 'medio', 'grande'];
 /** Papel do morador que, ao ser aceito, preenche a ficha da unidade. */
 export const PAPEIS_MORADOR = ['responsavel', 'inquilino', 'dependente'] as const;
+export const SEXOS_MORADOR = ['masculino', 'feminino', 'outro', 'nao_informado'] as const;
+/** Criança: menor de 12 anos (ECA: até 12 anos incompletos). */
+export const IDADE_CRIANCA = 12;
+
+/** Valida CPF pelos dígitos verificadores. Aceita com ou sem pontuação. */
+export function validarCpf(bruto: string): string | null {
+  const d = bruto.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return null;
+  for (const tamanho of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) soma += Number(d[i]) * (tamanho + 1 - i);
+    const dv = ((soma * 10) % 11) % 10;
+    if (dv !== Number(d[tamanho])) return null;
+  }
+  return d;
+}
+
+/** Idade em anos completos na data de referência. */
+export function idadeEm(nascimento: string, referencia: Date = new Date()): number {
+  const n = new Date(`${nascimento}T00:00:00Z`);
+  let idade = referencia.getUTCFullYear() - n.getUTCFullYear();
+  const m = referencia.getUTCMonth() - n.getUTCMonth();
+  if (m < 0 || (m === 0 && referencia.getUTCDate() < n.getUTCDate())) idade--;
+  return idade;
+}
 const PLACA = /^([A-Z]{3}-?\d{4}|[A-Z]{3}\d[A-Z]\d{2})$/;
 
 export function validarItemFicha(categoria: string, bruto: Record<string, unknown>): Record<string, string> {
@@ -45,8 +71,16 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     dados.placa = dados.placa.toUpperCase().replace(/\s/g, '');
     if (!PLACA.test(dados.placa)) throw new ErroValidacao('Placa inválida');
   }
-  if (cat === 'morador' && !(PAPEIS_MORADOR as readonly string[]).includes(dados.papel)) {
-    throw new ErroValidacao('Informe o papel: responsável, inquilino ou dependente');
+  if (cat === 'morador') {
+    if (!(PAPEIS_MORADOR as readonly string[]).includes(dados.papel)) throw new ErroValidacao('Informe o papel: responsável, inquilino ou dependente');
+    const cpf = validarCpf(dados.cpf ?? '');
+    if (!cpf) throw new ErroValidacao('CPF inválido');
+    dados.cpf = cpf;
+    const nasc = dados.nascimento ?? '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nasc) || Number.isNaN(Date.parse(nasc)) || nasc < '1900-01-01' || nasc > new Date().toISOString().slice(0, 10)) {
+      throw new ErroValidacao('Data de nascimento inválida');
+    }
+    if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do morador');
   }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
@@ -78,7 +112,7 @@ async function exigirVinculoAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: st
 
 /** Administração inclui um item; ele fica pendente até OUTRA pessoa da administração validar. Exige cadastro.gerenciar. */
 export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
-  const dados = validarItemFicha(categoria, bruto);
+  const { cpf, nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
     const id = (await c.query(
@@ -86,6 +120,13 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,
       [ctx.organizacaoId, unidadeId, categoria, JSON.stringify(dados), ctx.usuarioId],
     )).rows[0].id;
+    if (categoria === 'morador') {
+      // CPF cifrado; data e sexo em tabela própria. Nada disso vai para o campo de dados.
+      await c.query(
+        'INSERT INTO cadastro.morador_dados (organizacao_id, ficha_item_id, cpf_cifrado, cpf_final, data_nascimento, sexo) VALUES ($1, $2, $3, $4, $5, $6)',
+        [ctx.organizacaoId, id, cifrar(cpf), cpf.slice(-2), nascimento, sexo],
+      );
+    }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_item_incluido', alvoTipo: 'ficha_item', alvoId: id, dados: { categoria } });
     return id;
   });
@@ -93,6 +134,7 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
 
 /** Morador solicita inclusão (fica pendente até validação). Exige vínculo ativo com a unidade. */
 export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
+  if (categoria === 'morador') throw new ErroValidacao('O cadastro de morador é feito pela administração');
   const dados = validarItemFicha(categoria, bruto);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
@@ -235,5 +277,47 @@ export async function minhaFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string
       [ctx.organizacaoId, unidadeId, desde, ctx.usuarioId],
     );
     return r.rows.map(linha);
+  });
+}
+
+/** Resumo estatístico dos moradores validados em ocupação aberta. Não traz nomes nem CPF. Exige cadastro.gerenciar. */
+export async function resumoMoradores(pool: pg.Pool, ctx: Contexto) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'cadastro.gerenciar');
+    const r = await c.query(
+      `SELECT to_char(m.data_nascimento, 'YYYY-MM-DD') AS nascimento, m.sexo
+         FROM cadastro.ficha_itens f
+         JOIN cadastro.morador_dados m ON m.organizacao_id = f.organizacao_id AND m.ficha_item_id = f.id
+        WHERE f.organizacao_id = $1 AND f.categoria = 'morador' AND f.estado = 'validado' AND f.encerrado_em IS NULL`,
+      [ctx.organizacaoId],
+    );
+    const agora = new Date();
+    const idades = r.rows.map((x) => idadeEm(x.nascimento, agora));
+    const total = idades.length;
+    const soma = idades.reduce((a, b) => a + b, 0);
+    const contar = (sexo: string) => r.rows.filter((x) => x.sexo === sexo).length;
+    return {
+      total,
+      idadeMedia: total ? Math.round((soma / total) * 10) / 10 : null,
+      homens: contar('masculino'),
+      mulheres: contar('feminino'),
+      outrosOuNaoInformado: contar('outro') + contar('nao_informado'),
+      criancas: idades.filter((i) => i < IDADE_CRIANCA).length,
+    };
+  });
+}
+
+/** Dados pessoais mascarados dos moradores da unidade (CPF só com os 2 últimos dígitos). Exige cadastro.gerenciar. */
+export async function dadosMoradoresDaUnidade(pool: pg.Pool, ctx: Contexto, unidadeId: string): Promise<Record<string, { cpfMascarado: string; nascimento: string; sexo: string }>> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'cadastro.gerenciar');
+    const r = await c.query(
+      `SELECT m.ficha_item_id, m.cpf_final, to_char(m.data_nascimento, 'YYYY-MM-DD') AS nascimento, m.sexo
+         FROM cadastro.morador_dados m
+         JOIN cadastro.ficha_itens f ON f.organizacao_id = m.organizacao_id AND f.id = m.ficha_item_id
+        WHERE m.organizacao_id = $1 AND f.unidade_id = $2`,
+      [ctx.organizacaoId, unidadeId],
+    );
+    return Object.fromEntries(r.rows.map((x) => [x.ficha_item_id, { cpfMascarado: `***.***.***-${x.cpf_final}`, nascimento: x.nascimento, sexo: x.sexo }]));
   });
 }

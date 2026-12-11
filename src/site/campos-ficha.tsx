@@ -24,6 +24,19 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
           </select>
         </label>
       </p>
+      <p><label>CPF (morador)<br /><input name="cpf" maxLength={14} inputMode="numeric" placeholder="000.000.000-00" /></label></p>
+      <p><label>Data de nascimento (morador)<br /><input type="date" name="nascimento" /></label></p>
+      <p>
+        <label>Sexo (morador)<br />
+          <select name="sexo" defaultValue="">
+            <option value="">—</option>
+            <option value="masculino">masculino</option>
+            <option value="feminino">feminino</option>
+            <option value="outro">outro</option>
+            <option value="nao_informado">prefere não informar</option>
+          </select>
+        </label>
+      </p>
       <p><label>Espécie (pet)<br /><input name="especie" maxLength={100} /></label></p>
       <p><label>Raça (pet)<br /><input name="raca" maxLength={100} /></label></p>
       <p>
@@ -46,7 +59,7 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
 
 /** Lê o formulário de ficha. Campos vazios são ignorados. */
 export function lerCamposFicha(fd: FormData, nomeCategoria = 'categoria'): { categoria: string; dados: Record<string, string> } {
-  const campos = ['nome', 'parentesco', 'telefone', 'papel', 'especie', 'raca', 'porte', 'placa', 'marca', 'modelo', 'cor'];
+  const campos = ['nome', 'parentesco', 'telefone', 'papel', 'cpf', 'nascimento', 'sexo', 'especie', 'raca', 'porte', 'placa', 'marca', 'modelo', 'cor'];
   const dados: Record<string, string> = {};
   for (const c of campos) dados[c] = String(fd.get(c) ?? '');
   return { categoria: String(fd.get(nomeCategoria) ?? ''), dados };

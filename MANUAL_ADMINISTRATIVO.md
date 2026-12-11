@@ -94,7 +94,7 @@ O número da casa pode ficar em branco. Quando o morador informar, a administra�
 
 ## Cadastro de morador da unidade
 
-Na ficha da unidade, escolha o tipo **Morador** e preencha nome, telefone e o papel na unidade: **responsável**, **inquilino** ou **dependente**. Esse cadastro não dá acesso ao sistema.
+Na ficha da unidade, escolha o tipo **Morador** e preencha nome, telefone, **CPF**, **data de nascimento**, **sexo** e o papel na unidade: **responsável**, **inquilino** ou **dependente**. Esse cadastro não dá acesso ao sistema. O CPF é mostrado só mascarado (`***.***.***-XX`).
 
 Quando outra pessoa da administração aceita o cadastro, o sistema preenche a ficha da unidade sozinho:
 - Responsável: vira item "Responsável" (nome e telefone).
@@ -109,4 +109,8 @@ Não há datas de entrada ou saída no cadastro do morador.
 - **Dependentes:** entram na ocupação aberta. Se não houver ocupação aberta, o sistema recusa o aceite.
 - **Fecha:** quando a administração aceita o comunicado de saída do responsável ou do inquilino. Todos os itens do ciclo são encerrados, sem apagar nada.
 - **Histórico:** a ficha da unidade mostra todos os ciclos, abertos e encerrados, com os itens de cada um. Uma nova entrada abre um ciclo novo.
+
+## Moradores no condomínio (estatísticas)
+
+Na página Unidades, o bloco "Moradores no condomínio" mostra total de moradores, idade média, homens, mulheres, outros ou não informado e crianças (menores de 12 anos). Conta só moradores validados em ocupação aberta. Não mostra nomes nem CPF.
 
