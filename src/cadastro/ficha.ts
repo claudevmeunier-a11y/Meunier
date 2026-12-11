@@ -12,21 +12,22 @@ export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
   dependente: ['nome', 'parentesco'],
-  morador: ['nome', 'telefone', 'parentesco', 'entrada', 'saida', 'responsavel'],
+  morador: ['nome', 'telefone', 'papel'],
+  inquilino: ['nome', 'telefone'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
   pet: ['nome', 'especie', 'raca', 'porte'],
   veiculo: ['placa', 'marca', 'modelo', 'cor'],
 } as const;
 export type CategoriaFicha = keyof typeof CAMPOS_FICHA;
 const ROTULO_CATEGORIA: Record<CategoriaFicha, string> = {
-  responsavel: 'Responsável', conjuge: 'Cônjuge', dependente: 'Dependente', morador: 'Morador',
+  responsavel: 'Responsável', conjuge: 'Cônjuge', dependente: 'Dependente', morador: 'Morador', inquilino: 'Inquilino',
   contato_emergencia: 'Contato de emergência', pet: 'Pet', veiculo: 'Veículo',
 };
 export const CATEGORIAS_FICHA = Object.keys(CAMPOS_FICHA) as CategoriaFicha[];
 export const ROTULOS_CATEGORIA = ROTULO_CATEGORIA;
 const PORTES = ['pequeno', 'medio', 'grande'];
-const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-const dataValida = (v: string) => DATA_ISO.test(v) && !Number.isNaN(Date.parse(v));
+/** Papel do morador que, ao ser aceito, preenche a ficha da unidade. */
+export const PAPEIS_MORADOR = ['responsavel', 'inquilino', 'dependente'] as const;
 const PLACA = /^([A-Z]{3}-?\d{4}|[A-Z]{3}\d[A-Z]\d{2})$/;
 
 export function validarItemFicha(categoria: string, bruto: Record<string, unknown>): Record<string, string> {
@@ -44,12 +45,8 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     dados.placa = dados.placa.toUpperCase().replace(/\s/g, '');
     if (!PLACA.test(dados.placa)) throw new ErroValidacao('Placa inválida');
   }
-  if (cat === 'morador') {
-    for (const campo of ['entrada', 'saida'] as const) {
-      if (dados[campo] && !dataValida(dados[campo])) throw new ErroValidacao(`Data de ${campo === 'entrada' ? 'entrada' : 'saída'} inválida`);
-    }
-    if (dados.entrada && dados.saida && dados.saida < dados.entrada) throw new ErroValidacao('A saída não pode ser antes da entrada');
-    if (dados.responsavel && !['sim', 'nao'].includes(dados.responsavel)) throw new ErroValidacao('Responsável deve ser sim ou não');
+  if (cat === 'morador' && !(PAPEIS_MORADOR as readonly string[]).includes(dados.papel)) {
+    throw new ErroValidacao('Informe o papel: responsável, inquilino ou dependente');
   }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
@@ -124,12 +121,24 @@ export async function solicitarSaidaItemFicha(pool: pg.Pool, ctx: Contexto, item
 export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: string, acao: 'incluir' | 'encerrar'): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
-    const it = (await c.query('SELECT solicitado_por, estado, saida_solicitada_em FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId])).rows[0];
+    const it = (await c.query('SELECT unidade_id, categoria, dados, solicitado_por, estado, saida_solicitada_em FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId])).rows[0];
     if (!it) throw new ErroValidacao('Item não encontrado');
     if (acao === 'incluir') {
       if (it.estado !== 'pendente') throw new ErroValidacao('Item já validado');
       if (it.solicitado_por === ctx.usuarioId) throw new ErroAutorizacao('Quem solicitou não pode validar');
       await c.query('UPDATE cadastro.ficha_itens SET estado = $3, validado_por = $4, validado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId]);
+      if (it.categoria === 'morador') {
+        // Ao aceitar o cadastro do morador, preenche a ficha da unidade conforme o papel escolhido.
+        const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
+        const dadosUnidade: Record<string, string> = papel === 'dependente' ? { nome: it.dados.nome } : { nome: it.dados.nome, telefone: it.dados.telefone ?? '' };
+        if (dadosUnidade.telefone === '') delete dadosUnidade.telefone;
+        await c.query(
+          `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por, validado_por, validado_em)
+           VALUES ($1, $2, $3, $4, 'validado', $5, $6, now())`,
+          [ctx.organizacaoId, it.unidade_id, papel, JSON.stringify(dadosUnidade), it.solicitado_por, ctx.usuarioId],
+        );
+        await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_morador_aplicado', alvoTipo: 'ficha_item', alvoId: itemId, dados: { papel } });
+      }
     } else {
       if (!it.saida_solicitada_em) throw new ErroValidacao('Não há pedido de saída para este item');
       await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId]);
