@@ -114,7 +114,7 @@ h2 { color: var(--verde); }
 .botao-secundario { border-radius: 999px; }
 
 /* Cabeçalho com a foto de fundo, escurecida, como na arte */
-.cabecalho { background: linear-gradient(180deg, rgba(15, 46, 32, 0.6) 0%, rgba(22, 58, 41, 0.66) 100%), url('/marca/cabecalho-folhas-chuva.jpg') center / cover no-repeat, #163a29; }
+.cabecalho { background: linear-gradient(180deg, rgba(15, 46, 32, 0.6) 0%, rgba(22, 58, 41, 0.66) 100%), url('/marca/cabecalho-gramado-orvalho.jpg') center / cover no-repeat, #163a29; }
 
 
 
