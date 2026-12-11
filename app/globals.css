@@ -115,3 +115,8 @@ h2 { color: var(--verde); }
 
 /* Cabeçalho com a foto de fundo, escurecida, como na arte */
 .cabecalho { background: linear-gradient(180deg, rgba(10, 32, 22, 0.94) 0%, rgba(15, 46, 32, 0.9) 100%), url('/marca/hero-represa.jpg') center / cover no-repeat; }
+
+/* Folhagem do canto superior esquerdo, recortada da arte de referência */
+.cabecalho { position: relative; overflow: hidden; }
+.cabecalho::before { content: ''; position: absolute; left: 0; top: 0; width: 260px; height: 180px; background: url('/marca/folhagem-recorte.png') left top / 100% auto no-repeat; pointer-events: none; opacity: 0.9; }
+.cab-linha, .menu, .pular { position: relative; }
