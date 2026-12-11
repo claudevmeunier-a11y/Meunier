@@ -1,6 +1,6 @@
 'use server';
 import { anexarDocumentoMudanca, confirmarEmailMudanca, solicitarAutorizacaoMudanca } from '@/src/servicos/servico';
-import { enviarEmail } from '@/src/seguranca/email';
+import { avisarSetor, enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 
 export type EstadoMudanca = { erro?: string; protocolo?: string; email?: string; confirmado?: boolean };
@@ -35,6 +35,10 @@ export async function solicitarMudancaAcao(_anterior: EstadoMudanca, fd: FormDat
         assunto: 'Código para confirmar seu pedido de mudança',
         texto: `Seu código é ${codigo}. Ele vale por 15 minutos. Se você não fez este pedido, ignore este e-mail.`,
       });
+    });
+    await avisarSetor('MEUNIER_EMAIL_ADMIN', {
+      assunto: 'Novo pedido de autorização de mudança',
+      texto: `Protocolo ${protocolo}. Há um novo pedido de autorização de mudança aguardando análise. Acesse Serviços online no site.`,
     });
     return { protocolo, email: String(fd.get('email') ?? '') };
   } catch (erro) {

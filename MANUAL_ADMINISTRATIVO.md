@@ -128,3 +128,10 @@ O CPF fica guardado cifrado e aparece na fila só com os 2 últimos dígitos.
 
 O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a conta do perfil **Setor de Obras** aprova a autorização de mudança. A administração analisa os pré-requisitos, confirma o contato com a pessoa e pode recusar, mas não aprova. A aprovação exige: documento de identidade anexado, saída anterior validada e contato confirmado. O PDF da decisão é a autorização oficial.
 
+## Avisos por e-mail (setores)
+
+- Novo pedido de mudança: aviso ao endereço da administração (variável `MEUNIER_EMAIL_ADMIN`).
+- Contato confirmado: aviso ao endereço do Setor de Obras (variável `MEUNIER_EMAIL_OBRAS`).
+
+Os avisos trazem só o protocolo e a unidade, sem nome nem CPF. Se o envio falhar, a ação continua e o pedido aparece normalmente na fila de serviços online.
+

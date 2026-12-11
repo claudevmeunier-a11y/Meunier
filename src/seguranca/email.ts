@@ -4,6 +4,17 @@ import 'server-only';
  * Envio de e-mail transacional pela API do Resend (plano gratuito).
  * A chave vem de RESEND_API_KEY e nunca fica no repositório.
  */
+/** Aviso interno sem dados pessoais: só protocolo e unidade. Falha de envio não derruba a ação. */
+export async function avisarSetor(destinoVar: 'MEUNIER_EMAIL_ADMIN' | 'MEUNIER_EMAIL_OBRAS', p: { assunto: string; texto: string }): Promise<void> {
+  const para = process.env[destinoVar];
+  if (!para) return;
+  try {
+    await enviarEmail({ para, assunto: p.assunto, texto: p.texto });
+  } catch {
+    // registrado apenas no fluxo chamador, se necessário
+  }
+}
+
 export async function enviarEmail(p: { para: string; assunto: string; texto: string }): Promise<void> {
   const chave = process.env.RESEND_API_KEY;
   const remetente = process.env.MEUNIER_EMAIL_REMETENTE;

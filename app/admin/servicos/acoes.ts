@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { confirmarContatoMudanca, decidirAutorizacaoMudanca, decidirComunicadoSaida } from '@/src/servicos/servico';
 import { obterPool } from '@/src/nucleo/pool';
+import { avisarSetor } from '@/src/seguranca/email';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
@@ -27,7 +28,17 @@ export async function decidirSaidaAcao(fd: FormData): Promise<void> {
 
 export async function confirmarContatoAcao(fd: FormData): Promise<void> {
   const id = String(fd.get('id'));
-  return decidir(fd, (ctx) => confirmarContatoMudanca(obterPool(), ctx, id), 'Contato confirmado. Os documentos já podem ser liberados.');
+  return decidir(
+    fd,
+    async (ctx) => {
+      await confirmarContatoMudanca(obterPool(), ctx, id);
+      await avisarSetor('MEUNIER_EMAIL_OBRAS', {
+        assunto: 'Autorização de mudança pronta para aprovação digital',
+        texto: `Há uma autorização de mudança aguardando aprovação do Setor de Obras. Acesse Serviços online no site para ver o pedido.`,
+      });
+    },
+    'Contato confirmado. Os documentos já podem ser liberados.',
+  );
 }
 
 export async function decidirMudancaAcao(fd: FormData): Promise<void> {
