@@ -11,6 +11,7 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
           </select>
         </label>
       </p>
+      <p><label>CPF (morador)<br /><input name="cpf" maxLength={14} inputMode="numeric" placeholder="000.000.000-00" /></label></p>
       <p><label>Nome (pessoa ou pet)<br /><input name="nome" maxLength={100} /></label></p>
       <p><label>Parentesco / vínculo<br /><input name="parentesco" maxLength={100} /></label></p>
       <p><label>Telefone<br /><input name="telefone" maxLength={100} /></label></p>
@@ -24,7 +25,6 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
           </select>
         </label>
       </p>
-      <p><label>CPF (morador)<br /><input name="cpf" maxLength={14} inputMode="numeric" placeholder="000.000.000-00" /></label></p>
       <p><label>Data de nascimento (morador)<br /><input type="date" name="nascimento" /></label></p>
       <p>
         <label>Sexo (morador)<br />

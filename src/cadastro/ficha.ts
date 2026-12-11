@@ -3,7 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
-import { cifrar } from '../seguranca/cripto';
+import { cifrar, decifrar } from '../seguranca/cripto';
 
 /**
  * Campos coletados por categoria. Só o necessário: qualquer outro campo enviado é descartado.
@@ -115,6 +115,16 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
   const { cpf, nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
+    if (categoria === 'morador') {
+      // Um CPF não pode estar em dois cadastros ativos da associação.
+      const ativos = await c.query(
+        `SELECT m.cpf_cifrado FROM cadastro.morador_dados m
+           JOIN cadastro.ficha_itens f ON f.organizacao_id = m.organizacao_id AND f.id = m.ficha_item_id
+          WHERE m.organizacao_id = $1 AND f.encerrado_em IS NULL`,
+        [ctx.organizacaoId],
+      );
+      if (ativos.rows.some((r) => decifrar(r.cpf_cifrado) === cpf)) throw new ErroValidacao('Este CPF já está cadastrado nesta associação');
+    }
     const id = (await c.query(
       `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por)
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,

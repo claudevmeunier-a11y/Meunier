@@ -9,6 +9,18 @@ import { ErroValidacao } from '../src/nucleo/erros.js';
 const app = bancos.app;
 /** CPF sintético com dígitos verificadores válidos. */
 const M = { cpf: '111.444.777-35', nascimento: '1980-05-10', sexo: 'masculino' };
+/** Gera CPF sintético com dígitos verificadores válidos, a partir de 9 dígitos. */
+let sequencia = 0;
+function novoCpf(): { cpf: string; nascimento: string; sexo: string } {
+  let d = String(++sequencia).padStart(9, '0');
+  for (const t of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < t; i++) soma += Number(d[i]) * (t + 1 - i);
+    d += String(((soma * 10) % 11) % 10);
+  }
+  return { cpf: d, nascimento: '1980-05-10', sexo: 'masculino' };
+}
+
 
 describe('ficha: regras do cadastro de morador (sem DB)', () => {
   it('aceita morador com telefone e papel', () => {
@@ -41,7 +53,7 @@ describe('ficha: aceite do morador preenche a ficha da unidade', () => {
   });
 
   it('inquilino aceito vira item de inquilino na ficha da unidade', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Inquilina', telefone: '000', ...M, papel: 'inquilino' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Inquilina', telefone: '000', ...novoCpf(), papel: 'inquilino' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     const ficha = await fichaDaUnidade(app, admin, unidadeId);
     const inquilino = ficha.find((i) => i.categoria === 'inquilino');
@@ -50,7 +62,7 @@ describe('ficha: aceite do morador preenche a ficha da unidade', () => {
   });
 
   it('dependente aceito vira item de dependente só com o nome', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Dependente', ...M, papel: 'dependente' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Dependente', ...novoCpf(), papel: 'dependente' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     const ficha = await fichaDaUnidade(app, admin, unidadeId);
     expect(ficha.find((i) => i.categoria === 'dependente')?.dados).toEqual({ nome: 'Pessoa Dependente' });
@@ -78,14 +90,14 @@ describe('ciclo de ocupação da unidade', () => {
     (await bancos.dono.query('SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = $2 AND encerrado_em IS NULL', [unidadeId, categoria])).rows[0]?.id as string;
 
   it('dependente não entra sem ocupação aberta', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', ...M, papel: 'dependente' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', ...novoCpf(), papel: 'dependente' });
     await expect(decidirItemFicha(app, outroAdmin, id, 'incluir')).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('responsável aceito abre o ciclo; dependente entra nele', async () => {
-    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Teste', telefone: '000', ...M, papel: 'responsavel' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Teste', telefone: '000', ...novoCpf(), papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
-    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Teste', ...M, papel: 'dependente' });
+    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Teste', ...novoCpf(), papel: 'dependente' });
     await decidirItemFicha(app, outroAdmin, dep, 'incluir');
 
     const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
@@ -105,7 +117,7 @@ describe('ciclo de ocupação da unidade', () => {
   });
 
   it('nova entrada abre um novo ciclo e o histórico guarda os dois', async () => {
-    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Novo Responsável', ...M, papel: 'responsavel' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Novo Responsável', ...novoCpf(), papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
     const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
     expect(ciclos).toHaveLength(2);
@@ -128,9 +140,9 @@ describe('morador: CPF, idade e estatísticas', () => {
   });
 
   it('rejeita CPF inválido, data futura e sexo fora da lista', () => {
-    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, cpf: '111.444.777-36' })).toThrow(ErroValidacao);
-    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, nascimento: '2999-01-01' })).toThrow(ErroValidacao);
-    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...M, sexo: 'x' })).toThrow(ErroValidacao);
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...novoCpf(), cpf: '111.444.777-36' })).toThrow(ErroValidacao);
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...novoCpf(), nascimento: '2999-01-01' })).toThrow(ErroValidacao);
+    expect(() => validarItemFicha('morador', { nome: 'X', papel: 'dependente', ...novoCpf(), sexo: 'x' })).toThrow(ErroValidacao);
   });
 });
 
@@ -149,22 +161,19 @@ describe('morador: dados sensíveis e estatísticas (banco)', () => {
     await adicionarParticipante(app, admin, { email: outro.email, papeis: ['administrador'] });
     outroAdmin = { organizacaoId: org.id, usuarioId: outro.id };
     unidadeId = await criarUnidade(app, admin, { identificador: 'E-1', tipo: 'casa' });
-    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Adulta', papel: 'responsavel', ...M, sexo: 'feminino', nascimento: '1990-01-01' });
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Adulta', papel: 'responsavel', ...novoCpf(), sexo: 'feminino', nascimento: '1990-01-01' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
-    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Criança', papel: 'dependente', ...M, sexo: 'masculino', nascimento: '2020-01-01' });
+    const dep = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Criança', papel: 'dependente', ...novoCpf(), sexo: 'masculino', nascimento: '2020-01-01' });
     await decidirItemFicha(app, outroAdmin, dep, 'incluir');
-  });
-
-  afterAll(async () => {
-    await fecharBancos();
   });
 
   it('CPF nunca aparece em texto: só o final mascarado', async () => {
     const dados = await dadosMoradoresDaUnidade(app, admin, unidadeId);
     const valores = Object.values(dados);
-    expect(valores.map((v) => v.cpfMascarado)).toEqual(['***.***.***-35', '***.***.***-35']);
+    expect(valores.map((v) => v.cpfMascarado).every((m) => /^\*\*\*\.\*\*\*\.\*\*\*-\d{2}$/.test(m))).toBe(true);
+    expect(valores).toHaveLength(2);
     const bruto = (await bancos.dono.query("SELECT dados::text AS t FROM cadastro.ficha_itens WHERE unidade_id = $1", [unidadeId])).rows.map((r) => r.t).join(' ');
-    expect(bruto).not.toContain('11144477735');
+    expect(bruto).not.toMatch(/\d{11}/);
     expect(bruto).not.toContain('cpf');
   });
 
@@ -176,4 +185,31 @@ describe('morador: dados sensíveis e estatísticas (banco)', () => {
     expect(r.criancas).toBe(1);
     expect(r.idadeMedia).not.toBeNull();
   });
+});
+
+describe('morador: CPF não pode se repetir', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let admin: { organizacaoId: string; usuarioId: string };
+  let unidadeA: string;
+  let unidadeB: string;
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    unidadeA = await criarUnidade(app, admin, { identificador: 'D-1', tipo: 'casa' });
+    unidadeB = await criarUnidade(app, admin, { identificador: 'D-2', tipo: 'casa' });
+  });
+
+  it('bloqueia o mesmo CPF em outro cadastro ativo', async () => {
+    const dup = novoCpf();
+    await incluirItemFicha(app, admin, unidadeA, 'morador', { nome: 'Primeira', papel: 'responsavel', ...dup });
+    await expect(incluirItemFicha(app, admin, unidadeB, 'morador', { nome: 'Repetida', papel: 'responsavel', ...dup }))
+      .rejects.toBeInstanceOf(ErroValidacao);
+  });
+});
+
+afterAll(async () => {
+  await fecharBancos();
 });
