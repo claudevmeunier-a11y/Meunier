@@ -117,3 +117,12 @@ h2 { color: var(--verde); }
 .cabecalho { background: linear-gradient(180deg, #0f2e20 0%, #163a29 100%); }
 
 
+
+/* Legibilidade: fonte mais nítida, tamanho e espaçamento confortáveis */
+body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 1.06rem; line-height: 1.7; letter-spacing: 0.01em; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3 { font-weight: 700; line-height: 1.25; }
+p, li, dd { max-width: 75ch; }
+.hero-texto { color: #ffffff; font-size: 1.15rem; line-height: 1.75; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+.hero-titulo { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.menu a { font-size: 1.05rem; }
+.rodape { font-size: 15px; }
