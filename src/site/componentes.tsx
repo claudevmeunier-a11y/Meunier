@@ -21,19 +21,19 @@ export async function Cabecalho() {
   return (
     <header className="cabecalho">
       <a href="#conteudo" className="pular">Pular para o conteúdo</a>
-      {email && (
-        <div className="conta">
-          <span>Conectado como <strong>{email}</strong></span>
-          <form action={sairAcao}>
-            <button type="submit">Sair</button>
-          </form>
-        </div>
-      )}
-      <div className="topo">
+      <div className="cab-linha">
         <Link href="/" className="marca" aria-label="Página inicial">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" width={136} height={94} />
+          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" width={300} height={208} />
         </Link>
+        {email && (
+          <div className="conta">
+            <span>Conectado como: <strong>{email}</strong></span>
+            <form action={sairAcao}>
+              <button type="submit">Sair</button>
+            </form>
+          </div>
+        )}
       </div>
       <nav aria-label="Principal">
         <ul className="menu">
