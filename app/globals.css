@@ -128,3 +128,6 @@ p, li, dd { max-width: 75ch; }
 .cabecalho .marca img { filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6)); }
 .rodape p { margin-left: auto; margin-right: auto; text-align: center; }
 .rodape { font-size: 15px; background: linear-gradient(180deg, rgba(15, 46, 32, 0.6) 0%, rgba(22, 58, 41, 0.66) 100%), url('/marca/rodape-gramado-verde.jpg') center / cover no-repeat, var(--verde-escuro); }
+
+/* Botão discreto ao lado de campos (ex.: mostrar/ocultar senha) */
+.botao-discreto { background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 0.9rem; white-space: nowrap; }

@@ -1,4 +1,5 @@
 'use client';
+import { CampoSenha } from '../campo-senha';
 import { useActionState } from 'react';
 import { redefinirAcao, type EstadoRedefinir } from './acoes';
 
@@ -9,8 +10,8 @@ export function FormularioRedefinir({ token }: { token: string }) {
   return (
     <form action={acao} className="cartao">
       <input type="hidden" name="token" value={token} />
-      <p><label>Nova senha (mínimo 12 caracteres)<br /><input name="novaSenha" type="password" required minLength={12} autoComplete="new-password" /></label></p>
-      <p><label>Confirme a nova senha<br /><input name="confirmacao" type="password" required minLength={12} autoComplete="new-password" /></label></p>
+      <CampoSenha name="novaSenha" rotulo="Nova senha (mínimo 12 caracteres)" autoComplete="new-password" minLength={12} />
+      <CampoSenha name="confirmacao" rotulo="Confirme a nova senha" autoComplete="new-password" minLength={12} />
       {estado.erro && <p role="alert">{estado.erro}</p>}
       <p><button className="botao" type="submit" disabled={pendente}>Salvar nova senha</button></p>
     </form>
