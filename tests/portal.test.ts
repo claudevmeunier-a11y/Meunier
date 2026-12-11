@@ -1,3 +1,4 @@
+import { APROVACAO_EM_DUPLA } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -34,7 +35,7 @@ describe('portal do morador e comunicados', () => {
     expect(await listarPublicados(app, morador)).toEqual([]);
   });
 
-  it('o autor não publica o próprio comunicado', async () => {
+  it.skipIf(!APROVACAO_EM_DUPLA)('o autor não publica o próprio comunicado', async () => {
     const id = await criarComunicado(app, admin, { titulo: 'Água', corpo: 'Manutenção na quinta' });
     await expect(publicarComunicado(app, admin, id)).rejects.toBeInstanceOf(ErroAutorizacao);
   });

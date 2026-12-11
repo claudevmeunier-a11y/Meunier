@@ -1,3 +1,4 @@
+import { MFA_ATIVO } from '../seguranca/politica';
 import type pg from 'pg';
 import { transacao } from '../nucleo/db';
 import { ErroAutenticacao, ErroLimite, ErroValidacao } from '../nucleo/erros';
@@ -84,7 +85,7 @@ export async function entrar(
     if (!(await verificarSenha(p.senha, u.senha_hash))) return falha(c, u, 'login_falhou');
 
     let passo: number | null = null;
-    if (u.mfa_ativo) {
+    if (MFA_ATIVO && u.mfa_ativo) {
       if (!p.codigoMfa) return { status: 'mfa_requerido' };
       passo = passoDoCodigo(decifrar(u.mfa_segredo_cifrado), p.codigoMfa);
       // Passo inválido ou já usado (reuso dentro da janela) é tratado como falha.

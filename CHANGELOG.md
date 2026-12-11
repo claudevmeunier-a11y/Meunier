@@ -45,3 +45,4 @@
 - Pendente: telas administrativas e aplicação da migração 0018 em produção.
 - Migração 0019: empreendimento e situação nas unidades; documentos por unidade separados por setor (administrativo, obras, jurídico).
 - Gestão de pessoas e permissões na administração (`/admin/usuarios`): cadastro com senha temporária e alteração de papéis.
+- Políticas temporárias: MFA e aprovação em dupla desligados por decisão da administração (`src/seguranca/politica.ts`), para ganhar tempo. Reavaliar antes de dados reais.

@@ -61,3 +61,8 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 - Tabelas com RLS e `FORCE`; toda operação roda com `comOrganizacao`.
 - Permissões `biblioteca.ver`, `biblioteca.enviar` e `biblioteca.publicar` validadas no servidor (`exigir`), no módulo `documentos`.
 - Aprovação em dupla: quem envia não publica. Downloads e publicações são auditados na mesma transação.
+
+## Políticas temporárias (src/seguranca/politica.ts)
+- **MFA desligado** (`MFA_ATIVO = false`): login e área administrativa não exigem código de duas etapas. Decisão da administração para ganhar tempo. Risco: contas administrativas protegidas só por senha. Reativar antes de usar dados reais.
+- **Aprovação em dupla desligada** (`APROVACAO_EM_DUPLA = false`): quem escreve ou envia um conteúdo (site, fotos, comunicados e biblioteca) pode publicá-lo.
+- Os testes das regras desligadas ficam marcados como `skipIf` e voltam a rodar ao reativar o valor.

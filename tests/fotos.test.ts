@@ -1,3 +1,4 @@
+import { APROVACAO_EM_DUPLA } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -49,7 +50,7 @@ describe('fotos do site: revisão e publicação', () => {
     expect(await imagemPublicada(app, org.id, fotoId)).toBeNull();
   });
 
-  it('o autor não publica a própria foto', async () => {
+  it.skipIf(!APROVACAO_EM_DUPLA)('o autor não publica a própria foto', async () => {
     await expect(publicarImagem(app, admin, fotoId)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 

@@ -1,3 +1,4 @@
+import { MFA_ATIVO } from '../src/seguranca/politica.js';
 import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novoUsuario, SENHA } from './apoio.js';
 import { ErroAutenticacao, ErroValidacao } from '../src/nucleo/erros.js';
@@ -66,7 +67,7 @@ describe('autenticação', () => {
     expect((await entrar(app, { email: u.email, senha: SENHA })).status).toBe('ok');
   });
 
-  it('MFA: após ativação, o login exige código TOTP válido', async () => {
+  it.skipIf(!MFA_ATIVO)('MFA: após ativação, o login exige código TOTP válido', async () => {
     const u = await novoUsuario('mfa');
     const { segredo } = await iniciarMfa(app, u.id);
     await confirmarMfa(app, u.id, codigo(segredo, Date.now()));

@@ -1,3 +1,4 @@
+import { bloqueiaAutoPublicacao } from '../seguranca/politica';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
@@ -54,7 +55,7 @@ export async function publicarComunicado(pool: pg.Pool, ctx: Contexto, id: strin
       await c.query(`SELECT autor_id FROM comunicacao.comunicados WHERE organizacao_id = $1 AND id = $2 AND estado = 'rascunho'`, [ctx.organizacaoId, id])
     ).rows[0];
     if (!linha) throw new ErroValidacao('Comunicado não está em rascunho');
-    if (linha.autor_id === ctx.usuarioId) throw new ErroAutorizacao('Quem escreveu o comunicado não pode publicá-lo');
+    if (bloqueiaAutoPublicacao(linha.autor_id, ctx.usuarioId)) throw new ErroAutorizacao('Quem escreveu o comunicado não pode publicá-lo');
     await c.query(
       `UPDATE comunicacao.comunicados SET estado = 'publicado', publicador_id = $3, publicado_em = now()
         WHERE organizacao_id = $1 AND id = $2`,

@@ -1,3 +1,4 @@
+import { MFA_ATIVO } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario, SENHA } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
@@ -39,13 +40,13 @@ describe('MFA: código não pode ser reutilizado', () => {
     await confirmarMfa(app, usuario.id, codigo(segredo, Date.now()));
   });
 
-  it('um código aceito não pode ser usado de novo', async () => {
+  it.skipIf(!MFA_ATIVO)('um código aceito não pode ser usado de novo', async () => {
     const proximo = codigo(segredo, Date.now() + 30_000);
     expect((await entrar(app, { email: usuario.email, senha: SENHA, codigoMfa: proximo })).status).toBe('ok');
     await expect(entrar(app, { email: usuario.email, senha: SENHA, codigoMfa: proximo })).rejects.toBeInstanceOf(ErroAutenticacao);
   });
 
-  it('código do passo anterior ao último aceito também é rejeitado', async () => {
+  it.skipIf(!MFA_ATIVO)('código do passo anterior ao último aceito também é rejeitado', async () => {
     const anterior = codigo(segredo, Date.now());
     await expect(entrar(app, { email: usuario.email, senha: SENHA, codigoMfa: anterior })).rejects.toBeInstanceOf(ErroAutenticacao);
   });

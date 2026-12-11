@@ -1,3 +1,4 @@
+import { APROVACAO_EM_DUPLA } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -64,7 +65,7 @@ describe('biblioteca de documentos', () => {
     expect(await baixarVersaoPublicada(app, autor, versao1)).toBeNull();
   });
 
-  it('quem enviou não pode publicar a própria versão', async () => {
+  it.skipIf(!APROVACAO_EM_DUPLA)('quem enviou não pode publicar a própria versão', async () => {
     await expect(publicarVersao(app, autor, versao1)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 

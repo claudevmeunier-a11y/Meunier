@@ -1,3 +1,4 @@
+import { MFA_ATIVO } from '../seguranca/politica';
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -29,13 +30,13 @@ export async function sessaoBase(): Promise<SessaoSite | null> {
  */
 export async function sessaoAdministrativa(): Promise<SessaoSite | null> {
   const sessao = await sessaoBase();
-  return sessao?.mfaVerificado ? sessao : null;
+  return !MFA_ATIVO || sessao?.mfaVerificado ? sessao : null;
 }
 
 /** Para as telas administrativas: sem sessão volta ao login; sem MFA verificado vai à ativação do MFA. */
 export async function exigirAdministracao(): Promise<SessaoSite> {
   const base = await sessaoBase();
   if (!base) redirect('/entrar');
-  if (!base.mfaVerificado) redirect('/admin/mfa');
+  if (MFA_ATIVO && !base.mfaVerificado) redirect('/admin/mfa');
   return base;
 }

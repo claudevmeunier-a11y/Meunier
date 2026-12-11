@@ -1,3 +1,4 @@
+import { APROVACAO_EM_DUPLA } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -42,7 +43,7 @@ describe('CMS do site: rascunho, revisão, publicação e histórico', () => {
     expect(await conteudoPublicado(app, org.id, 'contato')).toBeNull();
   });
 
-  it('administrador não publica a própria versão', async () => {
+  it.skipIf(!APROVACAO_EM_DUPLA)('administrador não publica a própria versão', async () => {
     const v = await salvarRascunho(app, admin, 'endereco', { texto: 'Rua de teste, 1' });
     await enviarParaRevisao(app, admin, v.id);
     await expect(publicar(app, admin, v.id)).rejects.toBeInstanceOf(ErroAutorizacao);

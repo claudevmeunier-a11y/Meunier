@@ -1,3 +1,4 @@
+import { bloqueiaAutoPublicacao } from '../seguranca/politica';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
@@ -112,7 +113,7 @@ export async function publicar(pool: pg.Pool, ctx: Contexto, versaoId: string): 
       )
     ).rows[0];
     if (!v) throw new ErroValidacao('Versão não está em revisão');
-    if (v.autor_id === ctx.usuarioId) throw new ErroAutorizacao('Quem escreveu o conteúdo não pode publicá-lo');
+    if (bloqueiaAutoPublicacao(v.autor_id, ctx.usuarioId)) throw new ErroAutorizacao('Quem escreveu o conteúdo não pode publicá-lo');
 
     await c.query(
       `UPDATE conteudo.versoes SET estado = 'arquivada'
@@ -199,7 +200,7 @@ export async function publicarImagem(pool: pg.Pool, ctx: Contexto, id: string): 
     await exigir(c, ctx, 'conteudo.publicar');
     const l = (await c.query(`SELECT autor_id FROM conteudo.imagens WHERE organizacao_id = $1 AND id = $2 AND estado = 'rascunho'`, [ctx.organizacaoId, id])).rows[0];
     if (!l) throw new ErroValidacao('Imagem não está em rascunho');
-    if (l.autor_id === ctx.usuarioId) throw new ErroAutorizacao('Quem enviou a imagem não pode publicá-la');
+    if (bloqueiaAutoPublicacao(l.autor_id, ctx.usuarioId)) throw new ErroAutorizacao('Quem enviou a imagem não pode publicá-la');
     await c.query(
       `UPDATE conteudo.imagens SET estado = 'publicada', publicador_id = $3, publicado_em = now() WHERE organizacao_id = $1 AND id = $2`,
       [ctx.organizacaoId, id, ctx.usuarioId],

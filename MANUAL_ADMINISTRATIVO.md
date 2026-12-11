@@ -74,3 +74,6 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 - Se o e-mail já tiver conta, a pessoa é apenas adicionada à organização.
 - O administrador não pode remover o próprio papel de administrador.
 - Papéis que geram conflito de segregação de funções são recusados pelo banco.
+
+## Situação temporária
+- Verificação em duas etapas (MFA) e aprovação de publicação por outra pessoa estão **desligadas** por decisão da administração. Isso reduz a proteção das contas administrativas: reativar antes de inserir dados reais.
