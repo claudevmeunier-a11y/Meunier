@@ -81,3 +81,12 @@ h2 { color: var(--verde); }
 /* Sem o efeito verde curvo na base do destaque */
 .hero::after { display: none; }
 .hero { padding-bottom: 0; }
+
+/* Destaque centralizado sobre a foto (referência aprovada) */
+.hero { justify-content: center; text-align: center; min-height: 560px; }
+.hero::before { background: linear-gradient(180deg, rgba(15, 46, 32, 0.55) 0%, rgba(15, 46, 32, 0.7) 100%); }
+.hero-conteudo { margin: 0 auto; padding: 64px 6vw; max-width: 860px; }
+.hero-titulo { margin-left: auto; margin-right: auto; }
+.hero-titulo::after { left: 50%; transform: translateX(-50%); }
+.hero-texto { margin-left: auto; margin-right: auto; }
+.hero-acoes { justify-content: center; }
