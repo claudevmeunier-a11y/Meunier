@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Parentesco na ficha (dependente e contato de emergência) em lista fixa (dropdown), com validação no servidor. Testes em tests/parentesco.test.ts.
 - Cliente somente leitura do serviço de boletos (Ahreas/Ciscar), em `src/boletos/ahreas.ts`. Ainda não ligado a nenhuma tela; sem credenciais no repositório. Testes com servidor simulado em tests/boletos_ahreas.test.ts.
 - Avisos por e-mail para a administração (novo pedido) e para o Setor de Obras (contato confirmado). Sem dados pessoais no aviso.
 - Autorização de mudança em etapas: pedido com CPF, código de confirmação no e-mail, confirmação de contato pela administração antes de liberar documentos. Migração 0025.

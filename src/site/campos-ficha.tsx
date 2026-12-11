@@ -1,4 +1,4 @@
-import { CATEGORIAS_FICHA, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
+import { CATEGORIAS_FICHA, PARENTESCOS, ROTULOS_CATEGORIA, ROTULOS_PARENTESCO } from '@/src/cadastro/ficha';
 
 /** Campos do formulário de ficha. O servidor descarta o que não couber na categoria escolhida. */
 export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: string }) {
@@ -14,7 +14,14 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
       <p><label>CPF (morador)<br /><input name="cpf" maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
       <p><label>Digite o CPF de novo para confirmar<br /><input name="cpfConfirmacao" maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
       <p><label>Nome (pessoa ou pet)<br /><input name="nome" maxLength={100} /></label></p>
-      <p><label>Parentesco / vínculo<br /><input name="parentesco" maxLength={100} /></label></p>
+      <p>
+        <label>Parentesco / vínculo<br />
+          <select name="parentesco" defaultValue="">
+            <option value="">—</option>
+            {PARENTESCOS.map((p) => <option key={p} value={p}>{ROTULOS_PARENTESCO[p]}</option>)}
+          </select>
+        </label>
+      </p>
       <p><label>Telefone<br /><input name="telefone" maxLength={100} /></label></p>
       <p>
         <label>Papel na unidade (morador)<br />

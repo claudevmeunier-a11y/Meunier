@@ -27,6 +27,18 @@ const ROTULO_CATEGORIA: Record<CategoriaFicha, string> = {
 export const CATEGORIAS_FICHA = Object.keys(CAMPOS_FICHA) as CategoriaFicha[];
 export const ROTULOS_CATEGORIA = ROTULO_CATEGORIA;
 const PORTES = ['pequeno', 'medio', 'grande'];
+/** Grau de parentesco fixo (dropdown), para respostas uniformes. */
+export const PARENTESCOS = [
+  'conjuge', 'filho', 'filha', 'enteado', 'enteada', 'pai', 'mae', 'irmao', 'irma',
+  'avo', 'neto', 'neta', 'tio', 'tia', 'sobrinho', 'sobrinha', 'primo', 'prima',
+  'genro', 'nora', 'amigo', 'outro',
+] as const;
+export const ROTULOS_PARENTESCO: Record<(typeof PARENTESCOS)[number], string> = {
+  conjuge: 'Cônjuge', filho: 'Filho', filha: 'Filha', enteado: 'Enteado', enteada: 'Enteada',
+  pai: 'Pai', mae: 'Mãe', irmao: 'Irmão', irma: 'Irmã', avo: 'Avô/Avó', neto: 'Neto', neta: 'Neta',
+  tio: 'Tio', tia: 'Tia', sobrinho: 'Sobrinho', sobrinha: 'Sobrinha', primo: 'Primo', prima: 'Prima',
+  genro: 'Genro', nora: 'Nora', amigo: 'Amigo(a) / outro vínculo', outro: 'Outro',
+};
 /** Papel do morador que, ao ser aceito, preenche a ficha da unidade. */
 export const PAPEIS_MORADOR = ['responsavel', 'inquilino', 'dependente'] as const;
 export const SEXOS_MORADOR = ['masculino', 'feminino', 'outro', 'nao_informado'] as const;
@@ -67,6 +79,9 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
   }
   const obrigatorio = cat === 'veiculo' ? 'placa' : 'nome';
   if (!dados[obrigatorio]) throw new ErroValidacao(`Informe ${obrigatorio} (${ROTULO_CATEGORIA[cat]})`);
+  if (dados.parentesco && !(PARENTESCOS as readonly string[]).includes(dados.parentesco)) {
+    throw new ErroValidacao('Parentesco inválido: escolha uma opção da lista');
+  }
   if (cat === 'veiculo') {
     dados.placa = dados.placa.toUpperCase().replace(/\s/g, '');
     if (!PLACA.test(dados.placa)) throw new ErroValidacao('Placa inválida');
