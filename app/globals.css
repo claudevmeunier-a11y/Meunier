@@ -64,3 +64,20 @@ h2 { color: var(--verde); }
 @media (max-width: 600px) { .hero { min-height: 560px; } .hero-conteudo { padding: 36px 5vw; } .cab-linha { justify-content: center; } }
 .menu li.menu-acesso a { margin: 8px 12px; padding: 6px 14px; border: 1px solid var(--dourado); border-radius: 999px; font-size: 0.95rem; }
 .menu li.menu-acesso a:hover, .menu li.menu-acesso a:focus-visible { background: rgba(201, 160, 64, 0.2); color: #fff; }
+
+/* Cabeçalho claro: logo centralizada, sem fundo verde e sem cartão */
+.cabecalho { background: #fbf8ee; color: var(--verde-escuro); padding: 0; border-bottom: 3px solid var(--dourado); }
+.cab-linha { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 16px 8px; }
+.marca img { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; width: 300px; max-width: 70vw; }
+.conta { color: var(--verde-escuro); justify-content: center; }
+.conta button { color: var(--verde-escuro); border-color: var(--dourado); }
+.conta button:hover, .conta button:focus-visible { background: rgba(201, 160, 64, 0.18); color: var(--verde-escuro); }
+.menu { background: transparent; border-top: 1px solid rgba(201, 160, 64, 0.6); }
+.menu a { color: var(--verde-escuro); }
+.menu a:hover, .menu a:focus-visible { background: rgba(201, 160, 64, 0.18); color: var(--verde-escuro); }
+.menu li.menu-acesso a { color: var(--verde-escuro); border-color: var(--verde-escuro); }
+.menu li.menu-acesso a:hover, .menu li.menu-acesso a:focus-visible { background: var(--verde-escuro); color: #fff; }
+
+/* Sem o efeito verde curvo na base do destaque */
+.hero::after { display: none; }
+.hero { padding-bottom: 0; }
