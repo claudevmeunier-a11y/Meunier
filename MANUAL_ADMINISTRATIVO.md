@@ -94,7 +94,7 @@ O número da casa pode ficar em branco. Quando o morador informar, a administra�
 
 ## Cadastro de morador da unidade
 
-Na ficha da unidade, escolha o tipo **Morador**. O **CPF** vem primeiro: é conferido na hora e não pode repetir um cadastro ativo da associação. Depois preencha nome, telefone, **data de nascimento**, **sexo** e o papel na unidade: **responsável**, **inquilino** ou **dependente**. Esse cadastro não dá acesso ao sistema. O CPF é mostrado só mascarado (`***.***.***-XX`).
+Na ficha da unidade, escolha o tipo **Morador**. O **CPF** vem primeiro: é conferido na hora e não pode repetir o cadastro ativo na mesma unidade. Um proprietário pode ter cadastro em mais de uma unidade: nesse caso o sistema salva e mostra um aviso com as outras unidades. Depois preencha nome, telefone, **data de nascimento**, **sexo** e o papel na unidade: **responsável**, **inquilino** ou **dependente**. Esse cadastro não dá acesso ao sistema. O CPF é mostrado só mascarado (`***.***.***-XX`).
 
 Quando outra pessoa da administração aceita o cadastro, o sistema preenche a ficha da unidade sozinho:
 - Responsável: vira item "Responsável" (nome e telefone).

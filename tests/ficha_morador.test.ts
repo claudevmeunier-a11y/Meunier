@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade } from '../src/cadastro/servico.js';
-import { ciclosDaUnidade, decidirItemFicha, dadosMoradoresDaUnidade, fichaDaUnidade, idadeEm, incluirItemFicha, resumoMoradores, validarCpf, validarItemFicha } from '../src/cadastro/ficha.js';
+import { ciclosDaUnidade, decidirItemFicha, dadosMoradoresDaUnidade, fichaDaUnidade, idadeEm, incluirItemFicha, outrasUnidadesDoCpf, resumoMoradores, validarCpf, validarItemFicha } from '../src/cadastro/ficha.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
@@ -187,7 +187,7 @@ describe('morador: dados sensíveis e estatísticas (banco)', () => {
   });
 });
 
-describe('morador: CPF não pode se repetir', () => {
+describe('morador: mesmo CPF em outra unidade', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;
   let admin: { organizacaoId: string; usuarioId: string };
   let unidadeA: string;
@@ -202,16 +202,19 @@ describe('morador: CPF não pode se repetir', () => {
     unidadeB = await criarUnidade(app, admin, { identificador: 'D-2', tipo: 'casa' });
   });
 
-  it('bloqueia o mesmo CPF em outro cadastro ativo', async () => {
+  it('permite o mesmo CPF em outra unidade e avisa qual é a outra', async () => {
+    const dup = novoCpf();
+    await incluirItemFicha(app, admin, unidadeA, 'morador', { nome: 'Proprietária', papel: 'responsavel', ...dup });
+    await expect(incluirItemFicha(app, admin, unidadeB, 'morador', { nome: 'Proprietária', papel: 'responsavel', ...dup })).resolves.toBeTruthy();
+    expect(await outrasUnidadesDoCpf(app, admin, dup.cpf, unidadeB)).toEqual(['D-1']);
+    expect(await outrasUnidadesDoCpf(app, admin, dup.cpf, unidadeA)).toEqual(['D-2']);
+  });
+
+  it('bloqueia o mesmo CPF repetido na mesma unidade', async () => {
     const dup = novoCpf();
     await incluirItemFicha(app, admin, unidadeA, 'morador', { nome: 'Primeira', papel: 'responsavel', ...dup });
-    await expect(incluirItemFicha(app, admin, unidadeB, 'morador', { nome: 'Repetida', papel: 'responsavel', ...dup }))
-      .rejects.toBeInstanceOf(ErroValidacao);
+    await expect(incluirItemFicha(app, admin, unidadeA, 'morador', { nome: 'Repetida', papel: 'dependente', ...dup })).rejects.toBeInstanceOf(ErroValidacao);
   });
-});
-
-afterAll(async () => {
-  await fecharBancos();
 });
 
 describe('morador: confirmação do CPF evita erro de digitação', () => {

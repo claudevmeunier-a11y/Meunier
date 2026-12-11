@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { decidirItemFicha, incluirItemFicha } from '@/src/cadastro/ficha';
+import { decidirItemFicha, incluirItemFicha, outrasUnidadesDoCpf } from '@/src/cadastro/ficha';
 import { atualizarUnidade } from '@/src/cadastro/historico_unidade';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -18,6 +18,11 @@ export async function incluirFichaAcao(fd: FormData): Promise<void> {
   let tipo: 'ok' | 'erro' = 'ok';
   try {
     await incluirItemFicha(obterPool(), ctx, unidadeId, categoria, dados);
+    if (categoria === 'morador') {
+      const cpf = String(fd.get('cpf') ?? '').replace(/\D/g, '');
+      const outras = await outrasUnidadesDoCpf(obterPool(), ctx, cpf, unidadeId);
+      if (outras.length) msg += ` Aviso: este CPF já é morador em outra unidade (${outras.join(', ')}).`;
+    }
   } catch (erro) {
     tipo = 'erro';
     msg = erro instanceof Error ? erro.message : 'Falha ao incluir.';

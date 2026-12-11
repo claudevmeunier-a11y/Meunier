@@ -121,14 +121,14 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
     if (categoria === 'morador') {
-      // Um CPF não pode estar em dois cadastros ativos da associação.
-      const ativos = await c.query(
+      // O mesmo CPF não pode ter dois cadastros ativos na mesma unidade. Em outra unidade é permitido (proprietário de mais de uma).
+      const mesmaUnidade = await c.query(
         `SELECT m.cpf_cifrado FROM cadastro.morador_dados m
            JOIN cadastro.ficha_itens f ON f.organizacao_id = m.organizacao_id AND f.id = m.ficha_item_id
-          WHERE m.organizacao_id = $1 AND f.encerrado_em IS NULL`,
-        [ctx.organizacaoId],
+          WHERE m.organizacao_id = $1 AND f.unidade_id = $2 AND f.encerrado_em IS NULL`,
+        [ctx.organizacaoId, unidadeId],
       );
-      if (ativos.rows.some((r) => decifrar(r.cpf_cifrado) === cpf)) throw new ErroValidacao('Este CPF já está cadastrado nesta associação');
+      if (mesmaUnidade.rows.some((r) => decifrar(r.cpf_cifrado) === cpf)) throw new ErroValidacao('Este CPF já está cadastrado como morador desta unidade');
     }
     const id = (await c.query(
       `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por)
@@ -334,5 +334,21 @@ export async function dadosMoradoresDaUnidade(pool: pg.Pool, ctx: Contexto, unid
       [ctx.organizacaoId, unidadeId],
     );
     return Object.fromEntries(r.rows.map((x) => [x.ficha_item_id, { cpfMascarado: `***.***.***-${x.cpf_final}`, nascimento: x.nascimento, sexo: x.sexo }]));
+  });
+}
+
+/** Identificadores de OUTRAS unidades em que este CPF já tem cadastro de morador ativo. Exige cadastro.gerenciar. */
+export async function outrasUnidadesDoCpf(pool: pg.Pool, ctx: Contexto, cpf: string, unidadeId: string): Promise<string[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'cadastro.gerenciar');
+    const r = await c.query(
+      `SELECT m.cpf_cifrado, u.identificador FROM cadastro.morador_dados m
+         JOIN cadastro.ficha_itens f ON f.organizacao_id = m.organizacao_id AND f.id = m.ficha_item_id
+         JOIN cadastro.unidades u ON u.organizacao_id = f.organizacao_id AND u.id = f.unidade_id
+        WHERE m.organizacao_id = $1 AND f.unidade_id <> $2 AND f.encerrado_em IS NULL
+        ORDER BY u.identificador`,
+      [ctx.organizacaoId, unidadeId],
+    );
+    return [...new Set(r.rows.filter((x) => decifrar(x.cpf_cifrado) === cpf).map((x) => x.identificador as string))];
   });
 }
