@@ -26,12 +26,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h2 id="abrir">Abrir unidade</h2>
         <form action={abrirUnidadeAcao}>
           <p>
-            <label>Selecione a quadra e o lote<br />
+            <label>Selecione a unidade<br />
               <select name="unidadeId" required defaultValue="">
                 <option value="" disabled>Escolha uma unidade</option>
                 {unidades.map((x) => (
                   <option key={x.unidade.id} value={x.unidade.id}>
-                    {x.unidade.agrupamento ? `Quadra ${x.unidade.agrupamento} · ` : ''}Lote {x.unidade.identificador}
+                    Unidade {x.unidade.identificador}
                   </option>
                 ))}
               </select>
@@ -47,8 +47,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <section className="cartao" aria-labelledby="nova">
         <h2 id="nova">Nova unidade</h2>
         <form action={criarUnidadeAcao}>
-          <p><label>Identificador (permanente, único)<br /><input name="identificador" required maxLength={40} /></label></p>
-          <p><label>Quadra, bloco ou torre<br /><input name="agrupamento" maxLength={60} /></label></p>
+          <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
+          <p><label>Quadra<br /><input name="agrupamento" maxLength={60} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
           <p><label>Complemento<br /><input name="complemento" maxLength={100} /></label></p>

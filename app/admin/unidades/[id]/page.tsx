@@ -43,8 +43,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <h2 id="dados">Dados da unidade</h2>
         <form action={atualizarUnidadeAcao} className="cartao">
           <input type="hidden" name="unidadeId" value={id} />
-          <p>Lote (fixo): <strong>{unidade.identificador}</strong></p>
-          <p>Quadra (fixa): <strong>{unidade.agrupamento ?? '—'}</strong></p>
+          <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
           <p><label>Rua<br /><input name="logradouro" defaultValue={unidade.logradouro ?? ''} maxLength={200} /></label></p>
           <p><label>Complemento<br /><input name="complemento" defaultValue={unidade.complemento ?? ''} maxLength={100} /></label></p>
