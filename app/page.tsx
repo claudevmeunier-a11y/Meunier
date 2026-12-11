@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { AvisoProvisorio } from '@/src/site/componentes';
 import { carregarSite } from '@/src/site/fonte';
 import { CONTEUDO } from '@/src/site/conteudo';
@@ -20,12 +19,6 @@ export default async function Inicio() {
           <a className="cartao" href="/localizacao">Localização</a>
           <a className="cartao" href="/contato">Contato</a>
         </div>
-      </section>
-      <section aria-label="Assistente virtual">
-        <p>
-          <Image src="/marca/olivia-arvore.jpg" alt="" width={120} height={120} style={{ borderRadius: 12 }} />
-          {' '}Olívia, nossa assistente virtual, estará disponível em breve.
-        </p>
       </section>
     </>
   );
