@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { decidirAutorizacaoMudanca, decidirComunicadoSaida } from '@/src/servicos/servico';
+import { confirmarContatoMudanca, decidirAutorizacaoMudanca, decidirComunicadoSaida } from '@/src/servicos/servico';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
@@ -23,6 +23,11 @@ export async function decidirSaidaAcao(fd: FormData): Promise<void> {
   const decisao = fd.get('decisao') === 'validado' ? 'validado' : 'recusado';
   const motivo = String(fd.get('motivo') ?? '');
   return decidir(fd, (ctx) => decidirComunicadoSaida(obterPool(), ctx, id, decisao, motivo), 'Decisão registrada.');
+}
+
+export async function confirmarContatoAcao(fd: FormData): Promise<void> {
+  const id = String(fd.get('id'));
+  return decidir(fd, (ctx) => confirmarContatoMudanca(obterPool(), ctx, id), 'Contato confirmado. Os documentos já podem ser liberados.');
 }
 
 export async function decidirMudancaAcao(fd: FormData): Promise<void> {

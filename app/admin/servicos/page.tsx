@@ -3,7 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { decidirMudancaAcao, decidirSaidaAcao } from './acoes';
+import { confirmarContatoAcao, decidirMudancaAcao, decidirSaidaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Administração' };
@@ -60,7 +60,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {mudancas.map((m) => (
           <article className="cartao" key={m.id}>
             <p><strong>{m.protocolo}</strong> · {m.nome} · unidade {m.unidade_identificador} · mudança em {m.data_prevista}</p>
-            <p><small>Contato: {m.email}</small></p>
+            <p><small>Contato: {m.email}{m.cpf_final ? ` · CPF ***.***.***-${m.cpf_final}` : ''}</small></p>
+            <p>
+              {!m.email_verificado && <strong>Aguardando o código enviado ao e-mail.</strong>}
+              {m.email_verificado && !m.contato_confirmado && (
+                <form action={confirmarContatoAcao} style={{ display: 'inline' }}>
+                  <input type="hidden" name="id" value={m.id} />
+                  <strong>E-mail confirmado.</strong>{' '}
+                  <button className="botao" type="submit">Confirmar contato com a pessoa</button>
+                </form>
+              )}
+              {m.email_verificado && m.contato_confirmado && <strong>Contato confirmado. Documentos liberados.</strong>}
+            </p>
             <ul>
               <li>Documento de identidade: {m.lista.identidade ? 'anexado' : 'falta'}</li>
               <li>Contrato: {m.lista.contrato ? 'anexado' : 'não anexado'}</li>

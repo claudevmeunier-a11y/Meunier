@@ -1,3 +1,4 @@
+import { pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -52,11 +53,11 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
     const idSaida = (await bancos.dono.query('SELECT id FROM servicos.comunicados_saida WHERE organizacao_id = $1', [org.id])).rows[0].id;
     await decidirComunicadoSaida(app, admin, idSaida, 'validado');
     const emailComSaida = 'futuro1@teste.invalid';
-    const pCom = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Com Saída', email: emailComSaida, unidade: 'doc-01', dataPrevista: amanha() });
+    const pCom = await pedidoConfirmado(app, org, { nome: 'Com Saída', email: emailComSaida, unidade: 'doc-01', dataPrevista: amanha() });
     pedidoComSaida = { protocolo: pCom, email: emailComSaida, id: (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [pCom])).rows[0].id };
 
     const emailSem = 'futuro2@teste.invalid';
-    const pSem = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Sem Saída', email: emailSem, unidade: 'OUTRA-99', dataPrevista: amanha() });
+    const pSem = await pedidoConfirmado(app, org, { nome: 'Sem Saída', email: emailSem, unidade: 'OUTRA-99', dataPrevista: amanha() });
     pedidoSemSaida = { protocolo: pSem, email: emailSem, id: (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [pSem])).rows[0].id };
   });
   afterAll(fecharBancos);
@@ -98,7 +99,7 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
   });
 
   it('no máximo 5 documentos por pedido', async () => {
-    const p = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Muitos Docs', email: 'muitos@teste.invalid', unidade: 'LIM-1', dataPrevista: amanha() });
+    const p = await pedidoConfirmado(app, org, { nome: 'Muitos Docs', email: 'muitos@teste.invalid', unidade: 'LIM-1', dataPrevista: amanha() });
     for (let i = 0; i < 5; i++) {
       await anexarDocumentoMudanca(app, org.id, { protocolo: p, email: 'muitos@teste.invalid', tipo: 'outro', nome: `d${i}.pdf`, dados: PDF });
     }

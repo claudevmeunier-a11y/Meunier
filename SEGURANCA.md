@@ -71,3 +71,9 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 ## Cadastro da unidade
 - Morador (perfil padrão) só tem `portal.acessar`. Não edita dados da unidade nem anexa ou baixa documentos de setor. Testado em `tests/historico_unidade.test.ts` e `tests/unidades_documentos.test.ts`.
 - Não há função de exclusão de documento de unidade.
+
+## Autorização de mudança (pedido público)
+- Código de verificação enviado ao e-mail: vale 15 minutos, 5 tentativas, guardado só como hash, vinculado ao protocolo.
+- Documentos só podem ser anexados depois do e-mail verificado e da confirmação de contato pela administração.
+- CPF do pedido guardado cifrado (migração 0025); na fila, só os 2 últimos dígitos.
+

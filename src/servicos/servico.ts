@@ -1,10 +1,11 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
-import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
+import { cifrar, cifrarBytes, decifrarBytes, hashToken } from '../seguranca/cripto';
+import { validarCpf } from '../cadastro/ficha';
 import { gerarPdfTexto } from './pdf';
 
 const novoProtocolo = (prefixo: string) => {
@@ -111,10 +112,19 @@ export async function decidirComunicadoSaida(
   });
 }
 
-export type PedidoMudanca = { nome: string; email: string; telefone?: string; unidade: string; dataPrevista: string };
+export type PedidoMudanca = { nome: string; email: string; telefone?: string; unidade: string; dataPrevista: string; cpf: string };
+
+const MINUTOS_CODIGO = 15;
+const MAX_TENTATIVAS_CODIGO = 5;
+const codigoHash = (protocolo: string, codigo: string) => hashToken(`${protocolo}:${codigo}`);
 
 /** Pedido público de autorização de mudança. Não exige login e nunca é aprovado automaticamente. */
-export async function solicitarAutorizacaoMudanca(pool: pg.Pool, organizacaoId: string, p: PedidoMudanca): Promise<string> {
+export async function solicitarAutorizacaoMudanca(
+  pool: pg.Pool,
+  organizacaoId: string,
+  p: PedidoMudanca,
+  enviarCodigo: (email: string, codigo: string) => Promise<void>,
+): Promise<string> {
   const nome = p.nome?.trim() ?? '';
   const email = p.email?.trim().toLowerCase() ?? '';
   const unidade = p.unidade?.trim() ?? '';
@@ -122,7 +132,10 @@ export async function solicitarAutorizacaoMudanca(pool: pg.Pool, organizacaoId: 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new ErroValidacao('E-mail inválido');
   if (!unidade || unidade.length > 40) throw new ErroValidacao('Informe a unidade (identificador)');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dataPrevista)) throw new ErroValidacao('Data prevista inválida');
+  const cpf = validarCpf(p.cpf ?? '');
+  if (!cpf) throw new ErroValidacao('CPF inválido');
   const protocolo = novoProtocolo('MUD');
+  const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0');
   return comOrganizacao(pool, organizacaoId, async (c) => {
     const saida = (
       await c.query(
@@ -136,10 +149,13 @@ export async function solicitarAutorizacaoMudanca(pool: pg.Pool, organizacaoId: 
       )
     ).rows[0].ok;
     await c.query(
-      `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado, saida_anterior_validada)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8)`,
-      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida],
+      `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado, saida_anterior_validada,
+         cpf_cifrado, cpf_final, email_codigo_hash, email_codigo_expira_em)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8, $9, $10, $11, now() + make_interval(mins => $12))`,
+      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida, cifrar(cpf), cpf.slice(-2), codigoHash(protocolo, codigo), MINUTOS_CODIGO],
     );
+    // Se o envio falhar, o pedido inteiro é desfeito (transação).
+    await enviarCodigo(email, codigo);
     await registrar(c, { organizacaoId, acao: 'autorizacao_mudanca_solicitada', alvoTipo: 'autorizacao_mudanca', alvoId: protocolo });
     return protocolo;
   });
@@ -150,11 +166,15 @@ export async function filaAutorizacoesMudanca(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
     const r = await c.query(
-      `SELECT id, protocolo, nome, email, unidade_identificador, data_prevista::text AS data_prevista, estado, criado_em
+      `SELECT id, protocolo, nome, email, unidade_identificador, data_prevista::text AS data_prevista, estado, criado_em,
+              cpf_final, email_verificado_em IS NOT NULL AS email_verificado, contato_confirmado_em IS NOT NULL AS contato_confirmado
          FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 ORDER BY criado_em DESC`,
       [ctx.organizacaoId],
     );
-    return r.rows as { id: string; protocolo: string; nome: string; email: string; unidade_identificador: string; data_prevista: string; estado: string }[];
+    return r.rows as {
+      id: string; protocolo: string; nome: string; email: string; unidade_identificador: string; data_prevista: string; estado: string;
+      cpf_final: string | null; email_verificado: boolean; contato_confirmado: boolean;
+    }[];
   });
 }
 
@@ -282,12 +302,14 @@ export async function anexarDocumentoMudanca(
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const pedido = (
       await c.query(
-        `SELECT id FROM servicos.autorizacoes_mudanca
+        `SELECT id, email_verificado_em, contato_confirmado_em FROM servicos.autorizacoes_mudanca
           WHERE organizacao_id = $1 AND protocolo = $2 AND lower(email) = lower($3) AND estado = 'aberta'`,
         [organizacaoId, d.protocolo.trim().toUpperCase(), d.email.trim()],
       )
     ).rows[0];
     if (!pedido) throw new ErroValidacao('Protocolo e e-mail não conferem com um pedido em aberto');
+    if (!pedido.email_verificado_em) throw new ErroValidacao('Confirme primeiro o código enviado para o seu e-mail');
+    if (!pedido.contato_confirmado_em) throw new ErroValidacao('Os documentos serão liberados depois que a administração confirmar o contato com você');
     const total = (await c.query('SELECT count(*)::int AS n FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, pedido.id])).rows[0].n;
     if (total >= MAX_DOCUMENTOS_POR_PEDIDO) throw new ErroValidacao(`Máximo de ${MAX_DOCUMENTOS_POR_PEDIDO} documentos por pedido`);
     await c.query(
@@ -333,5 +355,48 @@ export async function protocoloPdfMudanca(pool: pg.Pool, ctx: Contexto, id: stri
     ];
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'protocolo_mudanca_emitido', alvoTipo: 'autorizacao_mudanca', alvoId: id });
     return gerarPdfTexto(linhas);
+  });
+}
+
+/** Confirma o e-mail do pedido com o código enviado. Público, sem login. Código vale 15 minutos, 5 tentativas. */
+export async function confirmarEmailMudanca(pool: pg.Pool, organizacaoId: string, protocolo: string, email: string, codigo: string): Promise<void> {
+  // Tentativa errada é gravada fora do erro: a transação só desfaz se lançarmos antes do commit.
+  const erroDoCodigo = await comOrganizacao(pool, organizacaoId, async (c): Promise<string | null> => {
+    const r = await c.query(
+      `SELECT id, email_codigo_hash, email_codigo_expira_em, email_codigo_tentativas, email_verificado_em
+         FROM servicos.autorizacoes_mudanca
+        WHERE organizacao_id = $1 AND protocolo = $2 AND lower(email) = lower($3) AND estado = 'aberta' FOR UPDATE`,
+      [organizacaoId, protocolo, email.trim()],
+    );
+    const p = r.rows[0];
+    if (!p) throw new ErroValidacao('Pedido não encontrado para este protocolo e e-mail');
+    if (p.email_verificado_em) return null;
+    if (p.email_codigo_tentativas >= MAX_TENTATIVAS_CODIGO) return 'Muitas tentativas. Faça um novo pedido.';
+    const expirou = (await c.query('SELECT now() > $1 AS expirou', [p.email_codigo_expira_em])).rows[0].expirou;
+    if (expirou) return 'O código expirou. Faça um novo pedido.';
+    if (codigoHash(protocolo, codigo.trim()) !== p.email_codigo_hash) {
+      await c.query('UPDATE servicos.autorizacoes_mudanca SET email_codigo_tentativas = email_codigo_tentativas + 1 WHERE organizacao_id = $1 AND id = $2', [organizacaoId, p.id]);
+      return 'Código incorreto';
+    }
+    await c.query(
+      'UPDATE servicos.autorizacoes_mudanca SET email_verificado_em = now(), email_codigo_hash = NULL WHERE organizacao_id = $1 AND id = $2',
+      [organizacaoId, p.id],
+    );
+    return null;
+  });
+  if (erroDoCodigo) throw new ErroValidacao(erroDoCodigo);
+}
+
+/** Administração confirma o contato com a pessoa (telefone ou e-mail). Só depois disso os documentos são liberados. Exige servicos.decidir. */
+export async function confirmarContatoMudanca(pool: pg.Pool, ctx: Contexto, id: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const r = await c.query(
+      `UPDATE servicos.autorizacoes_mudanca SET contato_confirmado_em = now(), contato_confirmado_por = $3
+        WHERE organizacao_id = $1 AND id = $2 AND estado = 'aberta' AND email_verificado_em IS NOT NULL AND contato_confirmado_em IS NULL`,
+      [ctx.organizacaoId, id, ctx.usuarioId],
+    );
+    if (!r.rowCount) throw new ErroValidacao('Pedido não está pronto para confirmação de contato (e-mail ainda não verificado ou já confirmado)');
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'autorizacao_mudanca_contato_confirmado', alvoTipo: 'autorizacao_mudanca', alvoId: id });
   });
 }

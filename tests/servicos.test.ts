@@ -1,3 +1,4 @@
+import { pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -82,15 +83,15 @@ describe('serviços online', () => {
   });
 
   it('pedido de mudança é público, mas não se aprova sozinho', async () => {
-    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Maria Teste', email: 'maria@teste.invalid', unidade: 'SRV-02', dataPrevista: amanha() });
+    const protocolo = await pedidoConfirmado(app, org, { nome: 'Maria Teste', email: 'maria@teste.invalid', unidade: 'SRV-02', dataPrevista: amanha() });
     expect(protocolo).toMatch(/^MUD-/);
     const fila = await filaAutorizacoesMudanca(app, admin);
     expect(fila.find((p) => p.protocolo === protocolo)?.estado).toBe('aberta');
   });
 
   it('valida campos do pedido de mudança', async () => {
-    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'X', email: 'a@b.invalid', unidade: 'U', dataPrevista: amanha() })).rejects.toBeInstanceOf(ErroValidacao);
-    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'Ana', email: 'sem-arroba', unidade: 'U', dataPrevista: amanha() })).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(pedidoConfirmado(app, org, { nome: 'X', email: 'a@b.invalid', unidade: 'U', dataPrevista: amanha() })).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(pedidoConfirmado(app, org, { nome: 'Ana', email: 'sem-arroba', unidade: 'U', dataPrevista: amanha() })).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('aprovação exige permissão e pedido aberto', async () => {

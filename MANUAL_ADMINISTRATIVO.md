@@ -114,3 +114,13 @@ Não há datas de entrada ou saída no cadastro do morador.
 
 Na página Unidades, o bloco "Moradores no condomínio" mostra total de moradores, idade média, homens, mulheres, outros ou não informado e crianças (menores de 12 anos). Conta só moradores validados em ocupação aberta. Não mostra nomes nem CPF.
 
+## Autorização de mudança (pedido público em etapas)
+
+1. **Pedido:** a pessoa informa nome, CPF, e-mail, telefone (opcional), unidade e data prevista. Não precisa de login e não envia documentos nesta etapa.
+2. **Código no e-mail:** um código de 6 dígitos vale 15 minutos e tem 5 tentativas. Se o e-mail não puder ser enviado, o pedido não é criado.
+3. **Contato da administração:** na fila de serviços, o pedido com e-mail confirmado aparece com o botão "Confirmar contato com a pessoa". Só depois disso os documentos são liberados.
+4. **Documentos:** a pessoa anexa os documentos (etapa a ser ligada ao link seguro).
+5. **Análise e decisão:** como antes (ver os requisitos de aprovação acima).
+
+O CPF fica guardado cifrado e aparece na fila só com os 2 últimos dígitos.
+

@@ -1,8 +1,22 @@
 'use server';
-import { anexarDocumentoMudanca, solicitarAutorizacaoMudanca } from '@/src/servicos/servico';
+import { anexarDocumentoMudanca, confirmarEmailMudanca, solicitarAutorizacaoMudanca } from '@/src/servicos/servico';
+import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 
-export type EstadoMudanca = { erro?: string; protocolo?: string; email?: string };
+export type EstadoMudanca = { erro?: string; protocolo?: string; email?: string; confirmado?: boolean };
+
+export async function confirmarCodigoAcao(_anterior: EstadoMudanca, fd: FormData): Promise<EstadoMudanca> {
+  const organizacaoId = process.env.MEUNIER_ORG_ID;
+  if (!organizacaoId) return { erro: 'Serviço indisponível no momento.' };
+  const protocolo = String(fd.get('protocolo') ?? '');
+  const email = String(fd.get('email') ?? '');
+  try {
+    await confirmarEmailMudanca(obterPool(), organizacaoId, protocolo, email, String(fd.get('codigo') ?? ''));
+    return { protocolo, email, confirmado: true };
+  } catch (erro) {
+    return { erro: erro instanceof Error ? erro.message : 'Não foi possível confirmar.', protocolo, email };
+  }
+}
 
 export async function solicitarMudancaAcao(_anterior: EstadoMudanca, fd: FormData): Promise<EstadoMudanca> {
   const organizacaoId = process.env.MEUNIER_ORG_ID;
@@ -14,6 +28,13 @@ export async function solicitarMudancaAcao(_anterior: EstadoMudanca, fd: FormDat
       telefone: String(fd.get('telefone') ?? ''),
       unidade: String(fd.get('unidade') ?? ''),
       dataPrevista: String(fd.get('dataPrevista') ?? ''),
+      cpf: String(fd.get('cpf') ?? ''),
+    }, async (email, codigo) => {
+      await enviarEmail({
+        para: email,
+        assunto: 'Código para confirmar seu pedido de mudança',
+        texto: `Seu código é ${codigo}. Ele vale por 15 minutos. Se você não fez este pedido, ignore este e-mail.`,
+      });
     });
     return { protocolo, email: String(fd.get('email') ?? '') };
   } catch (erro) {

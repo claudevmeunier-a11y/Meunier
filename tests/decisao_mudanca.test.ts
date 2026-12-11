@@ -1,3 +1,4 @@
+import { pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -40,11 +41,11 @@ describe('decisão da autorização de mudança em PDF', () => {
     const sid = (await bancos.dono.query('SELECT id FROM servicos.comunicados_saida WHERE organizacao_id = $1', [org.id])).rows[0].id;
     await decidirComunicadoSaida(app, admin, sid, 'validado');
 
-    const pa = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Aprovado Teste', email: 'ap@teste.invalid', unidade: 'dec-01', dataPrevista: amanha() });
+    const pa = await pedidoConfirmado(app, org, { nome: 'Aprovado Teste', email: 'ap@teste.invalid', unidade: 'dec-01', dataPrevista: amanha() });
     await anexarDocumentoMudanca(app, org.id, { protocolo: pa, email: 'ap@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF });
     aprovar = { protocolo: pa, id: (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [pa])).rows[0].id };
 
-    const pr = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Recusado Teste', email: 're@teste.invalid', unidade: 'NAO-EXISTE', dataPrevista: amanha() });
+    const pr = await pedidoConfirmado(app, org, { nome: 'Recusado Teste', email: 're@teste.invalid', unidade: 'NAO-EXISTE', dataPrevista: amanha() });
     recusar = { protocolo: pr, id: (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [pr])).rows[0].id };
   });
   afterAll(fecharBancos);
