@@ -12,6 +12,7 @@ export default async function Inicio() {
       <section className="destaque" aria-labelledby="titulo">
         <h1 id="titulo" style={{ color: '#fff', borderColor: 'var(--dourado)' }}>{CONTEUDO.nomeOficial}</h1>
         <p>{site.apresentacao.texto}</p>
+        <p><a className="botao" href="/localizacao">Como chegar</a></p>
       </section>
       <section aria-labelledby="atalhos">
         <h2 id="atalhos">Acesso rápido</h2>
