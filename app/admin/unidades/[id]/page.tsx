@@ -1,6 +1,5 @@
 import { ROTULOS_CATEGORIA, fichaDaUnidade } from '@/src/cadastro/ficha';
 import { historicoDaUnidade, obterUnidade } from '@/src/cadastro/historico_unidade';
-import { TIPOS_UNIDADE } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -44,15 +43,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <h2 id="dados">Dados da unidade</h2>
         <form action={atualizarUnidadeAcao} className="cartao">
           <input type="hidden" name="unidadeId" value={id} />
-          <p>Identificador (permanente): <strong>{unidade.identificador}</strong></p>
-          <p>
-            <label>Tipo<br />
-              <select name="tipo" defaultValue={unidade.tipo ?? 'lote'}>
-                {TIPOS_UNIDADE.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-          </p>
-          <p><label>Quadra<br /><input name="agrupamento" defaultValue={unidade.agrupamento ?? ''} maxLength={60} /></label></p>
+          <p>Lote (fixo): <strong>{unidade.identificador}</strong></p>
+          <p>Quadra (fixa): <strong>{unidade.agrupamento ?? '—'}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
           <p><label>Rua<br /><input name="logradouro" defaultValue={unidade.logradouro ?? ''} maxLength={200} /></label></p>
           <p><label>Complemento<br /><input name="complemento" defaultValue={unidade.complemento ?? ''} maxLength={100} /></label></p>

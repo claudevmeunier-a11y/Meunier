@@ -80,9 +80,9 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 
 ## Ficha da unidade (tela única)
 
-Em /admin/unidades/[id] fica tudo sobre a unidade:
+Em /admin/unidades, escolha a quadra e o lote no seletor "Abrir unidade" e clique em "Abrir ficha". Em /admin/unidades/[id] fica tudo sobre a unidade:
 
-- **Dados da unidade:** tipo, quadra, número, rua, complemento, empreendimento e situação. O identificador não muda.
+- **Dados da unidade:** número, rua, complemento, empreendimento e situação. Lote, quadra e tipo são fixos e não podem ser alterados, para não errar a unidade.
 - **Moradores e vínculos:** atuais e encerrados, com datas.
 - **Ficha da unidade:** itens validados por outra pessoa e pedidos de saída.
 - **Histórico de alterações:** cada campo alterado, com o valor anterior, o novo, quem alterou e quando. O histórico não pode ser apagado.

@@ -3,12 +3,12 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
-import { TIPOS_UNIDADE } from './servico';
 
-/** Campos editáveis da unidade. O identificador é permanente e não entra aqui. */
+/**
+ * Campos editáveis da unidade. Identificador (lote), quadra e tipo são fixos:
+ * não entram aqui, para não errar a unidade.
+ */
 const CAMPOS = {
-  tipo: { max: 20 },
-  agrupamento: { max: 60 },
   numero: { max: 20 },
   logradouro: { max: 200 },
   complemento: { max: 100 },
@@ -17,7 +17,11 @@ const CAMPOS = {
 } as const;
 export type CampoUnidade = keyof typeof CAMPOS;
 
-export type DadosUnidade = Record<CampoUnidade, string | null> & { identificador: string };
+export type DadosUnidade = Record<CampoUnidade, string | null> & {
+  identificador: string;
+  tipo: string | null;
+  agrupamento: string | null;
+};
 
 const limpo = (v: unknown): string | null => {
   const t = typeof v === 'string' ? v.trim() : '';
@@ -52,7 +56,6 @@ export async function atualizarUnidade(
     if (v && v.length > CAMPOS[campo].max) throw new ErroValidacao(`${campo}: máximo de ${CAMPOS[campo].max} caracteres`);
     novos[campo] = v;
   }
-  if (!novos.tipo || !(TIPOS_UNIDADE as readonly string[]).includes(novos.tipo)) throw new ErroValidacao('Tipo de unidade inválido');
 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
@@ -67,9 +70,9 @@ export async function atualizarUnidade(
 
     await c.query(
       `UPDATE cadastro.unidades
-          SET tipo = $3, agrupamento = $4, numero = $5, logradouro = $6, complemento = $7, empreendimento = $8, situacao = $9
+          SET numero = $3, logradouro = $4, complemento = $5, empreendimento = $6, situacao = $7
         WHERE organizacao_id = $1 AND id = $2`,
-      [ctx.organizacaoId, unidadeId, novos.tipo, novos.agrupamento, novos.numero, novos.logradouro, novos.complemento, novos.empreendimento, novos.situacao],
+      [ctx.organizacaoId, unidadeId, novos.numero, novos.logradouro, novos.complemento, novos.empreendimento, novos.situacao],
     );
     for (const campo of mudancas) {
       await c.query(

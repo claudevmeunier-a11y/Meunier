@@ -37,7 +37,7 @@ describe('ficha da unidade: dados e histórico', () => {
 
   it('registra no histórico somente os campos alterados, com valor anterior e novo', async () => {
     const mudancas = await atualizarUnidade(app, admin, unidadeId, {
-      tipo: 'lote', agrupamento: 'C', numero: '42', logradouro: 'Rua Teste', complemento: '',
+      numero: '42', logradouro: 'Rua Teste', complemento: '',
       empreendimento: 'Golden Park', situacao: 'Unidade habitada',
     });
     expect(mudancas.sort()).toEqual(['empreendimento', 'numero', 'situacao'].sort());
@@ -52,7 +52,7 @@ describe('ficha da unidade: dados e histórico', () => {
 
   it('não registra nada quando nenhum campo mudou', async () => {
     const mudancas = await atualizarUnidade(app, admin, unidadeId, {
-      tipo: 'lote', agrupamento: 'C', numero: '42', logradouro: 'Rua Teste', complemento: null,
+      numero: '42', logradouro: 'Rua Teste', complemento: null,
       empreendimento: 'Golden Park', situacao: 'Unidade habitada',
     });
     expect(mudancas).toEqual([]);
@@ -61,18 +61,20 @@ describe('ficha da unidade: dados e histórico', () => {
   });
 
   it('o identificador é permanente e não muda pela edição', async () => {
-    await atualizarUnidade(app, admin, unidadeId, { tipo: 'lote', numero: '43', identificador: 'OUTRO' } as never);
+    await atualizarUnidade(app, admin, unidadeId, { numero: '43', identificador: 'OUTRO' } as never);
     const u = await obterUnidade(app, admin, unidadeId);
     expect(u?.identificador).toBe('C-1');
   });
 
-  it('rejeita tipo inválido e campo longo demais', async () => {
-    await expect(atualizarUnidade(app, admin, unidadeId, { tipo: 'predio' })).rejects.toBeInstanceOf(ErroValidacao);
-    await expect(atualizarUnidade(app, admin, unidadeId, { tipo: 'lote', numero: 'x'.repeat(21) })).rejects.toBeInstanceOf(ErroValidacao);
+  it('rejeita campo longo demais e não altera tipo nem quadra pela edição', async () => {
+    await expect(atualizarUnidade(app, admin, unidadeId, { numero: 'x'.repeat(21) })).rejects.toBeInstanceOf(ErroValidacao);
+    const u = await obterUnidade(app, admin, unidadeId);
+    expect(u?.agrupamento).toBe('C');
+    expect(u?.tipo).toBe('lote');
   });
 
   it('morador sem permissão não edita nem vê o histórico', async () => {
-    await expect(atualizarUnidade(app, morador, unidadeId, { tipo: 'lote' })).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(atualizarUnidade(app, morador, unidadeId, { numero: '1' })).rejects.toBeInstanceOf(ErroAutorizacao);
     await expect(historicoDaUnidade(app, morador, unidadeId)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 
@@ -80,7 +82,7 @@ describe('ficha da unidade: dados e histórico', () => {
     expect(await obterUnidade(app, outraAdmin, unidadeId)).toBeNull();
     const h = await historicoDaUnidade(app, outraAdmin, unidadeId);
     expect(h.alteracoes).toHaveLength(0);
-    await expect(atualizarUnidade(app, outraAdmin, unidadeId, { tipo: 'lote' })).rejects.toThrow();
+    await expect(atualizarUnidade(app, outraAdmin, unidadeId, { numero: '1' })).rejects.toThrow();
   });
 
   it('o histórico inclui vínculos atuais e encerrados', async () => {

@@ -46,8 +46,6 @@ export async function atualizarUnidadeAcao(fd: FormData): Promise<void> {
   let mensagem: string;
   try {
     const mudancas = await atualizarUnidade(obterPool(), ctx, unidadeId, {
-      tipo: fd.get('tipo'),
-      agrupamento: fd.get('agrupamento'),
       numero: fd.get('numero'),
       logradouro: fd.get('logradouro'),
       complemento: fd.get('complemento'),

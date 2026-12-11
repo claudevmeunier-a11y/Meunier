@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Seletor de unidade (quadra e lote) em /admin/unidades para abrir a ficha. Campo Tipo removido das telas (unidades são casas); quadra e lote são fixos na ficha.
 - Tela única da unidade (/admin/unidades/[id]): dados editáveis (identificador fixo), histórico de alterações com valor anterior e novo, vínculos atuais e encerrados, ficha e documentos. Migração 0020 (histórico somente de inclusão). Testes em tests/historico_unidade.test.ts.
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.

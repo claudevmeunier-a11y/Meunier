@@ -1,9 +1,9 @@
-import { listarUnidadesAdmin, TIPOS_UNIDADE, TIPOS_VINCULO } from '@/src/cadastro/servico';
+import { listarUnidadesAdmin, TIPOS_VINCULO } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { criarUnidadeAcao, encerrarAcao, vincularAcao } from './acoes';
+import { abrirUnidadeAcao, criarUnidadeAcao, encerrarAcao, vincularAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Unidades · Administração' };
@@ -22,6 +22,25 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <>
       <h1>Unidades e moradores</h1>
       <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>
+      <section className="cartao" aria-labelledby="abrir">
+        <h2 id="abrir">Abrir unidade</h2>
+        <form action={abrirUnidadeAcao}>
+          <p>
+            <label>Selecione a quadra e o lote<br />
+              <select name="unidadeId" required defaultValue="">
+                <option value="" disabled>Escolha uma unidade</option>
+                {unidades.map((x) => (
+                  <option key={x.unidade.id} value={x.unidade.id}>
+                    {x.unidade.agrupamento ? `Quadra ${x.unidade.agrupamento} · ` : ''}Lote {x.unidade.identificador}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </p>
+          <button className="botao" type="submit">Abrir ficha</button>
+        </form>
+      </section>
+
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}
 
@@ -29,13 +48,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h2 id="nova">Nova unidade</h2>
         <form action={criarUnidadeAcao}>
           <p><label>Identificador (permanente, único)<br /><input name="identificador" required maxLength={40} /></label></p>
-          <p>
-            <label>Tipo<br />
-              <select name="tipo" required defaultValue="lote">
-                {TIPOS_UNIDADE.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-          </p>
           <p><label>Quadra, bloco ou torre<br /><input name="agrupamento" maxLength={60} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>

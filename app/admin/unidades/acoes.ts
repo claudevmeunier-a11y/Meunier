@@ -15,7 +15,7 @@ export async function criarUnidadeAcao(fd: FormData): Promise<void> {
   try {
     await criarUnidade(obterPool(), ctx, {
       identificador: campo(fd, 'identificador'),
-      tipo: campo(fd, 'tipo'),
+      tipo: 'casa',
       agrupamento: campo(fd, 'agrupamento'),
       numero: campo(fd, 'numero'),
       logradouro: campo(fd, 'logradouro'),
@@ -25,6 +25,15 @@ export async function criarUnidadeAcao(fd: FormData): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Falha ao cadastrar.');
   }
   voltar('ok', 'Unidade cadastrada.');
+}
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function abrirUnidadeAcao(fd: FormData): Promise<void> {
+  await exigirAdministracao();
+  const id = campo(fd, 'unidadeId');
+  if (!UUID.test(id)) voltar('erro', 'Escolha uma unidade válida.');
+  redirect(`/admin/unidades/${id}`);
 }
 
 export async function vincularAcao(fd: FormData): Promise<void> {
