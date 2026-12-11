@@ -114,7 +114,7 @@ h2 { color: var(--verde); }
 .botao-secundario { border-radius: 999px; }
 
 /* Cabeçalho com a foto de fundo, escurecida, como na arte */
-.cabecalho { background: linear-gradient(180deg, #17220f 0%, #1f2d15 100%); }
+.cabecalho { background: linear-gradient(180deg, #0e160a 0%, #141f0e 100%); }
 
 
 
