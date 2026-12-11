@@ -37,7 +37,7 @@ export async function Cabecalho() {
       <div className="cab-linha">
         <Link href="/" className="marca" aria-label="Página inicial">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" width={300} height={208} />
+          <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" width={300} height={208} />
         </Link>
         {email && (
           <div className="conta">
