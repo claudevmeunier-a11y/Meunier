@@ -62,3 +62,5 @@ h2 { color: var(--verde); }
 .hero-titulo::after { content: ''; position: absolute; left: 0; bottom: 0; width: 120px; height: 3px; background: var(--dourado); }
 .hero-texto { font-size: 1.1rem; max-width: 560px; }
 @media (max-width: 600px) { .hero { min-height: 560px; } .hero-conteudo { padding: 36px 5vw; } .cab-linha { justify-content: center; } }
+.menu li.menu-acesso a { margin: 8px 12px; padding: 6px 14px; border: 1px solid var(--dourado); border-radius: 999px; font-size: 0.95rem; }
+.menu li.menu-acesso a:hover, .menu li.menu-acesso a:focus-visible { background: rgba(201, 160, 64, 0.2); color: #fff; }
