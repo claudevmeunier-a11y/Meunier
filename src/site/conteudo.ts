@@ -14,7 +14,7 @@ export const CONTEUDO = {
   },
   endereco: 'Avenida Marginal Rodovia Washington Luís – Sul, 445, Perímetro Urbano, Mirassol/SP, CEP 15135-759',
   apresentacao:
-    'Bem-vindo ao Golden Park Ecolazer Residence. Conheça nossa estrutura e os serviços disponíveis.',
+    'O Golden Park Ecolazer Residence é uma associação de moradores em Mirassol, SP, com áreas de lazer, natureza e uma estrutura pensada para quem busca tranquilidade e qualidade de vida. Aqui você encontra nossa localização e as formas de contato.',
   estrutura: [
     { titulo: 'Áreas de lazer', texto: '[descrição a confirmar]' },
     { titulo: 'Espaços esportivos', texto: '[descrição a confirmar]' },
