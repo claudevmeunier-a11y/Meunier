@@ -29,7 +29,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <label>Selecione a unidade<br />
               <select name="unidadeId" required defaultValue="">
                 <option value="" disabled>Escolha uma unidade</option>
-                {unidades.map((x) => (
+                {[...unidades]
+                  .sort((a, b) => a.unidade.identificador.localeCompare(b.unidade.identificador, 'pt-BR', { numeric: true, sensitivity: 'base' }))
+                  .map((x) => (
                   <option key={x.unidade.id} value={x.unidade.id}>
                     Unidade {x.unidade.identificador}
                   </option>
