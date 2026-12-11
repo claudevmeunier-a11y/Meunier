@@ -8,7 +8,9 @@ export default async function Pagina() {
   const site = await carregarSite();
   const endereco = site.endereco.texto;
   const telefoneDigitos = site.contato.telefone.replace(/\D/g, '');
-  const rota = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(endereco)}`;
+  // Plus Code do portão principal: aponta o pino exato no mapa.
+  const localMapa = '5HM2+75 Mirassol, São Paulo';
+  const rota = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(localMapa)}`;
 
   return (
     <>
@@ -16,7 +18,7 @@ export default async function Pagina() {
       <div className="localizacao">
         <iframe
           title="Mapa: localização do Golden Park Ecolazer Residence"
-          src={`https://www.google.com/maps?q=${encodeURIComponent(endereco)}&output=embed`}
+          src={`https://www.google.com/maps?q=${encodeURIComponent(localMapa)}&output=embed`}
           width="100%"
           height="380"
           style={{ border: 0, borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.15)' }}
