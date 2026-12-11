@@ -132,3 +132,49 @@ export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versao
     return { nome: v.nome_arquivo as string, tipo: v.tipo_mime as string, dados: decifrarBytes(v.dados as Buffer) };
   });
 }
+
+/** Todas as versões (inclusive rascunhos e arquivadas), sem conteúdo. Exige biblioteca.ver. */
+export async function listarVersoesAdministracao(pool: pg.Pool, ctx: Contexto) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.ver');
+    const r = await c.query(
+      `SELECT v.id AS versao_id, v.documento_id, d.titulo, d.categoria, v.numero, v.nome_arquivo, v.tamanho,
+              v.estado, v.enviado_por, ue.email AS enviado_por_email, v.enviado_em,
+              v.publicado_por, v.publicado_em
+         FROM servicos.biblioteca_versoes v
+         JOIN servicos.biblioteca_documentos d ON d.organizacao_id = v.organizacao_id AND d.id = v.documento_id
+         JOIN identidade.usuarios ue ON ue.id = v.enviado_por
+        WHERE v.organizacao_id = $1
+        ORDER BY d.categoria, d.titulo, v.numero DESC`,
+      [ctx.organizacaoId],
+    );
+    return r.rows;
+  });
+}
+
+/** Documentos existentes da organização, para anexar nova versão. Exige biblioteca.ver. */
+export async function listarDocumentosBiblioteca(pool: pg.Pool, ctx: Contexto) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.ver');
+    return (await c.query(
+      'SELECT id, categoria, titulo FROM servicos.biblioteca_documentos WHERE organizacao_id = $1 ORDER BY titulo',
+      [ctx.organizacaoId],
+    )).rows;
+  });
+}
+
+/** Conteúdo de qualquer versão, inclusive rascunho, para revisão interna. Exige biblioteca.ver e é auditado. */
+export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.ver');
+    const v = (
+      await c.query(
+        'SELECT nome_arquivo, tipo_mime, dados FROM servicos.biblioteca_versoes WHERE organizacao_id = $1 AND id = $2',
+        [ctx.organizacaoId, versaoId],
+      )
+    ).rows[0];
+    if (!v) return null;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_versao_baixada_admin', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
+    return { nome: v.nome_arquivo as string, tipo: v.tipo_mime as string, dados: decifrarBytes(v.dados as Buffer) };
+  });
+}

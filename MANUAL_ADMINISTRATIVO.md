@@ -60,3 +60,4 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 - Arquivos aceitos: PDF, JPEG, PNG ou WebP, até 20 MB. Ficam cifrados no banco.
 - Não há prazo de retenção: nenhum documento é apagado automaticamente.
 - Telas de envio, aprovação e download ainda serão concluídas nesta fase.
+- Tela: menu do administrador → Biblioteca de documentos (`/admin/biblioteca`). Quem envia uma versão vê "Aguardando aprovação"; outro administrador vê o botão "Publicar esta versão".
