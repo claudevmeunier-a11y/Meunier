@@ -10,8 +10,6 @@ export default async function Inicio() {
       <AvisoProvisorio />
       <section className="hero" aria-labelledby="titulo" style={{ backgroundImage: "url('/marca/hero-represa.jpg')" }}>
         <div className="hero-conteudo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" className="hero-logo" width={200} height={138} />
           <h1 id="titulo" className="hero-titulo">Natureza, lazer e qualidade de vida.</h1>
           <p className="hero-texto">{site.apresentacao.texto}</p>
           <p className="hero-acoes">
