@@ -1,6 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { decidirItemFicha, incluirItemFicha } from '@/src/cadastro/ficha';
+import { atualizarUnidade } from '@/src/cadastro/historico_unidade';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { lerCamposFicha } from '@/src/site/campos-ficha';
@@ -36,4 +37,26 @@ export async function decidirFichaAcao(fd: FormData): Promise<void> {
     msg = erro instanceof Error ? erro.message : 'Falha ao decidir.';
   }
   voltar(unidadeId, tipo, msg);
+}
+
+export async function atualizarUnidadeAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const unidadeId = String(fd.get('unidadeId'));
+  const destino = `/admin/unidades/${unidadeId}`;
+  let mensagem: string;
+  try {
+    const mudancas = await atualizarUnidade(obterPool(), ctx, unidadeId, {
+      tipo: fd.get('tipo'),
+      agrupamento: fd.get('agrupamento'),
+      numero: fd.get('numero'),
+      logradouro: fd.get('logradouro'),
+      complemento: fd.get('complemento'),
+      empreendimento: fd.get('empreendimento'),
+      situacao: fd.get('situacao'),
+    });
+    mensagem = `ok=${encodeURIComponent(mudancas.length ? 'Dados atualizados e registrados no histórico.' : 'Nenhuma alteração.')}`;
+  } catch (erro) {
+    mensagem = `erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao atualizar.')}`;
+  }
+  redirect(`${destino}?${mensagem}`);
 }

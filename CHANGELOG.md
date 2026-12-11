@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Tela única da unidade (/admin/unidades/[id]): dados editáveis (identificador fixo), histórico de alterações com valor anterior e novo, vínculos atuais e encerrados, ficha e documentos. Migração 0020 (histórico somente de inclusão). Testes em tests/historico_unidade.test.ts.
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).
 - Logomarca Golden Park e árvore da Olívia.
 - Testes do menu público e das exclusões da spec.

@@ -77,3 +77,16 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 
 ## Situação temporária
 - Verificação em duas etapas (MFA) e aprovação de publicação por outra pessoa estão **desligadas** por decisão da administração. Isso reduz a proteção das contas administrativas: reativar antes de inserir dados reais.
+
+## Ficha da unidade (tela única)
+
+Em /admin/unidades/[id] fica tudo sobre a unidade:
+
+- **Dados da unidade:** tipo, quadra, número, rua, complemento, empreendimento e situação. O identificador não muda.
+- **Moradores e vínculos:** atuais e encerrados, com datas.
+- **Ficha da unidade:** itens validados por outra pessoa e pedidos de saída.
+- **Histórico de alterações:** cada campo alterado, com o valor anterior, o novo, quem alterou e quando. O histórico não pode ser apagado.
+- **Documentos por setor:** link para a área de documentos.
+
+O número da casa pode ficar em branco. Quando o morador informar, a administração preenche na própria ficha.
+
