@@ -1,5 +1,6 @@
 import { ROTULOS_CATEGORIA, fichaDaUnidade } from '@/src/cadastro/ficha';
 import { historicoDaUnidade, obterUnidade } from '@/src/cadastro/historico_unidade';
+import { ciclosDaUnidade } from '@/src/cadastro/ficha';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -29,6 +30,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   if (!unidade) return <p role="alert">Unidade não encontrada.</p>;
   const itens = await fichaDaUnidade(pool, ctx, id);
   const historico = await historicoDaUnidade(pool, ctx, id);
+  const ciclos = await ciclosDaUnidade(pool, ctx, id);
 
   return (
     <>
@@ -98,6 +100,26 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <CamposFicha />
           <button className="botao" type="submit">Incluir (validação por outra pessoa)</button>
         </form>
+      </section>
+
+      <section aria-labelledby="ciclos">
+        <h2 id="ciclos">Ciclos de ocupação</h2>
+        {ciclos.length === 0 && <p>Nenhuma ocupação registrada.</p>}
+        {ciclos.map((c) => (
+          <article className="cartao" key={c.id}>
+            <p>
+              <strong>{c.encerradoEm ? 'Encerrado' : 'Em aberto'}</strong> · entrada em {data(c.abertoEm)}
+              {c.encerradoEm ? ` · saída em ${data(c.encerradoEm)}` : ''}
+            </p>
+            <ul>
+              {c.itens.map((i) => (
+                <li key={i.id}>
+                  {ROTULOS_CATEGORIA[i.categoria]}: {i.dados.nome}{i.dados.telefone ? ` · ${i.dados.telefone}` : ''}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
       </section>
 
       <section aria-labelledby="historico">
