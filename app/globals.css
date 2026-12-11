@@ -41,3 +41,14 @@ h2 { color: var(--verde); }
 .cartao-local h2 { font-size: 1rem; margin: 16px 0 4px; color: var(--verde-escuro); }
 .cartao-local h2:first-child { margin-top: 0; }
 .cartao-local p { margin: 0 0 4px; }
+
+.hero { position: relative; margin: 16px 0 28px; min-height: 440px; border-radius: 16px; overflow: hidden; background-size: cover; background-position: center; display: flex; align-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 46, 33, 0.88) 0%, rgba(22, 46, 33, 0.55) 55%, rgba(22, 46, 33, 0.15) 100%); }
+.hero-conteudo { position: relative; padding: 32px; max-width: 620px; color: #fff; }
+.hero-logo { background: #fff; border: 3px solid var(--dourado); border-radius: 14px; padding: 10px 14px; height: auto; max-width: 180px; margin-bottom: 18px; }
+.hero-titulo { color: #fff; font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0 0 12px; border: 0; }
+.hero-texto { color: #f3e7c4; font-size: 1.05rem; line-height: 1.6; margin: 0 0 20px; }
+.hero-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.botao-secundario { background: transparent; border: 2px solid var(--dourado); color: #fff; }
+.botao-secundario:hover { background: rgba(201, 160, 64, 0.2); }
+@media (max-width: 600px) { .hero { min-height: 480px; } .hero-conteudo { padding: 22px; } }
