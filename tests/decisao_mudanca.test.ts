@@ -1,4 +1,4 @@
-import { pedidoConfirmado } from './apoio_mudanca.js';
+import { contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -55,7 +55,7 @@ describe('decisão da autorização de mudança em PDF', () => {
   });
 
   it('aprovação emite PDF com a decisão e os requisitos', async () => {
-    await decidirAutorizacaoMudanca(app, admin, aprovar.id, 'aprovada');
+    await decidirAutorizacaoMudanca(app, await contextoObras(org), aprovar.id, 'aprovada');
     const pdf = await decisaoPdfMudanca(app, admin, aprovar.id);
     expect(pdf).not.toBeNull();
     const texto = pdf!.toString('latin1');

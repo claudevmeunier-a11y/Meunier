@@ -1,4 +1,4 @@
-import { pedidoConfirmado } from './apoio_mudanca.js';
+import { contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -98,7 +98,7 @@ describe('serviços online', () => {
     const id = (await bancos.dono.query("SELECT id FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND unidade_identificador = 'SRV-02'", [org.id])).rows[0].id;
     await expect(decidirAutorizacaoMudanca(app, locatario, id, 'aprovada')).rejects.toBeInstanceOf(ErroAutorizacao);
     await decidirAutorizacaoMudanca(app, admin, id, 'recusada', 'Teste de recusa').catch(() => undefined);
-    await expect(decidirAutorizacaoMudanca(app, admin, id, 'aprovada')).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), id, 'aprovada')).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('outra organização não vê as filas', async () => {

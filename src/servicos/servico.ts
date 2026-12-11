@@ -188,7 +188,8 @@ export async function decidirAutorizacaoMudanca(
 ): Promise<void> {
   if (decisao === 'recusada' && !motivo?.trim()) throw new ErroValidacao('Informe o motivo da recusa');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'servicos.decidir');
+    // Aprovação é do Setor de Obras (digital, no lugar do carimbo). Recusa pode ser da administração.
+    await exigir(c, ctx, decisao === 'aprovada' ? 'mudancas.obras' : 'servicos.decidir');
     if (decisao === 'aprovada') {
       // A saída anterior é conferida na hora da aprovação: o comunicado pode ter sido validado depois do pedido.
       await c.query(
@@ -206,6 +207,8 @@ export async function decidirAutorizacaoMudanca(
         !lista.identidade && 'documento de identidade anexado',
         !lista.saidaAnteriorValidada && 'saída anterior validada',
       ].filter(Boolean);
+      const contato = (await c.query('SELECT contato_confirmado_em IS NOT NULL AS ok FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])).rows[0];
+      if (!contato?.ok) faltas.push('contato confirmado pela administração');
       if (faltas.length) throw new ErroValidacao(`Não é possível aprovar: falta ${faltas.join(' e ')}`);
     }
     const r = await c.query(

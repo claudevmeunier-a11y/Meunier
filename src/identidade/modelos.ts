@@ -16,6 +16,11 @@ export const MODELOS_PAPEL = [
     ],
   },
   {
+    codigo: 'obras',
+    nome: 'Setor de Obras',
+    permissoes: ['mudancas.obras', 'servicos.decidir'],
+  },
+  {
     codigo: 'morador',
     nome: 'Morador',
     permissoes: ['portal.acessar'],

@@ -124,3 +124,7 @@ Na página Unidades, o bloco "Moradores no condomínio" mostra total de moradore
 
 O CPF fica guardado cifrado e aparece na fila só com os 2 últimos dígitos.
 
+## Setor de Obras (aprovação digital)
+
+O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a conta do perfil **Setor de Obras** aprova a autorização de mudança. A administração analisa os pré-requisitos, confirma o contato com a pessoa e pode recusar, mas não aprova. A aprovação exige: documento de identidade anexado, saída anterior validada e contato confirmado. O PDF da decisão é a autorização oficial.
+

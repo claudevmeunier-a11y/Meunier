@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao } from './apoio.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { CPF_TESTE, pedidoConfirmado } from './apoio_mudanca.js';
+import { contextoObras, CPF_TESTE, pedidoConfirmado } from './apoio_mudanca.js';
+import { decidirAutorizacaoMudanca } from '../src/servicos/servico.js';
+import { ErroAutorizacao } from '../src/nucleo/erros.js';
 import { anexarDocumentoMudanca, confirmarContatoMudanca, confirmarEmailMudanca, solicitarAutorizacaoMudanca } from '../src/servicos/servico.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 
@@ -77,5 +79,12 @@ describe('autorização de mudança: verificação em etapas', () => {
   it('ajudante do teste cria pedido já confirmado', async () => {
     const protocolo = await pedidoConfirmado(app, org, { nome: 'Pronto', email: 'pronto@teste.invalid', unidade: 'V-6', dataPrevista: amanha() });
     expect(protocolo).toMatch(/^MUD-/);
+  });
+
+  it('só o Setor de Obras aprova; a administração não consegue aprovar', async () => {
+    const protocolo = await pedidoConfirmado(app, org, { nome: 'Obras', email: 'obras@teste.invalid', unidade: 'V-7', dataPrevista: amanha() });
+    const id = (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0].id as string;
+    await expect(decidirAutorizacaoMudanca(app, adminCtx, id, 'aprovada')).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), id, 'aprovada')).rejects.toThrow('documento de identidade');
   });
 });

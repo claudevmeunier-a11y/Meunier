@@ -1,4 +1,4 @@
-import { pedidoConfirmado } from './apoio_mudanca.js';
+import { contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -80,7 +80,7 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
   });
 
   it('aprovação sem documento de identidade é recusada, com a falta informada', async () => {
-    await expect(decidirAutorizacaoMudanca(app, admin, pedidoComSaida.id, 'aprovada')).rejects.toThrow('documento de identidade');
+    await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada')).rejects.toThrow('documento de identidade');
   });
 
   it('com identidade anexada e saída validada, a aprovação é permitida', async () => {
@@ -88,14 +88,14 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
     const l = await checklistMudanca(app, admin, pedidoComSaida.id);
     expect(l.identidade).toBe(true);
     expect(l.totalDocumentos).toBe(1);
-    await decidirAutorizacaoMudanca(app, admin, pedidoComSaida.id, 'aprovada');
+    await decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada');
     const fila = await filaAutorizacoesMudanca(app, admin);
     expect(fila.find((p) => p.id === pedidoComSaida.id)?.estado).toBe('aprovada');
   });
 
   it('sem saída validada, a aprovação é recusada mesmo com documento', async () => {
     await anexarDocumentoMudanca(app, org.id, { protocolo: pedidoSemSaida.protocolo, email: pedidoSemSaida.email, tipo: 'documento_identidade', nome: 'rg.png', dados: PNG });
-    await expect(decidirAutorizacaoMudanca(app, admin, pedidoSemSaida.id, 'aprovada')).rejects.toThrow('saída anterior validada');
+    await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoSemSaida.id, 'aprovada')).rejects.toThrow('saída anterior validada');
   });
 
   it('no máximo 5 documentos por pedido', async () => {

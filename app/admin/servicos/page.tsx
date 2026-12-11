@@ -13,6 +13,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('servicos.decidir')) return <p role="alert">Sua conta não tem permissão para decidir serviços online.</p>;
+  const podeAprovarObras = permissoes.has('mudancas.obras');
   const { ok, erro } = await searchParams;
   const todas = await filaAutorizacoesMudanca(pool, ctx);
   const decididas = todas.filter((m) => m.estado !== 'aberta');
@@ -81,7 +82,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p><a href={`/admin/servicos/mudanca/${m.id}/pdf`}>Baixar protocolo (PDF)</a></p>
             <form action={decidirMudancaAcao}>
               <input type="hidden" name="id" value={m.id} />
-              <button className="botao" type="submit" name="decisao" value="aprovada">Aprovar</button>{' '}
+              {podeAprovarObras ? (
+                <button className="botao" type="submit" name="decisao" value="aprovada">Aprovar (Setor de Obras)</button>
+              ) : (
+                <p><small>Aguardando aprovação digital do Setor de Obras.</small></p>
+              )}{' '}
               <label>Motivo da recusa <input name="motivo" /></label>{' '}
               <button type="submit" name="decisao" value="recusada">Recusar</button>
             </form>
