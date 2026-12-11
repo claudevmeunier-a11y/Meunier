@@ -112,3 +112,6 @@ h2 { color: var(--verde); }
 .hero-acoes .botao { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 12px 22px; }
 .hero-acoes .botao:first-child { background: var(--dourado); color: #1a2a20; font-weight: 700; }
 .botao-secundario { border-radius: 999px; }
+
+/* Cabeçalho com a foto de fundo, escurecida, como na arte */
+.cabecalho { background: linear-gradient(180deg, rgba(10, 32, 22, 0.94) 0%, rgba(15, 46, 32, 0.9) 100%), url('/marca/hero-represa.jpg') center / cover no-repeat; }
