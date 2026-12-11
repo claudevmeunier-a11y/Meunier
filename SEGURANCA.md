@@ -66,3 +66,7 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 - **MFA desligado** (`MFA_ATIVO = false`): login e área administrativa não exigem código de duas etapas. Decisão da administração para ganhar tempo. Risco: contas administrativas protegidas só por senha. Reativar antes de usar dados reais.
 - **Aprovação em dupla desligada** (`APROVACAO_EM_DUPLA = false`): quem escreve ou envia um conteúdo (site, fotos, comunicados e biblioteca) pode publicá-lo.
 - Os testes das regras desligadas ficam marcados como `skipIf` e voltam a rodar ao reativar o valor.
+
+## Cadastro da unidade
+- Morador (perfil padrão) só tem `portal.acessar`. Não edita dados da unidade nem anexa ou baixa documentos de setor. Testado em `tests/historico_unidade.test.ts` e `tests/unidades_documentos.test.ts`.
+- Não há função de exclusão de documento de unidade.

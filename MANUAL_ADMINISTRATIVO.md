@@ -88,5 +88,7 @@ Em /admin/unidades/[id] fica tudo sobre a unidade:
 - **Histórico de alterações:** cada campo alterado, com o valor anterior, o novo, quem alterou e quando. O histórico não pode ser apagado.
 - **Documentos por setor:** link para a área de documentos.
 
+Só a administração edita dados da unidade, anexa e consulta documentos por setor. O morador não edita dados, não anexa e não exclui documentos. Isso evita fraude. Documentos não podem ser apagados pelo sistema. O morador pode apenas pedir a saída da ficha, que a administração valida.
+
 O número da casa pode ficar em branco. Quando o morador informar, a administração preenche na própria ficha.
 
