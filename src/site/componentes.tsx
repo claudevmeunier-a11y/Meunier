@@ -17,6 +17,9 @@ export function AvisoProvisorio() {
 }
 
 const ICONES: Record<string, React.ReactNode> = {
+  '/': (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+  ),
   '/localizacao': (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>
   ),
@@ -50,6 +53,12 @@ export async function Cabecalho() {
       </div>
       <nav aria-label="Principal">
         <ul className="menu">
+          <li>
+            <Link href="/">
+              <span className="icone" aria-hidden="true">{ICONES['/']}</span>
+              Início
+            </Link>
+          </li>
           {MENU_VISIVEL.map((item) => (
             <li key={item.href}>
               <Link href={item.href}>
