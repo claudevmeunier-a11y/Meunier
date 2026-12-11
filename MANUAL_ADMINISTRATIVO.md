@@ -52,3 +52,11 @@ Quando alguém está logado, o topo mostra o e-mail da conta e o botão **Sair**
 
 ## Documentos anexados
 Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHAVE_CIFRA` deve ser guardada com segurança: sem ela, os arquivos não podem ser lidos.
+
+## Biblioteca de documentos (administração)
+- Categorias: Estatuto e Regulamentos, Assembleias, Transparência, Formulários, Obras e Engenharia, Meio Ambiente, Manuais e Orientações, Memória Golden Park.
+- Cada documento tem versões. Enviar uma nova versão não apaga a anterior.
+- Publicação exige **outro administrador**: quem enviou a versão não pode publicá-la. Ao publicar, a versão anterior fica arquivada.
+- Arquivos aceitos: PDF, JPEG, PNG ou WebP, até 20 MB. Ficam cifrados no banco.
+- Não há prazo de retenção: nenhum documento é apagado automaticamente.
+- Telas de envio, aprovação e download ainda serão concluídas nesta fase.

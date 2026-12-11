@@ -38,3 +38,8 @@
 
 ### Observações
 - A migração 0004 foi ajustada durante a Fase 1, antes de qualquer implantação, para restringir o acesso do papel de plataforma à coluna `id` de participações. A partir da primeira implantação, mudanças em migrações aplicadas exigirão nova migração.
+
+## Biblioteca de documentos (em andamento)
+- Migração 0018: documentos com versões, aprovação em dupla e arquivos cifrados.
+- Serviço `src/biblioteca/servico.ts` com testes em `tests/biblioteca.test.ts`.
+- Pendente: telas administrativas e aplicação da migração 0018 em produção.

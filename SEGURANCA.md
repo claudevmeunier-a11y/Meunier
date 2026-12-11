@@ -55,3 +55,9 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 | financeiro.aprovar_fechamento | financeiro | diretoria |
 
 Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem estar no mesmo participante).
+
+## Biblioteca de documentos
+- Arquivos cifrados com AES-256-GCM, como os documentos de mudança.
+- Tabelas com RLS e `FORCE`; toda operação roda com `comOrganizacao`.
+- Permissões `biblioteca.ver`, `biblioteca.enviar` e `biblioteca.publicar` validadas no servidor (`exigir`), no módulo `documentos`.
+- Aprovação em dupla: quem envia não publica. Downloads e publicações são auditados na mesma transação.

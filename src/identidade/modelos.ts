@@ -11,6 +11,7 @@ export const MODELOS_PAPEL = [
       'conteudo.ver', 'conteudo.editar', 'conteudo.publicar',
       'portal.acessar', 'comunicados.editar', 'comunicados.publicar',
       'cadastro.gerenciar', 'servicos.decidir',
+      'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
     ],
   },
   {
