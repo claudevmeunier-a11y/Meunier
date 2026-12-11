@@ -5,6 +5,7 @@ export const metadata = { title: 'Administração · Golden Park Ecolazer Reside
 
 const ATALHOS = [
   { href: '/admin/conteudo', titulo: 'Conteúdo do site', texto: 'Textos, fotos e contatos do site público.' },
+  { href: '/admin/usuarios', titulo: 'Pessoas e permissões', texto: 'Adicionar pessoas e definir os papéis de cada uma.' },
   { href: '/admin/comunicados', titulo: 'Comunicados', texto: 'Avisos para os moradores.' },
   { href: '/admin/unidades', titulo: 'Unidades', texto: 'Cadastro de quadras e unidades.' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Comunicados de saída e autorizações de mudança.' },

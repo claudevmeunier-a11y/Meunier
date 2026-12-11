@@ -67,3 +67,10 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 - Cada unidade tem três espaços de documentos: **administrativo**, **obras** e **jurídico** (`/admin/unidades/<id>/documentos`).
 - Cada setor tem a sua permissão (`documentos_unidade.administrativo`, `.obras`, `.juridico`). Quem não tem a permissão não vê nem baixa os documentos daquele setor.
 - Arquivos: PDF, JPEG, PNG ou WebP, até 20 MB, cifrados. Nada é apagado automaticamente.
+
+## Pessoas e permissões (administração)
+- Tela: `/admin/usuarios`. Só quem tem `usuarios.ver` vê a lista; `usuarios.gerenciar` permite cadastrar e alterar papéis.
+- Cadastrar pessoa: informe nome, e-mail e os papéis. Se o e-mail não tiver conta, a conta é criada com uma **senha temporária**, mostrada uma única vez. Anote e entregue à pessoa; ela troca a senha no primeiro acesso.
+- Se o e-mail já tiver conta, a pessoa é apenas adicionada à organização.
+- O administrador não pode remover o próprio papel de administrador.
+- Papéis que geram conflito de segregação de funções são recusados pelo banco.
