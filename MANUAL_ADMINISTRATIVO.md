@@ -102,3 +102,11 @@ Quando outra pessoa da administração aceita o cadastro, o sistema preenche a f
 - Dependente: vira item "Dependente" (nome).
 
 Não há datas de entrada ou saída no cadastro do morador.
+
+## Ciclo de ocupação da unidade
+
+- **Abre:** quando a administração aceita o cadastro de um responsável ou inquilino e a unidade não tem ocupação aberta.
+- **Dependentes:** entram na ocupação aberta. Se não houver ocupação aberta, o sistema recusa o aceite.
+- **Fecha:** quando a administração aceita o comunicado de saída do responsável ou do inquilino. Todos os itens do ciclo são encerrados, sem apagar nada.
+- **Histórico:** a ficha da unidade mostra todos os ciclos, abertos e encerrados, com os itens de cada um. Uma nova entrada abre um ciclo novo.
+

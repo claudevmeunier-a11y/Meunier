@@ -61,6 +61,8 @@ const linha = (l: Record<string, any>) => ({
   solicitadoPor: l.solicitado_por as string,
   criadoEm: l.criado_em as Date,
   saidaSolicitadaEm: (l.saida_solicitada_em ?? null) as Date | null,
+  cicloId: (l.ciclo_id ?? null) as string | null,
+  encerradoEm: (l.encerrado_em ?? null) as Date | null,
 });
 export type ItemFicha = ReturnType<typeof linha>;
 
@@ -118,32 +120,89 @@ export async function solicitarSaidaItemFicha(pool: pg.Pool, ctx: Contexto, item
 }
 
 /** Decisão da administração sobre um item (incluir ou encerrar). Quem solicitou não valida. */
+/** Ciclo de ocupação aberto da unidade, se houver. */
+async function cicloAberto(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<string | null> {
+  const r = await c.query(
+    'SELECT id FROM cadastro.ciclos_ocupacao WHERE organizacao_id = $1 AND unidade_id = $2 AND encerrado_em IS NULL',
+    [ctx.organizacaoId, unidadeId],
+  );
+  return r.rows[0]?.id ?? null;
+}
+
 export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: string, acao: 'incluir' | 'encerrar'): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
-    const it = (await c.query('SELECT unidade_id, categoria, dados, solicitado_por, estado, saida_solicitada_em FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId])).rows[0];
+    const it = (await c.query(
+      'SELECT unidade_id, categoria, dados, solicitado_por, estado, saida_solicitada_em, ciclo_id FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND id = $2',
+      [ctx.organizacaoId, itemId],
+    )).rows[0];
     if (!it) throw new ErroValidacao('Item não encontrado');
     if (acao === 'incluir') {
       if (it.estado !== 'pendente') throw new ErroValidacao('Item já validado');
       if (it.solicitado_por === ctx.usuarioId) throw new ErroAutorizacao('Quem solicitou não pode validar');
-      await c.query('UPDATE cadastro.ficha_itens SET estado = $3, validado_por = $4, validado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId]);
+      let ciclo: string | null = null;
+      if (it.categoria === 'morador') {
+        const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
+        ciclo = await cicloAberto(c, ctx, it.unidade_id);
+        if (!ciclo) {
+          if (papel === 'dependente') throw new ErroValidacao('Não há ocupação aberta nesta unidade: aceite primeiro o responsável ou o inquilino');
+          ciclo = (await c.query(
+            'INSERT INTO cadastro.ciclos_ocupacao (organizacao_id, unidade_id) VALUES ($1, $2) RETURNING id',
+            [ctx.organizacaoId, it.unidade_id],
+          )).rows[0].id;
+          await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ciclo_aberto', alvoTipo: 'unidade', alvoId: it.unidade_id, dados: { ciclo } });
+        }
+      }
+      await c.query(
+        'UPDATE cadastro.ficha_itens SET estado = $3, validado_por = $4, validado_em = now(), ciclo_id = COALESCE($5, ciclo_id) WHERE organizacao_id = $1 AND id = $2',
+        [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId, ciclo],
+      );
       if (it.categoria === 'morador') {
         // Ao aceitar o cadastro do morador, preenche a ficha da unidade conforme o papel escolhido.
         const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
-        const dadosUnidade: Record<string, string> = papel === 'dependente' ? { nome: it.dados.nome } : { nome: it.dados.nome, telefone: it.dados.telefone ?? '' };
-        if (dadosUnidade.telefone === '') delete dadosUnidade.telefone;
+        const dadosUnidade: Record<string, string> = { nome: it.dados.nome };
+        if (papel !== 'dependente' && it.dados.telefone) dadosUnidade.telefone = it.dados.telefone;
         await c.query(
-          `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por, validado_por, validado_em)
-           VALUES ($1, $2, $3, $4, 'validado', $5, $6, now())`,
-          [ctx.organizacaoId, it.unidade_id, papel, JSON.stringify(dadosUnidade), it.solicitado_por, ctx.usuarioId],
+          `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por, validado_por, validado_em, ciclo_id)
+           VALUES ($1, $2, $3, $4, 'validado', $5, $6, now(), $7)`,
+          [ctx.organizacaoId, it.unidade_id, papel, JSON.stringify(dadosUnidade), it.solicitado_por, ctx.usuarioId, ciclo],
         );
         await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_morador_aplicado', alvoTipo: 'ficha_item', alvoId: itemId, dados: { papel } });
       }
-    } else {
-      if (!it.saida_solicitada_em) throw new ErroValidacao('Não há pedido de saída para este item');
-      await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId]);
+      await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_incluir_validado', alvoTipo: 'ficha_item', alvoId: itemId });
+      return;
     }
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `ficha_${acao}_validado`, alvoTipo: 'ficha_item', alvoId: itemId });
+    // encerrar: comunicado de saída aceito
+    if (!it.saida_solicitada_em) throw new ErroValidacao('Não há pedido de saída para este item');
+    await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId]);
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_encerrar_validado', alvoTipo: 'ficha_item', alvoId: itemId });
+    // Saída do responsável ou do inquilino fecha o ciclo: todos os itens do ciclo são encerrados, sem apagar nada.
+    if ((it.categoria === 'responsavel' || it.categoria === 'inquilino') && it.ciclo_id) {
+      await c.query('UPDATE cadastro.ciclos_ocupacao SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2 AND encerrado_em IS NULL', [ctx.organizacaoId, it.ciclo_id]);
+      await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = COALESCE(encerrado_em, now()) WHERE organizacao_id = $1 AND ciclo_id = $2', [ctx.organizacaoId, it.ciclo_id]);
+      await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ciclo_encerrado', alvoTipo: 'unidade', alvoId: it.unidade_id, dados: { ciclo: it.ciclo_id } });
+    }
+  });
+}
+
+/** Histórico de ciclos de ocupação da unidade (abertos e encerrados), com os itens de cada ciclo. Exige cadastro.gerenciar. */
+export async function ciclosDaUnidade(pool: pg.Pool, ctx: Contexto, unidadeId: string) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'cadastro.gerenciar');
+    const ciclos = (await c.query(
+      'SELECT id, aberto_em, encerrado_em FROM cadastro.ciclos_ocupacao WHERE organizacao_id = $1 AND unidade_id = $2 ORDER BY aberto_em DESC',
+      [ctx.organizacaoId, unidadeId],
+    )).rows;
+    const itens = (await c.query(
+      'SELECT * FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND unidade_id = $2 AND ciclo_id IS NOT NULL ORDER BY criado_em',
+      [ctx.organizacaoId, unidadeId],
+    )).rows.map(linha);
+    return ciclos.map((ci) => ({
+      id: ci.id as string,
+      abertoEm: ci.aberto_em as Date,
+      encerradoEm: (ci.encerrado_em ?? null) as Date | null,
+      itens: itens.filter((i) => i.cicloId === ci.id),
+    }));
   });
 }
 
