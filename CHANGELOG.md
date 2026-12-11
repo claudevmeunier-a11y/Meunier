@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Cliente somente leitura do serviço de boletos (Ahreas/Ciscar), em `src/boletos/ahreas.ts`. Ainda não ligado a nenhuma tela; sem credenciais no repositório. Testes com servidor simulado em tests/boletos_ahreas.test.ts.
 - Avisos por e-mail para a administração (novo pedido) e para o Setor de Obras (contato confirmado). Sem dados pessoais no aviso.
 - Autorização de mudança em etapas: pedido com CPF, código de confirmação no e-mail, confirmação de contato pela administração antes de liberar documentos. Migração 0025.
 - Dados do morador: CPF (cifrado, mostrado mascarado), data de nascimento e sexo. Estatísticas de moradores em /admin/unidades (idade média, sexo, crianças). Migração 0024.
