@@ -11,7 +11,6 @@ export default async function Inicio() {
       <section className="hero" aria-labelledby="titulo" style={{ backgroundImage: "url('/marca/hero-represa.jpg')" }}>
         <div className="hero-conteudo">
           <h1 id="titulo" className="hero-titulo">Natureza, lazer e qualidade de vida.</h1>
-          <p className="hero-texto">{site.apresentacao.texto}</p>
           <p className="hero-acoes">
             <a className="botao" href="/localizacao">Como chegar</a>
             <a className="botao botao-secundario" href="/contato">Falar com a administração</a>
