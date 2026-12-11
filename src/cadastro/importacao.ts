@@ -7,7 +7,7 @@ import { TIPOS_UNIDADE } from './servico';
 
 export const LIMITE_LINHAS_IMPORTACAO = 2000;
 export const LIMITE_BYTES_IMPORTACAO = 1_000_000;
-const COLUNAS = ['identificador', 'tipo', 'agrupamento', 'numero', 'logradouro', 'complemento'] as const;
+const COLUNAS = ['identificador', 'tipo', 'agrupamento', 'numero', 'logradouro', 'complemento', 'empreendimento', 'situacao'] as const;
 
 export type LinhaImportacao = {
   linha: number;
@@ -25,7 +25,8 @@ export function analisarCsv(texto: string): { linhas: LinhaImportacao[]; erroGer
 
   const separador = brutas[0].includes(';') ? ';' : ',';
   const cabecalho = brutas[0].split(separador).map((c) => c.trim().toLowerCase());
-  const faltando = COLUNAS.filter((c) => !cabecalho.includes(c) && c !== 'agrupamento' && c !== 'numero' && c !== 'logradouro' && c !== 'complemento');
+  const OPCIONAIS = ['agrupamento', 'numero', 'logradouro', 'complemento', 'empreendimento', 'situacao'];
+  const faltando = COLUNAS.filter((c) => !cabecalho.includes(c) && !OPCIONAIS.includes(c));
   if (faltando.length) return { linhas: [], erroGeral: `Colunas obrigatórias ausentes: ${faltando.join(', ')}` };
 
   const vistos = new Map<string, number>();
@@ -80,9 +81,9 @@ export async function confirmarImportacao(pool: pg.Pool, ctx: Contexto, texto: s
     const validas = analise.linhas.filter((l) => l.erros.length === 0 && !existentes.has(l.dados.identificador.toUpperCase()));
     for (const l of validas) {
       await c.query(
-        `INSERT INTO cadastro.unidades (organizacao_id, identificador, tipo, agrupamento, numero, logradouro, complemento)
-         VALUES ($1, $2, $3, NULLIF($4,''), NULLIF($5,''), NULLIF($6,''), NULLIF($7,''))`,
-        [ctx.organizacaoId, l.dados.identificador, l.dados.tipo, l.dados.agrupamento, l.dados.numero, l.dados.logradouro, l.dados.complemento],
+        `INSERT INTO cadastro.unidades (organizacao_id, identificador, tipo, agrupamento, numero, logradouro, complemento, empreendimento, situacao)
+         VALUES ($1, $2, $3, NULLIF($4,''), NULLIF($5,''), NULLIF($6,''), NULLIF($7,''), NULLIF($8,''), NULLIF($9,''))`,
+        [ctx.organizacaoId, l.dados.identificador, l.dados.tipo, l.dados.agrupamento, l.dados.numero, l.dados.logradouro, l.dados.complemento, l.dados.empreendimento, l.dados.situacao],
       );
     }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'unidades_importadas', alvoTipo: 'unidade', dados: { importadas: validas.length, ignoradas: analise.linhas.length - validas.length } });

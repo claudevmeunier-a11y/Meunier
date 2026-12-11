@@ -61,3 +61,9 @@ Os documentos de mudança são guardados cifrados no banco. A chave `MEUNIER_CHA
 - Não há prazo de retenção: nenhum documento é apagado automaticamente.
 - Telas de envio, aprovação e download ainda serão concluídas nesta fase.
 - Tela: menu do administrador → Biblioteca de documentos (`/admin/biblioteca`). Quem envia uma versão vê "Aguardando aprovação"; outro administrador vê o botão "Publicar esta versão".
+
+## Unidades: importação e documentos por setor
+- Importação (`/admin/unidades/importar`): colunas `identificador;tipo;agrupamento;numero;logradouro;empreendimento;situacao`. Quadra vai em `agrupamento`, endereço em `logradouro`.
+- Cada unidade tem três espaços de documentos: **administrativo**, **obras** e **jurídico** (`/admin/unidades/<id>/documentos`).
+- Cada setor tem a sua permissão (`documentos_unidade.administrativo`, `.obras`, `.juridico`). Quem não tem a permissão não vê nem baixa os documentos daquele setor.
+- Arquivos: PDF, JPEG, PNG ou WebP, até 20 MB, cifrados. Nada é apagado automaticamente.

@@ -24,6 +24,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   return (
     <>
       <h1>Ficha da unidade</h1>
+      <p><a href={`/admin/unidades/${id}/documentos`}>Documentos por setor</a></p>
       <p><a href="/admin/unidades">Voltar às unidades</a></p>
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}

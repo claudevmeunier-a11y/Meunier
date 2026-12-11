@@ -43,3 +43,4 @@
 - Migração 0018: documentos com versões, aprovação em dupla e arquivos cifrados.
 - Serviço `src/biblioteca/servico.ts` com testes em `tests/biblioteca.test.ts`.
 - Pendente: telas administrativas e aplicação da migração 0018 em produção.
+- Migração 0019: empreendimento e situação nas unidades; documentos por unidade separados por setor (administrativo, obras, jurídico).

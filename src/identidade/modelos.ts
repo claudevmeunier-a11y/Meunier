@@ -12,6 +12,7 @@ export const MODELOS_PAPEL = [
       'portal.acessar', 'comunicados.editar', 'comunicados.publicar',
       'cadastro.gerenciar', 'servicos.decidir',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
+      'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
     ],
   },
   {
