@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Regra da ficha: o primeiro morador de uma unidade (sem cadastro ativo ou pendente) deve ser o responsável. Aplicada no servidor; testes atualizados em tests/ficha_morador.test.ts.
 - Parentesco na ficha (dependente e contato de emergência) em lista fixa (dropdown), com validação no servidor. Testes em tests/parentesco.test.ts.
 - Cliente somente leitura do serviço de boletos (Ahreas/Ciscar), em `src/boletos/ahreas.ts`. Ainda não ligado a nenhuma tela; sem credenciais no repositório. Testes com servidor simulado em tests/boletos_ahreas.test.ts.
 - Avisos por e-mail para a administração (novo pedido) e para o Setor de Obras (contato confirmado). Sem dados pessoais no aviso.

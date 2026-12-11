@@ -53,6 +53,8 @@ describe('ficha: aceite do morador preenche a ficha da unidade', () => {
   });
 
   it('inquilino aceito vira item de inquilino na ficha da unidade', async () => {
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Inicial', telefone: '000', ...novoCpf(), papel: 'responsavel' });
+    await decidirItemFicha(app, outroAdmin, resp, 'incluir');
     const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Pessoa Inquilina', telefone: '000', ...novoCpf(), papel: 'inquilino' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     const ficha = await fichaDaUnidade(app, admin, unidadeId);
@@ -89,7 +91,16 @@ describe('ciclo de ocupação da unidade', () => {
   const autoItem = async (categoria: string) =>
     (await bancos.dono.query('SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = $2 AND encerrado_em IS NULL', [unidadeId, categoria])).rows[0]?.id as string;
 
+  it('o primeiro morador da unidade precisa ser o responsável', async () => {
+    await expect(incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Primeiro', ...novoCpf(), papel: 'dependente' }))
+      .rejects.toBeInstanceOf(ErroValidacao);
+    await expect(incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Inquilino Primeiro', ...novoCpf(), papel: 'inquilino' }))
+      .rejects.toBeInstanceOf(ErroValidacao);
+  });
+
   it('dependente não entra sem ocupação aberta', async () => {
+    // Responsável pendente (ainda não aceito) já conta como primeiro morador, então dependente é aceito no cadastro.
+    await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Pendente', ...novoCpf(), papel: 'responsavel' });
     const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', ...novoCpf(), papel: 'dependente' });
     await expect(decidirItemFicha(app, outroAdmin, id, 'incluir')).rejects.toBeInstanceOf(ErroValidacao);
   });

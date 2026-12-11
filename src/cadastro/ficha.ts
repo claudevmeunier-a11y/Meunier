@@ -144,6 +144,15 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
         [ctx.organizacaoId, unidadeId],
       );
       if (mesmaUnidade.rows.some((r) => decifrar(r.cpf_cifrado) === cpf)) throw new ErroValidacao('Este CPF já está cadastrado como morador desta unidade');
+      // Regra: o primeiro morador da unidade (sem cadastro ativo ou pendente) é sempre o responsável.
+      const moradoresAtivos = await c.query(
+        `SELECT count(*)::int AS total FROM cadastro.ficha_itens
+          WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'morador' AND encerrado_em IS NULL`,
+        [ctx.organizacaoId, unidadeId],
+      );
+      if (moradoresAtivos.rows[0].total === 0 && dados.papel !== 'responsavel') {
+        throw new ErroValidacao('O primeiro morador da unidade deve ser cadastrado como responsável');
+      }
     }
     const id = (await c.query(
       `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por)
