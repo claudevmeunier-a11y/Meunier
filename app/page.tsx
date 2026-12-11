@@ -18,13 +18,6 @@ export default async function Inicio() {
           </p>
         </div>
       </section>
-      <section aria-labelledby="atalhos">
-        <h2 id="atalhos">Acesso rápido</h2>
-        <div className="cartoes">
-          <a className="cartao" href="/localizacao">Localização</a>
-          <a className="cartao" href="/contato">Contato</a>
-        </div>
-      </section>
     </>
   );
 }
