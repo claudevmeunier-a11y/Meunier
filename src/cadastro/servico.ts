@@ -41,10 +41,11 @@ const mapearUnidade = (l: Record<string, any>): Unidade => ({
 export async function criarUnidade(
   pool: pg.Pool,
   ctx: Contexto,
-  d: { identificador: string; tipo: string; agrupamento?: string; numero?: string; logradouro?: string; complemento?: string },
+  d: { identificador: string; tipo: string; agrupamento?: string; numero?: string; logradouro?: string; cep?: string },
 ): Promise<string> {
   const identificador = texto(d.identificador, 40);
   if (!identificador) throw new ErroValidacao('Identificador da unidade é obrigatório');
+  if (d.cep && !/^[0-9]{5}-?[0-9]{3}$/.test(d.cep)) throw new ErroValidacao('CEP inválido (use 00000-000)');
   if (!(TIPOS_UNIDADE as readonly string[]).includes(d.tipo)) throw new ErroValidacao('Tipo de unidade inválido');
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
@@ -52,9 +53,9 @@ export async function criarUnidade(
     if (existe.rowCount) throw new ErroValidacao('Já existe unidade com este identificador');
     const id = (
       await c.query(
-        `INSERT INTO cadastro.unidades (organizacao_id, identificador, tipo, agrupamento, numero, logradouro, complemento)
+        `INSERT INTO cadastro.unidades (organizacao_id, identificador, tipo, agrupamento, numero, logradouro, cep)
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-        [ctx.organizacaoId, identificador, d.tipo, texto(d.agrupamento, 60), texto(d.numero, 20), texto(d.logradouro, 200), texto(d.complemento, 100)],
+        [ctx.organizacaoId, identificador, d.tipo, texto(d.agrupamento, 60), texto(d.numero, 20), texto(d.logradouro, 200), texto(d.cep, 9)],
       )
     ).rows[0].id;
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'unidade_criada', alvoTipo: 'unidade', alvoId: id });

@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Endereço da unidade simplificado: rua, número e CEP (migração 0023). Campos quadra e complemento saíram do cadastro; a unidade já é quadra e lote.
 - Ciclo de ocupação da unidade: abre com o responsável ou inquilino aceito, dependentes entram nele, e fecha com o comunicado de saída aceito. Histórico de ciclos na ficha. Migração 0022.
 - Cadastro de morador na ficha da unidade (papel: responsável, inquilino ou dependente). Ao ser aceito pela administração, preenche a ficha da unidade. Sem acesso ao sistema. Migração 0021 (categoria inquilino). Testes em tests/ficha_morador.test.ts.
 - Seletor de unidade (quadra e lote) em /admin/unidades para abrir a ficha. Campo Tipo removido das telas (unidades são casas); quadra e lote são fixos na ficha.

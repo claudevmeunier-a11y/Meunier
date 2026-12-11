@@ -28,7 +28,7 @@ describe('ficha da unidade: dados e histórico', () => {
     const m = await novoUsuario('historico-morador');
     await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
     morador = { organizacaoId: org.id, usuarioId: m.id };
-    unidadeId = await criarUnidade(app, admin, { identificador: 'C-1', tipo: 'lote', agrupamento: 'C', logradouro: 'Rua Teste' });
+    unidadeId = await criarUnidade(app, admin, { identificador: 'C-1', tipo: 'lote', logradouro: 'Rua Teste' });
   });
 
   afterAll(async () => {
@@ -37,7 +37,7 @@ describe('ficha da unidade: dados e histórico', () => {
 
   it('registra no histórico somente os campos alterados, com valor anterior e novo', async () => {
     const mudancas = await atualizarUnidade(app, admin, unidadeId, {
-      numero: '42', logradouro: 'Rua Teste', complemento: '',
+      numero: '42', logradouro: 'Rua Teste', cep: '',
       empreendimento: 'Golden Park', situacao: 'Unidade habitada',
     });
     expect(mudancas.sort()).toEqual(['empreendimento', 'numero', 'situacao'].sort());
@@ -52,7 +52,7 @@ describe('ficha da unidade: dados e histórico', () => {
 
   it('não registra nada quando nenhum campo mudou', async () => {
     const mudancas = await atualizarUnidade(app, admin, unidadeId, {
-      numero: '42', logradouro: 'Rua Teste', complemento: null,
+      numero: '42', logradouro: 'Rua Teste', cep: null,
       empreendimento: 'Golden Park', situacao: 'Unidade habitada',
     });
     expect(mudancas).toEqual([]);
@@ -66,10 +66,16 @@ describe('ficha da unidade: dados e histórico', () => {
     expect(u?.identificador).toBe('C-1');
   });
 
+  it('aceita CEP válido e rejeita CEP inválido', async () => {
+    await atualizarUnidade(app, admin, unidadeId, { numero: '42', logradouro: 'Rua Teste', cep: '15600-000' });
+    expect((await obterUnidade(app, admin, unidadeId))?.cep).toBe('15600-000');
+    await expect(atualizarUnidade(app, admin, unidadeId, { cep: '1560' })).rejects.toBeInstanceOf(ErroValidacao);
+  });
+
   it('rejeita campo longo demais e não altera tipo nem quadra pela edição', async () => {
     await expect(atualizarUnidade(app, admin, unidadeId, { numero: 'x'.repeat(21) })).rejects.toBeInstanceOf(ErroValidacao);
     const u = await obterUnidade(app, admin, unidadeId);
-    expect(u?.agrupamento).toBe('C');
+    expect(u?.logradouro).toBe('Rua Teste');
     expect(u?.tipo).toBe('lote');
   });
 

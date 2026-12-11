@@ -13,7 +13,7 @@ export const metadata = { title: 'Ficha da unidade · Administração' };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const ROTULO_CAMPO: Record<string, string> = {
-  tipo: 'Tipo', agrupamento: 'Quadra', numero: 'Número', logradouro: 'Rua', complemento: 'Complemento',
+  tipo: 'Tipo', agrupamento: 'Quadra', numero: 'Número', logradouro: 'Rua', cep: 'CEP',
   empreendimento: 'Empreendimento', situacao: 'Situação',
 };
 const data = (d: Date | string) => new Date(d).toLocaleString('pt-BR');
@@ -48,7 +48,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
           <p><label>Rua<br /><input name="logradouro" defaultValue={unidade.logradouro ?? ''} maxLength={200} /></label></p>
-          <p><label>Complemento<br /><input name="complemento" defaultValue={unidade.complemento ?? ''} maxLength={100} /></label></p>
+          <p><label>CEP<br /><input name="cep" defaultValue={unidade.cep ?? ''} maxLength={9} placeholder="00000-000" /></label></p>
           <p><label>Empreendimento<br /><input name="empreendimento" defaultValue={unidade.empreendimento ?? ''} maxLength={100} /></label></p>
           <p><label>Situação<br /><input name="situacao" defaultValue={unidade.situacao ?? ''} maxLength={60} /></label></p>
           <button className="botao" type="submit">Salvar alterações</button>

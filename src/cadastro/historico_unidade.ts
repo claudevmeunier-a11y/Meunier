@@ -11,7 +11,7 @@ import { registrar } from '../auditoria/registro';
 const CAMPOS = {
   numero: { max: 20 },
   logradouro: { max: 200 },
-  complemento: { max: 100 },
+  cep: { max: 9 },
   empreendimento: { max: 100 },
   situacao: { max: 60 },
 } as const;
@@ -23,6 +23,8 @@ export type DadosUnidade = Record<CampoUnidade, string | null> & {
   agrupamento: string | null;
 };
 
+const CEP = /^[0-9]{5}-?[0-9]{3}$/;
+
 const limpo = (v: unknown): string | null => {
   const t = typeof v === 'string' ? v.trim() : '';
   return t === '' ? null : t;
@@ -32,7 +34,7 @@ export async function obterUnidade(pool: pg.Pool, ctx: Contexto, unidadeId: stri
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
     const r = await c.query(
-      `SELECT identificador, tipo, agrupamento, numero, logradouro, complemento, empreendimento, situacao
+      `SELECT identificador, tipo, agrupamento, numero, logradouro, cep, empreendimento, situacao
          FROM cadastro.unidades WHERE organizacao_id = $1 AND id = $2`,
       [ctx.organizacaoId, unidadeId],
     );
@@ -56,6 +58,7 @@ export async function atualizarUnidade(
     if (v && v.length > CAMPOS[campo].max) throw new ErroValidacao(`${campo}: máximo de ${CAMPOS[campo].max} caracteres`);
     novos[campo] = v;
   }
+  if (novos.cep && !CEP.test(novos.cep)) throw new ErroValidacao('CEP inválido (use 00000-000)');
 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
@@ -70,9 +73,9 @@ export async function atualizarUnidade(
 
     await c.query(
       `UPDATE cadastro.unidades
-          SET numero = $3, logradouro = $4, complemento = $5, empreendimento = $6, situacao = $7
+          SET numero = $3, logradouro = $4, cep = $5, empreendimento = $6, situacao = $7
         WHERE organizacao_id = $1 AND id = $2`,
-      [ctx.organizacaoId, unidadeId, novos.numero, novos.logradouro, novos.complemento, novos.empreendimento, novos.situacao],
+      [ctx.organizacaoId, unidadeId, novos.numero, novos.logradouro, novos.cep, novos.empreendimento, novos.situacao],
     );
     for (const campo of mudancas) {
       await c.query(

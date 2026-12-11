@@ -16,10 +16,9 @@ export async function criarUnidadeAcao(fd: FormData): Promise<void> {
     await criarUnidade(obterPool(), ctx, {
       identificador: campo(fd, 'identificador'),
       tipo: 'casa',
-      agrupamento: campo(fd, 'agrupamento'),
       numero: campo(fd, 'numero'),
       logradouro: campo(fd, 'logradouro'),
-      complemento: campo(fd, 'complemento'),
+      cep: campo(fd, 'cep'),
     });
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Falha ao cadastrar.');

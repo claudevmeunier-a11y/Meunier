@@ -50,10 +50,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h2 id="nova">Nova unidade</h2>
         <form action={criarUnidadeAcao}>
           <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
-          <p><label>Quadra<br /><input name="agrupamento" maxLength={60} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
-          <p><label>Complemento<br /><input name="complemento" maxLength={100} /></label></p>
+          <p><label>CEP<br /><input name="cep" maxLength={9} placeholder="00000-000" /></label></p>
           <button className="botao" type="submit">Cadastrar unidade</button>
         </form>
       </section>
