@@ -25,15 +25,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}
 
-      {podeGerenciar && (
-        <section aria-labelledby="novo">
-          <h2 id="novo">Adicionar pessoa</h2>
-          <FormularioCadastro papeis={papeis} />
-        </section>
-      )}
-
       <section aria-labelledby="lista">
-        <h2 id="lista">Pessoas da organização</h2>
+        <h2 id="lista">Pessoas cadastradas ({pessoas.length})</h2>
+        {pessoas.length === 0 && <p>Nenhuma pessoa cadastrada.</p>}
         {pessoas.map((p) => (
           <article className="cartao" key={p.participacao_id}>
             <p><strong>{p.nome}</strong> · {p.email} {p.ativo ? '' : '(inativa)'}</p>
@@ -51,11 +45,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <button className="botao" type="submit">Salvar papéis</button>
               </form>
             ) : (
-              <p>Papéis: {p.papeis.join(', ') || 'nenhum'}</p>
+              <p>Papéis: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
             )}
           </article>
         ))}
       </section>
+
+      {podeGerenciar && (
+        <section aria-labelledby="novo">
+          <h2 id="novo">Adicionar pessoa</h2>
+          <FormularioCadastro papeis={papeis} />
+        </section>
+      )}
     </>
   );
 }
