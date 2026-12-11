@@ -92,3 +92,7 @@ Só a administração edita dados da unidade, anexa e consulta documentos por se
 
 O número da casa pode ficar em branco. Quando o morador informar, a administração preenche na própria ficha.
 
+## Cadastro de morador da unidade
+
+Na ficha da unidade, escolha o tipo **Morador** e preencha: nome, telefone, parentesco, data de entrada, data de saída e se é responsável pela unidade. Esses dados não dão acesso ao sistema. Um item novo fica pendente até outra pessoa da administração validar. Datas e responsável são conferidos ao salvar.
+

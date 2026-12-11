@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Cadastro de morador na ficha da unidade: telefone, parentesco, datas de entrada e saída e responsável (sim/não). Sem acesso ao sistema. Testes em tests/ficha_morador.test.ts.
 - Seletor de unidade (quadra e lote) em /admin/unidades para abrir a ficha. Campo Tipo removido das telas (unidades são casas); quadra e lote são fixos na ficha.
 - Tela única da unidade (/admin/unidades/[id]): dados editáveis (identificador fixo), histórico de alterações com valor anterior e novo, vínculos atuais e encerrados, ficha e documentos. Migração 0020 (histórico somente de inclusão). Testes em tests/historico_unidade.test.ts.
 - Next.js com páginas públicas do Golden Park (conteúdo provisório).

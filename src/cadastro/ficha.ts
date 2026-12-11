@@ -12,7 +12,7 @@ export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
   dependente: ['nome', 'parentesco'],
-  morador: ['nome', 'parentesco'],
+  morador: ['nome', 'telefone', 'parentesco', 'entrada', 'saida', 'responsavel'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
   pet: ['nome', 'especie', 'raca', 'porte'],
   veiculo: ['placa', 'marca', 'modelo', 'cor'],
@@ -25,6 +25,8 @@ const ROTULO_CATEGORIA: Record<CategoriaFicha, string> = {
 export const CATEGORIAS_FICHA = Object.keys(CAMPOS_FICHA) as CategoriaFicha[];
 export const ROTULOS_CATEGORIA = ROTULO_CATEGORIA;
 const PORTES = ['pequeno', 'medio', 'grande'];
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const dataValida = (v: string) => DATA_ISO.test(v) && !Number.isNaN(Date.parse(v));
 const PLACA = /^([A-Z]{3}-?\d{4}|[A-Z]{3}\d[A-Z]\d{2})$/;
 
 export function validarItemFicha(categoria: string, bruto: Record<string, unknown>): Record<string, string> {
@@ -41,6 +43,13 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
   if (cat === 'veiculo') {
     dados.placa = dados.placa.toUpperCase().replace(/\s/g, '');
     if (!PLACA.test(dados.placa)) throw new ErroValidacao('Placa inválida');
+  }
+  if (cat === 'morador') {
+    for (const campo of ['entrada', 'saida'] as const) {
+      if (dados[campo] && !dataValida(dados[campo])) throw new ErroValidacao(`Data de ${campo === 'entrada' ? 'entrada' : 'saída'} inválida`);
+    }
+    if (dados.entrada && dados.saida && dados.saida < dados.entrada) throw new ErroValidacao('A saída não pode ser antes da entrada');
+    if (dados.responsavel && !['sim', 'nao'].includes(dados.responsavel)) throw new ErroValidacao('Responsável deve ser sim ou não');
   }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
