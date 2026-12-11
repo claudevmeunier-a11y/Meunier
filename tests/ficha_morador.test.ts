@@ -8,17 +8,17 @@ import { ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
 /** CPF sintético com dígitos verificadores válidos. */
-const M = { cpf: '111.444.777-35', nascimento: '1980-05-10', sexo: 'masculino' };
+const M = { cpf: '111.444.777-35', cpfConfirmacao: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' };
 /** Gera CPF sintético com dígitos verificadores válidos, a partir de 9 dígitos. */
 let sequencia = 0;
-function novoCpf(): { cpf: string; nascimento: string; sexo: string } {
+function novoCpf(): { cpf: string; cpfConfirmacao: string; nascimento: string; sexo: string } {
   let d = String(++sequencia).padStart(9, '0');
   for (const t of [9, 10]) {
     let soma = 0;
     for (let i = 0; i < t; i++) soma += Number(d[i]) * (t + 1 - i);
     d += String(((soma * 10) % 11) % 10);
   }
-  return { cpf: d, nascimento: '1980-05-10', sexo: 'masculino' };
+  return { cpf: d, cpfConfirmacao: d, nascimento: '1980-05-10', sexo: 'masculino' };
 }
 
 
@@ -213,3 +213,38 @@ describe('morador: CPF não pode se repetir', () => {
 afterAll(async () => {
   await fecharBancos();
 });
+
+describe('morador: confirmação do CPF evita erro de digitação', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let admin: { organizacaoId: string; usuarioId: string };
+  let unidadeId: string;
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    unidadeId = await criarUnidade(app, admin, { identificador: 'F-1', tipo: 'casa' });
+  });
+
+  it('recusa quando a confirmação não bate', async () => {
+    const c = novoCpf();
+    const outro = novoCpf();
+    await expect(incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Digitou Errado', papel: 'responsavel', cpf: c.cpf, cpfConfirmacao: outro.cpf, nascimento: c.nascimento, sexo: c.sexo }))
+      .rejects.toBeInstanceOf(ErroValidacao);
+  });
+
+  it('recusa quando a confirmação não é enviada', async () => {
+    const c = novoCpf();
+    await expect(incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Sem Confirmação', papel: 'responsavel', cpf: c.cpf, nascimento: c.nascimento, sexo: c.sexo }))
+      .rejects.toBeInstanceOf(ErroValidacao);
+  });
+
+  it('aceita quando o CPF é digitado de novo igual, com pontuação diferente', async () => {
+    const c = novoCpf();
+    const formatado = `${c.cpf.slice(0, 3)}.${c.cpf.slice(3, 6)}.${c.cpf.slice(6, 9)}-${c.cpf.slice(9)}`;
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Confirmado', papel: 'responsavel', cpf: formatado, cpfConfirmacao: c.cpf, nascimento: c.nascimento, sexo: c.sexo });
+    expect(id).toBeTruthy();
+  });
+});
+

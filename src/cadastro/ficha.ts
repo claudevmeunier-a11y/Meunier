@@ -113,6 +113,11 @@ async function exigirVinculoAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: st
 /** Administração inclui um item; ele fica pendente até OUTRA pessoa da administração validar. Exige cadastro.gerenciar. */
 export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
   const { cpf, nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
+  if (categoria === 'morador') {
+    // Erro de digitação do CPF é comum: o CPF precisa ser digitado duas vezes e as duas devem bater.
+    const confirmacao = String(bruto.cpfConfirmacao ?? '').replace(/\D/g, '');
+    if (confirmacao !== cpf) throw new ErroValidacao('Os dois CPF digitados não conferem. Digite o CPF de novo nos dois campos.');
+  }
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
     if (categoria === 'morador') {
