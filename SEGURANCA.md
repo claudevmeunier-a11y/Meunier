@@ -26,12 +26,14 @@ Resolvidas na Fase 1: limite por IP, reuso de TOTP, revogação de sessões ao t
 - Varredura de dependências e revisão de código de terceiros (`npm audit`) antes de produção.
 - Desativar participante remove o acesso à organização, mas não encerra a sessão global do usuário. Quem tem outras participações continua logado. Avaliar encerramento de sessão por organização.
 - Teste de penetração externo, após a Fase 2.
+- Avaliar MFA opcional para contas de candidato, já que o login atual não exige segundo fator.
 - Validação jurídica de LGPD (base legal, retenção, menores e dados sensíveis).
 
 - **Administração do site:** sessão em cookie httpOnly, sameSite strict, 8 horas. MFA obrigatório: sem MFA verificado, a administração redireciona para ativação.
 - **Decisão em PDF:** cópia gravada no momento da decisão, sem permissão de alteração ou exclusão no banco; baixa só para quem decide.
 - **Ficha cadastral:** só campos necessários por categoria; inclusão e saída validadas por outra pessoa; novo ocupante não vê itens anteriores ao próprio vínculo.
 - **Dados pessoais do morador (migração 0024):** CPF, data de nascimento e sexo são coletados pela administração, com base confirmada pela associação. O CPF é guardado cifrado (AES-256-GCM) em tabela própria, separada dos dados de ficha. Na tela aparece só mascarado (`***.***.***-XX`). Não há foto nem cópia de documento. A plataforma não lê essa tabela. Estatísticas (idade média, sexo e crianças) não mostram nomes nem CPF. Criança é menor de 12 anos. A revisão de LGPD deve ser concluída antes de uso com dados reais.
+- **Candidato a morador (login sem MFA):** entrada com e-mail e senha, sem segundo fator, por decisão do proprietário. Os mesmos limites de falha e bloqueio se aplicam. A conta de candidato vale por 30 dias a partir do cadastro; depois disso o acesso é recusado e a sessão, revogada. Sessão só recebe acesso à tela de acompanhamento (permissão `mudanca.acompanhar`). Aprovada a mudança, a conta passa a ser de morador.
 - **Documentos de mudança:** envio exige protocolo e o e-mail do pedido; tipo real conferido; máximo de 5 por pedido; aprovação bloqueada sem requisitos; PDF só para quem decide. Os arquivos são guardados cifrados (AES-256-GCM, chave `MEUNIER_CHAVE_CIFRA`, com IV aleatório e verificação de integridade). Pendente: limite de envios por IP e download dos documentos na administração (com registro de cada acesso).
 - **Fotos:** só JPEG, PNG e WebP, conferidos pela assinatura do arquivo; a rota pública entrega apenas fotos publicadas.
 - **Serviços online:** comunicado de saída exige login e vínculo próprio; validar nunca apaga a propriedade. Autorização de mudança é pública e nunca aprovada automaticamente. Pendente: limite de pedidos públicos contra abuso.
