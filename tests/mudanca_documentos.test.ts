@@ -115,7 +115,7 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
   });
 
   it('sem saída validada, a aprovação é recusada mesmo com documento', async () => {
-    await anexarDocumentoMudanca(app, org.id, { protocolo: pedidoSemSaida.protocolo, email: pedidoSemSaida.email, tipo: 'documento_identidade', nome: 'rg.png', dados: PNG });
+    await anexarDocumentoMudanca(app, org.id, { protocolo: pedidoSemSaida.protocolo, email: pedidoSemSaida.email, tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF });
     await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoSemSaida.id, 'aprovada')).rejects.toThrow('saída anterior validada');
   });
 

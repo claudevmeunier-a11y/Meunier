@@ -335,6 +335,8 @@ export async function anexarDocumentoMudanca(
   if (d.dados.length === 0 || d.dados.length > LIMITE_BYTES_DOCUMENTO) throw new ErroValidacao('Arquivo vazio ou acima de 5 MB');
   const tipoMime = tipoDocumentoReal(d.dados);
   if (!tipoMime) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG, PNG ou WebP');
+  // Documentos da mudança precisam ser PDF digitalizado. Foto de celular não é aceita.
+  if (tipoMime !== 'application/pdf') throw new ErroValidacao('Envie o documento em PDF digitalizado. Foto de celular não é aceita');
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const pedido = (
       await c.query(
