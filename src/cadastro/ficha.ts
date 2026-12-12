@@ -92,8 +92,9 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     // Proprietário é uma condição à parte: pode ser qualquer papel de moradia.
     dados.proprietario = dados.proprietario === 'sim' ? 'sim' : 'nao';
     if (dados.papel === 'nao_mora' && dados.proprietario !== 'sim') throw new ErroValidacao('Quem não mora na unidade precisa ser proprietário');
-    // Proprietário pode morar como responsável ou dependente, mas não como inquilino.
+    // Proprietário que mora é responsável. Não pode ser dependente nem inquilino (inquilino paga aluguel).
     if (dados.papel === 'inquilino' && dados.proprietario === 'sim') throw new ErroValidacao('Proprietário não pode ser cadastrado como inquilino');
+    if (dados.papel === 'dependente' && dados.proprietario === 'sim') throw new ErroValidacao('Proprietário que mora na unidade é o responsável, não dependente');
     const cpf = validarCpf(dados.cpf ?? '');
     if (!cpf) throw new ErroValidacao('CPF inválido');
     dados.cpf = cpf;
@@ -224,6 +225,11 @@ async function proprietarioAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: str
     `SELECT id, dados->>'nome' AS nome, solicitado_por FROM cadastro.ficha_itens
       WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'morador' AND dados->>'proprietario' = 'sim'
         AND estado = 'validado' AND encerrado_em IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM cadastro.ficha_itens i
+           WHERE i.organizacao_id = $1 AND i.unidade_id = $2 AND i.categoria = 'inquilino'
+             AND i.estado = 'validado' AND i.encerrado_em IS NULL
+        )
       ORDER BY validado_em LIMIT 1`,
     [ctx.organizacaoId, unidadeId],
   );
@@ -294,8 +300,13 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
         [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId, ciclo],
       );
       if (it.categoria === 'morador' && it.dados.papel === 'nao_mora') {
-        // Proprietário que não mora: vira responsável só se a unidade ainda não tiver um.
-        if ((await responsaveisAtivos(c, ctx, it.unidade_id, null)) === 0) {
+        // Proprietário que não mora: vira responsável só se a unidade não tiver responsável nem inquilino.
+        const inquilinoNoImovel = await c.query(
+          `SELECT 1 FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND unidade_id = $2
+             AND categoria = 'inquilino' AND estado = 'validado' AND encerrado_em IS NULL LIMIT 1`,
+          [ctx.organizacaoId, it.unidade_id],
+        );
+        if ((await responsaveisAtivos(c, ctx, it.unidade_id, null)) === 0 && inquilinoNoImovel.rows.length === 0) {
           await definirResponsavelUnidade(c, ctx, it.unidade_id, it.dados.nome, itemId, 'proprietario_sem_responsavel', it.solicitado_por);
         }
       } else if (it.categoria === 'morador') {

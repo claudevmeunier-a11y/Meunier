@@ -107,7 +107,7 @@ Não há datas de entrada ou saída no cadastro do morador.
 
 - **Abre:** quando a administração aceita o cadastro de um responsável ou inquilino e a unidade não tem ocupação aberta.
 - **Dependentes:** entram na ocupação aberta. Se não houver ocupação aberta, o sistema recusa o aceite.
-- **Proprietário:** é uma condição à parte do papel de moradia. Um proprietário pode morar como responsável ou dependente, mas não como inquilino. Quem não mora na unidade é cadastrado como "não mora" e precisa ser proprietário. Todo cadastro tem cadastro completo, com os mesmos dados pessoais. Proprietário que não mora não abre nem entra em ciclo.
+- **Proprietário:** é uma condição à parte do papel de moradia. Regras: proprietário que mora é o responsável (não pode ser dependente nem inquilino). Inquilino não pode ser proprietário. Quem não mora na unidade é cadastrado como "não mora" e precisa ser proprietário. O proprietário só assume a responsabilidade quando não há inquilino no imóvel. Todo cadastro tem cadastro completo, com os mesmos dados pessoais. Proprietário que não mora não abre nem entra em ciclo.
 - **Responsável sempre presente:** a unidade precisa ter um responsável. Sem morador responsável, o proprietário assume automaticamente, sem nova aceitação. Quem valida a troca é o administrador que aceita a saída. Cada troca fica no histórico com o motivo.
 - **Morador responsável aceito:** substitui o proprietário provisório sem comunicado de saída.
 - **Saída:** o comunicado de saída encerra o cadastro de quem sai. Se não houver outro responsável nem proprietário, a saída é recusada.

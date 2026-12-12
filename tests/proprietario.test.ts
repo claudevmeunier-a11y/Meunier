@@ -94,6 +94,20 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
   });
 
+  it('com inquilino no imóvel, o proprietário não assume a responsabilidade', async () => {
+    const r = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Final', ...novoCpf(), papel: 'responsavel' });
+    await decidirItemFicha(app, outroAdmin, r, 'incluir');
+    const inq = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Inquilino Teste', telefone: '000', ...novoCpf(), papel: 'inquilino' });
+    await decidirItemFicha(app, outroAdmin, inq, 'incluir');
+    // Sem responsável restante, a saída é recusada porque o proprietário não pode assumir com inquilino no imóvel.
+    const atual = (await bancos.dono.query(
+      "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL AND ciclo_id IS NOT NULL",
+      [unidadeId],
+    )).rows[0].id as string;
+    await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [atual]);
+    await expect(decidirItemFicha(app, outroAdmin, atual, 'encerrar')).rejects.toBeInstanceOf(ErroValidacao);
+  });
+
   it('o histórico registra quem assumiu a responsabilidade e por quê', async () => {
     const eventos = (await bancos.dono.query(
       "SELECT dados->>'motivo' AS motivo FROM auditoria.eventos WHERE alvo_id = $1 AND acao = 'responsavel_definido' ORDER BY criado_em",
