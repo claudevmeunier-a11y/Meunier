@@ -1,4 +1,5 @@
 import { bancos, novoUsuario } from './apoio.js';
+import { aceitarPreRequisito } from '../src/servicos/pre_requisitos.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { confirmarContatoMudanca, confirmarEmailMudanca, solicitarAutorizacaoMudanca } from '../src/servicos/servico.js';
 
@@ -26,4 +27,14 @@ export async function contextoObras(org: { id: string; admin: { id: string } }):
   const u = await novoUsuario('obras');
   await adicionarParticipante(bancos.app, { organizacaoId: org.id, usuarioId: org.admin.id }, { email: u.email, papeis: ['obras'] });
   return { organizacaoId: org.id, usuarioId: u.id };
+}
+
+/** Administração aceita todos os pré-requisitos da unidade (cenário de aprovação completa). */
+export async function aceitarTodosPreRequisitos(org: { id: string; admin: { id: string } }, identificador: string): Promise<void> {
+  const unidade = (await bancos.dono.query('SELECT id FROM cadastro.unidades WHERE organizacao_id = $1 AND identificador = $2', [org.id, identificador])).rows[0].id as string;
+  const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+  const ontem = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  for (const item of ['documento_posse', 'interfone', 'limpeza_lote', 'limpeza_rua', 'jardinagem', 'sentinel']) {
+    await aceitarPreRequisito(bancos.app, ctx, unidade, item, ontem);
+  }
 }

@@ -1,4 +1,4 @@
-import { contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
+import { contextoObras, pedidoConfirmado, aceitarTodosPreRequisitos } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -94,6 +94,7 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
     expect(l.identidade).toBe(true);
     expect(l.contratoAluguel).toBe(true);
     expect(l.totalDocumentos).toBe(2);
+    await aceitarTodosPreRequisitos(org, 'DOC-01');
     await decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada');
     const fila = await filaAutorizacoesMudanca(app, admin);
     expect(fila.find((p) => p.id === pedidoComSaida.id)?.estado).toBe('aprovada');

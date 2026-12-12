@@ -7,6 +7,7 @@ import { registrar } from '../auditoria/registro';
 import { cifrar, cifrarBytes, decifrarBytes, hashToken } from '../seguranca/cripto';
 import { validarCpf } from '../cadastro/ficha';
 import { gerarPdfTexto } from './pdf';
+import { pendenciasPreRequisitos } from './pre_requisitos';
 
 const novoProtocolo = (prefixo: string) => {
   const ano = new Date().getFullYear();
@@ -211,6 +212,10 @@ export async function decidirAutorizacaoMudanca(
         lista.condicao && !contratoExigido(lista) && (lista.condicao === 'inquilino' ? 'contrato de aluguel anexado' : 'contrato de compra e venda anexado'),
         !lista.saidaAnteriorValidada && 'saída anterior validada',
       ].filter(Boolean);
+      // Pré-requisitos da unidade: cada item precisa de aceite da administração.
+      const unidadePedido = (await c.query('SELECT unidade_identificador FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])).rows[0];
+      const pendencias = await pendenciasPreRequisitos(c, ctx.organizacaoId, unidadePedido.unidade_identificador);
+      if (pendencias.pendentes.length) faltas.push(`aceite da administração nos pré-requisitos (${pendencias.pendentes.map((p) => p.rotulo).join(', ')})`);
       if (faltas.length) throw new ErroValidacao(`Não é possível aprovar: falta ${faltas.join(' e ')}`);
     }
     const r = await c.query(

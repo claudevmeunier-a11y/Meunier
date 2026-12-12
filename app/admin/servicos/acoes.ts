@@ -1,8 +1,8 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { confirmarContatoMudanca, decidirAutorizacaoMudanca, decidirComunicadoSaida } from '@/src/servicos/servico';
+import { decidirAutorizacaoMudanca, decidirComunicadoSaida } from '@/src/servicos/servico';
+import { aceitarPreRequisito } from '@/src/servicos/pre_requisitos';
 import { obterPool } from '@/src/nucleo/pool';
-import { avisarSetor } from '@/src/seguranca/email';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
@@ -26,18 +26,14 @@ export async function decidirSaidaAcao(fd: FormData): Promise<void> {
   return decidir(fd, (ctx) => decidirComunicadoSaida(obterPool(), ctx, id, decisao, motivo), 'Decisão registrada.');
 }
 
-export async function confirmarContatoAcao(fd: FormData): Promise<void> {
-  const id = String(fd.get('id'));
+export async function aceitarPreRequisitoAcao(fd: FormData): Promise<void> {
+  const unidadeId = String(fd.get('unidadeId'));
+  const item = String(fd.get('item'));
+  const realizadoEm = String(fd.get('realizadoEm'));
   return decidir(
     fd,
-    async (ctx) => {
-      await confirmarContatoMudanca(obterPool(), ctx, id);
-      await avisarSetor('MEUNIER_EMAIL_OBRAS', {
-        assunto: 'Autorização de mudança pronta para aprovação digital',
-        texto: `Há uma autorização de mudança aguardando aprovação do Setor de Obras. Acesse Serviços online no site para ver o pedido.`,
-      });
-    },
-    'Contato confirmado. Os documentos já podem ser liberados.',
+    (ctx) => aceitarPreRequisito(obterPool(), ctx, unidadeId, item, realizadoEm),
+    'Pré-requisito aceito.',
   );
 }
 

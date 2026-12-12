@@ -3,7 +3,8 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { decidirMudancaAcao, decidirSaidaAcao } from './acoes';
+import { pendenciasDoPedido } from '@/src/servicos/pre_requisitos';
+import { aceitarPreRequisitoAcao, decidirMudancaAcao, decidirSaidaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Administração' };
@@ -19,7 +20,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const decididas = todas.filter((m) => m.estado !== 'aberta');
   const saidas = await filaComunicadosSaida(pool, ctx);
   const mudancas = await Promise.all(
-    (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta').map(async (m) => ({ ...m, lista: await checklistMudanca(pool, ctx, m.id) })),
+    (await filaAutorizacoesMudanca(pool, ctx)).filter((m) => m.estado === 'aberta').map(async (m) => ({ ...m, lista: await checklistMudanca(pool, ctx, m.id), pre: await pendenciasDoPedido(pool, ctx, m.unidade_identificador) })),
   );
 
   return (
@@ -76,6 +77,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <li>Ficha cadastral: {m.lista.fichaCadastral ? 'anexada' : 'não anexada'}</li>
               <li>Saída anterior validada: {m.lista.saidaAnteriorValidada ? 'sim' : 'não'}</li>
             </ul>
+            <h4>Pré-requisitos da unidade</h4>
+            {m.pre.unidadeId === null && <p><small>Unidade {m.unidade_identificador} não cadastrada. Cadastre a unidade para aceitar os pré-requisitos.</small></p>}
+            {m.pre.unidadeId !== null && m.pre.pendentes.length === 0 && <p><small>Todos os pré-requisitos aceitos.</small></p>}
+            {m.pre.unidadeId !== null && m.pre.pendentes.map((p) => (
+              <form key={p.codigo} action={aceitarPreRequisitoAcao} style={{ marginBottom: '0.5rem' }}>
+                <input type="hidden" name="unidadeId" value={m.pre.unidadeId ?? ''} />
+                <input type="hidden" name="item" value={p.codigo} />
+                <label>{p.rotulo} · data de realização <input type="date" name="realizadoEm" required /></label>{' '}
+                <button className="botao" type="submit">Aceitar</button>
+              </form>
+            ))}
             <p><a href={`/admin/servicos/mudanca/${m.id}/pdf`}>Baixar protocolo (PDF)</a></p>
             <form action={decidirMudancaAcao}>
               <input type="hidden" name="id" value={m.id} />

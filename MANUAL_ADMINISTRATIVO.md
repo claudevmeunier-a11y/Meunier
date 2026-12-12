@@ -122,6 +122,7 @@ Na página Unidades, o bloco "Moradores no condomínio" mostra total de moradore
 
 1. **Pedido:** a pessoa informa nome, CPF, e-mail, telefone (opcional), unidade e data prevista. Não precisa de login e não envia documentos nesta etapa.
 2. **Código no e-mail:** um código de 6 dígitos vale 15 minutos e tem 5 tentativas. Se o e-mail não puder ser enviado, o pedido não é criado.
+3. **Pré-requisitos da unidade:** Documento de posse, interfone solicitado, limpeza do lote de apoio, limpeza da rua, jardinagem e cadastro no Sentinel. Cada item é registrado por unidade, com a data de realização. A aprovação só sai com os seis itens registrados.
 3. **Sem etapa de contato:** depois de confirmar o e-mail, os documentos são liberados de imediato. A administração entra em contato pelo WhatsApp, se preciso, no envio dos documentos.
 4. **Documentos:** a pessoa anexa os documentos (etapa a ser ligada ao link seguro).
 5. **Análise e decisão:** como antes (ver os requisitos de aprovação acima).
