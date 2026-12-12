@@ -5,6 +5,13 @@
   --fundo: #fbfaf6;
   --texto: #1c1c1c;
   --aviso: #7a4f00;
+  --verde-floresta: #192f28;
+  --verde-botanico: #263d33;
+  --verde-oliva: #343e30;
+  --dourado-champanhe: #c7a66b;
+  --marfim: #f5f2e9;
+  --verde-salvia: #849080;
+  --grafite: #252a27;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.6; }
@@ -262,3 +269,24 @@ p, li, dd { max-width: 75ch; }
 
 /* Campos de entrada com a mesma largura (e-mail e senha) */
 .campo input, .campo input[type="password"], .campo input[type="text"] { width: 100%; box-sizing: border-box; min-width: 0; }
+
+/* Identidade visual do site público: cabeçalho natural, menu e transição para a foto principal */
+.cabecalho { background: radial-gradient(ellipse at 85% 0%, rgba(132, 144, 128, 0.35) 0%, rgba(132, 144, 128, 0) 55%), radial-gradient(ellipse at 0% 100%, rgba(52, 62, 48, 0.6) 0%, rgba(52, 62, 48, 0) 60%), linear-gradient(180deg, var(--verde-floresta) 0%, var(--verde-botanico) 100%); color: var(--marfim); border-bottom: 1px solid var(--dourado-champanhe); }
+.menu { border-top: 1px solid rgba(199, 166, 107, 0.45); }
+.menu a { color: var(--marfim); transition: color 0.25s ease, background 0.25s ease; }
+.menu a .icone, .menu a svg { color: var(--dourado-champanhe); stroke: var(--dourado-champanhe); }
+.menu a:hover, .menu a:focus-visible { color: var(--dourado-champanhe); }
+.menu li.menu-acesso a { color: var(--marfim); border: 1px solid var(--dourado-champanhe); }
+.menu li.menu-acesso a:hover, .menu li.menu-acesso a:focus-visible { background: rgba(199, 166, 107, 0.16); color: var(--marfim); }
+main#conteudo > section.hero:first-child, main#conteudo > .hero:first-child { margin-top: 0; border-radius: 0; }
+.hero-titulo { font-family: Georgia, 'Times New Roman', serif; color: var(--marfim); }
+.hero-titulo::after { background: var(--dourado-champanhe); }
+.hero-ornamento { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px auto 0; width: min(320px, 80%); }
+.hero-ornamento::before, .hero-ornamento::after { content: ''; flex: 1; height: 1px; background: var(--dourado-champanhe); }
+.hero-ornamento span { color: var(--dourado-champanhe); font-size: 1.2rem; line-height: 1; }
+@media (max-width: 600px) {
+  .cabecalho .menu a { padding: 12px 14px; font-size: 0.98rem; }
+  .hero { min-height: 480px; }
+}
+main#conteudo:has(> .hero:first-child) { padding-top: 0; }
+.hero-titulo::after { display: none; }
