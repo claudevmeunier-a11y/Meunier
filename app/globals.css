@@ -317,3 +317,23 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
 .hero-titulo { font-size: clamp(2.2rem, 4.6vw, 3.4rem); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
 .hero-ornamento { display: none; }
 @media (max-width: 600px) { .hero { min-height: 560px; } .hero-titulo { font-size: clamp(1.9rem, 8vw, 2.4rem); } }
+
+/* Botão Login com painel de escolha de área (sem JavaScript) */
+.login-escolha { position: relative; }
+.login-botao { list-style: none; cursor: pointer; display: inline-flex; align-items: center; border: 1px solid var(--dourado-champanhe); border-radius: 999px; padding: 8px 20px; margin: 10px 8px; color: var(--marfim); font-weight: 600; }
+.login-botao::-webkit-details-marker { display: none; }
+.login-botao:hover, .login-escolha[open] .login-botao { background: rgba(199, 166, 107, 0.2); }
+.login-botao:focus-visible { outline: 3px solid var(--dourado-champanhe); outline-offset: 2px; }
+.login-painel { position: absolute; right: 8px; top: calc(100% + 6px); z-index: 20; min-width: 260px; background: var(--verde-botanico); border: 1px solid var(--dourado-champanhe); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+.login-painel p { margin: 0 0 8px; color: var(--dourado-champanhe); font-weight: 700; }
+.login-painel ul { list-style: none; margin: 0; padding: 0; }
+.login-painel li + li { border-top: 1px solid rgba(199, 166, 107, 0.25); }
+.login-painel a { display: block; padding: 10px 4px; color: var(--marfim); text-decoration: none; }
+.login-painel a:hover, .login-painel a:focus-visible { color: var(--dourado-champanhe); }
+
+/* Painel de login: centralizado sob o botão e sem herdar o estilo do menu */
+.login-painel { right: auto; left: 50%; transform: translateX(-50%); width: min(300px, 88vw); }
+.cabecalho .menu .login-painel a { display: block; margin: 0; border: 0; border-radius: 0; padding: 12px 4px; font-size: 1rem; color: var(--marfim); background: transparent; }
+.cabecalho .menu .login-painel li.menu-acesso { display: block; }
+.cabecalho .menu .login-painel a:hover, .cabecalho .menu .login-painel a:focus-visible { color: var(--dourado-champanhe); background: transparent; }
+.cabecalho .menu .login-painel li + li { border-left: 0; }

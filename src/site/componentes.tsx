@@ -68,10 +68,19 @@ export async function Cabecalho() {
             </li>
           ))}
           <li className="menu-acesso">
-            <Link href="/entrar">
-              <span className="icone" aria-hidden="true">{ICONES['/entrar']}</span>
-              Acesso restrito
-            </Link>
+            <details className="login-escolha">
+              <summary className="login-botao">Login</summary>
+              <div className="login-painel">
+                <p>Onde você quer entrar?</p>
+                <ul>
+                  <li><Link href="/entrar?destino=/portal">Sou morador</Link></li>
+                  <li><Link href="/entrar?destino=/admin">Administração</Link></li>
+                  <li><Link href="/entrar?destino=/admin/servicos">Setor de Obras</Link></li>
+                  <li><Link href="/entrar?destino=/admin/posse">Administradora</Link></li>
+                  <li><Link href="/acompanhamento">Acompanhar meu pedido</Link></li>
+                </ul>
+              </div>
+            </details>
           </li>
         </ul>
       </nav>
