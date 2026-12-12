@@ -2,6 +2,12 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Design System (fases 1 a 3 em andamento): DESIGN_SYSTEM.md na raiz, regra no CLAUDE.md, tokens e componentes em globals.css, cabeçalho padrão da página (CabecalhoPagina) e linha do tempo do processo (LinhaDoTempo).
+- Cadastro e vínculo da unidade: matrícula e CPF do proprietário na unidade, com índice único da matrícula. Migração 0031 (aplicada em produção).
+- Candidato a morador: perfil com a permissão de acompanhar o próprio pedido. Migração 0033 (aplicada em produção).
+- Cadastro do candidato por código no e-mail e senha. Migração 0034 (tabela de cadastros pendentes com RLS forçado; aplicada em produção).
+- Acompanhamento do pedido de mudança em /acompanhamento, com login do candidato (sem MFA, prazo de 30 dias) e criação de conta em /acompanhamento/cadastro.
+- Conta de candidato vira conta de morador quando a mudança é aprovada.
 - Tela de criação de conta do candidato em /acompanhamento/cadastro: código enviado por e-mail e criação da conta com senha. A lógica já tem testes em tests/cadastro_candidato.test.ts.
 - Conta de candidato vira conta de morador quando a autorização de mudança é aprovada: o perfil de candidato é trocado pelo de morador na mesma organização. Registrado na auditoria. Testes em tests/morador_mudanca.test.ts.
 - Tela de acompanhamento do pedido de mudança em /acompanhamento: o candidato entra com e-mail e senha e vê as etapas do próprio pedido (linha do tempo padrão). Testes em tests/acompanhamento_pedido.test.ts.
