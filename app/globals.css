@@ -337,3 +337,14 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
 .cabecalho .menu .login-painel li.menu-acesso { display: block; }
 .cabecalho .menu .login-painel a:hover, .cabecalho .menu .login-painel a:focus-visible { color: var(--dourado-champanhe); background: transparent; }
 .cabecalho .menu .login-painel li + li { border-left: 0; }
+
+/* Login na mesma linha do menu, como mais um item */
+.cabecalho .menu { flex-wrap: nowrap; align-items: center; }
+.cabecalho .menu li { flex: 1 1 auto; text-align: center; }
+.cabecalho .menu li.menu-acesso { flex: 0 0 auto; }
+.cabecalho .menu li.menu-acesso .login-botao { margin: 8px 6px; padding: 6px 16px; }
+@media (max-width: 600px) {
+  .cabecalho .menu a { padding: 12px 6px; font-size: 0.92rem; justify-content: center; }
+  .cabecalho .menu a .icone { display: none; }
+  .cabecalho .menu li.menu-acesso .login-botao { font-size: 0.92rem; padding: 6px 12px; }
+}
