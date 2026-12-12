@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Login do candidato a morador com e-mail e senha, sem MFA. A conta vale por 30 dias a partir do cadastro; sessão de outro perfil é recusada e revogada. Testes em tests/login_candidato.test.ts.
 - Morador na autorização de mudança: documento de identificação e comprovante de endereço (sem contrato). Migração 0032 (aplicada em produção). Textos explicativos de proprietário, inquilino e morador na tela do pedido. Limite de 10 MB e documentos só em PDF digitalizado. Testes em tests/morador_mudanca.test.ts.
 - Campo proprietário na ficha da unidade (migração 0029, aplicada em produção).
 - Perfil da administradora, com a única permissão de verificar a posse e informar o proprietário da unidade. Migração 0030 (pendente de aplicação em produção). Testes em tests/perfil_administradora.test.ts.
