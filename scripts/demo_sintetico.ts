@@ -33,6 +33,7 @@ export async function criarDemonstracao(): Promise<{ protocolo: string; emails: 
       administradora: `demo-administradora-${curto}@teste.invalid`,
       obras: `demo-obras-${curto}@teste.invalid`,
       candidato: `demo-candidato-${curto}@teste.invalid`,
+      morador: `demo-morador-${curto}@teste.invalid`,
     };
 
     await criarUsuario(app, { email: emails.admin, nome: 'Administração (demo)', senha: SENHA_DEMO });
@@ -48,6 +49,9 @@ export async function criarDemonstracao(): Promise<{ protocolo: string; emails: 
     await adicionarParticipante(app, admCtx, { email: emails.administradora, papeis: ['administradora'] });
     await criarUsuario(app, { email: emails.obras, nome: 'Setor de Obras (demo)', senha: SENHA_DEMO });
     await adicionarParticipante(app, admCtx, { email: emails.obras, papeis: ['obras'] });
+
+    await criarUsuario(app, { email: emails.morador, nome: 'Morador (demo)', senha: SENHA_DEMO });
+    await adicionarParticipante(app, admCtx, { email: emails.morador, papeis: ['morador'] });
 
     let codigoCandidato = '';
     await iniciarCadastroCandidato(app, orgId, emails.candidato, async (c) => { codigoCandidato = c; });
