@@ -9,7 +9,7 @@ export function FormularioDocumentos({ protocolo, email }: { protocolo: string; 
   return (
     <form action={acao} className="cartao" encType="multipart/form-data">
       <h3>Anexar documentos</h3>
-      <p>Envie o documento de identidade e, se houver, contrato e ficha cadastral. PDF, JPEG, PNG ou WebP, até 5 MB.</p>
+      <p>Envie o documento de identidade e, se houver, contrato e ficha cadastral. PDF digitalizado, até 10 MB. Foto de celular não é aceita.</p>
       <input type="hidden" name="protocolo" value={protocolo} />
       <input type="hidden" name="email" value={email} />
       <p>

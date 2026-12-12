@@ -54,6 +54,11 @@ export function FormularioMudanca() {
           </select>
         </label>
       </p>
+      <p><small>
+        <strong>Proprietário:</strong> seu nome consta na matrícula do imóvel, porque você comprou o imóvel. Você pode morar nele ou não.<br />
+        <strong>Inquilino:</strong> você mora no imóvel, mas o proprietário é outra pessoa, e você tem contrato de aluguel.<br />
+        Se você tem contrato de aluguel, escolha inquilino. Se você consta na matrícula, escolha proprietário.
+      </small></p>
       <p><small>Seu CPF é usado só para identificar o pedido. Ele fica guardado de forma cifrada.</small></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}
       <p><button className="botao" type="submit" disabled={pendente}>Enviar pedido</button></p>

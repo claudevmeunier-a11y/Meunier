@@ -306,7 +306,7 @@ export async function checklistMudanca(pool: pg.Pool, ctx: Contexto, id: string)
 
 const MAX_DOCUMENTOS_POR_PEDIDO = 5;
 const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'contrato_aluguel', 'contrato_compra_venda', 'ficha_cadastral', 'outro'] as const;
-export const LIMITE_BYTES_DOCUMENTO = 5 * 1024 * 1024;
+export const LIMITE_BYTES_DOCUMENTO = 10 * 1024 * 1024;
 
 /** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
 /** Devolve o conteúdo original de um documento guardado (decifra se estiver cifrado). */
@@ -332,11 +332,11 @@ export async function anexarDocumentoMudanca(
   d: { protocolo: string; email: string; tipo: string; nome: string; dados: Buffer },
 ): Promise<void> {
   if (!(TIPOS_DOCUMENTO as readonly string[]).includes(d.tipo)) throw new ErroValidacao('Tipo de documento inválido');
-  if (d.dados.length === 0 || d.dados.length > LIMITE_BYTES_DOCUMENTO) throw new ErroValidacao('Arquivo vazio ou acima de 5 MB');
+  if (d.dados.length === 0 || d.dados.length > LIMITE_BYTES_DOCUMENTO) throw new ErroValidacao('Arquivo vazio ou acima de 10 MB');
   const tipoMime = tipoDocumentoReal(d.dados);
   if (!tipoMime) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG, PNG ou WebP');
   // Documentos da mudança precisam ser PDF digitalizado. Foto de celular não é aceita.
-  if (tipoMime !== 'application/pdf') throw new ErroValidacao('Envie o documento em PDF digitalizado. Foto de celular não é aceita');
+  if (tipoMime !== 'application/pdf') throw new ErroValidacao('Envie o documento em PDF digitalizado (até 10 MB). Foto de celular não é aceita');
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const pedido = (
       await c.query(
