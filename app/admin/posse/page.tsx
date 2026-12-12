@@ -22,27 +22,41 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <>
       <h1>Documento de posse e de aluguel</h1>
       <p>Confira o contrato enviado e registre a verificação. A aprovação da mudança continua com o Setor de Obras.</p>
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
+      {ok && <p className="mensagem mensagem-ok" role="status">{ok}</p>}
+      {erro && <p className="mensagem mensagem-erro" role="alert">{erro}</p>}
       {pedidos.length === 0 && <p>Nenhum pedido aguardando verificação.</p>}
-      {pedidos.map((p) => (
-        <article className="cartao" key={p.id}>
-          <p>
-            <strong>{p.protocolo}</strong> · unidade {p.unidade_identificador} · {p.condicao === 'inquilino' ? 'inquilino' : 'proprietário'}
-          </p>
-          <p>Contrato enviado: {p.contratos ?? 'nenhum ainda'}</p>
-          {p.ultima_decisao && <p>Última verificação: {ROTULO[p.ultima_decisao]}</p>}
-          <form action={verificarPosseAcao}>
-            <input type="hidden" name="id" value={p.id} />
-            <label>Observação interna <input name="observacao" maxLength={500} /></label>{' '}
-            <button className="btn btn-primario" type="submit" name="decisao" value="aceita">Aceitar posse</button>
-            <div>
-              <label>Motivo da reprovação <input name="motivo" maxLength={500} /></label>{' '}
-              <button className="btn btn-perigo" type="submit" name="decisao" value="reprovada">Reprovar</button>
-            </div>
-          </form>
-        </article>
-      ))}
+      <div className="lista-cartoes">
+        {pedidos.map((p) => (
+          <article className="cartao cartao-acao" key={p.id} aria-labelledby={`pedido-${p.id}`}>
+            <h2 id={`pedido-${p.id}`}>{p.protocolo}</h2>
+            <p>Unidade {p.unidade_identificador} · {p.condicao === 'inquilino' ? 'inquilino' : 'proprietário'}</p>
+            <p>Contrato enviado: {p.contratos ?? 'nenhum ainda'}</p>
+            {p.ultima_decisao && (
+              <p>
+                <span className={p.ultima_decisao === 'aceita' ? 'status status-ok' : 'status status-pendencia'}>{ROTULO[p.ultima_decisao]}</span>
+              </p>
+            )}
+            <form action={verificarPosseAcao} className="formulario">
+              <input type="hidden" name="id" value={p.id} />
+              <label className="campo">
+                Observação interna
+                <input name="observacao" maxLength={500} />
+              </label>
+              <div className="acoes">
+                <button className="btn btn-primario" type="submit" name="decisao" value="aceita">Aceitar posse</button>
+              </div>
+              <label className="campo">
+                Motivo da reprovação
+                <span className="campo-ajuda">Obrigatório para reprovar. O solicitante recebe este texto por e-mail.</span>
+                <input name="motivo" maxLength={500} />
+              </label>
+              <div className="acoes">
+                <button className="btn btn-perigo" type="submit" name="decisao" value="reprovada">Reprovar</button>
+              </div>
+            </form>
+          </article>
+        ))}
+      </div>
     </>
   );
 }

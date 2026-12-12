@@ -175,3 +175,27 @@ p, li, dd { max-width: 75ch; }
 .btn-secundario:hover { border-color: var(--ds-dourado); }
 .btn-perigo { background: var(--ds-status-pendencia); color: #fff; }
 .btn:disabled, .btn[aria-disabled="true"] { background: #e6e6e6; color: #8a8a8a; border-color: #e6e6e6; cursor: not-allowed; }
+
+/* Design System, fase 4: formulários e campos */
+.formulario { display: grid; gap: 16px; max-width: 420px; }
+.campo { display: block; font-weight: 600; color: var(--ds-texto); }
+.campo input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; min-height: 44px; padding: 10px 12px; border: 1px solid #b9b2a0; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
+.campo input:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1px; border-color: var(--ds-verde); }
+.asterisco { color: var(--ds-status-pendencia); }
+.campo-ajuda { display: block; font-weight: 400; font-size: 0.9rem; color: #5a5a5a; }
+.mensagem { margin: 0; padding: 10px 12px; border-radius: var(--ds-raio); font-weight: 600; }
+.mensagem-erro { color: var(--ds-status-pendencia); background: var(--ds-status-pendencia-fundo); }
+.mensagem-ok { color: var(--ds-status-ok); background: var(--ds-status-ok-fundo); }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+.secao { margin: 0 0 24px; }
+.secao h2 { font-size: 1.15rem; color: var(--ds-verde-escuro); margin: 0 0 8px; }
+.lista-cartoes { display: grid; gap: 16px; }
+.cartao-acao { display: grid; gap: 14px; }
+.cartao-acao p { margin: 0; }
+@media (max-width: 600px) {
+  .formulario { max-width: none; }
+  .acoes .btn { width: 100%; }
+  .pagina-cabecalho { flex-direction: column; align-items: flex-start; }
+  .pagina-cabecalho-divisoria { display: none; }
+}

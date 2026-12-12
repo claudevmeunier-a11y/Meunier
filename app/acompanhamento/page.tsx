@@ -17,7 +17,9 @@ export default async function Pagina() {
     return (
       <main>
         <CabecalhoPagina titulo="Acompanhamento do pedido" subtitulo="Entre com o e-mail e a senha cadastrados." />
-        <FormularioCandidato />
+        <section className="secao">
+          <FormularioCandidato />
+        </section>
         <p><a href="/acompanhamento/cadastro">Ainda não tenho conta: criar conta</a></p>
       </main>
     );
@@ -29,7 +31,9 @@ export default async function Pagina() {
     const pedido = email ? await meuPedidoMudanca(obterPool(), sessao.ctx, email) : null;
     conteudo = pedido ? (
       <>
-        <p>Protocolo: <strong>{pedido.protocolo}</strong></p>
+        <section className="secao cartao" aria-label="Seu pedido">
+          <p>Protocolo: <strong>{pedido.protocolo}</strong></p>
+        </section>
         <LinhaDoTempo acompanhamento={montarAcompanhamento(pedido)} />
       </>
     ) : (
@@ -37,7 +41,7 @@ export default async function Pagina() {
     );
   } catch (erro) {
     if (!(erro instanceof ErroAutorizacao)) throw erro;
-    conteudo = <p role="alert">Sua conta não tem acesso a este acompanhamento.</p>;
+    conteudo = <p className="mensagem mensagem-erro" role="alert">Sua conta não tem acesso a este acompanhamento.</p>;
   }
 
   return (
