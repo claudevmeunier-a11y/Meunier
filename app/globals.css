@@ -295,3 +295,8 @@ main#conteudo:has(> .hero:first-child) { padding-top: 0; }
 body { font-family: var(--fonte-corpo), system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-titulos), Georgia, 'Times New Roman', serif; font-weight: 600; }
 .hero-titulo { font-size: clamp(2.3rem, 5vw, 3.8rem); font-weight: 500; }
+
+/* Fundo botânico do cabeçalho (header-botanical.webp), com camada translúcida de verde floresta */
+.cabecalho { background-color: #192f28; background-image: linear-gradient(180deg, rgba(25, 47, 40, 0.55) 0%, rgba(25, 47, 40, 0.82) 100%), url('/marca/header-botanical.webp'); background-size: cover; background-position: center; background-repeat: no-repeat; color: #f5f2e9; }
+.menu a { color: #f5f2e9; }
+.menu a .icone, .menu a svg { color: #c7a66b; stroke: #c7a66b; }
