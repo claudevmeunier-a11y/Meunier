@@ -48,6 +48,15 @@ describe('pré-requisitos da mudança por unidade', () => {
     expect(r.pendentes).toHaveLength(5);
   });
 
+  it('o cadastro na portaria (sentinel) é aceito só pela administração', async () => {
+    const id = (await bancos.dono.query("SELECT id FROM cadastro.unidades WHERE identificador = 'PR-1'")).rows[0].id as string;
+    const obras = await contextoObras(org);
+    await expect(aceitarPreRequisito(app, obras, id, 'sentinel', ontem())).rejects.toBeInstanceOf(Error);
+    await aceitarPreRequisito(app, admin, id, 'sentinel', ontem());
+    const r = await pendenciasDoPedido(app, admin, 'PR-1');
+    expect(r.pendentes.map((p) => p.codigo)).not.toContain('sentinel');
+  });
+
   it('a aprovação da mudança é bloqueada enquanto houver pré-requisito pendente', async () => {
     const protocolo = await pedidoConfirmado(app, org, { nome: 'Pré Requisito', email: 'prereq@teste.invalid', unidade: 'PR-1', dataPrevista: amanha(), condicao: 'inquilino' });
     const pedido = (await bancos.dono.query('SELECT id, email FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0];

@@ -23,7 +23,7 @@ function validarData(data: string): void {
   if (data > new Date().toISOString().slice(0, 10)) throw new ErroValidacao('A data de realização não pode ser futura');
 }
 
-/** Administração aceita um pré-requisito da unidade, informando a data em que foi realizado. Exige servicos.decidir. */
+/** Administração aceita um pré-requisito da unidade, informando a data em que foi realizado. Exige servicos.decidir; o cadastro na portaria (sentinel) exige cadastro.gerenciar, que é da administração. */
 export async function aceitarPreRequisito(
   pool: pg.Pool,
   ctx: Contexto,
@@ -35,6 +35,7 @@ export async function aceitarPreRequisito(
   validarData(realizadoEm);
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
+    if (item === 'sentinel') await exigir(c, ctx, 'cadastro.gerenciar');
     const existe = await c.query('SELECT 1 FROM cadastro.unidades WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, unidadeId]);
     if (!existe.rowCount) throw new ErroValidacao('Unidade não encontrada');
     await c.query(

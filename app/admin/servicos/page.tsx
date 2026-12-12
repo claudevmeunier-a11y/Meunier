@@ -112,12 +112,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               {m.pre.unidadeId === null && <p><small>Unidade {m.unidade_identificador} não cadastrada. Cadastre a unidade para aceitar os pré-requisitos.</small></p>}
               {m.pre.unidadeId !== null && m.pre.pendentes.length === 0 && <p><small>Todos os pré-requisitos aceitos.</small></p>}
               {m.pre.unidadeId !== null && m.pre.pendentes.map((p) => (
-                <form key={p.codigo} className="acoes" action={aceitarPreRequisitoAcao}>
-                  <input type="hidden" name="unidadeId" value={m.pre.unidadeId ?? ''} />
-                  <input type="hidden" name="item" value={p.codigo} />
-                  <label className="campo">{p.rotulo} · data de realização <input type="date" name="realizadoEm" required /></label>
-                  <button className="btn btn-secundario" type="submit">Aceitar</button>
-                </form>
+                p.codigo === 'sentinel' && !permissoes.has('cadastro.gerenciar') ? (
+                  <p key={p.codigo}><small>{p.rotulo}: aguardando a administração.</small></p>
+                ) : (
+                  <form key={p.codigo} className="acoes" action={aceitarPreRequisitoAcao}>
+                    <input type="hidden" name="unidadeId" value={m.pre.unidadeId ?? ''} />
+                    <input type="hidden" name="item" value={p.codigo} />
+                    <label className="campo">{p.rotulo} · data de realização <input type="date" name="realizadoEm" required /></label>
+                    <button className="btn btn-secundario" type="submit">Aceitar</button>
+                  </form>
+                )
               ))}
 
               <h3>3. Decisão</h3>
