@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { Cormorant_Garamond, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
 import './globals.css';
+
+const titulos = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fonte-titulos', display: 'swap' });
+const corpo = Inter({ subsets: ['latin'], variable: '--fonte-corpo', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Golden Park Ecolazer Residence',
@@ -16,7 +20,7 @@ export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialS
 
 export default function RaizLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
       <body>
         <Cabecalho />
         <main id="conteudo">{children}</main>

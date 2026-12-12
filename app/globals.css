@@ -290,3 +290,8 @@ main#conteudo > section.hero:first-child, main#conteudo > .hero:first-child { ma
 }
 main#conteudo:has(> .hero:first-child) { padding-top: 0; }
 .hero-titulo::after { display: none; }
+
+/* Tipografia aprovada: Cormorant Garamond para títulos e frases; Inter para o restante */
+body { font-family: var(--fonte-corpo), system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-titulos), Georgia, 'Times New Roman', serif; font-weight: 600; }
+.hero-titulo { font-size: clamp(2.3rem, 5vw, 3.8rem); font-weight: 500; }
