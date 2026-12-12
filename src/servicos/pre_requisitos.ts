@@ -11,7 +11,7 @@ export const PRE_REQUISITOS = [
   { codigo: 'limpeza_lote', rotulo: 'Limpeza do lote de apoio' },
   { codigo: 'limpeza_rua', rotulo: 'Limpeza da rua' },
   { codigo: 'jardinagem', rotulo: 'Jardinagem' },
-  { codigo: 'sentinel', rotulo: 'Cadastro no Sentinel' },
+  { codigo: 'sentinel', rotulo: 'Cadastro no sistema de portaria (morador, dependentes e veículos com placa)' },
 ] as const;
 export type CodigoPreRequisito = (typeof PRE_REQUISITOS)[number]['codigo'];
 
