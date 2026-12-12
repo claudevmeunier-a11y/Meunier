@@ -11,6 +11,7 @@ Este documento prepara a publicação em produção. Nada foi contratado nem cri
 | P-03 | Domínio do site | Registrar novo ou usar existente | A cotar | **Decisão do proprietário** |
 | P-04 | Armazenamento externo de backup | Cloudflare R2 (plano gratuito) | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta |
 | P-05 | Validação jurídica de LGPD | Escritório ou consultoria | A cotar | **Decisão do proprietário** |
+| P-06 | Provedor de e-mail transacional (códigos, avisos de reprovação) | Resend (plano gratuito) ou outro | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta. Sem ele, o envio de código e a reprovação por e-mail não funcionam |
 
 Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de atender clientes reais, validar o enquadramento.
 
@@ -23,6 +24,7 @@ Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de
 - [ ] Aplicar as migrações (`scripts/migrar.ts`) no banco de produção.
 - [ ] Confirmar que o cookie de sessão é `secure` em produção (HTTPS obrigatório).
 - [ ] Agendar o backup diário e o teste de restauração trimestral (ver `BACKUP_RECUPERACAO.md`).
+- [ ] Configurar `RESEND_API_KEY`, `MEUNIER_EMAIL_REMETENTE`, `MEUNIER_EMAIL_ADMIN` e `MEUNIER_EMAIL_OBRAS` no cofre de segredos (depende de P-06).
 - [ ] Pendências de segurança do `SEGURANCA.md` marcadas "antes de produção".
 
 ## 3. Publicação das fotos da galeria
