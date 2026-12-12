@@ -255,14 +255,21 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
     }
     // encerrar: comunicado de saída aceito
     if (!it.saida_solicitada_em) throw new ErroValidacao('Não há pedido de saída para este item');
+    // Regra: a unidade sempre tem um responsável. A saída do responsável só é aceita se outro já estiver validado.
+    if (it.categoria === 'responsavel') {
+      const outros = await c.query(
+        `SELECT count(*)::int AS total FROM cadastro.ficha_itens
+          WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'responsavel'
+            AND estado = 'validado' AND encerrado_em IS NULL AND id <> $3`,
+        [ctx.organizacaoId, it.unidade_id, itemId],
+      );
+      if (outros.rows[0].total === 0) {
+        throw new ErroValidacao('A unidade precisa de um responsável: aceite primeiro o novo responsável antes de aceitar esta saída');
+      }
+    }
     await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId]);
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_encerrar_validado', alvoTipo: 'ficha_item', alvoId: itemId });
-    // Saída do responsável ou do inquilino fecha o ciclo: todos os itens do ciclo são encerrados, sem apagar nada.
-    if ((it.categoria === 'responsavel' || it.categoria === 'inquilino') && it.ciclo_id) {
-      await c.query('UPDATE cadastro.ciclos_ocupacao SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2 AND encerrado_em IS NULL', [ctx.organizacaoId, it.ciclo_id]);
-      await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = COALESCE(encerrado_em, now()) WHERE organizacao_id = $1 AND ciclo_id = $2', [ctx.organizacaoId, it.ciclo_id]);
-      await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ciclo_encerrado', alvoTipo: 'unidade', alvoId: it.unidade_id, dados: { ciclo: it.ciclo_id } });
-    }
+    // A saída de quem sai não fecha o ciclo: a unidade continua ocupada pelo responsável e pelos demais itens.
   });
 }
 

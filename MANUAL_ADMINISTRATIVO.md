@@ -107,8 +107,9 @@ Não há datas de entrada ou saída no cadastro do morador.
 
 - **Abre:** quando a administração aceita o cadastro de um responsável ou inquilino e a unidade não tem ocupação aberta.
 - **Dependentes:** entram na ocupação aberta. Se não houver ocupação aberta, o sistema recusa o aceite.
-- **Fecha:** quando a administração aceita o comunicado de saída do responsável ou do inquilino. Todos os itens do ciclo são encerrados, sem apagar nada.
-- **Histórico:** a ficha da unidade mostra todos os ciclos, abertos e encerrados, com os itens de cada um. Uma nova entrada abre um ciclo novo.
+- **Responsável sempre presente:** a unidade precisa ter um responsável. A saída do responsável só é aceita depois que o novo responsável foi aceito. Enquanto isso, o anterior continua como responsável, mesmo que não more mais na unidade.
+- **Saída:** o comunicado de saída encerra apenas o cadastro de quem sai. Não fecha o ciclo nem encerra os demais itens.
+- **Histórico:** a ficha da unidade mostra todos os ciclos, com os itens de cada um. Uma nova entrada na unidade ocupada não abre ciclo novo.
 
 ## Moradores no condomínio (estatísticas)
 

@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não publicado] — Fase 2 (em andamento)
+### Alterado
+- Unidade sempre com responsável: a saída do responsável só é aceita depois que outro responsável foi aceito. A saída não fecha mais o ciclo de ocupação nem encerra os demais itens. Testes em tests/ficha_morador.test.ts.
+
 ### Adicionado
 - Regra da ficha: o primeiro morador de uma unidade (sem cadastro ativo ou pendente) deve ser o responsável. Aplicada no servidor; testes atualizados em tests/ficha_morador.test.ts.
 - Parentesco na ficha (dependente e contato de emergência) em lista fixa (dropdown), com validação no servidor. Testes em tests/parentesco.test.ts.
