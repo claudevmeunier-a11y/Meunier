@@ -300,3 +300,12 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
 .cabecalho { background-color: #192f28; background-image: linear-gradient(180deg, rgba(25, 47, 40, 0.55) 0%, rgba(25, 47, 40, 0.82) 100%), url('/marca/header-botanical.webp'); background-size: cover; background-position: center; background-repeat: no-repeat; color: #f5f2e9; }
 .menu a { color: #f5f2e9; }
 .menu a .icone, .menu a svg { color: #c7a66b; stroke: #c7a66b; }
+
+/* Ajuste: logomarca maior e folhagem mais visível no cabeçalho */
+.cabecalho .cab-linha img { width: min(440px, 78vw); height: auto; }
+.cabecalho { background-image: linear-gradient(180deg, rgba(25, 47, 40, 0.3) 0%, rgba(25, 47, 40, 0.6) 100%), url('/marca/header-botanical.webp'); background-size: cover; background-position: center; }
+.menu { border-top: 1px solid rgba(199, 166, 107, 0.6); }
+.menu li + li { border-left: 1px solid rgba(199, 166, 107, 0.5); }
+.menu li.menu-acesso { border-left: 0; }
+.hero-titulo { font-size: clamp(2.6rem, 6vw, 4rem); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+.hero-ornamento span { font-size: 1.6rem; }
