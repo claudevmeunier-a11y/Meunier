@@ -129,6 +129,14 @@ Na página Unidades, o bloco "Moradores no condomínio" mostra total de moradore
 
 O CPF fica guardado cifrado e aparece na fila só com os 2 últimos dígitos.
 
+## Administradora: posse e aluguel
+
+- Em **Posse e aluguel** aparecem os pedidos abertos de proprietário e de inquilino, com o nome do contrato enviado.
+- **Aceitar posse:** registra que o documento foi conferido. Pode ter uma observação interna.
+- **Reprovar:** exige motivo. O solicitante recebe um e-mail com o motivo e a orientação para reenviar.
+- A decisão não aprova a mudança. A aprovação continua com o Setor de Obras.
+- Cada verificação fica registrada; vale a última.
+
 ## Setor de Obras (aprovação digital)
 
 O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a conta do perfil **Setor de Obras** aprova a autorização de mudança. A administração analisa os pré-requisitos e pode recusar, mas não aprova. O pedido informa se a pessoa é **proprietária** ou **inquilina**. A aprovação exige: documento de identidade anexado, a condição informada, o contrato correspondente (inquilino: **contrato de aluguel**; proprietário: **contrato de compra e venda**), saída anterior validada. O PDF da decisão é a autorização oficial.

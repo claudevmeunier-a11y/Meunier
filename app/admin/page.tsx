@@ -9,6 +9,7 @@ const ATALHOS = [
   { href: '/admin/comunicados', titulo: 'Comunicados', texto: 'Avisos para os moradores.' },
   { href: '/admin/unidades', titulo: 'Unidades', texto: 'Cadastro de quadras e unidades.' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Comunicados de saída e autorizações de mudança.' },
+  { href: '/admin/posse', titulo: 'Posse e aluguel', texto: 'Verificação do documento de posse ou de aluguel (administradora).' },
   { href: '/admin/biblioteca', titulo: 'Biblioteca de documentos', texto: 'Envio, aprovação e download de documentos.' },
   { href: '/admin/mfa', titulo: 'Segurança (MFA)', texto: 'Configurar a verificação em duas etapas.' },
 ];

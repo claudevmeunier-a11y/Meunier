@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Tela da administradora em /admin/posse: verificação do documento de posse ou de aluguel, com aceite ou reprovação (motivo obrigatório e e-mail ao solicitante). Não aprova a mudança. Migração 0035 (pendente de aplicação em produção). Testes em tests/posse_verificacao.test.ts.
 - Design System (fases 1 a 3 em andamento): DESIGN_SYSTEM.md na raiz, regra no CLAUDE.md, tokens e componentes em globals.css, cabeçalho padrão da página (CabecalhoPagina) e linha do tempo do processo (LinhaDoTempo).
 - Cadastro e vínculo da unidade: matrícula e CPF do proprietário na unidade, com índice único da matrícula. Migração 0031 (aplicada em produção).
 - Candidato a morador: perfil com a permissão de acompanhar o próprio pedido. Migração 0033 (aplicada em produção).
