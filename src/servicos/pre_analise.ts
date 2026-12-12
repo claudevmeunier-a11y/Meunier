@@ -7,7 +7,7 @@ export type Recomendacao = 'aceitar' | 'reprovar' | 'revisar';
 
 /** Critérios que a pré-análise verifica no documento anexado. Qualquer falha vai para análise humana. */
 export const CRITERIOS_DOCUMENTO = [
-  'assinado em todos os campos que exigem assinatura',
+  'assinado em todos os campos (somente contrato)',
   'todas as páginas listadas e identificadas',
   'reconhecimento de firma em cartório presente',
 ] as const;

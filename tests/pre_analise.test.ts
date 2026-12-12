@@ -30,7 +30,7 @@ describe('pré-análise do documento', () => {
 describe('critérios do documento', () => {
   it('exige assinatura em todos os campos, todas as páginas e reconhecimento em cartório', () => {
     expect([...CRITERIOS_DOCUMENTO]).toEqual([
-      'assinado em todos os campos que exigem assinatura',
+      'assinado em todos os campos (somente contrato)',
       'todas as páginas listadas e identificadas',
       'reconhecimento de firma em cartório presente',
     ]);
