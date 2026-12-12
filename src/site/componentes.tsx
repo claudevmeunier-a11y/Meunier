@@ -92,8 +92,6 @@ export function Rodape() {
   const ano = new Date().getFullYear();
   return (
     <footer className="rodape">
-      <p className="rodape-nome">Golden Park Ecolazer Residence</p>
-      <p className="rodape-slogan">Natureza, lazer e qualidade de vida</p>
       <p>Mirassol · São Paulo · Brasil</p>
       <p className="rodape-direitos">© {ano} Associação Golden Park Ecolazer Residence. Todos os direitos reservados.</p>
     </footer>
