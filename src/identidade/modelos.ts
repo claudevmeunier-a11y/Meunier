@@ -21,6 +21,11 @@ export const MODELOS_PAPEL = [
     permissoes: ['mudancas.obras', 'servicos.decidir'],
   },
   {
+    codigo: 'administradora',
+    nome: 'Administradora',
+    permissoes: ['posse.verificar'],
+  },
+  {
     codigo: 'morador',
     nome: 'Morador',
     permissoes: ['portal.acessar'],

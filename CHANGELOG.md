@@ -2,6 +2,8 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Campo proprietário na ficha da unidade (migração 0029, aplicada em produção).
+- Perfil da administradora, com a única permissão de verificar a posse e informar o proprietário da unidade. Migração 0030 (pendente de aplicação em produção). Testes em tests/perfil_administradora.test.ts.
 - Pré-requisitos da mudança por unidade (documento de posse, interfone, limpeza do lote e da rua, jardinagem, Sentinel). Cada item é registrado com a data de realização, e a aprovação exige os seis. Migração 0028 (pendente de aplicação em produção). Testes em tests/pre_requisitos.test.ts.
 - Autorização de mudança: o pedido informa se a pessoa é proprietária ou inquilina. A aprovação exige o contrato correspondente (inquilino: contrato de aluguel; proprietário: contrato de compra e venda). Migração 0027 (coluna condição e novos tipos de documento). Testes em tests/mudanca_documentos.test.ts.
 
