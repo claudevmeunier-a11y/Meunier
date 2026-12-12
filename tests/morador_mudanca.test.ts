@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { aceitarTodosPreRequisitos, contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
+import { concluirCadastroCandidato, iniciarCadastroCandidato } from '../src/identidade/cadastro_candidato.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade, minhasUnidades, vincularPessoa } from '../src/cadastro/servico.js';
@@ -33,6 +34,10 @@ describe('morador: documentos e aprovação da autorização de mudança', () =>
     const idSaida = (await bancos.dono.query('SELECT id FROM servicos.comunicados_saida WHERE organizacao_id = $1', [org.id])).rows[0].id as string;
     await decidirComunicadoSaida(app, admin, idSaida, 'validado');
     email = 'morador.teste@teste.invalid';
+    // A pessoa começa como candidata (conta própria) antes do pedido.
+    let codigo = '';
+    await iniciarCadastroCandidato(app, org.id, email, async (c) => { codigo = c; });
+    await concluirCadastroCandidato(app, org.id, { email, codigo, nome: 'Morador Teste', senha: 'senha-de-teste-123' });
     protocolo = await pedidoConfirmado(app, org, { nome: 'Morador Teste', email, unidade: 'MOR-1', dataPrevista: amanha(), condicao: 'morador' });
     id = (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0].id as string;
   });
@@ -56,5 +61,19 @@ describe('morador: documentos e aprovação da autorização de mudança', () =>
     await decidirAutorizacaoMudanca(app, await contextoObras(org), id, 'aprovada');
     const r = await bancos.dono.query('SELECT count(*)::int AS total FROM servicos.decisoes_mudanca WHERE autorizacao_id = $1', [id]);
     expect(r.rows[0].total).toBe(1);
+  });
+
+  it('a conta de candidato vira conta de morador na aprovação', async () => {
+    const r = await bancos.dono.query(
+      `SELECT pp.codigo FROM identidade.usuarios u
+         JOIN identidade.participacoes pa ON pa.usuario_id = u.id AND pa.organizacao_id = $1
+         JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+         JOIN identidade.papeis pp ON pp.organizacao_id = pr.organizacao_id AND pp.id = pr.papel_id
+        WHERE lower(u.email) = lower($2)`,
+      [org.id, email],
+    );
+    const codigos = r.rows.map((l) => l.codigo);
+    expect(codigos).toContain('morador');
+    expect(codigos).not.toContain('candidato');
   });
 });

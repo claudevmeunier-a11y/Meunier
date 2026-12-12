@@ -227,6 +227,7 @@ export async function decidirAutorizacaoMudanca(
     );
     if (!r.rowCount) throw new ErroValidacao('Pedido não está aberto');
     const p = r.rows[0];
+    if (decisao === 'aprovada') await converterCandidatoEmMorador(c, ctx, p.email);
     const lista = await checklistNo(c, ctx.organizacaoId, id);
     const sim = (b: boolean) => (b ? 'sim' : 'não');
     const linhas = [
@@ -257,6 +258,41 @@ export async function decidirAutorizacaoMudanca(
     );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `autorizacao_mudanca_${decisao}`, alvoTipo: 'autorizacao_mudanca', alvoId: id });
   });
+}
+
+/**
+ * Aprovada a mudança, a conta de candidato da mesma pessoa vira conta de morador:
+ * troca o perfil de candidato pelo de morador na organização. Sem candidato, não faz nada.
+ */
+async function converterCandidatoEmMorador(c: pg.PoolClient, ctx: Contexto, email: string): Promise<void> {
+  const r = await c.query(
+    `SELECT pa.id AS participacao_id
+       FROM identidade.participacoes pa
+       JOIN identidade.usuarios u ON u.id = pa.usuario_id
+       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.papeis pp ON pp.organizacao_id = pr.organizacao_id AND pp.id = pr.papel_id
+      WHERE pa.organizacao_id = $1 AND lower(u.email) = lower($2) AND pa.ativo AND pp.codigo = 'candidato'`,
+    [ctx.organizacaoId, email],
+  );
+  const participacaoId = r.rows[0]?.participacao_id as string | undefined;
+  if (!participacaoId) return;
+
+  await c.query(
+    `DELETE FROM identidade.participacao_papeis pr
+      USING identidade.papeis pp
+      WHERE pp.organizacao_id = pr.organizacao_id AND pp.id = pr.papel_id AND pp.codigo = 'candidato'
+        AND pr.organizacao_id = $1 AND pr.participacao_id = $2`,
+    [ctx.organizacaoId, participacaoId],
+  );
+  await c.query(
+    `INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id)
+     SELECT $1, $2, p.id FROM identidade.papeis p
+      WHERE p.organizacao_id = $1 AND p.codigo = 'morador'
+        AND NOT EXISTS (SELECT 1 FROM identidade.participacao_papeis x
+                         WHERE x.organizacao_id = $1 AND x.participacao_id = $2 AND x.papel_id = p.id)`,
+    [ctx.organizacaoId, participacaoId],
+  );
+  await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'candidato_virou_morador', alvoTipo: 'participacao', alvoId: participacaoId });
 }
 
 /** PDF da decisão já emitida (cópia arquivada). Exige servicos.decidir. Null se ainda não decidida. */
