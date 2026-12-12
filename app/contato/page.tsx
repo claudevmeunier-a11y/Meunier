@@ -1,5 +1,4 @@
 import { carregarSite } from '@/src/site/fonte';
-import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 
 export const metadata = { title: 'Contato · Golden Park Ecolazer Residence' };
 
@@ -21,12 +20,18 @@ export default async function Pagina() {
   const whatsapp = digitos.length >= 10 ? `https://wa.me/55${digitos}` : null;
   return (
     <>
-      <CabecalhoPagina titulo="Fale conosco" subtitulo="Estamos à disposição para atendê-lo." />
+      <div className="contato-topo">
+        <h1>Fale conosco</h1>
+        <p>Estamos à disposição para atendê-lo.</p>
+      </div>
       <div className="contato-blocos">
         <section className="contato-bloco">
           <span className="contato-icone">{ICONE_TELEFONE}</span>
           <h2>Telefone</h2>
           <p>{digitos.length >= 10 ? <a href={`tel:+55${digitos}`}>{site.contato.telefone}</a> : site.contato.telefone}</p>
+          {whatsapp && (
+            <a className="botao botao-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
+          )}
         </section>
         <section className="contato-bloco">
           <span className="contato-icone">{ICONE_EMAIL}</span>
@@ -39,11 +44,6 @@ export default async function Pagina() {
           <p>{site.contato.horario}</p>
         </section>
       </div>
-      {whatsapp && (
-        <p className="contato-acao">
-          <a className="botao botao-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
-        </p>
-      )}
     </>
   );
 }

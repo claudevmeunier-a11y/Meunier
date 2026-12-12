@@ -406,3 +406,8 @@ main#conteudo:has(> .hero:first-child) { padding-bottom: 0; }
 .cabecalho .menu li { flex: 0 0 auto; }
 @media (max-width: 600px) { .cabecalho .menu { gap: 0; } .cabecalho .menu li { flex: 1 1 auto; } }
 .rodape-nome { font-family: var(--fonte-titulos), Georgia, serif; font-size: 1.5rem; font-weight: 600; color: var(--branco-perola); letter-spacing: 0.02em; }
+.contato-topo { text-align: center; margin: 8px 0 0; }
+.contato-topo h1 { margin: 0 0 6px; border: 0; padding: 0; }
+.contato-topo p { margin: 0; color: #555; }
+.contato-blocos { justify-items: stretch; align-items: stretch; }
+.contato-bloco .botao-whatsapp { margin-top: 8px; }
