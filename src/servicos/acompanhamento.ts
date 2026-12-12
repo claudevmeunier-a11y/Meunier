@@ -26,7 +26,7 @@ export interface Acompanhamento {
 const TITULOS = [
   'Cadastro e e-mail confirmado',
   'Pedido enviado no site',
-  'Documentos verificados pela IA',
+  'Verificação dos documentos',
   'Análise da administradora',
   'Administração',
   'Setor de Obras: pré-requisitos e aprovação',
