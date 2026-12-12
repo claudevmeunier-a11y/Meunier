@@ -47,7 +47,7 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     )).rows.map((r) => r.nome as string);
 
   it('proprietário aceito vira responsável sem abrir ciclo', async () => {
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Proprietária Teste', ...novoCpf(), papel: 'proprietario' });
+    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Proprietária Teste', ...novoCpf(), papel: 'nao_mora', proprietario: 'sim' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
     expect(await ciclosDaUnidade(app, admin, unidadeId)).toHaveLength(0);
@@ -80,11 +80,25 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     expect(ciclos[0].encerradoEm).not.toBeNull();
   });
 
+  it('morador que também é proprietário: a saída passa a responsabilidade a outro proprietário cadastrado', async () => {
+    const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Morador Dono', ...novoCpf(), papel: 'responsavel', proprietario: 'sim' });
+    await decidirItemFicha(app, outroAdmin, resp, 'incluir');
+    expect(await responsaveisAtivos()).toEqual(['Morador Dono']);
+
+    const atual = (await bancos.dono.query(
+      "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL AND ciclo_id IS NOT NULL",
+      [unidadeId],
+    )).rows[0].id as string;
+    await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [atual]);
+    await decidirItemFicha(app, outroAdmin, atual, 'encerrar');
+    expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
+  });
+
   it('o histórico registra quem assumiu a responsabilidade e por quê', async () => {
     const eventos = (await bancos.dono.query(
       "SELECT dados->>'motivo' AS motivo FROM auditoria.eventos WHERE alvo_id = $1 AND acao = 'responsavel_definido' ORDER BY criado_em",
       [unidadeId],
     )).rows.map((r) => r.motivo);
-    expect(eventos).toEqual(['proprietario_sem_responsavel', 'proprietario_assumiu']);
+    expect(eventos).toEqual(['proprietario_sem_responsavel', 'proprietario_assumiu', 'proprietario_assumiu']);
   });
 });

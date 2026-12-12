@@ -30,10 +30,11 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
             <option value="responsavel">responsável</option>
             <option value="inquilino">inquilino</option>
             <option value="dependente">dependente</option>
-            <option value="proprietario">proprietário (pode não morar na unidade)</option>
+            <option value="nao_mora">não mora na unidade (só proprietário)</option>
           </select>
         </label>
       </p>
+      <p><label><input type="checkbox" name="proprietario" value="sim" /> É proprietário da unidade</label></p>
       <p><label>Data de nascimento (morador)<br /><input type="date" name="nascimento" /></label></p>
       <p>
         <label>Sexo (morador)<br />
@@ -68,7 +69,7 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
 
 /** Lê o formulário de ficha. Campos vazios são ignorados. */
 export function lerCamposFicha(fd: FormData, nomeCategoria = 'categoria'): { categoria: string; dados: Record<string, string> } {
-  const campos = ['nome', 'parentesco', 'telefone', 'papel', 'cpf', 'cpfConfirmacao', 'nascimento', 'sexo', 'especie', 'raca', 'porte', 'placa', 'marca', 'modelo', 'cor'];
+  const campos = ['nome', 'parentesco', 'telefone', 'papel', 'proprietario', 'cpf', 'cpfConfirmacao', 'nascimento', 'sexo', 'especie', 'raca', 'porte', 'placa', 'marca', 'modelo', 'cor'];
   const dados: Record<string, string> = {};
   for (const c of campos) dados[c] = String(fd.get(c) ?? '');
   return { categoria: String(fd.get(nomeCategoria) ?? ''), dados };

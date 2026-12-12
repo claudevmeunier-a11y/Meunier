@@ -13,7 +13,7 @@ export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
   dependente: ['nome', 'parentesco'],
-  morador: ['nome', 'telefone', 'papel', 'cpf', 'nascimento', 'sexo'],
+  morador: ['nome', 'telefone', 'papel', 'proprietario', 'cpf', 'nascimento', 'sexo'],
   inquilino: ['nome', 'telefone'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
   pet: ['nome', 'especie', 'raca', 'porte'],
@@ -40,7 +40,8 @@ export const ROTULOS_PARENTESCO: Record<(typeof PARENTESCOS)[number], string> = 
   genro: 'Genro', nora: 'Nora', amigo: 'Amigo(a) / outro vínculo', outro: 'Outro',
 };
 /** Papel do morador que, ao ser aceito, preenche a ficha da unidade. */
-export const PAPEIS_MORADOR = ['responsavel', 'inquilino', 'dependente', 'proprietario'] as const;
+/** Papel de moradia. "nao_mora" = proprietário que não mora na unidade (exige a flag de proprietário). */
+export const PAPEIS_MORADOR = ['responsavel', 'inquilino', 'dependente', 'nao_mora'] as const;
 export const SEXOS_MORADOR = ['masculino', 'feminino', 'outro', 'nao_informado'] as const;
 /** Criança: menor de 12 anos (ECA: até 12 anos incompletos). */
 export const IDADE_CRIANCA = 12;
@@ -87,7 +88,10 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     if (!PLACA.test(dados.placa)) throw new ErroValidacao('Placa inválida');
   }
   if (cat === 'morador') {
-    if (!(PAPEIS_MORADOR as readonly string[]).includes(dados.papel)) throw new ErroValidacao('Informe o papel: responsável, inquilino, dependente ou proprietário');
+    if (!(PAPEIS_MORADOR as readonly string[]).includes(dados.papel)) throw new ErroValidacao('Informe o papel: responsável, inquilino, dependente ou não mora (só proprietário)');
+    // Proprietário é uma condição à parte: pode ser qualquer papel de moradia.
+    dados.proprietario = dados.proprietario === 'sim' ? 'sim' : 'nao';
+    if (dados.papel === 'nao_mora' && dados.proprietario !== 'sim') throw new ErroValidacao('Quem não mora na unidade precisa ser proprietário');
     const cpf = validarCpf(dados.cpf ?? '');
     if (!cpf) throw new ErroValidacao('CPF inválido');
     dados.cpf = cpf;
@@ -150,7 +154,7 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
           WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'morador' AND encerrado_em IS NULL`,
         [ctx.organizacaoId, unidadeId],
       );
-      if (moradoresAtivos.rows[0].total === 0 && dados.papel !== 'responsavel' && dados.papel !== 'proprietario') {
+      if (moradoresAtivos.rows[0].total === 0 && dados.papel !== 'responsavel' && dados.proprietario !== 'sim') {
         throw new ErroValidacao('O primeiro cadastro da unidade deve ser o responsável ou o proprietário');
       }
     }
@@ -216,7 +220,7 @@ async function responsaveisAtivos(c: pg.PoolClient, ctx: Contexto, unidadeId: st
 async function proprietarioAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<{ id: string; nome: string; solicitanteId: string } | null> {
   const r = await c.query(
     `SELECT id, dados->>'nome' AS nome, solicitado_por FROM cadastro.ficha_itens
-      WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'morador' AND dados->>'papel' = 'proprietario'
+      WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'morador' AND dados->>'proprietario' = 'sim'
         AND estado = 'validado' AND encerrado_em IS NULL
       ORDER BY validado_em LIMIT 1`,
     [ctx.organizacaoId, unidadeId],
@@ -273,8 +277,8 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
       if (it.categoria === 'morador') {
         const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
         // Proprietário não abre nem entra em ciclo: a ocupação é de moradores.
-        if (papel !== 'proprietario') ciclo = await cicloAberto(c, ctx, it.unidade_id);
-        if (!ciclo && papel !== 'proprietario') {
+        if (papel !== 'nao_mora') ciclo = await cicloAberto(c, ctx, it.unidade_id);
+        if (!ciclo && papel !== 'nao_mora') {
           if (papel === 'dependente') throw new ErroValidacao('Não há ocupação aberta nesta unidade: aceite primeiro o responsável ou o inquilino');
           ciclo = (await c.query(
             'INSERT INTO cadastro.ciclos_ocupacao (organizacao_id, unidade_id) VALUES ($1, $2) RETURNING id',
@@ -287,8 +291,8 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
         'UPDATE cadastro.ficha_itens SET estado = $3, validado_por = $4, validado_em = now(), ciclo_id = COALESCE($5, ciclo_id) WHERE organizacao_id = $1 AND id = $2',
         [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId, ciclo],
       );
-      if (it.categoria === 'morador' && it.dados.papel === 'proprietario') {
-        // Proprietário aceito: vira responsável só se a unidade ainda não tiver um.
+      if (it.categoria === 'morador' && it.dados.papel === 'nao_mora') {
+        // Proprietário que não mora: vira responsável só se a unidade ainda não tiver um.
         if ((await responsaveisAtivos(c, ctx, it.unidade_id, null)) === 0) {
           await definirResponsavelUnidade(c, ctx, it.unidade_id, it.dados.nome, itemId, 'proprietario_sem_responsavel', it.solicitado_por);
         }

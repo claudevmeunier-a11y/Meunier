@@ -25,13 +25,13 @@ function novoCpf(): { cpf: string; cpfConfirmacao: string; nascimento: string; s
 describe('ficha: regras do cadastro de morador (sem DB)', () => {
   it('aceita morador com telefone e papel', () => {
     expect(validarItemFicha('morador', { nome: 'Pessoa Teste', telefone: '(00) 00000-0000', ...M, papel: 'inquilino' }))
-      .toEqual({ nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
+      .toEqual({ nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino', proprietario: 'nao', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
   });
 
   it('exige papel válido e descarta datas', () => {
     expect(() => validarItemFicha('morador', { nome: 'X' })).toThrow(ErroValidacao);
     expect(() => validarItemFicha('morador', { nome: 'X', ...M, papel: 'visitante' })).toThrow(ErroValidacao);
-    expect(validarItemFicha('morador', { nome: 'X', ...M, papel: 'dependente', entrada: '2024-01-01' })).toEqual({ nome: 'X', papel: 'dependente', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
+    expect(validarItemFicha('morador', { nome: 'X', ...M, papel: 'dependente', entrada: '2024-01-01' })).toEqual({ nome: 'X', papel: 'dependente', proprietario: 'nao', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
   });
 });
 
