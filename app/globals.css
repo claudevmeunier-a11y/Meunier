@@ -309,3 +309,11 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
 .menu li.menu-acesso { border-left: 0; }
 .hero-titulo { font-size: clamp(2.6rem, 6vw, 4rem); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
 .hero-ornamento span { font-size: 1.6rem; }
+
+/* Foto principal: texto sobre a água, com sombreado inferior para leitura */
+.hero { align-items: flex-end; min-height: 600px; }
+.hero::before { background: linear-gradient(180deg, rgba(10, 30, 21, 0.08) 0%, rgba(10, 30, 21, 0.18) 40%, rgba(10, 30, 21, 0.78) 80%, rgba(10, 30, 21, 0.9) 100%); }
+.hero-conteudo { padding: 0 6vw 9vh; max-width: 860px; }
+.hero-titulo { font-size: clamp(2.2rem, 4.6vw, 3.4rem); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+.hero-ornamento { display: none; }
+@media (max-width: 600px) { .hero { min-height: 560px; } .hero-titulo { font-size: clamp(1.9rem, 8vw, 2.4rem); } }
