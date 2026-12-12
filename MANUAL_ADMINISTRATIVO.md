@@ -133,6 +133,13 @@ O CPF fica guardado cifrado e aparece na fila só com os 2 últimos dígitos.
 
 O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a conta do perfil **Setor de Obras** aprova a autorização de mudança. A administração analisa os pré-requisitos e pode recusar, mas não aprova. O pedido informa se a pessoa é **proprietária** ou **inquilina**. A aprovação exige: documento de identidade anexado, a condição informada, o contrato correspondente (inquilino: **contrato de aluguel**; proprietário: **contrato de compra e venda**), saída anterior validada. O PDF da decisão é a autorização oficial.
 
+## Candidato a morador (conta e acompanhamento)
+
+- **Criar conta:** a pessoa informa o e-mail do pedido, recebe um código de 6 dígitos por e-mail (vale 15 minutos) e define nome e senha. Não há MFA; a conta é de candidato.
+- **Entrar:** em `/acompanhamento`, com e-mail e senha. A conta vale por **30 dias** a partir do cadastro. Depois disso, o acesso é recusado.
+- **Acompanhar:** a pessoa vê a linha do tempo do próprio pedido, somente leitura.
+- **Virar morador:** quando o Setor de Obras aprova a autorização de mudança, a conta de candidato passa a ser de morador, na mesma organização. A troca fica registrada na auditoria. A ligação com a unidade continua pelo cadastro da administração.
+
 ## Avisos por e-mail (setores)
 
 - Novo pedido de mudança: aviso ao endereço da administração (variável `MEUNIER_EMAIL_ADMIN`).
