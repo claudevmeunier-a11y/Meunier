@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { preAnalisarDocumento, type ArquivoPreAnalise } from '../src/servicos/pre_analise.js';
+import { CRITERIOS_DOCUMENTO, preAnalisarDocumento, type ArquivoPreAnalise } from '../src/servicos/pre_analise.js';
 
 const arquivo: ArquivoPreAnalise = { tipo: 'documento_posse', dados: Buffer.from('%PDF-teste') };
 
@@ -24,5 +24,15 @@ describe('pré-análise do documento', () => {
     const r = await preAnalisarDocumento(async () => ({ recomendacao: 'reprovar', motivos: motivos as never }), arquivo);
     expect(r.motivos).toHaveLength(10);
     expect(r.motivos[0]).toBe('0');
+  });
+});
+
+describe('critérios do documento', () => {
+  it('exige assinatura em todos os campos, todas as páginas e reconhecimento em cartório', () => {
+    expect([...CRITERIOS_DOCUMENTO]).toEqual([
+      'assinado em todos os campos que exigem assinatura',
+      'todas as páginas listadas e identificadas',
+      'reconhecimento de firma em cartório presente',
+    ]);
   });
 });
