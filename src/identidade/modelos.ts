@@ -21,6 +21,11 @@ export const MODELOS_PAPEL = [
     permissoes: ['mudancas.obras', 'servicos.decidir'],
   },
   {
+    codigo: 'candidato',
+    nome: 'Candidato a morador',
+    permissoes: ['mudanca.acompanhar'],
+  },
+  {
     codigo: 'administradora',
     nome: 'Administradora',
     permissoes: ['posse.verificar'],

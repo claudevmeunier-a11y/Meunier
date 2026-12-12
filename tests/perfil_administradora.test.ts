@@ -20,3 +20,18 @@ describe('perfil da administradora', () => {
     expect(permissoes).not.toContain('cadastro.gerenciar');
   });
 });
+
+describe('perfil do candidato a morador', () => {
+  const perfil = MODELOS_PAPEL.find((m) => m.codigo === 'candidato');
+
+  it('tem somente a permissão de acompanhar o próprio pedido', () => {
+    expect([...(perfil?.permissoes ?? [])]).toEqual(['mudanca.acompanhar']);
+  });
+
+  it('não recebe acesso à unidade nem à decisão', () => {
+    const permissoes = [...(perfil?.permissoes ?? [])];
+    expect(permissoes).not.toContain('portal.acessar');
+    expect(permissoes).not.toContain('cadastro.gerenciar');
+    expect(permissoes).not.toContain('servicos.decidir');
+  });
+});
