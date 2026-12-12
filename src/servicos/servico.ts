@@ -112,7 +112,8 @@ export async function decidirComunicadoSaida(
   });
 }
 
-export type PedidoMudanca = { nome: string; email: string; telefone?: string; unidade: string; dataPrevista: string; cpf: string };
+export type CondicaoMudanca = 'proprietario' | 'inquilino';
+export type PedidoMudanca = { nome: string; email: string; telefone?: string; unidade: string; dataPrevista: string; cpf: string; condicao: CondicaoMudanca };
 
 const MINUTOS_CODIGO = 15;
 const MAX_TENTATIVAS_CODIGO = 5;
@@ -134,6 +135,7 @@ export async function solicitarAutorizacaoMudanca(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dataPrevista)) throw new ErroValidacao('Data prevista inválida');
   const cpf = validarCpf(p.cpf ?? '');
   if (!cpf) throw new ErroValidacao('CPF inválido');
+  if (p.condicao !== 'proprietario' && p.condicao !== 'inquilino') throw new ErroValidacao('Informe se você é proprietário ou inquilino');
   const protocolo = novoProtocolo('MUD');
   const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0');
   return comOrganizacao(pool, organizacaoId, async (c) => {
@@ -150,9 +152,9 @@ export async function solicitarAutorizacaoMudanca(
     ).rows[0].ok;
     await c.query(
       `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado, saida_anterior_validada,
-         cpf_cifrado, cpf_final, email_codigo_hash, email_codigo_expira_em)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8, $9, $10, $11, now() + make_interval(mins => $12))`,
-      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida, cifrar(cpf), cpf.slice(-2), codigoHash(protocolo, codigo), MINUTOS_CODIGO],
+         cpf_cifrado, cpf_final, email_codigo_hash, email_codigo_expira_em, condicao)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8, $9, $10, $11, now() + make_interval(mins => $12), $13)`,
+      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida, cifrar(cpf), cpf.slice(-2), codigoHash(protocolo, codigo), MINUTOS_CODIGO, p.condicao],
     );
     // Se o envio falhar, o pedido inteiro é desfeito (transação).
     await enviarCodigo(email, codigo);
@@ -205,6 +207,8 @@ export async function decidirAutorizacaoMudanca(
       const lista = await checklistNo(c, ctx.organizacaoId, id);
       const faltas = [
         !lista.identidade && 'documento de identidade anexado',
+        !lista.condicao && 'condição informada (proprietário ou inquilino)',
+        lista.condicao && !contratoExigido(lista) && (lista.condicao === 'inquilino' ? 'contrato de aluguel anexado' : 'contrato de compra e venda anexado'),
         !lista.saidaAnteriorValidada && 'saída anterior validada',
       ].filter(Boolean);
       const contato = (await c.query('SELECT contato_confirmado_em IS NOT NULL AS ok FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])).rows[0];
@@ -235,6 +239,8 @@ export async function decidirAutorizacaoMudanca(
       '',
       'Requisitos verificados',
       `- Documento de identidade anexado: ${sim(lista.identidade)}`,
+      `- Condição: ${lista.condicao === 'inquilino' ? 'inquilino' : lista.condicao === 'proprietario' ? 'proprietário' : 'não informada'}`,
+      `- Contrato exigido anexado (${lista.condicao === 'inquilino' ? 'aluguel' : 'compra e venda'}): ${sim(contratoExigido(lista))}`,
       `- Saída anterior validada: ${sim(lista.saidaAnteriorValidada)}`,
       `- Total de documentos anexados: ${lista.totalDocumentos}`,
       '',
@@ -258,16 +264,29 @@ export async function decisaoPdfMudanca(pool: pg.Pool, ctx: Contexto, id: string
   });
 }
 
-type Checklist = { protocolo: string; identidade: boolean; contrato: boolean; fichaCadastral: boolean; saidaAnteriorValidada: boolean; totalDocumentos: number };
+type Checklist = {
+  protocolo: string; condicao: CondicaoMudanca | null; identidade: boolean; contrato: boolean; contratoAluguel: boolean;
+  contratoCompraVenda: boolean; fichaCadastral: boolean; saidaAnteriorValidada: boolean; totalDocumentos: number;
+};
+
+/** Contrato exigido pela condição: inquilino apresenta aluguel; proprietário apresenta compra e venda. */
+function contratoExigido(lista: Checklist): boolean {
+  if (lista.condicao === 'inquilino') return lista.contratoAluguel;
+  if (lista.condicao === 'proprietario') return lista.contratoCompraVenda;
+  return false;
+}
 
 async function checklistNo(c: pg.PoolClient, organizacaoId: string, id: string): Promise<Checklist> {
-  const a = (await c.query('SELECT protocolo, saida_anterior_validada FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [organizacaoId, id])).rows[0];
+  const a = (await c.query('SELECT protocolo, saida_anterior_validada, condicao FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [organizacaoId, id])).rows[0];
   if (!a) throw new ErroValidacao('Pedido não encontrado');
   const docs = (await c.query('SELECT tipo FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, id])).rows.map((r) => r.tipo as string);
   return {
     protocolo: a.protocolo,
+    condicao: (a.condicao ?? null) as CondicaoMudanca | null,
     identidade: docs.includes('documento_identidade'),
     contrato: docs.includes('contrato'),
+    contratoAluguel: docs.includes('contrato_aluguel'),
+    contratoCompraVenda: docs.includes('contrato_compra_venda'),
     fichaCadastral: docs.includes('ficha_cadastral'),
     saidaAnteriorValidada: a.saida_anterior_validada,
     totalDocumentos: docs.length,
@@ -283,7 +302,7 @@ export async function checklistMudanca(pool: pg.Pool, ctx: Contexto, id: string)
 }
 
 const MAX_DOCUMENTOS_POR_PEDIDO = 5;
-const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'ficha_cadastral', 'outro'] as const;
+const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'contrato_aluguel', 'contrato_compra_venda', 'ficha_cadastral', 'outro'] as const;
 export const LIMITE_BYTES_DOCUMENTO = 5 * 1024 * 1024;
 
 /** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */

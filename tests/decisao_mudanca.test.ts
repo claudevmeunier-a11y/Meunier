@@ -43,6 +43,7 @@ describe('decisão da autorização de mudança em PDF', () => {
 
     const pa = await pedidoConfirmado(app, org, { nome: 'Aprovado Teste', email: 'ap@teste.invalid', unidade: 'dec-01', dataPrevista: amanha() });
     await anexarDocumentoMudanca(app, org.id, { protocolo: pa, email: 'ap@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF });
+    await anexarDocumentoMudanca(app, org.id, { protocolo: pa, email: 'ap@teste.invalid', tipo: 'contrato_aluguel', nome: 'aluguel.pdf', dados: PDF });
     aprovar = { protocolo: pa, id: (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [pa])).rows[0].id };
 
     const pr = await pedidoConfirmado(app, org, { nome: 'Recusado Teste', email: 're@teste.invalid', unidade: 'NAO-EXISTE', dataPrevista: amanha() });

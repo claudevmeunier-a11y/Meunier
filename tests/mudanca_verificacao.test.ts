@@ -29,7 +29,7 @@ describe('autorização de mudança: verificação em etapas', () => {
   });
 
   it('recusa CPF inválido e não cria pedido', async () => {
-    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'Sem CPF', email: 'cpf@teste.invalid', unidade: 'V-1', dataPrevista: amanha(), cpf: '111.111.111-11' }, semEnvio))
+    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'Sem CPF', email: 'cpf@teste.invalid', unidade: 'V-1', dataPrevista: amanha(), cpf: '111.111.111-11', condicao: 'inquilino' }, semEnvio))
       .rejects.toBeInstanceOf(ErroValidacao);
   });
 
@@ -37,14 +37,14 @@ describe('autorização de mudança: verificação em etapas', () => {
     const falha = async () => {
       throw new Error('sem envio');
     };
-    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'Falha Envio', email: 'falha@teste.invalid', unidade: 'V-2', dataPrevista: amanha(), cpf: CPF_TESTE }, falha)).rejects.toThrow();
+    await expect(solicitarAutorizacaoMudanca(app, org.id, { nome: 'Falha Envio', email: 'falha@teste.invalid', unidade: 'V-2', dataPrevista: amanha(), cpf: CPF_TESTE, condicao: 'inquilino' }, falha)).rejects.toThrow();
     const n = (await bancos.dono.query("SELECT count(*)::int AS n FROM servicos.autorizacoes_mudanca WHERE email = 'falha@teste.invalid'")).rows[0].n;
     expect(n).toBe(0);
   });
 
   it('código errado conta tentativa; código certo confirma o e-mail', async () => {
     let codigo = '';
-    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Código', email: 'codigo@teste.invalid', unidade: 'V-3', dataPrevista: amanha(), cpf: CPF_TESTE }, async (_e, c) => {
+    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Código', email: 'codigo@teste.invalid', unidade: 'V-3', dataPrevista: amanha(), cpf: CPF_TESTE, condicao: 'inquilino' }, async (_e, c) => {
       codigo = c;
     });
     const errado = codigo === '000000' ? '111111' : '000000';
@@ -57,7 +57,7 @@ describe('autorização de mudança: verificação em etapas', () => {
 
   it('documentos só entram depois do e-mail verificado e da confirmação de contato', async () => {
     let codigo = '';
-    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Etapas', email: 'etapas@teste.invalid', unidade: 'V-4', dataPrevista: amanha(), cpf: CPF_TESTE }, async (_e, c) => {
+    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Etapas', email: 'etapas@teste.invalid', unidade: 'V-4', dataPrevista: amanha(), cpf: CPF_TESTE, condicao: 'inquilino' }, async (_e, c) => {
       codigo = c;
     });
     await expect(anexarDocumentoMudanca(app, org.id, { protocolo, email: 'etapas@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF }))
@@ -71,7 +71,7 @@ describe('autorização de mudança: verificação em etapas', () => {
   });
 
   it('não confirma contato antes do e-mail verificado', async () => {
-    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Sem Código', email: 'semcodigo@teste.invalid', unidade: 'V-5', dataPrevista: amanha(), cpf: CPF_TESTE }, semEnvio);
+    const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Sem Código', email: 'semcodigo@teste.invalid', unidade: 'V-5', dataPrevista: amanha(), cpf: CPF_TESTE, condicao: 'inquilino' }, semEnvio);
     const id = (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0].id as string;
     await expect(confirmarContatoMudanca(app, adminCtx, id)).rejects.toBeInstanceOf(ErroValidacao);
   });

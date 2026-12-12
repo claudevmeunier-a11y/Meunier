@@ -9,10 +9,10 @@ export const CPF_TESTE = '11144477735';
 export async function pedidoConfirmado(
   pool: typeof bancos.app,
   org: { id: string; admin: { id: string } },
-  p: { nome: string; email: string; unidade: string; dataPrevista: string; cpf?: string; telefone?: string },
+  p: { nome: string; email: string; unidade: string; dataPrevista: string; cpf?: string; telefone?: string; condicao?: 'proprietario' | 'inquilino' },
 ): Promise<string> {
   let codigo = '';
-  const protocolo = await solicitarAutorizacaoMudanca(pool, org.id, { cpf: CPF_TESTE, ...p }, async (_e, c) => {
+  const protocolo = await solicitarAutorizacaoMudanca(pool, org.id, { cpf: CPF_TESTE, condicao: 'inquilino', ...p }, async (_e, c) => {
     codigo = c;
   });
   await confirmarEmailMudanca(pool, org.id, protocolo, p.email, codigo);

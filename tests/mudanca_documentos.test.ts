@@ -83,14 +83,34 @@ describe('autorização de mudança: documentos, checklist e PDF', () => {
     await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada')).rejects.toThrow('documento de identidade');
   });
 
-  it('com identidade anexada e saída validada, a aprovação é permitida', async () => {
+  it('inquilino: sem contrato de aluguel a aprovação é recusada', async () => {
     await anexarDocumentoMudanca(app, org.id, { protocolo: pedidoComSaida.protocolo, email: pedidoComSaida.email, tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF });
+    await expect(decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada')).rejects.toThrow(/contrato de aluguel/);
+  });
+
+  it('inquilino: com identidade, contrato de aluguel e saída validada, a aprovação é permitida', async () => {
+    await anexarDocumentoMudanca(app, org.id, { protocolo: pedidoComSaida.protocolo, email: pedidoComSaida.email, tipo: 'contrato_aluguel', nome: 'aluguel.pdf', dados: PDF });
     const l = await checklistMudanca(app, admin, pedidoComSaida.id);
     expect(l.identidade).toBe(true);
-    expect(l.totalDocumentos).toBe(1);
+    expect(l.contratoAluguel).toBe(true);
+    expect(l.totalDocumentos).toBe(2);
     await decidirAutorizacaoMudanca(app, await contextoObras(org), pedidoComSaida.id, 'aprovada');
     const fila = await filaAutorizacoesMudanca(app, admin);
     expect(fila.find((p) => p.id === pedidoComSaida.id)?.estado).toBe('aprovada');
+  });
+
+  it('proprietário: a aprovação exige contrato de compra e venda, não o de aluguel', async () => {
+    const protocolo = await pedidoConfirmado(app, org, { nome: 'Proprietária Mudança', email: 'propmud@teste.invalid', unidade: 'DOC-P', dataPrevista: amanha(), condicao: 'proprietario' });
+    const pid = (await bancos.dono.query('SELECT id, email FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0];
+    await anexarDocumentoMudanca(app, org.id, { protocolo, email: pid.email, tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF });
+    await anexarDocumentoMudanca(app, org.id, { protocolo, email: pid.email, tipo: 'contrato_aluguel', nome: 'aluguel.pdf', dados: PDF });
+    // Com aluguel anexado, o proprietário continua sem o contrato exigido: a falta citada é a de compra e venda.
+    const erro = await decidirAutorizacaoMudanca(app, await contextoObras(org), pid.id, 'aprovada').catch((e: Error) => e);
+    expect(String(erro)).toMatch(/compra e venda/);
+    expect(String(erro)).not.toMatch(/aluguel/);
+    const l = await checklistMudanca(app, admin, pid.id);
+    expect(l.contratoAluguel).toBe(true);
+    expect(l.contratoCompraVenda).toBe(false);
   });
 
   it('sem saída validada, a aprovação é recusada mesmo com documento', async () => {

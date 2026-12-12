@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não publicado] — Fase 2 (em andamento)
+### Adicionado
+- Autorização de mudança: o pedido informa se a pessoa é proprietária ou inquilina. A aprovação exige o contrato correspondente (inquilino: contrato de aluguel; proprietário: contrato de compra e venda). Migração 0027 (coluna condição e novos tipos de documento). Testes em tests/mudanca_documentos.test.ts.
+
 ### Alterado
 - Inquilino que passa a morar vira o responsável (o proprietário deixa a função). Na saída do inquilino, a responsabilidade volta ao proprietário, se houver. Teste em tests/proprietario.test.ts.
 - Regras do proprietário: quem mora e é proprietário é responsável (não pode ser dependente nem inquilino); o proprietário só assume a responsabilidade quando não há inquilino no imóvel. Testes em tests/ficha_morador.test.ts e tests/proprietario.test.ts.

@@ -29,6 +29,7 @@ export async function solicitarMudancaAcao(_anterior: EstadoMudanca, fd: FormDat
       unidade: String(fd.get('unidade') ?? ''),
       dataPrevista: String(fd.get('dataPrevista') ?? ''),
       cpf: String(fd.get('cpf') ?? ''),
+      condicao: String(fd.get('condicao') ?? '') as 'proprietario' | 'inquilino',
     }, async (email, codigo) => {
       await enviarEmail({
         para: email,

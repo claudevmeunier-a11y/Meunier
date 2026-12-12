@@ -45,6 +45,15 @@ export function FormularioMudanca() {
       <p><label>Telefone (opcional)<br /><input name="telefone" type="tel" maxLength={30} autoComplete="tel" /></label></p>
       <p><label>Unidade (identificador)<br /><input name="unidade" required maxLength={40} /></label></p>
       <p><label>Data prevista da mudança<br /><input name="dataPrevista" type="date" required /></label></p>
+      <p>
+        <label>Você é<br />
+          <select name="condicao" required defaultValue="">
+            <option value="" disabled>Escolha</option>
+            <option value="proprietario">proprietário (apresentará contrato de compra e venda)</option>
+            <option value="inquilino">inquilino (apresentará contrato de aluguel)</option>
+          </select>
+        </label>
+      </p>
       <p><small>Seu CPF é usado só para identificar o pedido. Ele fica guardado de forma cifrada.</small></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}
       <p><button className="botao" type="submit" disabled={pendente}>Enviar pedido</button></p>
