@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
@@ -32,7 +33,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <h1>Portal do morador</h1>
+      <CabecalhoPagina titulo="Portal do morador" subtitulo="Seus dados, comunicados e pedidos em um só lugar." />
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}
       <section aria-labelledby="comunicados">

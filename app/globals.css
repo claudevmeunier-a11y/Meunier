@@ -259,3 +259,6 @@ p, li, dd { max-width: 75ch; }
 .progresso-passo.em_andamento .progresso-status { color: var(--ds-verde-escuro); font-weight: 700; }
 .progresso-passo.concluido .progresso-status { color: var(--ds-verde); font-weight: 700; }
 @media (max-width: 600px) { .progresso-circulo { width: 40px; height: 40px; font-size: 1rem; } .progresso-titulo { font-size: 0.9rem; } .progresso-status { font-size: 0.8rem; } .progresso::before { top: 20px; } }
+
+/* Campos de entrada com a mesma largura (e-mail e senha) */
+.campo input, .campo input[type="password"], .campo input[type="text"] { width: 100%; box-sizing: border-box; min-width: 0; }

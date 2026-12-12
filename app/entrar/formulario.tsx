@@ -13,10 +13,10 @@ export function FormularioEntrada({ destino }: { destino: string }) {
   return (
     <form action={acao} className="cartao">
       <input type="hidden" name="destino" value={destino} />
-      <p><label>E-mail<br /><input name="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label></p>
+      <p className="campo"><label>E-mail<br /><input name="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label></p>
       <CampoSenha name="senha" rotulo="Senha" autoComplete="current-password" valor={senha} onChange={setSenha} />
       {estado.pedirMfa && (
-        <p><label>Código do autenticador<br /><input name="codigo" inputMode="numeric" autoComplete="one-time-code" required /></label></p>
+        <p className="campo"><label>Código do autenticador<br /><input name="codigo" inputMode="numeric" autoComplete="one-time-code" required /></label></p>
       )}
       {estado.erro && <p role="alert">{estado.erro}</p>}
       <p><button className="botao" type="submit" disabled={pendente}>Entrar</button></p>

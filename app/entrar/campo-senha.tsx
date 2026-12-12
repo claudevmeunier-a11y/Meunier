@@ -14,11 +14,11 @@ export function CampoSenha({
 }) {
   const [visivel, setVisivel] = useState(false);
   return (
-    <p>
+    <p className="campo">
       <label>
         {rotulo}
         <br />
-        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <span style={{ display: 'block' }}>
           <input
             name={name}
             type={visivel ? 'text' : 'password'}
@@ -27,10 +27,9 @@ export function CampoSenha({
             autoComplete={autoComplete}
             autoCapitalize="none"
             spellCheck={false}
-            style={{ flex: 1 }}
             {...(onChange ? { value: valor ?? '', onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value) } : {})}
           />
-          <button type="button" className="botao-discreto" onClick={() => setVisivel((v) => !v)} aria-pressed={visivel}>
+          <button type="button" className="botao-discreto" style={{ marginTop: 8 }} onClick={() => setVisivel((v) => !v)} aria-pressed={visivel}>
             {visivel ? 'Ocultar' : 'Mostrar'}
           </button>
         </span>
