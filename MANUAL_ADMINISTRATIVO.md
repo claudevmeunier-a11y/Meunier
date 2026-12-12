@@ -106,12 +106,12 @@ Não há datas de entrada ou saída no cadastro do morador.
 ## Ciclo de ocupação da unidade
 
 - **Abre:** quando a administração aceita o cadastro de um responsável ou inquilino e a unidade não tem ocupação aberta.
-- **Dependentes:** entram na ocupação aberta. Se não houver ocupação aberta, o sistema recusa o aceite.
-- **Proprietário:** é uma condição à parte do papel de moradia. Regras: proprietário que mora é o responsável (não pode ser dependente nem inquilino). Inquilino não pode ser proprietário. Quem não mora na unidade é cadastrado como "não mora" e precisa ser proprietário. O proprietário é responsável nestes casos: (1) quando ele mesmo mora na unidade, como responsável; (2) quando não há inquilino morando no imóvel. Quando um inquilino passa a morar, ele vira o responsável e o proprietário deixa a função. Quando o inquilino sai, a responsabilidade volta ao proprietário, se ele estiver cadastrado. Todo cadastro tem cadastro completo, com os mesmos dados pessoais. Proprietário que não mora não abre nem entra em ciclo.
-- **Responsável sempre presente:** a unidade precisa ter um responsável. Sem morador responsável, o proprietário assume automaticamente, sem nova aceitação. Quem valida a troca é o administrador que aceita a saída. Cada troca fica no histórico com o motivo.
+- **Dependentes:** entram na ocupação aberta. Se a unidade não tiver ocupação aberta, o dependente abre a ocupação e, se ficar sozinho, vira o responsável.
+- **Proprietário:** é o nome que consta na matrícula do imóvel, informado no cadastro da unidade ou no pedido de mudança. É uma condição à parte do papel de moradia: pode morar (como responsável ou dependente) ou não morar ("não mora"). Inquilino não pode ser proprietário, e quem mora como proprietário e como responsável não pode ser dependente nem inquilino. Proprietário que não mora não abre nem entra em ciclo.
+- **Responsável é quem mora:** em cada momento, o responsável é o morador que está na unidade, nesta ordem: responsável morador, inquilino, dependente sozinho. Se não mora ninguém, o responsável volta ao proprietário da matrícula. Cada troca fica no histórico com o motivo.
 - **Morador responsável aceito:** substitui o proprietário provisório sem comunicado de saída.
-- **Saída:** o comunicado de saída encerra o cadastro de quem sai. Se não houver outro responsável nem proprietário, a saída é recusada.
-- **Fecha:** o ciclo fecha quando não resta nenhum responsável, inquilino ou dependente aberto nele.
+- **Saída:** o comunicado de saída encerra o cadastro de quem sai. Se a unidade ficar sem morador e sem proprietário cadastrado, a saída é recusada.
+- **Fecha:** o ciclo fecha quando não resta nenhum responsável, inquilino ou dependente aberto nele. Pet, veículo e demais itens não mudam o responsável.
 - **Histórico:** a ficha da unidade mostra todos os ciclos, com os itens de cada um. Uma nova entrada na unidade ocupada não abre ciclo novo.
 
 ## Moradores no condomínio (estatísticas)

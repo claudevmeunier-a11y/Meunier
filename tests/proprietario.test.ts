@@ -42,19 +42,23 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
       [unidadeId],
     )).rows.map((r) => r.nome as string);
 
-  it('proprietário aceito vira responsável sem abrir ciclo', async () => {
+  it('proprietário que não mora aceito vira responsável, sem abrir ciclo', async () => {
     const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Proprietária Teste', ...novoCpf(), papel: 'nao_mora', proprietario: 'sim' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
     expect(await ciclosDaUnidade(app, admin, unidadeId)).toHaveLength(0);
   });
 
-  it('dependente continua exigindo ciclo aberto (proprietário não abre ciclo)', async () => {
+  it('dependente que fica sozinho abre a ocupação e vira o responsável', async () => {
     const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Sem Ciclo', ...novoCpf(), papel: 'dependente' });
-    await expect(decidirItemFicha(app, outroAdmin, id, 'incluir')).rejects.toBeInstanceOf(ErroValidacao);
+    await decidirItemFicha(app, outroAdmin, id, 'incluir');
+    expect(await responsaveisAtivos()).toEqual(['Dependente Sem Ciclo']);
+    const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
+    expect(ciclos).toHaveLength(1);
+    expect(ciclos[0].encerradoEm).toBeNull();
   });
 
-  it('responsável morador substitui o proprietário sem comunicado de saída e abre o ciclo', async () => {
+  it('responsável morador assume do dependente; o ciclo continua aberto', async () => {
     const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Morador Responsável', ...novoCpf(), papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, id, 'incluir');
     expect(await responsaveisAtivos()).toEqual(['Morador Responsável']);
@@ -63,20 +67,31 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     expect(ciclos[0].encerradoEm).toBeNull();
   });
 
-  it('quando o último morador sai, o proprietário volta a ser responsável e o ciclo fecha', async () => {
+  it('saída do responsável com dependente ainda morando: o dependente assume e o ciclo continua', async () => {
     const atual = (await bancos.dono.query(
       "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL AND ciclo_id IS NOT NULL",
       [unidadeId],
     )).rows[0].id as string;
     await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [atual]);
     await decidirItemFicha(app, outroAdmin, atual, 'encerrar');
+    expect(await responsaveisAtivos()).toEqual(['Dependente Sem Ciclo']);
+    expect((await ciclosDaUnidade(app, admin, unidadeId))[0].encerradoEm).toBeNull();
+  });
+
+  it('quando o último morador sai, o proprietário volta a ser responsável e o ciclo fecha', async () => {
+    const dep = (await bancos.dono.query(
+      "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'dependente' AND estado = 'validado' AND encerrado_em IS NULL",
+      [unidadeId],
+    )).rows[0].id as string;
+    await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [dep]);
+    await decidirItemFicha(app, outroAdmin, dep, 'encerrar');
 
     expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
     const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
     expect(ciclos[0].encerradoEm).not.toBeNull();
   });
 
-  it('morador que também é proprietário: a saída passa a responsabilidade a outro proprietário cadastrado', async () => {
+  it('morador que também é proprietário: ao sair sem outros moradores, o proprietário cadastrado volta', async () => {
     const resp = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Morador Dono', ...novoCpf(), papel: 'responsavel', proprietario: 'sim' });
     await decidirItemFicha(app, outroAdmin, resp, 'incluir');
     expect(await responsaveisAtivos()).toEqual(['Morador Dono']);
@@ -90,26 +105,30 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     expect(await responsaveisAtivos()).toEqual(['Proprietária Teste']);
   });
 
-  it('com inquilino no imóvel, o proprietário não assume a responsabilidade', async () => {
+  it('com inquilino morando, o inquilino é o responsável e o proprietário não assume', async () => {
     const r = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Final', ...novoCpf(), papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, r, 'incluir');
     const inq = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Inquilino Teste', telefone: '000', ...novoCpf(), papel: 'inquilino' });
     await decidirItemFicha(app, outroAdmin, inq, 'incluir');
-    // Sem responsável restante, a saída é recusada porque o proprietário não pode assumir com inquilino no imóvel.
+    expect(await responsaveisAtivos()).toEqual(['Responsável Final']);
+
     const atual = (await bancos.dono.query(
       "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL AND ciclo_id IS NOT NULL",
       [unidadeId],
     )).rows[0].id as string;
     await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [atual]);
-    await expect(decidirItemFicha(app, outroAdmin, atual, 'encerrar')).rejects.toBeInstanceOf(ErroValidacao);
+    await decidirItemFicha(app, outroAdmin, atual, 'encerrar');
+    expect(await responsaveisAtivos()).toEqual(['Inquilino Teste']);
   });
 
   it('o histórico registra quem assumiu a responsabilidade e por quê', async () => {
-    const eventos = (await bancos.dono.query(
+    const motivos = (await bancos.dono.query(
       "SELECT dados->>'motivo' AS motivo FROM auditoria.eventos WHERE alvo_id = $1 AND acao = 'responsavel_definido' ORDER BY criado_em",
       [unidadeId],
-    )).rows.map((r) => r.motivo);
-    expect(eventos).toEqual(['proprietario_sem_responsavel', 'proprietario_assumiu', 'proprietario_assumiu']);
+    )).rows.map((r) => r.motivo as string);
+    expect(motivos).toContain('dependente_assumiu');
+    expect(motivos).toContain('proprietario_assumiu');
+    expect(motivos).toContain('inquilino_assumiu');
   });
 });
 

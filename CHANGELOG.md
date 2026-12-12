@@ -5,6 +5,7 @@
 - Autorização de mudança: o pedido informa se a pessoa é proprietária ou inquilina. A aprovação exige o contrato correspondente (inquilino: contrato de aluguel; proprietário: contrato de compra e venda). Migração 0027 (coluna condição e novos tipos de documento). Testes em tests/mudanca_documentos.test.ts.
 
 ### Alterado
+- Responsável da unidade é quem mora nela agora: responsável morador, depois inquilino, depois dependente sozinho; sem moradores, o proprietário da matrícula. Dependente pode abrir a ocupação quando fica sozinho. Pet e veículo não mudam o responsável. Testes em tests/ficha_morador.test.ts e tests/proprietario.test.ts.
 - Inquilino que passa a morar vira o responsável (o proprietário deixa a função). Na saída do inquilino, a responsabilidade volta ao proprietário, se houver. Teste em tests/proprietario.test.ts.
 - Regras do proprietário: quem mora e é proprietário é responsável (não pode ser dependente nem inquilino); o proprietário só assume a responsabilidade quando não há inquilino no imóvel. Testes em tests/ficha_morador.test.ts e tests/proprietario.test.ts.
 - Proprietário é uma condição separada do papel de moradia (qualquer morador pode ser proprietário; quem não mora tem papel "não mora"): não abre ciclo, assume a responsabilidade automaticamente quando não há morador responsável, e a troca é registrada no histórico. O ciclo fecha só quando não resta morador aberto. Testes em tests/proprietario.test.ts.

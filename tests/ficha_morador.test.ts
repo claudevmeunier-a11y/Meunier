@@ -104,11 +104,26 @@ describe('ciclo de ocupação da unidade', () => {
       .rejects.toBeInstanceOf(ErroValidacao);
   });
 
-  it('dependente não entra sem ocupação aberta', async () => {
-    // Responsável pendente (ainda não aceito) já conta como primeiro morador, então dependente é aceito no cadastro.
-    await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Responsável Pendente', ...novoCpf(), papel: 'responsavel' });
-    const id = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dependente Antes', ...novoCpf(), papel: 'dependente' });
-    await expect(decidirItemFicha(app, outroAdmin, id, 'incluir')).rejects.toBeInstanceOf(ErroValidacao);
+  const nomesResponsaveis = async () =>
+    (await bancos.dono.query(
+      "SELECT dados->>'nome' AS nome FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL ORDER BY criado_em",
+      [unidadeId],
+    )).rows.map((r) => r.nome as string);
+
+  it('dependente que fica sozinho abre a ocupação e vira o responsável', async () => {
+    const outra = await criarUnidade(app, admin, { identificador: 'N-2', tipo: 'casa', agrupamento: 'N' });
+    const dono = await incluirItemFicha(app, admin, outra, 'morador', { nome: 'Dono Ausente', ...novoCpf(), papel: 'nao_mora', proprietario: 'sim' });
+    await decidirItemFicha(app, outroAdmin, dono, 'incluir');
+    const dep = await incluirItemFicha(app, admin, outra, 'morador', { nome: 'Dependente Sozinho', ...novoCpf(), papel: 'dependente' });
+    await decidirItemFicha(app, outroAdmin, dep, 'incluir');
+    const resp = (await bancos.dono.query(
+      "SELECT dados->>'nome' AS nome FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL",
+      [outra],
+    )).rows.map((r) => r.nome);
+    expect(resp).toEqual(['Dependente Sozinho']);
+    const ciclos = await ciclosDaUnidade(app, admin, outra);
+    expect(ciclos).toHaveLength(1);
+    expect(ciclos[0].encerradoEm).toBeNull();
   });
 
   it('responsável aceito abre o ciclo; dependente entra nele', async () => {
@@ -121,31 +136,29 @@ describe('ciclo de ocupação da unidade', () => {
     expect(ciclos).toHaveLength(1);
     expect(ciclos[0].encerradoEm).toBeNull();
     expect(ciclos[0].itens.map((i) => i.categoria).sort()).toEqual(['dependente', 'morador', 'morador', 'responsavel']);
+    expect(await nomesResponsaveis()).toEqual(['Responsável Teste']);
   });
 
-  it('a unidade não fica sem responsável: a saída do único responsável é recusada', async () => {
+  it('a saída do responsável com dependente morando passa a responsabilidade ao dependente', async () => {
     const atual = await autoItem('responsavel');
     await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [atual]);
-    await expect(decidirItemFicha(app, outroAdmin, atual, 'encerrar')).rejects.toBeInstanceOf(ErroValidacao);
+    await decidirItemFicha(app, outroAdmin, atual, 'encerrar');
+    expect(await nomesResponsaveis()).toEqual(['Dependente Teste']);
+    expect((await ciclosDaUnidade(app, admin, unidadeId))[0].encerradoEm).toBeNull();
   });
 
-  it('o responsável sai só depois que o novo responsável é aceito; o ciclo continua aberto', async () => {
-    const anterior = await autoItem('responsavel');
+  it('novo responsável morador assume; a saída dele devolve a responsabilidade ao dependente que continua morando', async () => {
     const novo = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Novo Responsável', ...novoCpf(), papel: 'responsavel' });
     await decidirItemFicha(app, outroAdmin, novo, 'incluir');
-    await decidirItemFicha(app, outroAdmin, anterior, 'encerrar');
+    expect(await nomesResponsaveis()).toEqual(['Novo Responsável']);
 
-    const ciclos = await ciclosDaUnidade(app, admin, unidadeId);
-    expect(ciclos).toHaveLength(1);
-    expect(ciclos[0].encerradoEm).toBeNull();
-    const ativos = (await bancos.dono.query(
-      "SELECT count(*)::int AS total FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL",
+    const idNovo = (await bancos.dono.query(
+      "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND dados->>'nome' = 'Novo Responsável' AND encerrado_em IS NULL",
       [unidadeId],
-    )).rows[0].total;
-    expect(ativos).toBe(1);
-    // Os demais itens do ciclo (dependentes, inquilino) não são encerrados pela saída do responsável.
-    const dep = ciclos[0].itens.find((i) => i.categoria === 'dependente');
-    expect(dep?.encerradoEm).toBeNull();
+    )).rows[0].id as string;
+    await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [idNovo]);
+    await decidirItemFicha(app, outroAdmin, idNovo, 'encerrar');
+    expect(await nomesResponsaveis()).toEqual(['Dependente Teste']);
   });
 });
 

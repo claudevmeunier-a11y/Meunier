@@ -253,21 +253,6 @@ async function definirResponsavelUnidade(c: pg.PoolClient, ctx: Contexto, unidad
   await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'responsavel_definido', alvoTipo: 'unidade', alvoId: unidadeId, dados: { motivo, origem: origemId, item: id } });
 }
 
-/** Ao aceitar um responsável morador, encerra o responsável provisório (proprietário) sem exigir comunicado de saída. */
-async function encerrarResponsavelProvisorio(c: pg.PoolClient, ctx: Contexto, unidadeId: string, origemId: string): Promise<void> {
-  const r = await c.query(
-    `UPDATE cadastro.ficha_itens SET encerrado_em = now()
-      WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'responsavel' AND ciclo_id IS NULL
-        AND dados->>'vinculo' IS NULL
-        AND estado = 'validado' AND encerrado_em IS NULL
-      RETURNING id`,
-    [ctx.organizacaoId, unidadeId],
-  );
-  for (const linhaRow of r.rows) {
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'responsavel_substituido', alvoTipo: 'unidade', alvoId: unidadeId, dados: { provisorio: linhaRow.id, origem: origemId } });
-  }
-}
-
 /** Ciclo de ocupação aberto da unidade, se houver. */
 async function cicloAberto(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<string | null> {
   const r = await c.query(
@@ -275,6 +260,55 @@ async function cicloAberto(c: pg.PoolClient, ctx: Contexto, unidadeId: string): 
     [ctx.organizacaoId, unidadeId],
   );
   return r.rows[0]?.id ?? null;
+}
+
+/**
+ * Responsável da unidade = quem mora nela agora. Ordem: responsável morador, inquilino, dependente sozinho;
+ * sem moradores, o proprietário da matrícula. Mantém no máximo um responsável derivado (sem ciclo).
+ */
+async function sincronizarResponsavel(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<void> {
+  const moradorResponsavel = await c.query(
+    `SELECT 1 FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND unidade_id = $2
+       AND categoria = 'responsavel' AND ciclo_id IS NOT NULL AND estado = 'validado' AND encerrado_em IS NULL LIMIT 1`,
+    [ctx.organizacaoId, unidadeId],
+  );
+  const derivados = (await c.query(
+    `SELECT id, dados->>'vinculo' AS vinculo FROM cadastro.ficha_itens
+      WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'responsavel' AND ciclo_id IS NULL
+        AND estado = 'validado' AND encerrado_em IS NULL`,
+    [ctx.organizacaoId, unidadeId],
+  )).rows as { id: string; vinculo: string | null }[];
+
+  let fonte: { vinculo: string | null; origem: string; nome: string; solicitante: string; motivo: string } | null = null;
+  if (!moradorResponsavel.rows.length) {
+    for (const [categoria, motivo] of [['inquilino', 'inquilino_assumiu'], ['dependente', 'dependente_assumiu']] as const) {
+      const r = await c.query(
+        `SELECT id, dados->>'nome' AS nome, solicitado_por FROM cadastro.ficha_itens
+          WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = $3 AND estado = 'validado' AND encerrado_em IS NULL
+          ORDER BY validado_em LIMIT 1`,
+        [ctx.organizacaoId, unidadeId, categoria],
+      );
+      if (r.rows[0]) {
+        fonte = { vinculo: r.rows[0].id, origem: r.rows[0].id, nome: r.rows[0].nome, solicitante: r.rows[0].solicitado_por, motivo };
+        break;
+      }
+    }
+    if (!fonte) {
+      const dono = await proprietarioAtivo(c, ctx, unidadeId, null);
+      if (dono) fonte = { vinculo: null, origem: dono.id, nome: dono.nome, solicitante: dono.solicitanteId, motivo: 'proprietario_assumiu' };
+    }
+  }
+
+  // Mantém o derivado que já é a fonte atual; encerra os demais.
+  let mantido = false;
+  for (const d of derivados) {
+    if (fonte && !mantido && d.vinculo === fonte.vinculo) { mantido = true; continue; }
+    await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, d.id]);
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'responsavel_substituido', alvoTipo: 'unidade', alvoId: unidadeId, dados: { anterior: d.id } });
+  }
+  if (fonte && !mantido) {
+    await definirResponsavelUnidade(c, ctx, unidadeId, fonte.nome, fonte.origem, fonte.motivo, fonte.solicitante, fonte.vinculo);
+  }
 }
 
 export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: string, acao: 'incluir' | 'encerrar'): Promise<void> {
@@ -289,12 +323,10 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
       if (it.estado !== 'pendente') throw new ErroValidacao('Item já validado');
       if (it.solicitado_por === ctx.usuarioId) throw new ErroAutorizacao('Quem solicitou não pode validar');
       let ciclo: string | null = null;
-      if (it.categoria === 'morador') {
-        const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
-        // Proprietário não abre nem entra em ciclo: a ocupação é de moradores.
-        if (papel !== 'nao_mora') ciclo = await cicloAberto(c, ctx, it.unidade_id);
-        if (!ciclo && papel !== 'nao_mora') {
-          if (papel === 'dependente') throw new ErroValidacao('Não há ocupação aberta nesta unidade: aceite primeiro o responsável ou o inquilino');
+      // Proprietário que não mora não abre ocupação. Quem mora (qualquer papel) abre a ocupação se ela estiver fechada.
+      if (it.categoria === 'morador' && it.dados.papel !== 'nao_mora') {
+        ciclo = await cicloAberto(c, ctx, it.unidade_id);
+        if (!ciclo) {
           ciclo = (await c.query(
             'INSERT INTO cadastro.ciclos_ocupacao (organizacao_id, unidade_id) VALUES ($1, $2) RETURNING id',
             [ctx.organizacaoId, it.unidade_id],
@@ -306,72 +338,57 @@ export async function decidirItemFicha(pool: pg.Pool, ctx: Contexto, itemId: str
         'UPDATE cadastro.ficha_itens SET estado = $3, validado_por = $4, validado_em = now(), ciclo_id = COALESCE($5, ciclo_id) WHERE organizacao_id = $1 AND id = $2',
         [ctx.organizacaoId, itemId, 'validado', ctx.usuarioId, ciclo],
       );
-      if (it.categoria === 'morador' && it.dados.papel === 'nao_mora') {
-        // Proprietário que não mora: vira responsável só se a unidade não tiver responsável nem inquilino.
-        const inquilinoNoImovel = await c.query(
-          `SELECT 1 FROM cadastro.ficha_itens WHERE organizacao_id = $1 AND unidade_id = $2
-             AND categoria = 'inquilino' AND estado = 'validado' AND encerrado_em IS NULL LIMIT 1`,
-          [ctx.organizacaoId, it.unidade_id],
-        );
-        if ((await responsaveisAtivos(c, ctx, it.unidade_id, null)) === 0 && inquilinoNoImovel.rows.length === 0) {
-          await definirResponsavelUnidade(c, ctx, it.unidade_id, it.dados.nome, itemId, 'proprietario_sem_responsavel', it.solicitado_por);
-        }
-      } else if (it.categoria === 'morador') {
-        // Ao aceitar o cadastro do morador, preenche a ficha da unidade conforme o papel escolhido.
+      if (it.categoria === 'morador') {
         const papel = it.dados.papel as (typeof PAPEIS_MORADOR)[number];
-        // Morador responsável substitui o responsável provisório (proprietário), sem exigir comunicado de saída.
-        // Morador responsável ou inquilino que passa a morar: o responsável provisório (proprietário) deixa a função.
-        if (papel === 'responsavel' || papel === 'inquilino') await encerrarResponsavelProvisorio(c, ctx, it.unidade_id, itemId);
-        const dadosUnidade: Record<string, string> = { nome: it.dados.nome };
-        if (papel !== 'dependente' && it.dados.telefone) dadosUnidade.telefone = it.dados.telefone;
-        const inseridoId = (await c.query(
-          `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por, validado_por, validado_em, ciclo_id)
-           VALUES ($1, $2, $3, $4, 'validado', $5, $6, now(), $7) RETURNING id`,
-          [ctx.organizacaoId, it.unidade_id, papel, JSON.stringify(dadosUnidade), it.solicitado_por, ctx.usuarioId, ciclo],
-        )).rows[0].id as string;
-        // Inquilino que mora passa a ser o responsável, se a unidade não tiver outro.
-        if (papel === 'inquilino' && (await responsaveisAtivos(c, ctx, it.unidade_id, null)) === 0) {
-          await definirResponsavelUnidade(c, ctx, it.unidade_id, it.dados.nome, inseridoId, 'inquilino_assumiu', it.solicitado_por, inseridoId);
+        if (papel !== 'nao_mora') {
+          // Preenche a ficha da unidade conforme o papel de moradia.
+          const dadosUnidade: Record<string, string> = { nome: it.dados.nome };
+          if (papel !== 'dependente' && it.dados.telefone) dadosUnidade.telefone = it.dados.telefone;
+          await c.query(
+            `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por, validado_por, validado_em, ciclo_id)
+             VALUES ($1, $2, $3, $4, 'validado', $5, $6, now(), $7)`,
+            [ctx.organizacaoId, it.unidade_id, papel, JSON.stringify(dadosUnidade), it.solicitado_por, ctx.usuarioId, ciclo],
+          );
         }
         await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_morador_aplicado', alvoTipo: 'ficha_item', alvoId: itemId, dados: { papel } });
+        await sincronizarResponsavel(c, ctx, it.unidade_id);
       }
       await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_incluir_validado', alvoTipo: 'ficha_item', alvoId: itemId });
       return;
     }
     // encerrar: comunicado de saída aceito
     if (!it.saida_solicitada_em) throw new ErroValidacao('Não há pedido de saída para este item');
-    // Regra: a unidade sempre tem um responsável. Quem sai (responsável ou inquilino) só sai se outro puder assumir.
-    const saindoInquilino = it.categoria === 'inquilino' ? itemId : null;
-    const saindoResponsavel = it.categoria === 'responsavel' ? itemId : null;
-    if (saindoResponsavel || saindoInquilino) {
-      const restantes = await responsaveisAtivos(c, ctx, it.unidade_id, saindoResponsavel, saindoInquilino);
-      if (restantes === 0 && !(await proprietarioAtivo(c, ctx, it.unidade_id, saindoInquilino))) {
-        throw new ErroValidacao('A unidade precisa de um responsável: cadastre o proprietário ou aceite o novo responsável antes desta saída');
-      }
-    }
     await c.query('UPDATE cadastro.ficha_itens SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, itemId]);
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_encerrar_validado', alvoTipo: 'ficha_item', alvoId: itemId });
-    // Quem sai como inquilino leva junto a responsabilidade que recebeu.
-    if (saindoInquilino) {
+    // Quem sai como inquilino ou dependente leva junto a responsabilidade que recebeu.
+    if (it.categoria === 'inquilino' || it.categoria === 'dependente') {
       await c.query(
         `UPDATE cadastro.ficha_itens SET encerrado_em = now()
           WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'responsavel' AND dados->>'vinculo' = $3 AND encerrado_em IS NULL`,
         [ctx.organizacaoId, it.unidade_id, itemId],
       );
     }
-    // Sem responsável restante, o proprietário assume automaticamente (sem nova aceitação).
-    if ((saindoResponsavel || saindoInquilino) && (await responsaveisAtivos(c, ctx, it.unidade_id, null, null)) === 0) {
-      const dono = await proprietarioAtivo(c, ctx, it.unidade_id, null);
-      if (dono) await definirResponsavelUnidade(c, ctx, it.unidade_id, dono.nome, dono.id, 'proprietario_assumiu', dono.solicitanteId, null);
+    // Só a saída de quem mora muda o responsável. Pet, veículo e demais itens não entram nessa regra.
+    if (['responsavel', 'inquilino', 'dependente'].includes(it.categoria)) {
+      await sincronizarResponsavel(c, ctx, it.unidade_id);
+      // Regra: a unidade sempre tem um responsável. Se não sobrou ninguém para assumir, a saída é desfeita.
+      const restantes = await c.query(
+        `SELECT count(*)::int AS total FROM cadastro.ficha_itens
+          WHERE organizacao_id = $1 AND unidade_id = $2 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL`,
+        [ctx.organizacaoId, it.unidade_id],
+      );
+      if (restantes.rows[0].total === 0) {
+        throw new ErroValidacao('A unidade precisa de um responsável: cadastre o proprietário ou aceite o novo responsável antes desta saída');
+      }
     }
     // O ciclo fecha só quando não resta nenhum morador (responsável, inquilino ou dependente) aberto nele.
     if (['responsavel', 'inquilino', 'dependente'].includes(it.categoria) && it.ciclo_id) {
-      const restantes = await c.query(
+      const abertos = await c.query(
         `SELECT count(*)::int AS total FROM cadastro.ficha_itens
           WHERE organizacao_id = $1 AND ciclo_id = $2 AND categoria IN ('responsavel', 'inquilino', 'dependente') AND encerrado_em IS NULL`,
         [ctx.organizacaoId, it.ciclo_id],
       );
-      if (restantes.rows[0].total === 0) {
+      if (abertos.rows[0].total === 0) {
         await c.query('UPDATE cadastro.ciclos_ocupacao SET encerrado_em = now() WHERE organizacao_id = $1 AND id = $2 AND encerrado_em IS NULL', [ctx.organizacaoId, it.ciclo_id]);
         await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ciclo_encerrado', alvoTipo: 'unidade', alvoId: it.unidade_id, dados: { ciclo: it.ciclo_id } });
       }
