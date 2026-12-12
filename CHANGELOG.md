@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Tela de criação de conta do candidato em /acompanhamento/cadastro: código enviado por e-mail e criação da conta com senha. A lógica já tem testes em tests/cadastro_candidato.test.ts.
 - Conta de candidato vira conta de morador quando a autorização de mudança é aprovada: o perfil de candidato é trocado pelo de morador na mesma organização. Registrado na auditoria. Testes em tests/morador_mudanca.test.ts.
 - Tela de acompanhamento do pedido de mudança em /acompanhamento: o candidato entra com e-mail e senha e vê as etapas do próprio pedido (linha do tempo padrão). Testes em tests/acompanhamento_pedido.test.ts.
 - Login do candidato a morador com e-mail e senha, sem MFA. A conta vale por 30 dias a partir do cadastro; sessão de outro perfil é recusada e revogada. Testes em tests/login_candidato.test.ts.

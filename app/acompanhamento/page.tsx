@@ -18,6 +18,7 @@ export default async function Pagina() {
       <main>
         <CabecalhoPagina titulo="Acompanhamento do pedido" subtitulo="Entre com o e-mail e a senha cadastrados." />
         <FormularioCandidato />
+        <p><a href="/acompanhamento/cadastro">Ainda não tenho conta: criar conta</a></p>
       </main>
     );
   }
