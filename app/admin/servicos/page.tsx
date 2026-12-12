@@ -75,7 +75,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </p>
             <ul>
               <li>Documento de identidade: {m.lista.identidade ? 'anexado' : 'falta'}</li>
-              <li>Contrato: {m.lista.contrato ? 'anexado' : 'não anexado'}</li>
+              <li>Condição: {m.lista.condicao === 'inquilino' ? 'inquilino' : m.lista.condicao === 'proprietario' ? 'proprietário' : 'não informada'}</li>
+              <li>
+                {m.lista.condicao === 'inquilino' ? 'Contrato de aluguel' : m.lista.condicao === 'proprietario' ? 'Contrato de compra e venda' : 'Contrato'}:{' '}
+                {(m.lista.condicao === 'inquilino' ? m.lista.contratoAluguel : m.lista.condicao === 'proprietario' ? m.lista.contratoCompraVenda : false) ? 'anexado' : 'falta'}
+              </li>
               <li>Ficha cadastral: {m.lista.fichaCadastral ? 'anexada' : 'não anexada'}</li>
               <li>Saída anterior validada: {m.lista.saidaAnteriorValidada ? 'sim' : 'não'}</li>
             </ul>
