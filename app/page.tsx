@@ -12,10 +12,6 @@ export default async function Inicio() {
         <div className="hero-conteudo">
           <h1 id="titulo" className="hero-titulo">Onde a natureza é uma extensão da sua casa.</h1>
           <div className="hero-ornamento" aria-hidden="true"><span>❦</span></div>
-          <p className="hero-acoes">
-            <a className="botao" href="/localizacao">Como chegar</a>
-            <a className="botao botao-secundario" href="/contato">Falar com a administração</a>
-          </p>
         </div>
       </section>
     </>
