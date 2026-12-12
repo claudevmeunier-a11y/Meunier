@@ -14,7 +14,8 @@
     "criar-organizacao": "node --env-file-if-exists=.env --import tsx scripts/criar_organizacao.ts",
     "criar-segundo-administrador": "node --env-file-if-exists=.env --import tsx scripts/criar_organizacao.ts --segundo-administrador",
     "test": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo": "node --env-file-if-exists=.env --import tsx scripts/demo_sintetico.ts"
   },
   "dependencies": {
     "next": "^16.5.1",
