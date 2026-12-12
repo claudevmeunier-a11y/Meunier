@@ -216,3 +216,32 @@ p, li, dd { max-width: 75ch; }
 .tela-admin .acoes { gap: 16px; }
 .tela-admin .mensagem { font-size: 1.1rem; }
 .tela-admin .passo { display: block; font-size: 1.05rem; font-weight: 700; color: var(--ds-verde); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }
+
+/* Trilha de etapas do processo (acompanhamento do candidato e do morador) */
+.trilha { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; position: relative; }
+.trilha-item { position: relative; display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #e3dccb; border-radius: 12px; padding: 14px 18px; }
+.trilha-item[aria-current="step"] { background: var(--ds-status-andamento-fundo); border-color: var(--ds-dourado); }
+.trilha-numero { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; color: #fff; background: #b9b2a0; }
+.trilha-item.concluido .trilha-numero { background: var(--ds-verde); }
+.trilha-item.em_andamento .trilha-numero { background: var(--ds-dourado); color: var(--ds-texto); }
+.trilha-item.pendencia .trilha-numero { background: var(--ds-status-pendencia); }
+.trilha-titulo { flex: 1; font-size: 1.15rem; font-weight: 700; color: var(--ds-texto); }
+.trilha-situacao { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; background: var(--ds-bege); border: 2px solid var(--ds-dourado); border-radius: 14px; padding: 18px 20px; margin: 0 0 24px; }
+.trilha-situacao-icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ds-dourado); color: #fff; font-size: 1.6rem; font-weight: 700; }
+.trilha-situacao h2 { margin: 0 0 4px; font-size: 1.35rem; color: var(--ds-verde-escuro); }
+.trilha-situacao p { margin: 0; font-size: 1.08rem; }
+@media (max-width: 600px) { .trilha-item { flex-wrap: wrap; } .trilha-situacao { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+
+/* Envio de documentos */
+.envio-documento { display: grid; gap: 18px; }
+.envio-cabecalho { display: flex; gap: 16px; align-items: center; }
+.envio-cabecalho h2 { margin: 0; font-size: 1.4rem; color: var(--ds-verde-escuro); }
+.envio-cabecalho p { margin: 4px 0 0; }
+.envio-area { display: grid; gap: 8px; justify-items: center; text-align: center; border: 2px dashed #b9b2a0; border-radius: 12px; padding: 22px; background: #fbfaf5; cursor: pointer; font-weight: 700; }
+.envio-area:focus-within { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+.envio-area input[type="file"] { font: inherit; font-weight: 400; max-width: 100%; }
+.envio-ajuda { font-size: 1rem; color: #5a5a5a; font-weight: 400; }
+.envio-select { display: grid; gap: 6px; font-weight: 700; }
+.envio-select select { font: inherit; font-weight: 400; min-height: 52px; padding: 10px 12px; border: 1px solid #b9b2a0; border-radius: 8px; background: #fff; }
+.envio-orientacoes { background: #eef4fb; border: 1px solid #c9dbef; border-radius: 12px; padding: 16px 20px; }
+.envio-orientacoes ul { margin: 6px 0 0; padding-left: 20px; }

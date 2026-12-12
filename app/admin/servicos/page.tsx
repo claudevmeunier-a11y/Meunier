@@ -31,6 +31,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p>Fila do Setor de Obras e comunicados de saída.</p>
         </div>
       </header>
+      <div className="trilha-situacao">
+        <span className="trilha-situacao-icone" aria-hidden="true">{saidas.length + mudancas.length}</span>
+        <div>
+          <h2>{saidas.length + mudancas.length === 0 ? 'Nenhum pedido aguardando ação' : `${saidas.length + mudancas.length} pedido(s) aguardando ação`}</h2>
+          <p>Siga as etapas de cada pedido: documentos, pré-requisitos e decisão.</p>
+        </div>
+      </div>
       {ok && <p className="mensagem mensagem-ok" role="status">{ok}</p>}
       {erro && <p className="mensagem mensagem-erro" role="alert">{erro}</p>}
 

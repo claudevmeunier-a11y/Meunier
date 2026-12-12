@@ -19,9 +19,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const pedidos = await pedidosParaVerificarPosse(pool, ctx);
 
   return (
-    <>
-      <h1>Documento de posse e de aluguel</h1>
-      <p>Confira o contrato enviado e registre a verificação. A aprovação da mudança continua com o Setor de Obras.</p>
+    <div className="tela-admin">
+      <header className="pagina-cabecalho">
+        <div className="pagina-cabecalho-texto">
+          <h1>Documento de posse e de aluguel</h1>
+          <p>Confira o contrato enviado e registre a verificação. A aprovação da mudança continua com o Setor de Obras.</p>
+        </div>
+      </header>
+      <div className="trilha-situacao">
+        <span className="trilha-situacao-icone" aria-hidden="true">{pedidos.length}</span>
+        <div>
+          <h2>{pedidos.length === 1 ? '1 pedido aguardando verificação' : `${pedidos.length} pedidos aguardando verificação`}</h2>
+          <p>Verifique o contrato de cada pedido e registre aceite ou reprovação.</p>
+        </div>
+      </div>
       {ok && <p className="mensagem mensagem-ok" role="status">{ok}</p>}
       {erro && <p className="mensagem mensagem-erro" role="alert">{erro}</p>}
       {pedidos.length === 0 && <p>Nenhum pedido aguardando verificação.</p>}
@@ -57,6 +68,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </article>
         ))}
       </div>
-    </>
+    </div>
   );
 }
