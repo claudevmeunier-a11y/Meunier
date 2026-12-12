@@ -6,14 +6,14 @@ Este documento prepara a publicação em produção. Nada foi contratado nem cri
 
 | # | Decisão | Opções | Custo estimado | Situação |
 |---|---------|--------|----------------|----------|
-| P-01 | Hospedagem da aplicação Next.js | Vercel Pro ou outra | Vercel Pro: cerca de US$ 20/usuário/mês | **Decisão do proprietário** |
+| P-01 | Hospedagem da aplicação Next.js | Golden Park: Vercel Hobby (gratuito, uso não comercial, associação sem fins lucrativos). Demais clientes: a decidir | Golden Park: R$ 0. Outros clientes: a cotar | **Golden Park decidido**: Hobby. **Pendente**: hospedagem para novos clientes, a discutir quando houver a empresa e novas associações |
 | P-02 | Banco PostgreSQL gerenciado | Supabase Pro ou outro com PostgreSQL 16 | Supabase Pro: US$ 25/mês por organização | **Decisão do proprietário** |
 | P-03 | Domínio do site | Registrar novo ou usar existente | A cotar | **Decisão do proprietário** |
 | P-04 | Armazenamento externo de backup | Cloudflare R2 (plano gratuito) | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta |
 | P-05 | Validação jurídica de LGPD | Escritório ou consultoria | A cotar | **Decisão do proprietário** |
 | P-06 | Provedor de e-mail transacional (códigos, avisos de reprovação) | Conta do proprietário do projeto, não da associação, pois o projeto será usado por outras associações | A cotar | **Decisão do proprietário**: adiada. Sem ele, o envio de código e a reprovação por e-mail não funcionam |
 
-Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de atender clientes reais, validar o enquadramento.
+Observação: o plano Hobby da Vercel é restrito a uso não comercial. O site do Golden Park (associação sem fins lucrativos) segue nesse plano; confirmar o enquadramento nos termos da Vercel. Antes de atender outras associações ou cobrar pelo sistema, a hospedagem precisa de nova decisão.
 
 ## 2. Itens técnicos a fazer antes da publicação
 
