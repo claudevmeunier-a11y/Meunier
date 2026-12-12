@@ -30,6 +30,7 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
             <option value="responsavel">responsável</option>
             <option value="inquilino">inquilino</option>
             <option value="dependente">dependente</option>
+            <option value="proprietario">proprietário (pode não morar na unidade)</option>
           </select>
         </label>
       </p>

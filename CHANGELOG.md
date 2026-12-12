@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Alterado
+- Proprietário como papel de morador: não abre ciclo, assume a responsabilidade automaticamente quando não há morador responsável, e a troca é registrada no histórico. O ciclo fecha só quando não resta morador aberto. Testes em tests/proprietario.test.ts.
 - Unidade sempre com responsável: a saída do responsável só é aceita depois que outro responsável foi aceito. A saída não fecha mais o ciclo de ocupação nem encerra os demais itens. Testes em tests/ficha_morador.test.ts.
 
 ### Adicionado
