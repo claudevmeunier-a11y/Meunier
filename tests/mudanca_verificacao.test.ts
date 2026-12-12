@@ -55,7 +55,7 @@ describe('autorização de mudança: verificação em etapas', () => {
     expect(p.t).toBe(1);
   });
 
-  it('documentos só entram depois do e-mail verificado e da confirmação de contato', async () => {
+  it('documentos só entram depois do e-mail verificado (sem etapa de contato pela administração)', async () => {
     let codigo = '';
     const protocolo = await solicitarAutorizacaoMudanca(app, org.id, { nome: 'Etapas', email: 'etapas@teste.invalid', unidade: 'V-4', dataPrevista: amanha(), cpf: CPF_TESTE, condicao: 'inquilino' }, async (_e, c) => {
       codigo = c;
@@ -63,10 +63,6 @@ describe('autorização de mudança: verificação em etapas', () => {
     await expect(anexarDocumentoMudanca(app, org.id, { protocolo, email: 'etapas@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF }))
       .rejects.toThrow(/código/);
     await confirmarEmailMudanca(app, org.id, protocolo, 'etapas@teste.invalid', codigo);
-    await expect(anexarDocumentoMudanca(app, org.id, { protocolo, email: 'etapas@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF }))
-      .rejects.toThrow(/administração/);
-    const id = (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0].id as string;
-    await confirmarContatoMudanca(app, adminCtx, id);
     await expect(anexarDocumentoMudanca(app, org.id, { protocolo, email: 'etapas@teste.invalid', tipo: 'documento_identidade', nome: 'rg.pdf', dados: PDF })).resolves.toBeUndefined();
   });
 

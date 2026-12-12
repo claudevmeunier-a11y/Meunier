@@ -74,6 +74,6 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 
 ## Autorização de mudança (pedido público)
 - Código de verificação enviado ao e-mail: vale 15 minutos, 5 tentativas, guardado só como hash, vinculado ao protocolo.
-- Documentos só podem ser anexados depois do e-mail verificado e da confirmação de contato pela administração.
+- Documentos só podem ser anexados depois do e-mail verificado (código enviado ao próprio e-mail).
 - CPF do pedido guardado cifrado (migração 0025); na fila, só os 2 últimos dígitos.
 

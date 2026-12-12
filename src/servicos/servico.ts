@@ -211,8 +211,6 @@ export async function decidirAutorizacaoMudanca(
         lista.condicao && !contratoExigido(lista) && (lista.condicao === 'inquilino' ? 'contrato de aluguel anexado' : 'contrato de compra e venda anexado'),
         !lista.saidaAnteriorValidada && 'saída anterior validada',
       ].filter(Boolean);
-      const contato = (await c.query('SELECT contato_confirmado_em IS NOT NULL AS ok FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])).rows[0];
-      if (!contato?.ok) faltas.push('contato confirmado pela administração');
       if (faltas.length) throw new ErroValidacao(`Não é possível aprovar: falta ${faltas.join(' e ')}`);
     }
     const r = await c.query(
@@ -335,14 +333,13 @@ export async function anexarDocumentoMudanca(
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const pedido = (
       await c.query(
-        `SELECT id, email_verificado_em, contato_confirmado_em FROM servicos.autorizacoes_mudanca
+        `SELECT id, email_verificado_em FROM servicos.autorizacoes_mudanca
           WHERE organizacao_id = $1 AND protocolo = $2 AND lower(email) = lower($3) AND estado = 'aberta'`,
         [organizacaoId, d.protocolo.trim().toUpperCase(), d.email.trim()],
       )
     ).rows[0];
     if (!pedido) throw new ErroValidacao('Protocolo e e-mail não conferem com um pedido em aberto');
     if (!pedido.email_verificado_em) throw new ErroValidacao('Confirme primeiro o código enviado para o seu e-mail');
-    if (!pedido.contato_confirmado_em) throw new ErroValidacao('Os documentos serão liberados depois que a administração confirmar o contato com você');
     const total = (await c.query('SELECT count(*)::int AS n FROM servicos.documentos_mudanca WHERE organizacao_id = $1 AND autorizacao_id = $2', [organizacaoId, pedido.id])).rows[0].n;
     if (total >= MAX_DOCUMENTOS_POR_PEDIDO) throw new ErroValidacao(`Máximo de ${MAX_DOCUMENTOS_POR_PEDIDO} documentos por pedido`);
     await c.query(
