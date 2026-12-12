@@ -11,7 +11,7 @@ Este documento prepara a publicação em produção. Nada foi contratado nem cri
 | P-03 | Domínio do site | Registrar novo ou usar existente | A cotar | **Decisão do proprietário** |
 | P-04 | Armazenamento externo de backup | Cloudflare R2 (plano gratuito) | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta |
 | P-05 | Validação jurídica de LGPD | Escritório ou consultoria | A cotar | **Decisão do proprietário** |
-| P-06 | Provedor de e-mail transacional (códigos, avisos de reprovação) | Resend (plano gratuito) ou outro | R$ 0 no nível gratuito | **Decisão do proprietário**: criar a conta. Sem ele, o envio de código e a reprovação por e-mail não funcionam |
+| P-06 | Provedor de e-mail transacional (códigos, avisos de reprovação) | Conta do proprietário do projeto, não da associação, pois o projeto será usado por outras associações | A cotar | **Decisão do proprietário**: adiada. Sem ele, o envio de código e a reprovação por e-mail não funcionam |
 
 Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de atender clientes reais, validar o enquadramento.
 
