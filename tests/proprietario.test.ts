@@ -36,10 +36,6 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     unidadeId = await criarUnidade(app, admin, { identificador: 'P-1', tipo: 'casa', agrupamento: 'P' });
   });
 
-  afterAll(async () => {
-    await fecharBancos();
-  });
-
   const responsaveisAtivos = async () =>
     (await bancos.dono.query(
       "SELECT dados->>'nome' AS nome FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL ORDER BY criado_em",
@@ -115,4 +111,52 @@ describe('proprietário: responsável automático, sem ciclo de ocupação', () 
     )).rows.map((r) => r.motivo);
     expect(eventos).toEqual(['proprietario_sem_responsavel', 'proprietario_assumiu', 'proprietario_assumiu']);
   });
+});
+
+describe('inquilino que mora vira responsável; proprietário volta quando ele sai', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let admin: { organizacaoId: string; usuarioId: string };
+  let outroAdmin: { organizacaoId: string; usuarioId: string };
+  let unidadeId: string;
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const outro = await novoUsuario('inquilino-outro-admin');
+    await adicionarParticipante(app, admin, { email: outro.email, papeis: ['administrador'] });
+    outroAdmin = { organizacaoId: org.id, usuarioId: outro.id };
+    unidadeId = await criarUnidade(app, admin, { identificador: 'R-1', tipo: 'casa', agrupamento: 'R' });
+  });
+
+  const responsaveis = async () =>
+    (await bancos.dono.query(
+      "SELECT dados->>'nome' AS nome FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'responsavel' AND estado = 'validado' AND encerrado_em IS NULL ORDER BY criado_em",
+      [unidadeId],
+    )).rows.map((r) => r.nome as string);
+
+  it('proprietário que não mora é responsável; inquilino que entra passa a ser o responsável', async () => {
+    const dono = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Dono Ausente', ...novoCpf(), papel: 'nao_mora', proprietario: 'sim' });
+    await decidirItemFicha(app, outroAdmin, dono, 'incluir');
+    expect(await responsaveis()).toEqual(['Dono Ausente']);
+
+    const inq = await incluirItemFicha(app, admin, unidadeId, 'morador', { nome: 'Inquilina Teste', telefone: '000', ...novoCpf(), papel: 'inquilino' });
+    await decidirItemFicha(app, outroAdmin, inq, 'incluir');
+    expect(await responsaveis()).toEqual(['Inquilina Teste']);
+  });
+
+  it('quando o inquilino sai, o proprietário volta a ser responsável', async () => {
+    const inquilinoUnidade = (await bancos.dono.query(
+      "SELECT id FROM cadastro.ficha_itens WHERE unidade_id = $1 AND categoria = 'inquilino' AND estado = 'validado' AND encerrado_em IS NULL",
+      [unidadeId],
+    )).rows[0].id as string;
+    await bancos.dono.query('UPDATE cadastro.ficha_itens SET saida_solicitada_em = now() WHERE id = $1', [inquilinoUnidade]);
+    await decidirItemFicha(app, outroAdmin, inquilinoUnidade, 'encerrar');
+    expect(await responsaveis()).toEqual(['Dono Ausente']);
+  });
+});
+
+afterAll(async () => {
+  await fecharBancos();
 });
