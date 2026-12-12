@@ -24,7 +24,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   );
 
   return (
-    <>
+    <div className="tela-admin">
       <header className="pagina-cabecalho">
         <div className="pagina-cabecalho-texto">
           <h1>Serviços online</h1>
@@ -82,6 +82,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {!m.email_verificado && <span className="status status-andamento">Aguardando o código enviado ao e-mail</span>}
                 {m.email_verificado && <span className="status status-ok">E-mail confirmado · documentos liberados</span>}
               </p>
+              <h3>1. Documentos recebidos</h3>
               <ul>
                 <li>Documento de identidade: {m.lista.identidade ? 'anexado' : 'falta'}</li>
                 <li>Condição: {m.lista.condicao === 'inquilino' ? 'inquilino' : m.lista.condicao === 'proprietario' ? 'proprietário' : 'não informada'}</li>
@@ -93,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <li>Saída anterior validada: {m.lista.saidaAnteriorValidada ? 'sim' : 'não'}</li>
               </ul>
 
-              <h3>Pré-requisitos da unidade</h3>
+              <h3>2. Pré-requisitos da unidade</h3>
               {m.pre.unidadeId === null && <p><small>Unidade {m.unidade_identificador} não cadastrada. Cadastre a unidade para aceitar os pré-requisitos.</small></p>}
               {m.pre.unidadeId !== null && m.pre.pendentes.length === 0 && <p><small>Todos os pré-requisitos aceitos.</small></p>}
               {m.pre.unidadeId !== null && m.pre.pendentes.map((p) => (
@@ -105,6 +106,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </form>
               ))}
 
+              <h3>3. Decisão</h3>
               <p><a href={`/admin/servicos/mudanca/${m.id}/pdf`}>Baixar protocolo (PDF)</a></p>
               <form className="acoes" action={decidirMudancaAcao}>
                 <input type="hidden" name="id" value={m.id} />
@@ -120,6 +122,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -199,3 +199,20 @@ p, li, dd { max-width: 75ch; }
   .pagina-cabecalho { flex-direction: column; align-items: flex-start; }
   .pagina-cabecalho-divisoria { display: none; }
 }
+
+/* Telas administrativas: texto maior e alvos de toque mais fáceis */
+.tela-admin { font-size: 1.15rem; line-height: 1.6; }
+.tela-admin h1 { font-size: 2rem; }
+.tela-admin h2 { font-size: 1.5rem; margin-top: 8px; }
+.tela-admin h3 { font-size: 1.25rem; color: var(--ds-verde-escuro); margin: 18px 0 8px; }
+.tela-admin small { font-size: 1.05rem; }
+.tela-admin .status { font-size: 1.05rem; padding: 6px 14px; }
+.tela-admin .btn { font-size: 1.15rem; min-height: 52px; padding: 12px 28px; }
+.tela-admin .campo { font-size: 1.1rem; }
+.tela-admin .campo input { font-size: 1.15rem; min-height: 52px; }
+.tela-admin .cartao { padding: 22px; }
+.tela-admin .lista-cartoes { gap: 22px; }
+.tela-admin .secao { margin-bottom: 36px; }
+.tela-admin .acoes { gap: 16px; }
+.tela-admin .mensagem { font-size: 1.1rem; }
+.tela-admin .passo { display: block; font-size: 1.05rem; font-weight: 700; color: var(--ds-verde); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 6px; }

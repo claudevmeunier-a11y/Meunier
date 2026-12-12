@@ -13,7 +13,7 @@ const ATALHOS = [
 export default async function Pagina() {
   await exigirAdministracao();
   return (
-    <>
+    <div className="tela-admin">
       <header className="pagina-cabecalho">
         <div className="pagina-cabecalho-texto">
           <h1>Administração</h1>
@@ -28,6 +28,6 @@ export default async function Pagina() {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
