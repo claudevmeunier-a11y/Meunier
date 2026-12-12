@@ -20,7 +20,7 @@ function ConfirmacaoCodigo({ protocolo, email }: { protocolo: string; email: str
       <input type="hidden" name="email" value={email} />
       <p><label>Código<br /><input name="codigo" required inputMode="numeric" maxLength={6} autoComplete="one-time-code" /></label></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}
-      <p><button className="botao" type="submit" disabled={pendente}>Confirmar e-mail</button></p>
+      <p><button className="btn btn-primario" type="submit" disabled={pendente}>Confirmar e-mail</button></p>
     </form>
   );
 }
@@ -63,7 +63,7 @@ export function FormularioMudanca() {
       </small></p>
       <p><small>Seu CPF é usado só para identificar o pedido. Ele fica guardado de forma cifrada.</small></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}
-      <p><button className="botao" type="submit" disabled={pendente}>Enviar pedido</button></p>
+      <p><button className="btn btn-primario" type="submit" disabled={pendente}>Enviar pedido</button></p>
     </form>
   );
 }

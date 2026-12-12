@@ -26,7 +26,7 @@ export function FormularioDocumentos({ protocolo, email }: { protocolo: string; 
       <p><label>Arquivo<br /><input type="file" name="arquivo" accept="application/pdf,image/jpeg,image/png,image/webp" required /></label></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}
       {estado.ok && <p role="status">{estado.ok}</p>}
-      <button className="botao" type="submit" disabled={pendente}>Enviar documento</button>
+      <button className="btn btn-primario" type="submit" disabled={pendente}>Enviar documento</button>
     </form>
   );
 }
