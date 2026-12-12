@@ -131,3 +131,47 @@ p, li, dd { max-width: 75ch; }
 
 /* Botão discreto ao lado de campos (ex.: mostrar/ocultar senha) */
 .botao-discreto { background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 0.9rem; white-space: nowrap; }
+
+/* ===== Design System (fases 1 e 2): tokens, status, botões e cabeçalho de página ===== */
+:root {
+  --ds-verde: #2f5d3f;
+  --ds-verde-escuro: #1f3d2b;
+  --ds-dourado: #c9a040;
+  --ds-bege: #fbf8ee;
+  --ds-cinza-claro: #f3f1ec;
+  --ds-texto: #1c1c1c;
+  --ds-borda: #e3dccb;
+  --ds-status-ok: #2e7d32;
+  --ds-status-ok-fundo: #eef6ee;
+  --ds-status-andamento: #b7791f;
+  --ds-status-andamento-fundo: #fff6e0;
+  --ds-status-inicio: #6b6b6b;
+  --ds-status-inicio-fundo: #f3f3f3;
+  --ds-status-pendencia: #b42318;
+  --ds-status-pendencia-fundo: #fdecea;
+  --ds-status-info: #1d5fa7;
+  --ds-status-info-fundo: #eaf2fb;
+  --ds-raio: 10px;
+}
+.pagina-cabecalho { display: flex; align-items: center; gap: 20px; background: var(--ds-bege); border: 2px solid var(--ds-dourado); border-radius: 14px; padding: 16px 20px; margin: 0 0 20px; }
+.pagina-cabecalho img { width: 140px; height: auto; flex: 0 0 auto; }
+.pagina-cabecalho-divisoria { width: 2px; align-self: stretch; background: var(--ds-dourado); flex: 0 0 auto; }
+.pagina-cabecalho-texto { flex: 1; text-align: center; }
+.pagina-cabecalho-texto h1 { margin: 0; border: 0; padding: 0; color: var(--ds-verde-escuro); font-size: 1.6rem; }
+.pagina-cabecalho-texto p { margin: 6px 0 0; color: #555; }
+@media (max-width: 600px) { .pagina-cabecalho { flex-direction: column; } .pagina-cabecalho-divisoria { display: none; } }
+
+.status { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; font-weight: 600; }
+.status-ok { color: var(--ds-status-ok); background: var(--ds-status-ok-fundo); }
+.status-andamento { color: var(--ds-status-andamento); background: var(--ds-status-andamento-fundo); }
+.status-inicio { color: var(--ds-status-inicio); background: var(--ds-status-inicio-fundo); }
+.status-pendencia { color: var(--ds-status-pendencia); background: var(--ds-status-pendencia-fundo); }
+.status-info { color: var(--ds-status-info); background: var(--ds-status-info-fundo); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 2px solid transparent; }
+.btn-primario { background: var(--ds-verde); color: #fff; }
+.btn-primario:hover { background: var(--ds-verde-escuro); }
+.btn-secundario { background: #fff; color: var(--ds-texto); border-color: #b9b2a0; }
+.btn-secundario:hover { border-color: var(--ds-dourado); }
+.btn-perigo { background: var(--ds-status-pendencia); color: #fff; }
+.btn:disabled, .btn[aria-disabled="true"] { background: #e6e6e6; color: #8a8a8a; border-color: #e6e6e6; cursor: not-allowed; }

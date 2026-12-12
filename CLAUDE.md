@@ -17,6 +17,9 @@ Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a e
 - Auditoria é somente de inclusão. Registrar eventos na mesma transação da ação.
 - O papel de plataforma (`meunier_plataforma`) não pode ler senhas, sessões, MFA ou vínculos pessoais.
 
+## Design
+- Toda nova interface deve respeitar o [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Usar os componentes e tokens centralizados, nunca cores ou estilos soltos por página.
+
 ## Comandos
 - `npm test` antes de qualquer commit.
 - `npm run typecheck` antes de qualquer commit.
