@@ -16,6 +16,7 @@ export function FormularioDocumentos({ protocolo, email }: { protocolo: string; 
         <label>Tipo<br />
           <select name="tipo" required defaultValue="documento_identidade">
             <option value="documento_identidade">Documento de identidade</option>
+            <option value="comprovante_endereco">Comprovante de endereço</option>
             <option value="contrato">Contrato</option>
             <option value="ficha_cadastral">Ficha cadastral</option>
             <option value="outro">Outro</option>

@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Morador na autorização de mudança: documento de identificação e comprovante de endereço (sem contrato). Migração 0032 (aplicada em produção). Textos explicativos de proprietário, inquilino e morador na tela do pedido. Limite de 10 MB e documentos só em PDF digitalizado. Testes em tests/morador_mudanca.test.ts.
 - Campo proprietário na ficha da unidade (migração 0029, aplicada em produção).
 - Perfil da administradora, com a única permissão de verificar a posse e informar o proprietário da unidade. Migração 0030 (pendente de aplicação em produção). Testes em tests/perfil_administradora.test.ts.
 - Pré-requisitos da mudança por unidade (documento de posse, interfone, limpeza do lote e da rua, jardinagem, Sentinel). Cada item é registrado com a data de realização, e a aprovação exige os seis. Migração 0028 (pendente de aplicação em produção). Testes em tests/pre_requisitos.test.ts.

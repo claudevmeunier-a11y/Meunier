@@ -51,13 +51,15 @@ export function FormularioMudanca() {
             <option value="" disabled>Escolha</option>
             <option value="proprietario">proprietário (apresentará contrato de compra e venda)</option>
             <option value="inquilino">inquilino (apresentará contrato de aluguel)</option>
+            <option value="morador">morador (apresentará documento de identificação e comprovante de endereço)</option>
           </select>
         </label>
       </p>
       <p><small>
         <strong>Proprietário:</strong> seu nome consta na matrícula do imóvel, porque você comprou o imóvel. Você pode morar nele ou não.<br />
         <strong>Inquilino:</strong> você mora no imóvel, mas o proprietário é outra pessoa, e você tem contrato de aluguel.<br />
-        Se você tem contrato de aluguel, escolha inquilino. Se você consta na matrícula, escolha proprietário.
+        <strong>Morador:</strong> você mora no imóvel, mas não é proprietário nem inquilino. Apresenta documento de identificação e comprovante de endereço.<br />
+        Se você consta na matrícula, escolha proprietário. Se tem contrato de aluguel, escolha inquilino. Se só mora com o responsável, escolha morador.
       </small></p>
       <p><small>Seu CPF é usado só para identificar o pedido. Ele fica guardado de forma cifrada.</small></p>
       {estado.erro && <p role="alert">{estado.erro}</p>}

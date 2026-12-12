@@ -113,7 +113,7 @@ export async function decidirComunicadoSaida(
   });
 }
 
-export type CondicaoMudanca = 'proprietario' | 'inquilino';
+export type CondicaoMudanca = 'proprietario' | 'inquilino' | 'morador';
 export type PedidoMudanca = { nome: string; email: string; telefone?: string; unidade: string; dataPrevista: string; cpf: string; condicao: CondicaoMudanca };
 
 const MINUTOS_CODIGO = 15;
@@ -136,7 +136,7 @@ export async function solicitarAutorizacaoMudanca(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dataPrevista)) throw new ErroValidacao('Data prevista inválida');
   const cpf = validarCpf(p.cpf ?? '');
   if (!cpf) throw new ErroValidacao('CPF inválido');
-  if (p.condicao !== 'proprietario' && p.condicao !== 'inquilino') throw new ErroValidacao('Informe se você é proprietário ou inquilino');
+  if (p.condicao !== 'proprietario' && p.condicao !== 'inquilino' && p.condicao !== 'morador') throw new ErroValidacao('Informe se você é morador, proprietário ou inquilino');
   const protocolo = novoProtocolo('MUD');
   const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0');
   return comOrganizacao(pool, organizacaoId, async (c) => {
@@ -208,8 +208,9 @@ export async function decidirAutorizacaoMudanca(
       const lista = await checklistNo(c, ctx.organizacaoId, id);
       const faltas = [
         !lista.identidade && 'documento de identidade anexado',
-        !lista.condicao && 'condição informada (proprietário ou inquilino)',
-        lista.condicao && !contratoExigido(lista) && (lista.condicao === 'inquilino' ? 'contrato de aluguel anexado' : 'contrato de compra e venda anexado'),
+        !lista.condicao && 'condição informada (morador, proprietário ou inquilino)',
+        lista.condicao === 'morador' && !lista.comprovanteEndereco && 'comprovante de endereço anexado',
+        (lista.condicao === 'inquilino' || lista.condicao === 'proprietario') && !contratoExigido(lista) && (lista.condicao === 'inquilino' ? 'contrato de aluguel anexado' : 'contrato de compra e venda anexado'),
         !lista.saidaAnteriorValidada && 'saída anterior validada',
       ].filter(Boolean);
       // Pré-requisitos da unidade: cada item precisa de aceite da administração.
@@ -269,7 +270,7 @@ export async function decisaoPdfMudanca(pool: pg.Pool, ctx: Contexto, id: string
 
 type Checklist = {
   protocolo: string; condicao: CondicaoMudanca | null; identidade: boolean; contrato: boolean; contratoAluguel: boolean;
-  contratoCompraVenda: boolean; fichaCadastral: boolean; saidaAnteriorValidada: boolean; totalDocumentos: number;
+  contratoCompraVenda: boolean; fichaCadastral: boolean; comprovanteEndereco: boolean; saidaAnteriorValidada: boolean; totalDocumentos: number;
 };
 
 /** Contrato exigido pela condição: inquilino apresenta aluguel; proprietário apresenta compra e venda. */
@@ -291,6 +292,7 @@ async function checklistNo(c: pg.PoolClient, organizacaoId: string, id: string):
     contratoAluguel: docs.includes('contrato_aluguel'),
     contratoCompraVenda: docs.includes('contrato_compra_venda'),
     fichaCadastral: docs.includes('ficha_cadastral'),
+    comprovanteEndereco: docs.includes('comprovante_endereco'),
     saidaAnteriorValidada: a.saida_anterior_validada,
     totalDocumentos: docs.length,
   };
@@ -305,7 +307,7 @@ export async function checklistMudanca(pool: pg.Pool, ctx: Contexto, id: string)
 }
 
 const MAX_DOCUMENTOS_POR_PEDIDO = 5;
-const TIPOS_DOCUMENTO = ['documento_identidade', 'contrato', 'contrato_aluguel', 'contrato_compra_venda', 'ficha_cadastral', 'outro'] as const;
+const TIPOS_DOCUMENTO = ['documento_identidade', 'comprovante_endereco', 'contrato', 'contrato_aluguel', 'contrato_compra_venda', 'ficha_cadastral', 'outro'] as const;
 export const LIMITE_BYTES_DOCUMENTO = 10 * 1024 * 1024;
 
 /** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
