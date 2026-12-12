@@ -3,6 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
+import { BarraProgresso } from '@/src/site/barra_progresso';
 import { verificarPosseAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {pedidos.map((p) => (
           <article className="cartao cartao-acao" key={p.id} aria-labelledby={`pedido-${p.id}`}>
             <h2 id={`pedido-${p.id}`}>{p.protocolo}</h2>
+            <BarraProgresso passos={[
+              { titulo: 'Contrato', status: p.contratos ? 'concluido' : 'aguardando' },
+              { titulo: 'Verificação', status: p.contratos ? 'em_andamento' : 'aguardando' },
+              { titulo: 'Decisão', status: p.ultima_decisao === 'aceita' ? 'concluido' : p.ultima_decisao === 'reprovada' ? 'pendencia' : 'aguardando' },
+            ]} />
             <p>Unidade {p.unidade_identificador} · {p.condicao === 'inquilino' ? 'inquilino' : 'proprietário'}</p>
             <p>Contrato enviado: {p.contratos ?? 'nenhum ainda'}</p>
             {p.ultima_decisao && (

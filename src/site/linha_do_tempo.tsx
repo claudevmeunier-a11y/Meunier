@@ -1,4 +1,5 @@
 import type { Acompanhamento, StatusEtapa } from '@/src/servicos/acompanhamento';
+import { BarraProgresso } from './barra_progresso';
 
 const ROTULO: Record<StatusEtapa, string> = {
   concluido: 'Concluído',
@@ -28,6 +29,7 @@ export function LinhaDoTempo({ acompanhamento }: { acompanhamento: Acompanhament
           <p>{situacao.texto}</p>
         </div>
       </div>
+      <BarraProgresso passos={acompanhamento.etapas.map((e) => ({ titulo: e.titulo, status: e.status }))} />
       <h2 style={{ fontSize: '1.3rem', color: 'var(--ds-verde-escuro)' }}>Etapas do processo</h2>
       <ol className="trilha">
         {acompanhamento.etapas.map((e, i) => (

@@ -4,6 +4,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { pendenciasDoPedido } from '@/src/servicos/pre_requisitos';
+import { BarraProgresso } from '@/src/site/barra_progresso';
 import { aceitarPreRequisitoAcao, decidirMudancaAcao, decidirSaidaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -89,6 +90,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {!m.email_verificado && <span className="status status-andamento">Aguardando o código enviado ao e-mail</span>}
                 {m.email_verificado && <span className="status status-ok">E-mail confirmado · documentos liberados</span>}
               </p>
+              <BarraProgresso passos={[
+                { titulo: 'Documentos', status: m.lista.identidade && (m.lista.condicao === 'inquilino' ? m.lista.contratoAluguel : m.lista.condicao === 'proprietario' ? m.lista.contratoCompraVenda : false) ? 'concluido' : 'em_andamento' },
+                { titulo: 'Pré-requisitos', status: m.pre.unidadeId !== null && m.pre.pendentes.length === 0 ? 'concluido' : 'em_andamento' },
+                { titulo: 'Decisão do Setor', status: podeAprovarObras ? 'em_andamento' : 'aguardando' },
+                { titulo: 'Autorização', status: 'aguardando' },
+              ]} />
               <h3>1. Documentos recebidos</h3>
               <ul>
                 <li>Documento de identidade: {m.lista.identidade ? 'anexado' : 'falta'}</li>
