@@ -39,7 +39,11 @@ export async function solicitarMudancaAcao(_anterior: EstadoMudanca, fd: FormDat
     });
     await avisarSetor('MEUNIER_EMAIL_ADMIN', {
       assunto: 'Novo pedido de autorização de mudança',
-      texto: `Protocolo ${protocolo}. Há um novo pedido de autorização de mudança aguardando análise. Acesse Serviços online no site.`,
+      texto: `Protocolo ${protocolo}. Há um novo pedido de autorização de mudança aguardando análise. ${
+        process.env.MEUNIER_URL_PUBLICA
+          ? `Acesse: ${process.env.MEUNIER_URL_PUBLICA.replace(/\/$/, '')}/admin/servicos`
+          : 'Acesse Serviços online no painel administrativo.'
+      }`,
     });
     return { protocolo, email: String(fd.get('email') ?? '') };
   } catch (erro) {

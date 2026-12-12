@@ -24,7 +24,7 @@ Observação: o plano Hobby da Vercel é restrito a uso não comercial. Antes de
 - [ ] Aplicar as migrações (`scripts/migrar.ts`) no banco de produção.
 - [ ] Confirmar que o cookie de sessão é `secure` em produção (HTTPS obrigatório).
 - [ ] Agendar o backup diário e o teste de restauração trimestral (ver `BACKUP_RECUPERACAO.md`).
-- [ ] Configurar `RESEND_API_KEY`, `MEUNIER_EMAIL_REMETENTE`, `MEUNIER_EMAIL_ADMIN` e `MEUNIER_EMAIL_OBRAS` no cofre de segredos (depende de P-06).
+- [ ] Configurar `RESEND_API_KEY`, `MEUNIER_EMAIL_REMETENTE`, `MEUNIER_EMAIL_ADMIN` e `MEUNIER_EMAIL_OBRAS` no cofre de segredos (depende de P-06). Definir também `MEUNIER_URL_PUBLICA` (endereço do site, sem barra no final) para o aviso trazer o link.
 - [ ] Pendências de segurança do `SEGURANCA.md` marcadas "antes de produção".
 
 ## 3. Publicação das fotos da galeria
