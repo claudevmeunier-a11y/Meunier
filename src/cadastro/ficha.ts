@@ -92,6 +92,8 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     // Proprietário é uma condição à parte: pode ser qualquer papel de moradia.
     dados.proprietario = dados.proprietario === 'sim' ? 'sim' : 'nao';
     if (dados.papel === 'nao_mora' && dados.proprietario !== 'sim') throw new ErroValidacao('Quem não mora na unidade precisa ser proprietário');
+    // Proprietário pode morar como responsável ou dependente, mas não como inquilino.
+    if (dados.papel === 'inquilino' && dados.proprietario === 'sim') throw new ErroValidacao('Proprietário não pode ser cadastrado como inquilino');
     const cpf = validarCpf(dados.cpf ?? '');
     if (!cpf) throw new ErroValidacao('CPF inválido');
     dados.cpf = cpf;

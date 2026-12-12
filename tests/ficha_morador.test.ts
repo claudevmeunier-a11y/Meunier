@@ -28,6 +28,12 @@ describe('ficha: regras do cadastro de morador (sem DB)', () => {
       .toEqual({ nome: 'Pessoa Teste', telefone: '(00) 00000-0000', papel: 'inquilino', proprietario: 'nao', cpf: '11144477735', nascimento: '1980-05-10', sexo: 'masculino' });
   });
 
+  it('proprietário pode ser responsável ou dependente, mas não inquilino', () => {
+    expect(validarItemFicha('morador', { nome: 'X', ...M, papel: 'responsavel', proprietario: 'sim' })).toMatchObject({ papel: 'responsavel', proprietario: 'sim' });
+    expect(validarItemFicha('morador', { nome: 'X', ...M, papel: 'dependente', proprietario: 'sim' })).toMatchObject({ papel: 'dependente', proprietario: 'sim' });
+    expect(() => validarItemFicha('morador', { nome: 'X', ...M, papel: 'inquilino', proprietario: 'sim' })).toThrow(ErroValidacao);
+  });
+
   it('exige papel válido e descarta datas', () => {
     expect(() => validarItemFicha('morador', { nome: 'X' })).toThrow(ErroValidacao);
     expect(() => validarItemFicha('morador', { nome: 'X', ...M, papel: 'visitante' })).toThrow(ErroValidacao);
