@@ -337,6 +337,7 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
 .cabecalho .menu .login-painel li.menu-acesso { display: block; }
 .cabecalho .menu .login-painel a:hover, .cabecalho .menu .login-painel a:focus-visible { color: var(--dourado-champanhe); background: transparent; }
 .cabecalho .menu .login-painel li + li { border-left: 0; }
+.cabecalho .menu .login-painel, .cabecalho .menu .login-painel li, .cabecalho .menu .login-painel a { text-align: left; }
 
 /* Login na mesma linha do menu, como mais um item */
 .cabecalho .menu { flex-wrap: nowrap; align-items: center; }

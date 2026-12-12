@@ -6,6 +6,7 @@ import { obterPool } from '../nucleo/pool';
 import { emailDoUsuario } from '../identidade/servico';
 import { sessaoBase } from './sessao';
 import { sairAcao } from './acoes-sessao';
+import { PainelLogin } from './painel_login';
 
 export function AvisoProvisorio() {
   if (!CONTEUDO.provisorio) return null;
@@ -68,19 +69,7 @@ export async function Cabecalho() {
             </li>
           ))}
           <li className="menu-acesso">
-            <details className="login-escolha">
-              <summary className="login-botao">Login</summary>
-              <div className="login-painel">
-                <p>Onde você quer entrar?</p>
-                <ul>
-                  <li><Link href="/entrar?destino=/portal">Sou morador</Link></li>
-                  <li><Link href="/entrar?destino=/admin">Administração</Link></li>
-                  <li><Link href="/entrar?destino=/admin/servicos">Setor de Obras</Link></li>
-                  <li><Link href="/entrar?destino=/admin/posse">Administradora</Link></li>
-                  <li><Link href="/acompanhamento">Acompanhar meu pedido</Link></li>
-                </ul>
-              </div>
-            </details>
+            <PainelLogin />
           </li>
         </ul>
       </nav>
