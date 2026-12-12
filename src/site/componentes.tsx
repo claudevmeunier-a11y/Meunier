@@ -69,7 +69,7 @@ export async function Cabecalho() {
           ))}
           <li className="menu-acesso">
             <details className="login-escolha">
-              <summary className="login-botao">Login</summary>
+              <summary className="login-botao">Acesso restrito</summary>
               <div className="login-painel">
                 <p>Onde você quer entrar?</p>
                 <ul>
@@ -89,10 +89,14 @@ export async function Cabecalho() {
 }
 
 export function Rodape() {
+  const ano = new Date().getFullYear();
   return (
     <footer className="rodape">
-      <p>{CONTEUDO.nomeOficial} · {CONTEUDO.localidade}</p>
-      <p>© Golden Park Ecolazer Residence</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="rodape-logo" src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" width={180} height={125} />
+      <p className="rodape-slogan">Natureza, lazer e qualidade de vida</p>
+      <p>Mirassol · São Paulo · Brasil</p>
+      <p className="rodape-direitos">© {ano} Associação Golden Park Ecolazer Residence. Todos os direitos reservados.</p>
     </footer>
   );
 }

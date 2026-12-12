@@ -348,3 +348,60 @@ h1, h2, h3, .hero-titulo, .pagina-cabecalho-texto h1 { font-family: var(--fonte-
   .cabecalho .menu a .icone { display: none; }
   .cabecalho .menu li.menu-acesso .login-botao { font-size: 0.92rem; padding: 6px 12px; }
 }
+
+/* ===== Revisão 02: identidade refinada (cabeçalho, menu, início, contato, localização, rodapé) ===== */
+:root { --branco-perola: #f8f7f3; }
+
+/* Cabeçalho: cerca de 30% mais baixo, logomarca proporcional, linha inferior fina dourada */
+.cabecalho .cab-linha { padding: 10px 16px 6px; }
+.cabecalho .cab-linha img { width: min(300px, 62vw); }
+.cabecalho { border-bottom: 1px solid var(--dourado-champanhe); }
+
+/* Menu centralizado, divisórias quase invisíveis */
+.cabecalho .menu { justify-content: center; }
+.cabecalho .menu li + li { border-left: 1px solid rgba(199, 166, 107, 0.18); }
+.cabecalho .menu a { padding: 10px 16px; }
+.cabecalho .menu a:focus-visible { outline: 2px solid var(--dourado-champanhe); outline-offset: -2px; }
+.cabecalho .menu li.menu-acesso .login-botao { color: var(--branco-perola); border: 1px solid var(--dourado-champanhe); background: transparent; }
+@media (max-width: 600px) {
+  .cabecalho .cab-linha { padding: 8px 12px 4px; }
+  .cabecalho .cab-linha img { width: min(230px, 60vw); }
+  .cabecalho .menu a { padding: 9px 4px; }
+  .cabecalho .menu li.menu-acesso .login-botao { margin: 6px 4px; }
+}
+
+/* Início: fotografia real, degradê mais suave, frase em Cormorant 500 branco pérola, ornamento */
+.hero::before { background: linear-gradient(180deg, rgba(10, 30, 21, 0.04) 0%, rgba(10, 30, 21, 0.12) 45%, rgba(10, 30, 21, 0.55) 85%, rgba(10, 30, 21, 0.7) 100%); }
+.hero-titulo { color: var(--branco-perola); font-weight: 500; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+.hero-ornamento { display: flex; }
+.hero-ornamento span { color: var(--dourado-champanhe); font-size: 1.3rem; }
+main#conteudo:has(> .hero:first-child) { padding-bottom: 0; }
+
+/* Contato */
+.contato-blocos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0 8px; }
+.contato-bloco { background: #fff; border: 1px solid #e3dccb; border-radius: 14px; padding: 24px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.contato-bloco h2 { margin: 4px 0 0; font-size: 1.15rem; color: var(--verde-escuro); }
+.contato-bloco p { margin: 0; font-size: 1.05rem; }
+.contato-icone { color: var(--dourado-champanhe); display: inline-flex; }
+.contato-acao { text-align: center; margin: 28px 0 0; }
+.botao-whatsapp { background: var(--verde-floresta); color: var(--branco-perola); border: 1px solid var(--verde-floresta); border-radius: 999px; padding: 14px 28px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.botao-whatsapp::before { content: ''; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--dourado-champanhe); box-sizing: border-box; }
+.botao-whatsapp:hover, .botao-whatsapp:focus-visible { background: var(--verde-botanico); }
+@media (max-width: 700px) { .contato-blocos { grid-template-columns: 1fr; } }
+
+/* Localização: mapa à esquerda, informações à direita; no celular o mapa fica acima */
+.localizacao { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+.localizacao iframe { width: 100%; min-height: 380px; }
+.localizacao-info { background: #fff; border: 1px solid #e3dccb; border-radius: 14px; padding: 24px; }
+@media (max-width: 800px) { .localizacao { grid-template-columns: 1fr; } }
+
+/* Rodapé: verde floresta, linha dourada superior, folhagem discreta */
+.rodape { background: linear-gradient(rgba(25, 47, 40, 0.94), rgba(25, 47, 40, 0.96)), url('/marca/header-botanical.webp') center / cover no-repeat, var(--verde-floresta); color: var(--branco-perola); border-top: 1px solid var(--dourado-champanhe); padding: 28px 16px; text-align: center; display: grid; gap: 6px; justify-items: center; font-size: 15px; }
+.rodape p { margin: 0; }
+.rodape-logo { width: 150px; height: auto; margin-bottom: 4px; }
+.rodape-slogan { font-family: var(--fonte-titulos), Georgia, serif; font-size: 1.15rem; color: var(--dourado-champanhe); }
+.rodape-direitos { font-size: 0.9rem; opacity: 0.85; margin-top: 8px; }
+/* Menu centralizado: itens agrupados no centro, sem espalhar pela largura */
+.cabecalho .menu { gap: 4px 8px; justify-content: center; align-items: center; }
+.cabecalho .menu li { flex: 0 0 auto; }
+@media (max-width: 600px) { .cabecalho .menu { gap: 0; } .cabecalho .menu li { flex: 1 1 auto; } }

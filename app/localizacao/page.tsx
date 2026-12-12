@@ -1,4 +1,5 @@
 import { carregarSite } from '@/src/site/fonte';
+import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 
 export const metadata = { title: 'Localização · Golden Park Ecolazer Residence' };
 
@@ -14,7 +15,7 @@ export default async function Pagina() {
 
   return (
     <>
-      <h1>Localização</h1>
+      <CabecalhoPagina titulo="Localização" subtitulo="Como chegar ao Golden Park Ecolazer Residence." />
       <div className="localizacao">
         <iframe
           title="Mapa: localização do Golden Park Ecolazer Residence"
@@ -25,7 +26,7 @@ export default async function Pagina() {
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
-        <div className="cartao-local">
+        <div className="cartao-local localizacao-info">
           <h2>Endereço</h2>
           <p>{endereco}</p>
           <h2>Atendimento</h2>

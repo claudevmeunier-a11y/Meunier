@@ -8,9 +8,10 @@ export default async function Inicio() {
   return (
     <>
       <AvisoProvisorio />
-      <section className="hero" aria-labelledby="titulo" style={{ backgroundImage: "url('/marca/hero-represa.jpg')" }}>
+      <section className="hero" aria-labelledby="titulo" style={{ backgroundImage: "url('/marca/hero-represa.webp')" }}>
         <div className="hero-conteudo">
           <h1 id="titulo" className="hero-titulo">Onde a natureza é uma extensão da sua casa.</h1>
+          <div className="hero-ornamento" aria-hidden="true"><span>❦</span></div>
         </div>
       </section>
     </>
