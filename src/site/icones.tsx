@@ -15,6 +15,7 @@ const PATHS: Record<ChaveIcone, string> = {
   caixa: 'M3 8h18v12H3zM8 8V4h8v4M12 12v4',
   calendario: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
   predio: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',
+  grafico: 'M3 20h18M6 20v-6M11 20V6M16 20v-9M21 20V10',
 };
 
 export function Icone({ chave }: { chave: ChaveIcone }) {
