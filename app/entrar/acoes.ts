@@ -4,9 +4,8 @@ import { redirect } from 'next/navigation';
 import { entrar } from '@/src/identidade/servico';
 import { ErroAutenticacao, ErroLimite } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { comOrganizacao } from '@/src/nucleo/db';
-import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
+import { NOME_COOKIE } from '@/src/site/sessao';
+import { areaInicial } from '@/src/site/area_inicial';
 import { destinoSeguro } from '@/src/site/destino';
 
 export type EstadoEntrada = { erro?: string; pedirMfa?: boolean };
@@ -44,13 +43,3 @@ export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Pro
   redirect(destino ? destinoSeguro(destino) : await areaInicial());
 }
 
-/** Sem destino escolhido, leva cada pessoa à área do seu cadastro. As telas continuam checando permissões. */
-async function areaInicial(): Promise<string> {
-  const sessao = await sessaoBase();
-  if (!sessao) return '/portal';
-  const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
-  if (permissoes.has('usuarios.gerenciar')) return '/admin';
-  if (permissoes.has('mudancas.obras')) return '/admin/servicos';
-  if (permissoes.has('posse.verificar')) return '/admin/posse';
-  return '/portal';
-}
