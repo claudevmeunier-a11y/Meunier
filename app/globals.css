@@ -551,7 +551,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 
 /* Menu lateral das áreas logadas: claro, com as cores do site (sessão apenas) */
 .com-menu-lateral { display: flex; align-items: stretch; }
-.com-menu-lateral > main { flex: 1; min-width: 0; }
+.com-menu-lateral > main { flex: 1; min-width: 0; max-width: none; }
+.com-menu-lateral .portal-tela { max-width: none; }
+.com-menu-lateral .portal-bloco { width: auto; position: static; left: auto; transform: none; }
 .menu-lateral { flex: 0 0 248px; width: 248px; position: sticky; top: 0; align-self: flex-start; min-height: 100vh; padding: 16px 12px; background: var(--ds-bege); border-right: 1px solid var(--ds-borda); color: var(--ds-texto); box-sizing: border-box; }
 .menu-lateral.recolhido { flex-basis: 72px; width: 72px; padding: 16px 8px; }
 .menu-lateral-topo { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -570,6 +572,12 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .menu-lateral-mostrar { position: sticky; top: 12px; margin: 12px 0 0 12px; align-self: flex-start; min-height: 40px; padding: 0 14px; background: #fff; color: var(--ds-verde-escuro); border: 1px solid var(--ds-borda); border-radius: 8px; cursor: pointer; font: inherit; }
 .menu-lateral-mostrar:focus-visible, .menu-lateral-topo button:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .com-menu-lateral { flex-direction: column; }
-  .menu-lateral, .menu-lateral.recolhido { flex-basis: auto; width: 100%; position: static; min-height: 0; border-right: 0; border-bottom: 1px solid var(--ds-borda); }
+  .com-menu-lateral { flex-direction: row; }
+  .menu-lateral, .menu-lateral.recolhido { flex: 0 0 56px; width: 56px; padding: 10px 6px; border-right: 1px solid var(--ds-borda); border-bottom: 0; }
+  .menu-lateral-topo { flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .menu-lateral-topo button:not(.ocultar-texto) { display: none; }
+  .menu-lateral .menu-lateral-topo button.ocultar-texto,
+  .menu-lateral.recolhido .menu-lateral-topo button.ocultar-texto { display: block; min-height: 0; padding: 4px 0; font-size: 0.7rem; }
+  .menu-lateral h2, .menu-lateral a span { display: none; }
+  .menu-lateral a { justify-content: center; padding: 10px 0; }
 }
