@@ -534,6 +534,8 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
   .perfis-linha { flex-wrap: wrap; }
   .perfis-acoes { width: 100%; justify-content: flex-end; }
 }
+/* A confirmação de exclusão sai da lista (que corta o que passa da borda) e fica fixa na parte de baixo da tela. */
+.perfis-acoes .perfis-excluir[open] > form { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-width: 420px; margin: 0 auto; max-height: 60vh; overflow: auto; z-index: 50; }
 .perfis-acoes > .perfis-ver > summary { border: 1.5px solid #c7a66b; color: #263d33; }
 .perfis-acoes > .perfis-ver[open] > summary { background: rgba(199, 166, 107, 0.2); }
 .perfis-faixa > svg { width: 22px; height: 22px; }
