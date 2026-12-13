@@ -10,6 +10,7 @@ import { tipoDocumentoReal } from '../servicos/servico';
 export const CATEGORIAS_BIBLIOTECA = [
   'estatuto_regulamentos', 'assembleias', 'transparencia', 'formularios',
   'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria',
+  'atas', 'regulamento_interno', 'decretos_leis',
 ] as const;
 export type CategoriaBiblioteca = (typeof CATEGORIAS_BIBLIOTECA)[number];
 

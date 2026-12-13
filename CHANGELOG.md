@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Documentos no portal do morador: card "Documentos" com atas, estatuto e regulamentos, regulamento interno, decretos e leis (biblioteca publicada, só leitura) e regulamento das áreas comuns. Novas categorias na biblioteca. Migração 0070 (não aplicada em produção).
 - Reservas: cada espaço tem descrição, aprovação (automática ou com aprovação), capacidade, duração por reserva, mobiliado e horário de funcionamento, mostrados na tela de detalhes. Migração 0069 (não aplicada em produção).
 - Reservas de áreas comuns: a administração cadastra espaços e aprova ou recusa pedidos; o morador pede horário (8h às 21h), vê o calendário por cor e cancela. Uma reserva por morador por dia. Migração 0069 (não aplicada em produção).
 - E-mail opcional do dependente, para receber os comunicados da associação. Guardado na tabela protegida. Migração 0068 (não aplicada em produção).

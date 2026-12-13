@@ -41,10 +41,11 @@ export async function infoRegulamento(pool: pg.Pool, organizacaoId: string, chav
   return l ? { chave: l.chave as ChaveRegulamento, arquivoNome: l.arquivo_nome as string, atualizadoEm: l.em as string } : null;
 }
 
-/** Lê o PDF. Quem pode ler depende da área (food_truck: food_truck.agendar; outras: a definir). */
+/** Lê o PDF. Quem pode ler depende da área (food_truck: food_truck.agendar; areas_comuns: portal.acessar). */
 export async function lerRegulamento(pool: pg.Pool, ctx: Contexto, chave: string): Promise<{ nome: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     if (chave === 'food_truck') await exigir(c, ctx, 'food_truck.agendar');
+    else if (chave === 'areas_comuns') await exigir(c, ctx, 'portal.acessar');
     else throw new ErroValidacao('Regulamento inválido');
     const r = await c.query('SELECT arquivo_nome, arquivo FROM servicos.regulamentos WHERE organizacao_id = $1 AND chave = $2', [ctx.organizacaoId, chave]);
     const l = r.rows[0];

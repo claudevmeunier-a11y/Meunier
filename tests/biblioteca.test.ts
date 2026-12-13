@@ -49,11 +49,11 @@ describe('biblioteca de documentos', () => {
     ).rejects.toBeInstanceOf(ErroValidacao);
   });
 
-  it('morador sem permissão não envia nem vê a biblioteca', async () => {
+  it('morador lê a biblioteca publicada, mas não envia', async () => {
     await expect(
       enviarVersao(app, morador, { categoria: 'obras_engenharia', titulo: 'Teste', nomeArquivo: 'a.pdf', dados: PDF }),
     ).rejects.toBeInstanceOf(ErroAutorizacao);
-    await expect(listarBiblioteca(app, morador)).rejects.toBeInstanceOf(ErroAutorizacao);
+    expect(Array.isArray(await listarBiblioteca(app, morador))).toBe(true);
   });
 
   it('envia uma versão em rascunho, que não aparece para leitura', async () => {

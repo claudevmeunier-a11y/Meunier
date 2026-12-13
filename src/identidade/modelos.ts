@@ -35,7 +35,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'morador',
     nome: 'Morador',
-    permissoes: ['portal.acessar', 'reservas.ver', 'reservas.solicitar'],
+    permissoes: ['portal.acessar', 'biblioteca.ver', 'reservas.ver', 'reservas.solicitar'],
   },
   {
     codigo: 'food_truck',

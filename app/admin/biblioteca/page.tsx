@@ -18,6 +18,9 @@ const ROTULO_CATEGORIA: Record<string, string> = {
   meio_ambiente: 'Meio Ambiente',
   manuais_orientacoes: 'Manuais e Orientações',
   memoria: 'Memória Golden Park',
+  atas: 'Atas',
+  regulamento_interno: 'Regulamento interno',
+  decretos_leis: 'Decretos e leis',
 };
 const ROTULO_ESTADO: Record<string, string> = { rascunho: 'Aguardando publicação', publicada: 'Publicada', arquivada: 'Arquivada' };
 
