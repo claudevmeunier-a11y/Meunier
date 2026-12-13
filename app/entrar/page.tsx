@@ -25,7 +25,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <p>Acesso para moradores e para a administração do site.</p>
       {redefinida && <p role="status">Senha alterada. Entre com a nova senha.</p>}
       {senha === 'nova' && <p role="status">Senha criada. Entre com a nova senha.</p>}
-      <FormularioEntrada destino={destinoSeguro(destino)} />
+      <FormularioEntrada destino={destino ? destinoSeguro(destino) : ''} />
       <p><a href="/entrar/esqueci">Esqueci minha senha</a></p>
     </>
   );
