@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { salvarApelidoAcao, trocarSenhaAcao } from './acoes';
+import { salvarApelidoAcao, salvarAvisoAniversarioAcao, trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Golden Park Ecolazer Residence' };
@@ -10,8 +10,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const { erro, ok } = await searchParams;
-  const r = await obterPool().query('SELECT nome, email, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const conta = r.rows[0] as { nome: string; email: string; apelido: string | null } | undefined;
+  const r = await obterPool().query('SELECT nome, email, apelido, avisos_aniversario FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+  const conta = r.rows[0] as { nome: string; email: string; apelido: string | null; avisos_aniversario: boolean } | undefined;
 
   return (
     <div className="perfis-tela">
@@ -39,6 +39,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <form action={salvarApelidoAcao} className="perfis-conteudo">
           <p><label>Apelido ou nome como prefere<br /><input name="apelido" maxLength={40} defaultValue={conta?.apelido ?? ''} placeholder="Ex.: Zé, Dona Lu" /></label></p>
           <p><small>Esse nome aparece na saudação de boas-vindas. Se ficar vazio, usamos o seu primeiro nome.</small></p>
+          <button className="botao" type="submit">Salvar</button>
+        </form>
+      </section>
+
+      <section className="perfis-bloco" aria-labelledby="aniversario-titulo">
+        <header className="perfis-faixa">
+          <span id="aniversario-titulo">Aviso de aniversário</span>
+        </header>
+        <form action={salvarAvisoAniversarioAcao} className="perfis-conteudo">
+          <p>
+            <label><input type="radio" name="avisos" value="sim" defaultChecked={conta?.avisos_aniversario !== false} /> Quero receber o aviso de aniversário dos moradores da minha unidade</label><br />
+            <label><input type="radio" name="avisos" value="nao" defaultChecked={conta?.avisos_aniversario === false} /> Não quero receber</label>
+          </p>
           <button className="botao" type="submit">Salvar</button>
         </form>
       </section>

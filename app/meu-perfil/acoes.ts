@@ -9,6 +9,15 @@ import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
 
 const CAMINHO = '/meu-perfil';
 
+/** Liga ou desliga o aviso de aniversário enviado aos moradores da unidade. */
+export async function salvarAvisoAniversarioAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const ligado = fd.get('avisos') === 'sim';
+  await obterPool().query('UPDATE identidade.usuarios SET avisos_aniversario = $2 WHERE id = $1', [sessao.ctx.usuarioId, ligado]);
+  redirect(`${CAMINHO}?ok=${encodeURIComponent('Preferência salva.')}`);
+}
+
 /** Grava como a pessoa quer ser chamada. Vale para qualquer perfil. */
 export async function salvarApelidoAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();

@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Aviso de aniversário: todo dia às 8h (horário de Brasília), e-mail ao responsável da unidade no dia do aniversário do próprio responsável (dependentes não entram). Cada aniversário é avisado uma vez por ano. A pessoa desliga o aviso em "Meu perfil". Migração 0066 (não aplicada em produção). Exige RESEND_API_KEY, MEUNIER_EMAIL_REMETENTE e CRON_SECRET no Vercel.
 - Tela para informar data de nascimento e sexo dos dependentes já cadastrados (link na tela de Unidades). Só cadastro.gerenciar.
 - Dependente com data de nascimento e sexo (opção "prefiro não opinar"), guardados em tabela própria; dependentes validados entram nas estatísticas de Informações. Migração 0064 (não aplicada em produção).
 - Como deseja ser chamado: apelido no "Meu perfil", usado na saudação de boas-vindas (portal e Food Truck). Sem apelido, usa primeiro e último nome. Migração 0065 (não aplicada em produção).
