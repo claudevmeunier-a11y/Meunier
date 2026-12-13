@@ -14,7 +14,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const conta = r.rows[0] as { nome: string; email: string; apelido: string | null; avisos_aniversario: boolean } | undefined;
 
   return (
-    <div className="perfis-tela">
+    <div className="perfis-tela perfil-compacto">
       <div className="perfis-titulo">
         <h1>Meu perfil</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
