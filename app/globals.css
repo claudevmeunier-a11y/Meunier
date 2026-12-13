@@ -587,3 +587,20 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-conteudo label { display: block; margin: 0 0 12px; }
 .perfis-conteudo label input, .perfis-conteudo label select { display: block; width: 100%; margin-top: 4px; }
 .perfis-conteudo .botao { margin-top: 4px; }
+
+/* Gráfico de barras dos índices de serviços online (cores do padrão). */
+.grafico-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; font-size: 0.9rem; }
+.grafico-cor::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: currentColor; }
+.grafico-barras { display: flex; align-items: flex-end; gap: 8px; height: 220px; overflow-x: auto; padding-bottom: 4px; border-bottom: 1px solid #d9cfb4; }
+.grafico-coluna { flex: 1 0 44px; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.grafico-grupo { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.grafico-barra { flex: 0 1 12px; min-height: 0; border-radius: 3px 3px 0 0; color: #1f3329; font-size: 0.7rem; text-align: center; overflow: visible; white-space: nowrap; }
+.grafico-mes { font-size: 0.75rem; margin-top: 4px; color: #5a5a5a; }
+.grafico-reclamacao { background: #b3261e; }
+.grafico-sugestao { background: #c7a66b; }
+.grafico-elogio { background: #263d33; }
+.grafico-manutencao { background: #8a8f86; }
+.grafico-cor.grafico-reclamacao { color: #b3261e; }
+.grafico-cor.grafico-sugestao { color: #c7a66b; }
+.grafico-cor.grafico-elogio { color: #263d33; }
+.grafico-cor.grafico-manutencao { color: #8a8f86; }

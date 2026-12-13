@@ -27,8 +27,7 @@ export default async function Pagina() {
       <div className="contato-blocos">
         <section className="contato-bloco">
           <span className="contato-icone">{ICONE_TELEFONE}</span>
-          <h2>Telefone</h2>
-          <p>{digitos.length >= 10 ? <a href={`tel:+55${digitos}`}>{site.contato.telefone}</a> : site.contato.telefone}</p>
+          <h2>WhatsApp</h2>
           {whatsapp && (
             <a className="botao botao-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
           )}

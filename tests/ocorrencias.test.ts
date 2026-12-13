@@ -4,7 +4,7 @@ import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import {
-  baixarAnexoOcorrencia, contagemOcorrencias, filaOcorrencias, meusPedidos, registrarOcorrencia, responderOcorrencia,
+  baixarAnexoOcorrencia, contagemMensalOcorrencias, contagemOcorrencias, filaOcorrencias, meusPedidos, registrarOcorrencia, responderOcorrencia,
 } from '../src/ocorrencias/servico.js';
 
 const app = bancos.app;
@@ -61,6 +61,13 @@ describe('serviços online do morador', () => {
     expect(c.reclamacao).toBe(1);
     expect(c.elogio).toBe(1);
     expect(c.sugestao).toBe(0);
+  });
+
+  it('contagem mensal traz 12 meses e soma os pedidos do mês atual', async () => {
+    const mensal = await contagemMensalOcorrencias(app, outro);
+    expect(mensal).toHaveLength(12);
+    const atual = mensal[mensal.length - 1];
+    expect(atual.reclamacao + atual.elogio).toBe(2);
   });
 
   it('só a administração vê a fila e responde', async () => {

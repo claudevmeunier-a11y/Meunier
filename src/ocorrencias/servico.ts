@@ -167,3 +167,32 @@ export const ROTULOS_CATEGORIA: Record<CategoriaOcorrencia, string> = {
   iluminacao: 'Iluminação', agua_esgoto: 'Água e esgoto', barulho: 'Barulho', areas_comuns: 'Áreas comuns',
   limpeza: 'Limpeza', seguranca: 'Segurança', outros: 'Outros',
 };
+
+export type LinhaMensal = { mes: string } & Record<TipoOcorrencia, number>;
+
+/** Contagem mensal por tipo, dos últimos 12 meses (sem dados pessoais). Exige portal.acessar. */
+export async function contagemMensalOcorrencias(pool: pg.Pool, ctx: Contexto): Promise<LinhaMensal[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'portal.acessar');
+    const r = await c.query(
+      `SELECT to_char(date_trunc('month', criado_em), 'YYYY-MM') AS mes, tipo, count(*)::int AS n
+         FROM servicos.ocorrencias
+        WHERE organizacao_id = $1 AND criado_em >= date_trunc('month', now()) - interval '11 months'
+        GROUP BY 1, 2 ORDER BY 1`,
+      [ctx.organizacaoId],
+    );
+    const meses = new Map<string, LinhaMensal>();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      const mes = d.toISOString().slice(0, 7);
+      meses.set(mes, { mes, reclamacao: 0, sugestao: 0, elogio: 0, manutencao: 0 });
+    }
+    for (const row of r.rows) {
+      const linha = meses.get(row.mes as string);
+      if (linha) linha[row.tipo as TipoOcorrencia] = row.n as number;
+    }
+    return [...meses.values()];
+  });
+}
