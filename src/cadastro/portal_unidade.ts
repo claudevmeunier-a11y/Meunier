@@ -3,7 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { ErroAutorizacao } from '../nucleo/erros';
 
-export type Aviso = { quando: Date; titulo: string; texto: string };
+export type Aviso = { chave: string; quando: Date; titulo: string; texto: string; lida: boolean };
 
 async function ehResponsavel(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<boolean> {
   const r = await c.query(
@@ -23,20 +23,20 @@ export async function notificacoesDoPortal(pool: pg.Pool, ctx: Contexto): Promis
     const avisos: Aviso[] = [];
 
     const comunicados = (await c.query(
-      `SELECT titulo, corpo, publicado_em FROM comunicacao.comunicados
+      `SELECT id, titulo, corpo, publicado_em FROM comunicacao.comunicados
         WHERE organizacao_id = $1 AND estado = 'publicado'
         ORDER BY publicado_em DESC LIMIT 20`,
       [ctx.organizacaoId],
     )).rows;
-    for (const x of comunicados) avisos.push({ quando: x.publicado_em, titulo: `Comunicado: ${x.titulo}`, texto: x.corpo });
+    for (const x of comunicados) avisos.push({ chave: `comunicado:${x.id}`, lida: false, quando: x.publicado_em, titulo: `Comunicado: ${x.titulo}`, texto: x.corpo });
 
     const respostas = (await c.query(
-      `SELECT titulo, resposta, respondido_em FROM servicos.ocorrencias
+      `SELECT id, titulo, resposta, respondido_em FROM servicos.ocorrencias
         WHERE organizacao_id = $1 AND criado_por = $2 AND resposta IS NOT NULL
         ORDER BY respondido_em DESC LIMIT 20`,
       [ctx.organizacaoId, ctx.usuarioId],
     )).rows;
-    for (const x of respostas) avisos.push({ quando: x.respondido_em, titulo: `Resposta: ${x.titulo}`, texto: x.resposta });
+    for (const x of respostas) avisos.push({ chave: `resposta:${x.id}`, lida: false, quando: x.respondido_em, titulo: `Resposta: ${x.titulo}`, texto: x.resposta });
 
     const unidades = (await c.query(
       'SELECT unidade_id FROM cadastro.vinculos WHERE organizacao_id = $1 AND usuario_id = $2 AND responsavel AND fim IS NULL',
@@ -44,7 +44,7 @@ export async function notificacoesDoPortal(pool: pg.Pool, ctx: Contexto): Promis
     )).rows.map((r) => r.unidade_id as string);
     if (unidades.length) {
       const itens = (await c.query(
-        `SELECT categoria, dados, estado, validado_em, saida_solicitada_em, encerrado_em FROM cadastro.ficha_itens
+        `SELECT id, categoria, dados, estado, validado_em, saida_solicitada_em, encerrado_em FROM cadastro.ficha_itens
           WHERE organizacao_id = $1 AND unidade_id = ANY($2::uuid[])
             AND (validado_em IS NOT NULL OR encerrado_em IS NOT NULL)
           ORDER BY COALESCE(encerrado_em, validado_em) DESC LIMIT 20`,
@@ -52,12 +52,30 @@ export async function notificacoesDoPortal(pool: pg.Pool, ctx: Contexto): Promis
       )).rows;
       for (const x of itens) {
         const nome = (x.dados?.nome as string | undefined) ?? 'item da ficha';
-        if (x.encerrado_em) avisos.push({ quando: x.encerrado_em, titulo: 'Cadastro: saída registrada', texto: `${nome} saiu da unidade.` });
-        else avisos.push({ quando: x.validado_em, titulo: 'Cadastro: validado', texto: `${nome} foi validado no cadastro da unidade.` });
+        if (x.encerrado_em) avisos.push({ chave: `cadastro-saida:${x.id}`, lida: false, quando: x.encerrado_em, titulo: 'Cadastro: saída registrada', texto: `${nome} saiu da unidade.` });
+        else avisos.push({ chave: `cadastro-validado:${x.id}`, lida: false, quando: x.validado_em, titulo: 'Cadastro: validado', texto: `${nome} foi validado no cadastro da unidade.` });
       }
     }
 
+    const lidas = new Set((await c.query(
+      'SELECT chave FROM comunicacao.notificacoes_lidas WHERE organizacao_id = $1 AND usuario_id = $2',
+      [ctx.organizacaoId, ctx.usuarioId],
+    )).rows.map((r) => r.chave as string));
+    for (const a of avisos) a.lida = lidas.has(a.chave);
     return avisos.sort((a, b) => b.quando.getTime() - a.quando.getTime());
+  });
+}
+
+/** Marca notificações como lidas para a pessoa. Exige portal.acessar. */
+export async function marcarNotificacoesLidas(pool: pg.Pool, ctx: Contexto, chaves: string[]): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'portal.acessar');
+    for (const chave of chaves.slice(0, 200)) {
+      await c.query(
+        'INSERT INTO comunicacao.notificacoes_lidas (organizacao_id, usuario_id, chave) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+        [ctx.organizacaoId, ctx.usuarioId, chave.slice(0, 200)],
+      );
+    }
   });
 }
 
@@ -75,8 +93,8 @@ export async function historicoDoResponsavel(pool: pg.Pool, ctx: Contexto, unida
       [ctx.organizacaoId, unidadeId],
     )).rows;
     for (const v of vinculos) {
-      avisos.push({ quando: new Date(v.inicio), titulo: 'Entrada na unidade', texto: `${v.nome ?? 'Pessoa'} (${v.tipo})` });
-      if (v.fim) avisos.push({ quando: new Date(v.fim), titulo: 'Saída da unidade', texto: `${v.nome ?? 'Pessoa'} (${v.tipo})` });
+      avisos.push({ lida: false, chave: '', quando: new Date(v.inicio), titulo: 'Entrada na unidade', texto: `${v.nome ?? 'Pessoa'} (${v.tipo})` });
+      if (v.fim) avisos.push({ lida: false, chave: '', quando: new Date(v.fim), titulo: 'Saída da unidade', texto: `${v.nome ?? 'Pessoa'} (${v.tipo})` });
     }
 
     const itens = (await c.query(
@@ -86,9 +104,9 @@ export async function historicoDoResponsavel(pool: pg.Pool, ctx: Contexto, unida
     )).rows;
     for (const x of itens) {
       const nome = `${x.categoria}: ${(x.dados?.nome as string | undefined) ?? ''}`.trim();
-      avisos.push({ quando: x.criado_em, titulo: 'Cadastro incluído', texto: nome });
-      if (x.validado_em) avisos.push({ quando: x.validado_em, titulo: 'Cadastro validado', texto: nome });
-      if (x.encerrado_em) avisos.push({ quando: x.encerrado_em, titulo: 'Cadastro: saída', texto: nome });
+      avisos.push({ lida: false, chave: '', quando: x.criado_em, titulo: 'Cadastro incluído', texto: nome });
+      if (x.validado_em) avisos.push({ lida: false, chave: '', quando: x.validado_em, titulo: 'Cadastro validado', texto: nome });
+      if (x.encerrado_em) avisos.push({ lida: false, chave: '', quando: x.encerrado_em, titulo: 'Cadastro: saída', texto: nome });
     }
 
     const docs = (await c.query(
@@ -96,21 +114,21 @@ export async function historicoDoResponsavel(pool: pg.Pool, ctx: Contexto, unida
         WHERE organizacao_id = $1 AND unidade_id = $2`,
       [ctx.organizacaoId, unidadeId],
     )).rows;
-    for (const d of docs) avisos.push({ quando: d.enviado_em, titulo: 'Documento anexado', texto: `${d.nome_arquivo} (${d.setor})` });
+    for (const d of docs) avisos.push({ lida: false, chave: '', quando: d.enviado_em, titulo: 'Documento anexado', texto: `${d.nome_arquivo} (${d.setor})` });
 
     const pedidos = (await c.query(
       `SELECT titulo, tipo, estado, criado_em FROM servicos.ocorrencias
         WHERE organizacao_id = $1 AND criado_por = $2`,
       [ctx.organizacaoId, ctx.usuarioId],
     )).rows;
-    for (const p of pedidos) avisos.push({ quando: p.criado_em, titulo: `Pedido aberto: ${p.titulo}`, texto: `${p.tipo} · ${p.estado}` });
+    for (const p of pedidos) avisos.push({ lida: false, chave: '', quando: p.criado_em, titulo: `Pedido aberto: ${p.titulo}`, texto: `${p.tipo} · ${p.estado}` });
 
     const alteracoes = (await c.query(
       `SELECT campo, valor_anterior, valor_novo, alterado_em FROM cadastro.unidade_historico
         WHERE organizacao_id = $1 AND unidade_id = $2`,
       [ctx.organizacaoId, unidadeId],
     )).rows;
-    for (const a of alteracoes) avisos.push({ quando: a.alterado_em, titulo: `Dados alterados: ${a.campo}`, texto: `${a.valor_anterior ?? '—'} → ${a.valor_novo ?? '—'}` });
+    for (const a of alteracoes) avisos.push({ lida: false, chave: '', quando: a.alterado_em, titulo: `Dados alterados: ${a.campo}`, texto: `${a.valor_anterior ?? '—'} → ${a.valor_novo ?? '—'}` });
 
     return avisos.sort((a, b) => b.quando.getTime() - a.quando.getTime());
   });

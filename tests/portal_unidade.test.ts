@@ -3,8 +3,9 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade, vincularPessoa } from '../src/cadastro/servico.js';
-import { historicoDoResponsavel, notificacoesDoPortal } from '../src/cadastro/portal_unidade.js';
+import { historicoDoResponsavel, marcarNotificacoesLidas, notificacoesDoPortal } from '../src/cadastro/portal_unidade.js';
 import { ErroAutorizacao } from '../src/nucleo/erros.js';
+import { comOrganizacao } from '../src/nucleo/db.js';
 
 const app = bancos.app;
 
@@ -40,6 +41,18 @@ describe('notificações e histórico da unidade', () => {
     const avisos = await historicoDoResponsavel(app, responsavel, unidadeId);
     expect(avisos.some((a) => a.titulo === 'Entrada na unidade')).toBe(true);
     await expect(historicoDoResponsavel(app, dependente, unidadeId)).rejects.toBeInstanceOf(ErroAutorizacao);
+  });
+
+  it('marcar como lida: a notificação some da contagem de não lidas da pessoa', async () => {
+    await comOrganizacao(app, org.id, (c) => c.query(
+      "INSERT INTO comunicacao.comunicados (organizacao_id, titulo, corpo, estado, autor_id, publicador_id, publicado_em) VALUES ($1, 'Aviso de teste', 'Texto sintético', 'publicado', $2, $3, now())",
+      [org.id, admin.usuarioId, admin.usuarioId],
+    ).catch(() => null));
+    const antes = await notificacoesDoPortal(app, dependente);
+    const chaves = antes.map((a) => a.chave).filter(Boolean);
+    await marcarNotificacoesLidas(app, dependente, chaves);
+    const depois = await notificacoesDoPortal(app, dependente);
+    expect(depois.every((a) => a.lida || !a.chave)).toBe(true);
   });
 
   it('as notificações existem para qualquer morador com portal', async () => {

@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Notificações: marcar todas como lidas. Migração 0077 (não aplicada em produção).
 - Biblioteca: sem aprovação em dupla. Quem anexa um documento também pode publicá-lo. A administração (papel administradora) ganha permissão de publicar. Migração 0076 (não aplicada em produção).
 - Minha unidade: Notificações (comunicados, respostas às suas solicitações e avisos de cadastro da unidade para o responsável) e Histórico da unidade (entradas e saídas, cadastro, documentos, pedidos e alterações; só o responsável).
 - Serviços online: só o responsável da unidade abre reclamações, sugestões, elogios e pedidos de serviço. Dependentes e demais moradores não abrem esses pedidos (reservas continuam liberadas).
