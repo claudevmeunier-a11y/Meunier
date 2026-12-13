@@ -412,3 +412,7 @@ main#conteudo:has(> .hero:first-child) { padding-bottom: 0; }
 .contato-topo p { margin: 0; color: #555; }
 .contato-blocos { justify-items: stretch; align-items: stretch; }
 .contato-bloco .botao-whatsapp { margin-top: 8px; }
+
+/* Áreas de texto: largura total e altura confortável, no mesmo padrão dos campos */
+textarea { display: block; width: 100%; box-sizing: border-box; min-height: 9rem; margin-top: 6px; padding: 10px 12px; border: 1px solid #b9b2a0; border-radius: 8px; font: inherit; font-size: 1.05rem; line-height: 1.5; background: #fff; color: var(--ds-texto); resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1px; border-color: var(--ds-verde); }
