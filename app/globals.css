@@ -456,3 +456,8 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .lista-perfis-acoes details.lista-perfis-excluir[open] > form { border-color: #b3261e; }
 .lista-perfis-acoes details { position: relative; }
 .lista-perfis-acoes .lista-perfis-form p { margin: 0 0 10px; }
+
+/* Celular: a confirmação de exclusão vira uma faixa fixa no rodapé da tela, sem cobrir a linha seguinte */
+@media (max-width: 600px) {
+  .lista-perfis-acoes details[open] > form { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-height: 60vh; overflow: auto; z-index: 50; }
+}
