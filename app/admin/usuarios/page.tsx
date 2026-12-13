@@ -3,7 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { excluirAcao, papeisAcao } from './acoes';
+import { desativarAcao, excluirAcao, papeisAcao, reativarAcao } from './acoes';
 import { FormularioCadastro } from './formulario';
 
 export const dynamic = 'force-dynamic';
@@ -58,6 +58,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <button type="button" className="lista-perfis-lapis" disabled aria-label={`Editar ${p.nome} (em breve)`} title="Editar (em breve)">
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                     </button>
+                    <form action={p.ativo ? desativarAcao : reativarAcao} className="lista-perfis-ativar">
+                      <input type="hidden" name="participacao" value={p.participacao_id} />
+                      <button type="submit" className="lista-perfis-lapis" aria-label={p.ativo ? `Desativar ${p.nome}` : `Reativar ${p.nome}`} title={p.ativo ? 'Desativar (pode reativar depois)' : 'Reativar'}>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.ativo ? <><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.8 0" /></> : <><path d="M5 12l5 5L20 7" /></>}</svg>
+                      </button>
+                    </form>
                     <details className="lista-perfis-excluir">
                       <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#b3261e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>

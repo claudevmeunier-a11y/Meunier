@@ -22,7 +22,7 @@ export const MODELOS_PAPEL = [
   },
   {
     codigo: 'candidato',
-    nome: 'Candidato a morador',
+    nome: 'Inquilino',
     permissoes: ['mudanca.acompanhar'],
   },
   {

@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { cadastrarPessoa, definirPapeis } from '@/src/identidade/gestao_usuarios';
-import { desativarParticipante } from '@/src/identidade/participacoes';
+import { desativarParticipante, excluirParticipante, reativarParticipante } from '@/src/identidade/participacoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
@@ -36,9 +36,29 @@ export async function papeisAcao(fd: FormData): Promise<void> {
 export async function excluirAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   try {
-    await desativarParticipante(obterPool(), ctx, String(fd.get('participacao')));
+    await excluirParticipante(obterPool(), ctx, String(fd.get('participacao')));
   } catch (erro) {
     redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao excluir.')}`);
   }
-  redirect(`/admin/usuarios?ok=${encodeURIComponent('Acesso excluído.')}`);
+  redirect('/admin/usuarios');
+}
+
+export async function desativarAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  try {
+    await desativarParticipante(obterPool(), ctx, String(fd.get('participacao')));
+  } catch (erro) {
+    redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao desativar.')}`);
+  }
+  redirect('/admin/usuarios');
+}
+
+export async function reativarAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  try {
+    await reativarParticipante(obterPool(), ctx, String(fd.get('participacao')));
+  } catch (erro) {
+    redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao reativar.')}`);
+  }
+  redirect('/admin/usuarios');
 }

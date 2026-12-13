@@ -18,8 +18,10 @@ export async function listarPessoas(pool: pg.Pool, ctx: Contexto) {
          JOIN identidade.usuarios u ON u.id = pa.usuario_id
          LEFT JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
          LEFT JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
-        WHERE pa.organizacao_id = $1
+        WHERE pa.organizacao_id = $1 AND pa.excluido_em IS NULL
         GROUP BY pa.id, u.email, u.nome, pa.ativo, pa.criado_em
+        -- Quem está só no processo de entrada (papel candidato) ainda não tem perfil na associação
+        HAVING NOT (COUNT(p.codigo) > 0 AND COUNT(p.codigo) FILTER (WHERE p.codigo <> 'candidato') = 0)
         ORDER BY u.nome`,
       [ctx.organizacaoId],
     )).rows;
