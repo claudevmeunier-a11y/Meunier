@@ -2,6 +2,8 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Dependente com data de nascimento e sexo (opção "prefiro não opinar"), guardados em tabela própria; dependentes validados entram nas estatísticas de Informações. Migração 0064 (não aplicada em produção).
+- Saudação de boas-vindas (portal e Food Truck) usa primeiro e último nome.
 - Estoque: item "Estoque" no menu da administração, com abas Almoxarifado e DML (Depósito de Material de Limpeza) (casca, ainda sem itens). Permissão `estoque.ver`. Migração 0063 (não aplicada em produção).
 - Controle de veículos dos moradores, por unidade (placa, modelo, cor). Administração cadastra e corrige; diretoria consulta; gestor tem tudo. Permissões `veiculos.ver` e `veiculos.gerenciar`. Migração 0062 (não aplicada em produção).
 - Food Truck: administração (visitas, cadastros, cancelamento e marcação de falta) e regra de faltas (cancelamento até 16h; falta automática para quem não cancela; falta manual para confirmada sem comparecimento; bloqueio de 1, 3 e 6 meses a cada 2 faltas). Migrações 0052 e 0054 (aplicadas em produção).

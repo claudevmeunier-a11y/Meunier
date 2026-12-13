@@ -1,3 +1,4 @@
+import { nomeDeBoasVindas } from '@/src/identidade/nomes';
 import { notFound, redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -31,7 +32,7 @@ export default async function Pagina() {
   if (temPortal) {
     try {
       const pessoa = await pool.query('SELECT nome FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-      nome = ((pessoa.rows[0]?.nome as string | undefined) ?? '').split(' ')[0];
+      nome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined);
       unidade = (await minhasUnidades(pool, sessao.ctx).catch(() => []))[0]?.unidade.identificador ?? null;
     } catch (erro) {
       if (!(erro instanceof ErroAutorizacao)) throw erro;

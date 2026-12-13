@@ -4,7 +4,7 @@ import { ErroValidacao } from '../src/nucleo/erros.js';
 
 describe('parentesco da ficha: lista fixa', () => {
   it('aceita uma opção da lista', () => {
-    const dados = validarItemFicha('dependente', { nome: 'Pessoa Teste', parentesco: 'filho' });
+    const dados = validarItemFicha('dependente', { nome: 'Pessoa Teste', parentesco: 'filho', nascimento: '2015-03-02', sexo: 'nao_informado' });
     expect(dados.parentesco).toBe('filho');
   });
 
@@ -13,7 +13,7 @@ describe('parentesco da ficha: lista fixa', () => {
   });
 
   it('aceita vazio (campo opcional)', () => {
-    const dados = validarItemFicha('dependente', { nome: 'Pessoa Teste', parentesco: '' });
+    const dados = validarItemFicha('dependente', { nome: 'Pessoa Teste', parentesco: '', nascimento: '2015-03-02', sexo: 'nao_informado' });
     expect(dados.parentesco).toBeUndefined();
   });
 

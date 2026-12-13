@@ -83,7 +83,7 @@ describe('ficha cadastral da unidade', () => {
     const outroMorador = await novoUsuario('sem-vinculo-ficha');
     await adicionarParticipante(app, admin, { email: outroMorador.email, papeis: ['morador'] });
     const ctx = { organizacaoId: org.id, usuarioId: outroMorador.id };
-    await expect(solicitarItemFicha(app, ctx, unidade, 'dependente', { nome: 'Lia' })).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(solicitarItemFicha(app, ctx, unidade, 'dependente', { nome: 'Lia', nascimento: '2014-02-02', sexo: 'feminino' })).rejects.toBeInstanceOf(ErroAutorizacao);
     await expect(minhaFicha(app, ctx, unidade)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 

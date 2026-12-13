@@ -1,3 +1,4 @@
+import { nomeDeBoasVindas } from '@/src/identidade/nomes';
 import { notFound } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -27,7 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const pessoa = await pool.query('SELECT nome FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const primeiroNome = ((pessoa.rows[0]?.nome as string | undefined) ?? '').split(' ')[0];
+  const primeiroNome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined);
   const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!';
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');

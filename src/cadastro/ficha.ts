@@ -12,7 +12,7 @@ import { cifrar, decifrar } from '../seguranca/cripto';
 export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
-  dependente: ['nome', 'parentesco'],
+  dependente: ['nome', 'parentesco', 'nascimento', 'sexo'],
   morador: ['nome', 'telefone', 'papel', 'proprietario', 'cpf', 'nascimento', 'sexo'],
   inquilino: ['nome', 'telefone'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
@@ -104,6 +104,13 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     }
     if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do morador');
   }
+  if (cat === 'dependente') {
+    const nasc = dados.nascimento ?? '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nasc) || Number.isNaN(Date.parse(nasc)) || nasc < '1900-01-01' || nasc > new Date().toISOString().slice(0, 10)) {
+      throw new ErroValidacao('Data de nascimento do dependente inválida');
+    }
+    if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do dependente');
+  }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
 }
@@ -166,6 +173,12 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,
       [ctx.organizacaoId, unidadeId, categoria, JSON.stringify(dados), ctx.usuarioId],
     )).rows[0].id;
+    if (categoria === 'dependente') {
+      await c.query(
+        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo) VALUES ($1, $2, $3, $4)',
+        [ctx.organizacaoId, id, nascimento, sexo],
+      );
+    }
     if (categoria === 'morador') {
       // CPF cifrado; data e sexo em tabela própria. Nada disso vai para o campo de dados.
       await c.query(
@@ -181,7 +194,7 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
 /** Morador solicita inclusão (fica pendente até validação). Exige vínculo ativo com a unidade. */
 export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
   if (categoria === 'morador') throw new ErroValidacao('O cadastro de morador é feito pela administração');
-  const dados = validarItemFicha(categoria, bruto);
+  const { nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
     await exigirVinculoAtivo(c, ctx, unidadeId);
@@ -190,6 +203,12 @@ export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,
       [ctx.organizacaoId, unidadeId, categoria, JSON.stringify(dados), ctx.usuarioId],
     )).rows[0].id;
+    if (categoria === 'dependente') {
+      await c.query(
+        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo) VALUES ($1, $2, $3, $4)',
+        [ctx.organizacaoId, id, nascimento, sexo],
+      );
+    }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_item_solicitado', alvoTipo: 'ficha_item', alvoId: id, dados: { categoria } });
     return id;
   });
@@ -454,10 +473,14 @@ export async function resumoMoradores(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
     const r = await c.query(
-      `SELECT to_char(m.data_nascimento, 'YYYY-MM-DD') AS nascimento, m.sexo
-         FROM cadastro.ficha_itens f
-         JOIN cadastro.morador_dados m ON m.organizacao_id = f.organizacao_id AND m.ficha_item_id = f.id
-        WHERE f.organizacao_id = $1 AND f.categoria = 'morador' AND f.estado = 'validado' AND f.encerrado_em IS NULL`,
+      `SELECT to_char(x.data_nascimento, 'YYYY-MM-DD') AS nascimento, x.sexo
+         FROM (
+           SELECT m.organizacao_id, m.ficha_item_id, m.data_nascimento, m.sexo FROM cadastro.morador_dados m
+           UNION ALL
+           SELECT d.organizacao_id, d.ficha_item_id, d.data_nascimento, d.sexo FROM cadastro.dependente_dados d
+         ) x
+         JOIN cadastro.ficha_itens f ON f.organizacao_id = x.organizacao_id AND f.id = x.ficha_item_id
+        WHERE f.organizacao_id = $1 AND f.categoria IN ('morador', 'dependente') AND f.estado = 'validado' AND f.encerrado_em IS NULL`,
       [ctx.organizacaoId],
     );
     const agora = new Date();

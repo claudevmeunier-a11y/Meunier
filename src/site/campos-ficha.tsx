@@ -35,15 +35,15 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
         </label>
       </p>
       <p><label><input type="checkbox" name="proprietario" value="sim" /> É proprietário da unidade</label></p>
-      <p><label>Data de nascimento (morador)<br /><input type="date" name="nascimento" /></label></p>
+      <p><label>Data de nascimento (morador ou dependente)<br /><input type="date" name="nascimento" /></label></p>
       <p>
-        <label>Sexo (morador)<br />
+        <label>Sexo (morador ou dependente)<br />
           <select name="sexo" defaultValue="">
             <option value="">—</option>
             <option value="masculino">masculino</option>
             <option value="feminino">feminino</option>
             <option value="outro">outro</option>
-            <option value="nao_informado">prefere não informar</option>
+            <option value="nao_informado">prefiro não opinar</option>
           </select>
         </label>
       </p>
