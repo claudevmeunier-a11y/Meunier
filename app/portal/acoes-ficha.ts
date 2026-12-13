@@ -6,12 +6,12 @@ import { sessaoBase } from '@/src/site/sessao';
 import { lerCamposFicha } from '@/src/site/campos-ficha';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`/portal?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`/portal/unidade?${tipo}=${encodeURIComponent(msg)}`);
 }
 
 export async function solicitarItemAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
-  if (!sessao) redirect('/entrar?destino=/portal');
+  if (!sessao) redirect('/entrar?destino=/portal/unidade');
   const unidadeId = String(fd.get('unidadeId'));
   const { categoria, dados } = lerCamposFicha(fd);
   let msg = 'Pedido enviado. A administração vai validar.';
@@ -27,7 +27,7 @@ export async function solicitarItemAcao(fd: FormData): Promise<void> {
 
 export async function solicitarSaidaAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
-  if (!sessao) redirect('/entrar?destino=/portal');
+  if (!sessao) redirect('/entrar?destino=/portal/unidade');
   let msg = 'Pedido de saída enviado. A administração vai validar.';
   let tipo: 'ok' | 'erro' = 'ok';
   try {

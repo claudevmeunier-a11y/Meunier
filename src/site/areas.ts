@@ -11,11 +11,15 @@ export type AreaLogada = {
   permissao?: string;
 };
 
-export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado' | 'ajustes';
+export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado' | 'ajustes' | 'caixa' | 'calendario' | 'predio';
 
 export const AREAS_LOGADAS: readonly AreaLogada[] = [
-  { href: '/portal', titulo: 'Portal do morador', grupo: 'Portal', icone: 'casa' },
+  { href: '/portal', titulo: 'Comunicados', grupo: 'Portal', icone: 'megafone' },
+  { href: '/portal/unidade', titulo: 'Minha unidade', grupo: 'Portal', icone: 'predio' },
+  { href: '/portal/agenda', titulo: 'Agenda', grupo: 'Portal', icone: 'calendario' },
   { href: '/portal/saida', titulo: 'Pedido de saída', grupo: 'Portal', icone: 'saida' },
+  { href: '/portal/encomendas', titulo: 'Encomendas', grupo: 'Portal', icone: 'caixa' },
+  { href: '/portal/reservas', titulo: 'Reservas', grupo: 'Portal', icone: 'calendario' },
   { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', icone: 'pacote', permissao: 'food_truck.agendar' },
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', icone: 'pessoas', permissao: 'usuarios.ver' },
   { href: '/admin/conteudo', titulo: 'Conteúdo do site', grupo: 'Administração', icone: 'site', permissao: 'conteudo.ver' },

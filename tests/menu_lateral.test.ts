@@ -5,7 +5,7 @@ const caminhos = (p: Set<string>) => itensDoMenu(p).map((i) => i.href);
 
 describe('menu lateral das áreas logadas', () => {
   it('conta sem permissões vê só as áreas livres do portal', () => {
-    expect(caminhos(new Set())).toEqual(['/portal', '/portal/saida']);
+    expect(caminhos(new Set())).toEqual(['/portal', '/portal/unidade', '/portal/agenda', '/portal/saida', '/portal/encomendas', '/portal/reservas']);
   });
 
   it('mostra cada área só com a permissão correspondente', () => {
