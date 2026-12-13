@@ -28,7 +28,7 @@ describe('aviso de aniversário', () => {
     const unidade = await criarUnidade(app, admin, { identificador: 'AN-1', tipo: 'casa', agrupamento: 'AN' });
     responsavel = await novoUsuario('aniv-resp');
     await comOrganizacao(app, org.id, (c) =>
-      c.query(`INSERT INTO cadastro.vinculos (organizacao_id, unidade_id, usuario_id, tipo) VALUES ($1, $2, $3, 'proprietario')`, [org.id, unidade, responsavel.id]),
+      c.query(`INSERT INTO cadastro.vinculos (organizacao_id, unidade_id, usuario_id, tipo, responsavel) VALUES ($1, $2, $3, 'proprietario', true)`, [org.id, unidade, responsavel.id]),
     );
     // Responsável que faz aniversário em 10/03.
     const resp = await incluirItemFicha(app, admin, unidade, 'morador', { nome: 'Maria Silva Souza', telefone: '', papel: 'responsavel', proprietario: 'sim', cpf: '11144477735', cpfConfirmacao: '11144477735', nascimento: '2016-03-10', sexo: 'feminino' });

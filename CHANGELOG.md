@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Aviso de aniversário: o e-mail vai para o responsável marcado no cadastro da unidade (antes, para o primeiro vínculo ativo).
 - Reservas: foto de cada área comum (miniatura quadrada à esquerda do cartão, como na referência). A administração anexa a foto no painel de controle. Migração 0078 (não aplicada em produção).
 - Notificações: marcar todas como lidas. Migração 0077 (não aplicada em produção).
 - Biblioteca: sem aprovação em dupla. Quem anexa um documento também pode publicá-lo. A administração (papel administradora) ganha permissão de publicar. Migração 0076 (não aplicada em produção).

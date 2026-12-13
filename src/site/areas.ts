@@ -11,7 +11,7 @@ export type AreaLogada = {
   permissao?: string;
 };
 
-export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado' | 'ajustes' | 'caixa' | 'calendario' | 'predio' | 'grafico';
+export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado' | 'ajustes' | 'caixa' | 'calendario' | 'predio' | 'grafico' | 'relogio' | 'moeda' | 'confirmar';
 
 export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/portal', titulo: 'Comunicados', grupo: 'Portal', icone: 'megafone' },

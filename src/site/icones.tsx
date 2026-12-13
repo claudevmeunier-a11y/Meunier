@@ -1,6 +1,9 @@
 import type { ChaveIcone } from './areas';
 
 const PATHS: Record<ChaveIcone, string> = {
+  relogio: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  moeda: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9a2.5 2.5 0 0 1 5 0c0 2.5-5 1.5-5 4a2.5 2.5 0 0 0 5 0',
+  confirmar: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.5 2.5 4.5-5',
   casa: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5',
   saida: 'M15 3h4v18h-4M10 17l-5-5 5-5M5 12h10',
   pacote: 'M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10',

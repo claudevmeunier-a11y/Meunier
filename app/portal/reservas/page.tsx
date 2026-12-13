@@ -52,7 +52,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!atual) {
     return (
       <div className="perfis-tela portal-tela reservas-tela">
-        <h1>Reservas</h1>
+        <div className="reservas-topo reservas-cabecalho">
+          <Icone chave="calendario" />
+          <div>
+            <h1>Reservas</h1>
+            <p className="reservas-subtitulo">Reserve e aproveite os espaços de lazer do Golden Park.</p>
+          </div>
+        </div>
+        <hr className="reservas-divisoria" />
         {aviso}
         {espacos.length === 0 && <p className="perfis-aviso">Nenhum espaço disponível para reserva no momento.</p>}
         <ul className="reservas-lista">
@@ -67,16 +74,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <h2>{e.nome}</h2>
               {e.descricao && <p className="reservas-cartao-descricao">{e.descricao}</p>}
               <p className="reservas-selos">
-                <span className={e.aprovacao === 'automatica' ? 'reservas-selo reservas-selo-ok' : 'reservas-selo reservas-selo-info'}>
-                  {e.aprovacao === 'automatica' ? '✔ Aprovação automática' : 'ⓘ Requer aprovação'}
+                <span className={e.aprovacao === 'automatica' ? 'reservas-selo reservas-selo-ok' : 'reservas-selo reservas-selo-aviso'}>
+                  <Icone chave={e.aprovacao === 'automatica' ? 'confirmar' : 'escudo'} />
+                  {e.aprovacao === 'automatica' ? 'Aprovação automática' : 'Requer aprovação'}
                 </span>
-                {e.capacidade && <span className="reservas-selo">{e.capacidade} pessoas</span>}
-                <span className="reservas-selo">{e.preco === null ? 'Gratuito' : `R$ ${e.preco.toFixed(2).replace('.', ',')}`}</span>
-                <span className="reservas-selo">{duracaoTexto(e.duracaoMinutos)} por reserva</span>
+                <span className="reservas-selo"><Icone chave="moeda" />{e.preco === null ? 'Gratuito' : `R$ ${e.preco.toFixed(2).replace('.', ',')}`}</span>
+                <span className="reservas-selo"><Icone chave="relogio" />{duracaoTexto(e.duracaoMinutos)} por reserva</span>
+                {e.capacidade && <span className="reservas-selo"><Icone chave="pessoas" />{e.capacidade} pessoas</span>}
               </p>
               <div className="reservas-acoes">
-                <Link href={`${CAMINHO}?espaco=${e.id}`} className="botao-discreto">Detalhes</Link>
-                {pode && <Link href={`${CAMINHO}?espaco=${e.id}#calendario`} className="botao-verde">Reservar</Link>}
+                <Link href={`${CAMINHO}?espaco=${e.id}`} className="reservas-botao-detalhes">Detalhes</Link>
+                {pode && <Link href={`${CAMINHO}?espaco=${e.id}#calendario`} className="reservas-botao-reservar"><Icone chave="calendario" />Reservar</Link>}
               </div>
               </div>
             </li>

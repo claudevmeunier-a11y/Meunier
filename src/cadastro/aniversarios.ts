@@ -11,7 +11,7 @@ export function hojeEmSaoPaulo(agora: Date = new Date()): string {
 
 /**
  * Responsáveis validados que fazem aniversário hoje (só o próprio responsável, nunca dependentes),
- * com a conta de login de um vínculo ativo da unidade. Quem desligou o aviso fica de fora.
+ * com a conta de login do responsável marcado no cadastro da unidade. Quem desligou o aviso fica de fora.
  */
 export async function avisosDeAniversarioDaOrganizacao(pool: pg.Pool, organizacaoId: string, hoje: string): Promise<AvisoAniversario[]> {
   const ano = Number(hoje.slice(0, 4));
@@ -23,8 +23,8 @@ export async function avisosDeAniversarioDaOrganizacao(pool: pg.Pool, organizaca
          JOIN LATERAL (
            SELECT us.email, us.avisos_aniversario FROM cadastro.vinculos v
              JOIN identidade.usuarios us ON us.id = v.usuario_id
-            WHERE v.organizacao_id = f.organizacao_id AND v.unidade_id = f.unidade_id AND v.fim IS NULL
-            ORDER BY v.inicio, v.id
+            WHERE v.organizacao_id = f.organizacao_id AND v.unidade_id = f.unidade_id
+              AND v.fim IS NULL AND v.responsavel
             LIMIT 1
          ) u ON true
         WHERE f.organizacao_id = $1
