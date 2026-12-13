@@ -97,6 +97,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <a className="inicio-cartao" href="#pets"><span className="inicio-cartao-icone"><Icone chave="casa" /></span><span className="inicio-cartao-titulo">Pets</span></a>
               <a className="inicio-cartao" href="#obras"><span className="inicio-cartao-icone"><Icone chave="doc" /></span><span className="inicio-cartao-titulo">Documentos de obras</span></a>
               <a className="inicio-cartao" href="/portal/servicos"><span className="inicio-cartao-icone"><Icone chave="megafone" /></span><span className="inicio-cartao-titulo">Ocorrências</span></a>
+              <a className="inicio-cartao" href="/portal/unidade/notificacoes"><span className="inicio-cartao-icone"><Icone chave="calendario" /></span><span className="inicio-cartao-titulo">Notificações</span></a>
+              <a className="inicio-cartao" href="/portal/unidade/historico"><span className="inicio-cartao-icone"><Icone chave="grafico" /></span><span className="inicio-cartao-titulo">Histórico</span></a>
             </nav>
 
             <section className="perfis-bloco portal-bloco" id="dependentes" aria-labelledby="sec-dependentes">
