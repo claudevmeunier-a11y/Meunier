@@ -543,5 +543,5 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-acoes > .perfis-ver[open] > summary { background: rgba(199, 166, 107, 0.2); }
 .perfis-faixa > svg { width: 22px; height: 22px; }
 
-/* No desktop, o bloco da agenda ocupa mais largura para a semana ficar legível. */
-@media (min-width: 601px) { .portal-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); } }
+/* Portal do morador: no desktop, usa quase toda a largura da tela. */
+@media (min-width: 601px) { .portal-tela { max-width: min(1400px, 96vw); } }

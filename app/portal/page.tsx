@@ -35,7 +35,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   return (
-    <div className="perfis-tela">
+    <div className="perfis-tela portal-tela">
       <div className="perfis-titulo">
         <h1>Portal do morador</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
