@@ -26,7 +26,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert">{erro}</p>}
 
       <section aria-labelledby="lista">
-        <h2 id="lista">Perfis cadastrados ({pessoas.length})</h2>
+        <h2 id="lista">Perfis cadastrados</h2>
         {pessoas.length === 0 && <p>Nenhuma pessoa cadastrada.</p>}
         <ul className="lista-perfis">
           {pessoas.map((p) => (
