@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { atualizarEspaco, criarEspaco, decidirReserva } from '@/src/reservas/servico';
 import { salvarRegrasEspaco } from '@/src/reservas/regras';
+import { salvarFotoEspaco } from '@/src/reservas/foto';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { ErroAutorizacao, ErroValidacao } from '@/src/nucleo/erros';
@@ -78,4 +79,19 @@ export async function enviarRegrasAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(CAMINHO);
   voltar('ok', 'Regras de uso anexadas.');
+}
+
+export async function enviarFotoAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const foto = fd.get('foto');
+  try {
+    if (!(foto instanceof File) || foto.size === 0) throw new ErroValidacao('Escolha a foto da área');
+    const dados = Buffer.from(await foto.arrayBuffer());
+    await salvarFotoEspaco(obterPool(), ctx, String(fd.get('id') ?? ''), dados);
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message);
+    throw erro;
+  }
+  revalidatePath(CAMINHO);
+  voltar('ok', 'Foto anexada.');
 }

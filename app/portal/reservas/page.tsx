@@ -7,6 +7,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { cancelarReservaAcao, solicitarReservaAcao } from './acoes';
+import { Icone } from '@/src/site/icones';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Reservas · Golden Park Ecolazer Residence' };
@@ -56,7 +57,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {espacos.length === 0 && <p className="perfis-aviso">Nenhum espaço disponível para reserva no momento.</p>}
         <ul className="reservas-lista">
           {espacos.map((e) => (
-            <li key={e.id} className="cartao reservas-cartao">
+            <li key={e.id} className="cartao reservas-cartao reservas-cartao-linha">
+              <div className="reservas-foto">
+                {e.temFoto
+                  ? <img src={`${CAMINHO}/foto/${e.id}`} alt={`Foto: ${e.nome}`} loading="lazy" />
+                  : <span className="reservas-foto-vazia" aria-hidden="true"><Icone chave="predio" /></span>}
+              </div>
+              <div className="reservas-cartao-conteudo">
               <h2>{e.nome}</h2>
               {e.descricao && <p className="reservas-cartao-descricao">{e.descricao}</p>}
               <p className="reservas-selos">
@@ -70,6 +77,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <div className="reservas-acoes">
                 <Link href={`${CAMINHO}?espaco=${e.id}`} className="botao-discreto">Detalhes</Link>
                 {pode && <Link href={`${CAMINHO}?espaco=${e.id}#calendario`} className="botao-verde">Reservar</Link>}
+              </div>
               </div>
             </li>
           ))}

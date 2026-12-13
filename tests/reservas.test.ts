@@ -130,4 +130,20 @@ describe('painel de controle e regras em PDF', () => {
     expect(lido?.dados.subarray(0, 5).toString('latin1')).toBe('%PDF-');
     expect((await listarEspacos(app, ctxM)).find((x) => x.id === id)?.temRegras).toBe(true);
   });
+  it('foto da área: aceita só imagem, até 5 MB, e aparece na lista', async () => {
+    const { salvarFotoEspaco, lerFotoEspaco } = await import('../src/reservas/foto.js');
+    const org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador', 'reservas'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    await definirModulo(bancos.plataforma, org.id, 'reservas', true);
+    const adm = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const id = await criarEspaco(app, adm, { nome: 'Sala Teste Foto', aprovacao: 'automatica', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 8, funcionamentoFim: 22 });
+    const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('imagem sintetica')]);
+    await expect(salvarFotoEspaco(app, adm, id, Buffer.from('%PDF-1.4 não é imagem'))).rejects.toBeInstanceOf(ErroValidacao);
+    await salvarFotoEspaco(app, adm, id, PNG);
+    const f = await lerFotoEspaco(app, adm, id);
+    expect(f?.tipo).toBe('image/png');
+    expect(f?.dados.equals(PNG)).toBe(true);
+    expect((await listarEspacos(app, adm)).find((x) => x.id === id)?.temFoto).toBe(true);
+  });
 });

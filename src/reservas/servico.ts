@@ -12,7 +12,7 @@ export const DIAS_DE_ANTECEDENCIA = 60;
 export type Espaco = {
   id: string; nome: string; descricao: string | null; aprovacao: 'automatica' | 'aprovacao';
   capacidade: number | null; duracaoMinutos: number; mobiliado: boolean; funcionamentoInicio: number; funcionamentoFim: number;
-  preco: number | null; temRegras: boolean;
+  preco: number | null; temRegras: boolean; temFoto: boolean;
 };
 export type DadosEspaco = {
   preco?: number | null;
@@ -62,7 +62,7 @@ export async function listarEspacos(pool: pg.Pool, ctx: Contexto): Promise<Espac
     const r = await c.query(
       `SELECT id, nome, descricao, aprovacao, capacidade, duracao_minutos AS "duracaoMinutos", mobiliado,
               funcionamento_inicio AS "funcionamentoInicio", funcionamento_fim AS "funcionamentoFim",
-              preco::float8 AS preco, (regras_nome IS NOT NULL) AS "temRegras"
+              preco::float8 AS preco, (regras_nome IS NOT NULL) AS "temRegras", (foto IS NOT NULL) AS "temFoto"
          FROM reservas.espacos WHERE ativo ORDER BY nome`,
     );
     return r.rows as Espaco[];

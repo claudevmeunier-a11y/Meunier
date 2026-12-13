@@ -3,7 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { atualizarEspacoAcao, criarEspacoAcao, decidirReservaAcao, enviarRegrasAcao } from './acoes';
+import { atualizarEspacoAcao, criarEspacoAcao, decidirReservaAcao, enviarFotoAcao, enviarRegrasAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Painel de controle · Reservas' };
@@ -87,6 +87,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p><strong>Regras de uso (PDF, até 5 MB):</strong> {e.temRegras ? 'anexado' : 'não anexado'}</p>
             <p><input type="file" name="arquivo" accept="application/pdf" required /></p>
             <button type="submit" className="botao-discreto">Anexar PDF</button>
+          </form>
+          <form action={enviarFotoAcao} className="perfis-conteudo" encType="multipart/form-data">
+            <input type="hidden" name="id" value={e.id} />
+            <p><strong>Foto da área (JPEG, PNG ou WebP, até 5 MB):</strong> {e.temFoto ? 'anexada' : 'não anexada'}</p>
+            <p><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required /></p>
+            <button type="submit" className="botao-discreto">Anexar foto</button>
           </form>
         </section>
       ))}
