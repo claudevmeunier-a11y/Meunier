@@ -5,13 +5,15 @@ const caminhos = (p: Set<string>) => itensDoMenu(p).map((i) => i.href);
 
 describe('menu lateral das áreas logadas', () => {
   it('conta sem permissões vê só as áreas livres do portal', () => {
-    expect(caminhos(new Set())).toEqual(['/portal', '/portal/unidade', '/portal/agenda', '/portal/saida', '/portal/encomendas', '/portal/reservas']);
+    expect(caminhos(new Set())).toEqual(['/portal', '/portal/unidade', '/portal/saida', '/portal/encomendas', '/portal/reservas']);
   });
 
   it('mostra cada área só com a permissão correspondente', () => {
     const visto = caminhos(new Set(['food_truck.agendar', 'posse.verificar']));
     expect(visto).toContain('/portal/food-truck');
     expect(visto).toContain('/admin/posse');
+    expect(caminhos(new Set(['agenda.ver']))).toContain('/portal/eventos');
+    expect(caminhos(new Set())).not.toContain('/portal/eventos');
     expect(visto).not.toContain('/admin/usuarios');
   });
 

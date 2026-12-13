@@ -9,7 +9,7 @@ describe('catálogo de funcionalidades', () => {
 
   it('conta sem permissões vê só as áreas abertas do portal', async () => {
     const hrefs = (await funcionalidadesDaConta(app, new Set())).map((f) => f.href);
-    expect(hrefs).toEqual(['/portal/unidade', '/portal/agenda', '/portal/encomendas', '/portal/reservas', '/portal/saida']);
+    expect(hrefs).toEqual(['/portal/unidade', '/portal/encomendas', '/portal/reservas', '/portal/saida']);
   });
 
   it('cada permissão libera só a sua área', async () => {
