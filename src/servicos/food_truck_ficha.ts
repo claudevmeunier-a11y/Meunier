@@ -25,6 +25,8 @@ export type DadosFicha = {
   responsavelNome: string; cpf: string; endereco: string; placa: string;
 };
 
+export const MENSAGEM_ACEITE_REGULAMENTO = 'Para concluir o cadastro, leia e aceite o regulamento do Food Truck.';
+
 export const LIMITE_BYTES_DOCUMENTO_FICHA = 5 * 1024 * 1024;
 
 /** Confere os dígitos verificadores do CPF. */
@@ -110,10 +112,14 @@ export async function salvarFicha(
   dados: {
     nome: string; tipoComida: string; descricao: string; whatsapp: string; cardapioUrl?: string;
     responsavelNome: string; cpf: string; endereco: string; placa: string;
+    /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
+    aceiteRegulamento?: boolean;
   },
   documento?: { nome: string; dados: Buffer },
 ): Promise<void> {
   const f = validarFicha(dados);
+  // O aceite do regulamento é obrigatório só na criação da ficha.
+  const aceite = dados.aceiteRegulamento === true;
   let tipoDoc: string | null = null;
   if (documento) {
     if (documento.dados.length === 0 || documento.dados.length > LIMITE_BYTES_DOCUMENTO_FICHA) {
@@ -123,17 +129,22 @@ export async function salvarFicha(
     if (!tipoDoc) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG ou PNG');
   }
   await comOrganizacao(pool, organizacaoId, async (c) => {
+    const existente = await c.query(
+      'SELECT 1 FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2',
+      [organizacaoId, usuarioId],
+    );
+    if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
     await c.query(
       `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, cardapio_url,
-                                                responsavel_nome, cpf_cifrado, endereco, placa)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                                                responsavel_nome, cpf_cifrado, endereco, placa, regulamento_aceito_em)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END)
        ON CONFLICT (organizacao_id, usuario_id)
        DO UPDATE SET nome = EXCLUDED.nome, tipo_comida = EXCLUDED.tipo_comida, descricao = EXCLUDED.descricao,
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, atualizado_em = now()`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
-        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa],
+        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite],
     );
     if (documento && tipoDoc) {
       await c.query(
@@ -142,7 +153,7 @@ export async function salvarFicha(
         [organizacaoId, usuarioId, cifrarBytes(documento.dados), documento.nome.trim().slice(0, 200) || 'documento', tipoDoc, documento.dados.length],
       );
     }
-    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento) } });
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite } });
   });
 }
 

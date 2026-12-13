@@ -38,6 +38,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       cpf: String(fd.get('cpf') ?? ''),
       endereco: String(fd.get('endereco') ?? ''),
       placa: String(fd.get('placa') ?? ''),
+      aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
     }, documento);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');

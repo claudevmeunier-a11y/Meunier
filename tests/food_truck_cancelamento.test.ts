@@ -84,10 +84,10 @@ describe('cancelamento de visita do Food Truck', () => {
     expect(dias['2030-03-12'].salgado).toBe(2);
   });
 
-  it('classifica o dia: domingo sem visita, lotado e parcial', () => {
+  it('classifica o dia: domingo também tem visita; lotado e parcial', () => {
     const domingo = '2030-03-03';
     expect(new Date(`${domingo}T00:00:00Z`).getUTCDay()).toBe(0);
-    expect(situacaoDoDia(domingo, { salgado: 2, doce: 1, livre: 1 })).toBe('sem_visita');
+    expect(situacaoDoDia(domingo, { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
     expect(situacaoDoDia('2030-03-12', { salgado: 0, doce: 0, livre: 0 })).toBe('lotado');
     expect(situacaoDoDia('2030-03-12', { salgado: 2, doce: 0, livre: 1 })).toBe('parcial');
     expect(situacaoDoDia('2030-03-12', { salgado: 2, doce: 1, livre: 1 })).toBe('livre');

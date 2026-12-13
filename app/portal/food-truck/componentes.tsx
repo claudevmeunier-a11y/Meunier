@@ -5,13 +5,13 @@ export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, m
 
 export const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-/** Próximos dias com visita (domingos não têm visita). */
+/** Próximos dias (visitas todos os dias). */
 export function proximosDias(quantidade: number): string[] {
   const dias: string[] = [];
   const hoje = new Date();
   for (let i = 1; dias.length < quantidade; i++) {
     const d = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate() + i));
-    if (d.getUTCDay() !== 0) dias.push(d.toISOString().slice(0, 10));
+    dias.push(d.toISOString().slice(0, 10));
   }
   return dias;
 }
@@ -34,7 +34,8 @@ export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha'
   );
 }
 
-export function FormularioFicha({ ficha }: { ficha?: FichaFoodTruck }) {
+export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTruck; temRegulamento: boolean }) {
+  const novo = !ficha;
   return (
     <form action={salvarFichaAcao} className="perfis-form">
       <div className="perfis-novo-campos">
@@ -83,7 +84,20 @@ export function FormularioFicha({ ficha }: { ficha?: FichaFoodTruck }) {
           <input type="file" name="documento" accept="application/pdf,image/jpeg,image/png" required={!ficha?.documentoNome} />
         </label>
       </div>
-      <button className="perfis-cadastrar" type="submit">Salvar ficha</button>
+      {novo && (
+        <div className="perfis-campo">
+          {temRegulamento ? (
+            <p>Antes de salvar, <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">leia o regulamento do Food Truck (PDF)</a>.</p>
+          ) : (
+            <p>O regulamento do Food Truck ainda não foi publicado pela Administração.</p>
+          )}
+          <label className="perfis-campo-rotulo">
+            <input type="checkbox" name="aceiteRegulamento" required disabled={!temRegulamento} />
+            Li o regulamento do Food Truck e concordo com as regras de agendamento, cancelamento e falta.
+          </label>
+        </div>
+      )}
+      <button className="perfis-cadastrar" type="submit" disabled={novo && !temRegulamento}>Salvar ficha</button>
     </form>
   );
 }

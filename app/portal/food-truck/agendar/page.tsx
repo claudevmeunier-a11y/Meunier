@@ -65,7 +65,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <h2 id="data">Escolher a data</h2>
         </header>
         <div className="perfis-corpo">
-          <p><small>Visitas das 18h às 22h. Domingos não têm visita.</small></p>
+          <p><small>Visitas das 18h às 22h, todos os dias.</small></p>
           <ul className="perfis-lista">
             {dias.map((d, i) => (
               <li className="perfis-linha" key={d}>

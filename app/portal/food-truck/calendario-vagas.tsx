@@ -58,7 +58,7 @@ export function CalendarioVagas({
           );
         })}
       </div>
-      <p><small>Visitas das 18h às 22h. Domingos não têm visita. Cada dia tem 2 vagas de salgado, 1 de doce e 1 livre.</small></p>
+      <p><small>Visitas das 18h às 22h. Visitas todos os dias. Cada dia tem 2 vagas de salgado, 1 de doce e 1 livre.</small></p>
     </div>
   );
 }

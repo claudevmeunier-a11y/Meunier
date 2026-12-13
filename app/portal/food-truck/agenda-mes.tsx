@@ -97,7 +97,6 @@ function montarDetalhe(data: string, vagas: Record<string, Record<CategoriaFoodT
   const d = new Date(`${data}T00:00:00Z`);
   const titulo = `${NOMES_DIA[d.getUTCDay()]}, ${d.getUTCDate()} de ${NOMES_MES[d.getUTCMonth()]}`;
   const trucks = agenda.filter((a) => a.data === data);
-  if (d.getUTCDay() === 0) return { titulo, trucks, vagas: null, mensagem: 'Domingo não tem visita.', podeAgendar: false };
   if (data < hoje) return { titulo, trucks, vagas: null, mensagem: 'Data passada.', podeAgendar: false };
   const v = vagas[data];
   const situacao = situacaoDoDia(data, v);

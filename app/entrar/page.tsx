@@ -13,7 +13,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <h1>Entrar</h1>
-      <p>Acesso para moradores e para a administração do site.</p>
+      <p>Entre com seu e-mail e sua senha cadastrados na Associação.</p>
       {redefinida && <p role="status">Senha alterada. Entre com a nova senha.</p>}
       {senha === 'nova' && <p role="status">Senha criada. Entre com a nova senha.</p>}
       <FormularioEntrada destino={destino ? destinoSeguro(destino) : ''} />

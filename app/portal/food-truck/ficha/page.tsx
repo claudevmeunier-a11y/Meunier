@@ -5,6 +5,7 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { FormularioFicha, ICONE, MenuFoodTruck } from '../componentes';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +40,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <h2 id="dados-ficha">{ficha ? 'Dados do Food Truck' : 'Cadastro do Food Truck'}</h2>
         </header>
         <div className="perfis-corpo">
-          <FormularioFicha ficha={ficha ?? undefined} />
+          <FormularioFicha ficha={ficha ?? undefined} temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
         </div>
       </section>
     </div>

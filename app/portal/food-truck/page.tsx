@@ -64,7 +64,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </header>
           <div className="perfis-corpo">
             <p><small>Preencha uma vez. Depois, você marca as visitas pelo menu.</small></p>
-            <FormularioFicha />
+            <FormularioFicha temRegulamento={Boolean(regulamento)} />
           </div>
         </section>
       </div>

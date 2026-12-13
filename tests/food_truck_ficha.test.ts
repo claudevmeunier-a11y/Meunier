@@ -25,14 +25,24 @@ describe('ficha do Food Truck', () => {
   it('salva, atualiza e lê a ficha da própria pessoa', async () => {
     expect(await lerFicha(app, org.id, pessoa.id)).toBeNull();
     const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' };
-    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Coxinha' });
-    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Brigadeiro' });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Coxinha', aceiteRegulamento: true });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Brigadeiro', aceiteRegulamento: true });
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
       responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', documentoNome: null,
     });
     expect(descricaoEvento(f!)).toContain('https://wa.me/5519999990000');
+  });
+
+  it('não cria ficha sem aceitar o regulamento; atualizar não exige o aceite de novo', async () => {
+    const outra = await novoUsuario('aceite');
+    const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' };
+    await expect(salvarFicha(app, org.id, outra.id, base)).rejects.toThrow('aceite o regulamento');
+    expect(await lerFicha(app, org.id, outra.id)).toBeNull();
+    await salvarFicha(app, org.id, outra.id, { ...base, aceiteRegulamento: true });
+    await salvarFicha(app, org.id, outra.id, { ...base, descricao: 'Pipoca doce' });
+    expect((await lerFicha(app, org.id, outra.id))!.descricao).toBe('Pipoca doce');
   });
 
   it('o agendamento usa a categoria da ficha e respeita o limite', async () => {

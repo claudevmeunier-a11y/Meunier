@@ -95,7 +95,7 @@ export type SituacaoDia = 'livre' | 'parcial' | 'lotado' | 'sem_visita';
 
 /**
  * Vagas de cada dia do mês (AAAA-MM), por categoria. Usado no calendário de vagas.
- * Domingos não têm visita. Uma única consulta para o mês inteiro.
+ * Visitas todos os dias. Uma única consulta para o mês inteiro.
  */
 export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: number, mes: number): Promise<Record<string, Record<CategoriaFoodTruck, number>>> {
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
@@ -128,10 +128,8 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
   return dias;
 }
 
-/** Classifica o dia para a cor do calendário. Domingo não tem visita. */
+/** Classifica o dia para a cor do calendário. */
 export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, number>): SituacaoDia {
-  const diaSemana = new Date(`${data}T00:00:00Z`).getUTCDay();
-  if (diaSemana === 0) return 'sem_visita';
   const total = vagas.salgado + vagas.doce + vagas.livre;
   if (total <= 0) return 'lotado';
   if (vagas.salgado <= 0 || vagas.doce <= 0 || vagas.livre <= 0) return 'parcial';
