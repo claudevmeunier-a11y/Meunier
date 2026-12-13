@@ -131,10 +131,6 @@ export default async function Pagina() {
         </section>
       )}
 
-      <a className="inicio-banner inicio-banner-servicos" href="/servicos-online">
-        <span className="inicio-banner-icone"><Icone chave="site" /></span>
-        <span className="inicio-banner-texto"><strong>Serviços da Associação</strong><small>Telefones úteis, documentos e outras informações</small></span>
-      </a>
     </div>
   );
 }
