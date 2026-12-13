@@ -49,3 +49,8 @@ Escolher as opções de P-01 a P-05 e autorizar expressamente cada contratação
 ## 5. Organização inicial (ambiente de testes)
 
 Comando `npm run criar-organizacao`, com as variáveis `DATABASE_OWNER_URL`, `MEUNIER_ADMIN_EMAIL`, `MEUNIER_ADMIN_NOME` e `MEUNIER_ADMIN_SENHA` (mínimo 12 caracteres). Cria a organização `golden-park`, o administrador e a licença especial com os módulos da fase 2. Não contém dados de moradores. Ao final, imprime a linha `MEUNIER_ORG_ID=...` para o `.env.local`. Coberto por `tests/criar_organizacao.test.ts`.
+
+## Pendências de segurança e acesso (diretoria)
+
+- MFA desligado (`src/seguranca/politica.ts`, `MFA_ATIVO = false`) por decisão da administração para ganhar tempo. Especificação exige MFA para perfis privilegiados. Reavaliar antes de publicar contas da diretoria.
+- Papel `diretoria` passou a ter `conteudo.ver` e `conteudo.publicar` (revisar e publicar conteúdo do site, sem editar). Vale só para organizações criadas depois; a organização Golden Park precisa ter o papel ajustado manualmente.

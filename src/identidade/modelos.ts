@@ -41,6 +41,7 @@ export const MODELOS_PAPEL = [
     permissoes: [
       'org.ver', 'usuarios.ver', 'auditoria.ver', 'modulos.ver',
       'financeiro.ver', 'financeiro.aprovar_fechamento',
+      'conteudo.ver', 'conteudo.publicar',
     ],
   },
   {
