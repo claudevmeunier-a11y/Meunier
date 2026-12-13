@@ -27,7 +27,7 @@ export default async function RaizLayout({ children }: { children: ReactNode }) 
       <body className={logado ? 'com-barra-inferior' : undefined}>
         {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
-        <Rodape />
+        {!logado && <Rodape />}
         {logado && <BarraInferior />}
         <RegistroServiceWorker />
       </body>

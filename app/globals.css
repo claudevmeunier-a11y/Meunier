@@ -695,5 +695,41 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-recolher[open] > summary::after { content: '−'; }
 
 /* Menu do Food Truck: botões lado a lado; o item atual fica em destaque. */
-.food-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.food-menu { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 10px; }
+.food-menu .botao { flex: 1 1 0; text-align: center; padding: 6px 4px; font-size: 0.8rem; white-space: nowrap; }
 .food-menu-ativo { background: #1f3329; color: #f5efe0; }
+
+/* Agenda do mês do Food Truck: compacta, no tamanho da referência. */
+.ft-agenda { background: #fff; border-radius: 12px; padding: 10px; }
+.ft-mes-cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ft-mes-cabecalho h3 { margin: 0; font-size: 0.95rem; }
+.ft-mes-seta { font-size: 1.3rem; text-decoration: none; color: #1f3329; padding: 0 8px; line-height: 1; }
+.ft-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.ft-semana { text-align: center; font-size: 0.65rem; color: #7a7a7a; }
+.ft-vazio { min-height: 28px; }
+.ft-dia { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 600; color: #1f3329; border: 2px solid transparent; }
+.ft-livre { background: #e6f7ee; color: #2e7d57; }
+.ft-com-food { background: #e5ecff; color: #2c4fb3; }
+.ft-minha { background: #fff1c2; color: #8a5a00; }
+.ft-indisponivel { background: #f1f1f1; color: #b5b5b5; }
+.ft-selecionado { border-color: #7b5cd6; background: #efeaff; color: #4b2fa6; }
+.ft-legenda { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.7rem; color: #555; }
+.ft-legenda li { display: flex; align-items: center; gap: 4px; }
+.ft-bolinha { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ft-bolinha.ft-livre { background: #5ecb8f; }
+.ft-bolinha.ft-com-food { background: #6f9cf0; }
+.ft-bolinha.ft-minha { background: #f5c542; }
+.ft-bolinha.ft-indisponivel { background: #d6d6d6; }
+.ft-detalhe { margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; }
+.ft-detalhe-cabecalho { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+.ft-detalhe-rotulo { font-size: 0.65rem; letter-spacing: 0.04em; color: #888; text-transform: uppercase; margin: 0 0 6px; }
+.ft-detalhe-vazio, .ft-detalhe-vagas { color: #555; font-size: 0.78rem; margin: 4px 0; }
+.ft-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #f6f7f9; border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; font-size: 0.82rem; }
+.ft-item-minha { background: #fff7dc; }
+.ft-item-faixa { color: #555; white-space: nowrap; }
+.ft-item-nome { font-weight: 600; text-align: right; }
+.ft-agendar { display: block; text-align: center; background: #3a6ff0; color: #fff; border-radius: 10px; padding: 9px; text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+.ft-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+.ft-linha:last-child { border-bottom: 0; }
+.ft-linha-texto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-linha .botao { padding: 4px 10px; font-size: 0.78rem; }

@@ -131,3 +131,22 @@ export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, nu
   if (vagas.salgado <= 0 || vagas.doce <= 0 || vagas.livre <= 0) return 'parcial';
   return 'livre';
 }
+
+export type AgendaDoDia = { data: string; nome: string; categoria: CategoriaFoodTruck; minha: boolean };
+
+/** Visitas marcadas no mês: nome do Food Truck e categoria. Não expõe quem marcou. `minha` indica a visita da própria pessoa. */
+export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioId: string, ano: number, mes: number): Promise<AgendaDoDia[]> {
+  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
+  const r = await comOrganizacao(pool, organizacaoId, (c) =>
+    c.query(
+      `SELECT to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, (agendado_por = $3) AS minha
+         FROM servicos.agendamentos_food_truck
+        WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
+        ORDER BY data, criado_em`,
+      [inicio, fim, usuarioId],
+    ),
+  );
+  return r.rows.map((l) => ({ data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha) }));
+}

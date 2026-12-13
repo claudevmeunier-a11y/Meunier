@@ -4,16 +4,17 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { minhasVisitas } from '@/src/servicos/food_truck';
+import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { cancelarVisitaAcao } from './acoes';
 import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from './componentes';
+import { AgendaMes } from './agenda-mes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { ok, erro } = await searchParams;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string }> }) {
+  const { ok, erro, mes: mesParam, dia: diaParam } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -62,6 +63,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
+  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
+  const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
+  const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
+  const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
+  const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
+  const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
+  const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
 
   return (
     <div className="perfis-tela portal-tela">
@@ -85,11 +93,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           )}
           <ul className="perfis-lista">
             {visitas.map((v) => (
-              <li className="perfis-linha" key={v.id}>
-                <div className="perfis-dados">
-                  <span className="perfis-nome">{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
-                  <span className="perfis-papel">{ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · das 18h às 22h</span>
-                </div>
+              <li className="ft-linha" key={v.id}>
+                <span className="ft-linha-texto">
+                  <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h
+                </span>
                 <form action={cancelarVisitaAcao}>
                   <input type="hidden" name="id" value={v.id} />
                   <button className="botao botao-perigo" type="submit">Cancelar</button>
@@ -97,6 +104,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+          <h2 id="agenda-mes">Agenda do mês</h2>
+        </header>
+        <div className="perfis-corpo">
+          <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
         </div>
       </section>
     </div>

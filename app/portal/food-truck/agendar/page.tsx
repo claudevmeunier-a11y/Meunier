@@ -13,8 +13,8 @@ import { ICONE, MenuFoodTruck, proximosDias, ROTULO } from '../componentes';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string }> }) {
-  const { ok, erro, mes: mesParam } = await searchParams;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string }> }) {
+  const { ok, erro, mes: mesParam, data: dataParam } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -36,6 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const vagasMes = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const vagas = await Promise.all(dias.map((d) => vagasDoDia(pool, sessao.ctx.organizacaoId, d)));
   const tipo = ficha.tipoComida;
+  const dataInicial = dataParam && dias.includes(dataParam) ? dataParam : undefined;
 
   return (
     <div className="perfis-tela portal-tela">
@@ -78,7 +79,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <form action={agendarAcao} className="perfis-form">
             <label className="perfis-campo">
               <span className="perfis-campo-rotulo">Data da visita</span>
-              <input type="date" name="data" required min={dias[0]} />
+              <input type="date" name="data" required min={dias[0]} defaultValue={dataInicial} />
             </label>
             <button className="perfis-cadastrar" type="submit">Agendar visita</button>
           </form>
