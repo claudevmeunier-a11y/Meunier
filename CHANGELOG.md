@@ -5,7 +5,8 @@
 - Food Truck: administração (visitas, cadastros, cancelamento e marcação de falta) e regra de faltas (cancelamento até 16h; falta automática para quem não cancela; falta manual para confirmada sem comparecimento; bloqueio de 1, 3 e 6 meses a cada 2 faltas). Migrações 0052 e 0054 (aplicadas em produção).
 - Troca de senha pela própria conta, na tela "Meu perfil", para todos os perfis. Mínimo de 8 caracteres. Encerra as sessões. Sem aviso por e-mail, por decisão do proprietário.
 - Regulamentos em PDF, enviados por administração e gestor (Food Truck; áreas comuns depois). Migração 0058 (aplicada em produção).
-- Food Truck: aceite obrigatório do regulamento no cadastro da ficha (antes de salvar). Migração 0060 (pendente de aplicação em produção).
+- Food Truck: aceite obrigatório do regulamento no cadastro da ficha (antes de salvar). Migração 0060 (aplicada em produção).
+- Food Truck: limite por pessoa de 1 visita por semana (domingo a sábado) e 4 por mês (mês do calendário). Todas as visitas marcadas contam, inclusive canceladas e faltas.
 - Logomarca do sistema, trocada só pelo gestor, com cores extraídas da imagem (principal e destaque) aplicadas ao site. Migração 0059 (aplicada em produção).
 
 ### Alterado

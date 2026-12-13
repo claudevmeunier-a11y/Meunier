@@ -15,19 +15,55 @@ describe('agendamento de Food Truck', () => {
 
   it('aceita até o limite por categoria e recusa o excedente', async () => {
     const data = '2030-03-10';
-    await agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck A', agendadoPor: quem.id });
-    await agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck B', agendadoPor: quem.id });
+    const a = await novoUsuario('ft_lim_a');
+    const b = await novoUsuario('ft_lim_b');
+    const c = await novoUsuario('ft_lim_c');
+    await agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck A', agendadoPor: a.id });
+    await agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck B', agendadoPor: b.id });
     await expect(
-      agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck C', agendadoPor: quem.id }),
+      agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck C', agendadoPor: c.id }),
     ).rejects.toThrow('completa');
     expect((await vagasDoDia(app, org.id, data)).salgado).toBe(0);
   });
 
   it('categorias são independentes e cada dia tem seu limite', async () => {
     const data = '2030-03-11';
-    await agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Doce', agendadoPor: quem.id });
+    const d = await novoUsuario('ft_cat_d');
+    const e = await novoUsuario('ft_cat_e');
+    await agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Doce', agendadoPor: d.id });
     expect(await vagasDoDia(app, org.id, data)).toEqual({ salgado: 2, doce: 0, livre: 1 });
-    await agendarFoodTruck(app, org.id, { data: '2030-03-12', categoria: 'doce', nome: 'Doce', agendadoPor: quem.id });
+    await agendarFoodTruck(app, org.id, { data: '2030-03-12', categoria: 'doce', nome: 'Doce', agendadoPor: e.id });
+  });
+
+  it('visita cancelada também conta no limite da semana', async () => {
+    const o = await novaOrganizacao();
+    const pessoa = await novoUsuario('ft_cancelada');
+    await agendarFoodTruck(app, o.id, { data: '2030-03-12', categoria: 'livre', nome: 'Canc', agendadoPor: pessoa.id });
+    await bancos.dono.query("UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE nome = 'Canc'");
+    await expect(
+      agendarFoodTruck(app, o.id, { data: '2030-03-14', categoria: 'livre', nome: 'Outra', agendadoPor: pessoa.id }),
+    ).rejects.toThrow('nesta semana');
+  });
+
+  it('limita a 1 visita por semana (domingo a sábado) por pessoa, e a 4 por mês', async () => {
+    const o = await novaOrganizacao();
+    const pessoa = await novoUsuario('ft_semana');
+    // 2030-03-10 é domingo: a semana vai de 10 a 16 de março.
+    await agendarFoodTruck(app, o.id, { data: '2030-03-11', categoria: 'livre', nome: 'Sem1', agendadoPor: pessoa.id });
+    await expect(
+      agendarFoodTruck(app, o.id, { data: '2030-03-16', categoria: 'livre', nome: 'Sem1b', agendadoPor: pessoa.id }),
+    ).rejects.toThrow('nesta semana');
+    // Semana de 17 a 23 de março: pode.
+    await agendarFoodTruck(app, o.id, { data: '2030-03-17', categoria: 'livre', nome: 'Sem2', agendadoPor: pessoa.id });
+    // Mais duas visitas em março, em semanas diferentes: 1 de março e 24 de março. Total: 4 no mês.
+    await agendarFoodTruck(app, o.id, { data: '2030-03-01', categoria: 'livre', nome: 'Mes1', agendadoPor: pessoa.id });
+    await agendarFoodTruck(app, o.id, { data: '2030-03-24', categoria: 'livre', nome: 'Mes2', agendadoPor: pessoa.id });
+    // Quinta visita em março (31/3, semana livre): limite mensal de 4 atingido.
+    await expect(
+      agendarFoodTruck(app, o.id, { data: '2030-03-31', categoria: 'livre', nome: 'Mes3', agendadoPor: pessoa.id }),
+    ).rejects.toThrow('limite de 4 visitas');
+    // Abril é outro mês e a visita de 31/03 não foi marcada: pode.
+    await agendarFoodTruck(app, o.id, { data: '2030-04-01', categoria: 'livre', nome: 'Abr1', agendadoPor: pessoa.id });
   });
 
   it('recusa data, categoria e nome inválidos', async () => {

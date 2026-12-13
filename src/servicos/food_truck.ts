@@ -13,6 +13,41 @@ const CATEGORIA_ROTULO: Record<CategoriaFoodTruck, string> = { salgado: 'salgado
 
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Limite por pessoa: 1 visita por semana (domingo a sábado) e 4 por mês. Todas as visitas marcadas contam, inclusive canceladas e faltas. */
+export const LIMITE_VISITAS_MES = 4;
+
+/** Datas (YYYY-MM-DD) do domingo e do sábado da semana, e do primeiro e último dia do mês. */
+export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim: string; mesIni: string; mesFim: string } {
+  const d = new Date(`${data}T00:00:00Z`);
+  const iso = (x: Date) => x.toISOString().slice(0, 10);
+  const domingo = new Date(d.getTime() - d.getUTCDay() * 86400000);
+  const sabado = new Date(domingo.getTime() + 6 * 86400000);
+  const ano = d.getUTCFullYear();
+  const mes = d.getUTCMonth();
+  return {
+    semanaIni: iso(domingo),
+    semanaFim: iso(sabado),
+    mesIni: iso(new Date(Date.UTC(ano, mes, 1))),
+    mesFim: iso(new Date(Date.UTC(ano, mes + 1, 0))),
+  };
+}
+
+async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<void> {
+  const i = intervalosDoLimite(data);
+  const semana = (await c.query(
+    `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4`,
+    [organizacaoId, usuarioId, i.semanaIni, i.semanaFim],
+  )).rows[0].total as number;
+  if (semana >= 1) throw new ErroValidacao('Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.');
+  const mes = (await c.query(
+    `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4`,
+    [organizacaoId, usuarioId, i.mesIni, i.mesFim],
+  )).rows[0].total as number;
+  if (mes >= LIMITE_VISITAS_MES) throw new ErroValidacao(`Você já atingiu o limite de ${LIMITE_VISITAS_MES} visitas neste mês.`);
+}
+
 /**
  * Marca a visita. A trava por organização e data impede duas marcações simultâneas
  * de estourarem o limite. Retorna o id do agendamento.
@@ -42,6 +77,7 @@ export async function agendarFoodTruck(
       [organizacaoId, p.agendadoPor, p.data],
     )).rows[0];
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
+    await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data);
     const ocupadas = (await c.query(
       "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada')",
       [p.data, p.categoria],
