@@ -542,3 +542,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-acoes > .perfis-ver > summary { border: 1.5px solid #c7a66b; color: #263d33; }
 .perfis-acoes > .perfis-ver[open] > summary { background: rgba(199, 166, 107, 0.2); }
 .perfis-faixa > svg { width: 22px; height: 22px; }
+
+/* Agenda do portal: lista no celular, semana no desktop. */
+.agenda-desktop { display: none; }
+@media (min-width: 601px) { .agenda-celular { display: none; } .agenda-desktop { display: block; } }
