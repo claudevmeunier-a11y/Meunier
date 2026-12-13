@@ -1,0 +1,88 @@
+import { salvarFichaAcao } from './acoes';
+import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+
+export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
+
+export const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
+/** Próximos dias com visita (domingos não têm visita). */
+export function proximosDias(quantidade: number): string[] {
+  const dias: string[] = [];
+  const hoje = new Date();
+  for (let i = 1; dias.length < quantidade; i++) {
+    const d = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), hoje.getUTCDate() + i));
+    if (d.getUTCDay() !== 0) dias.push(d.toISOString().slice(0, 10));
+  }
+  return dias;
+}
+
+export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha' }) {
+  const itens = [
+    { id: 'inicio', href: '/portal/food-truck', rotulo: 'Início' },
+    { id: 'agendar', href: '/portal/food-truck/agendar', rotulo: 'Agendar visita' },
+    { id: 'ficha', href: '/portal/food-truck/ficha', rotulo: 'Minha ficha' },
+  ] as const;
+  return (
+    <nav aria-label="Menu do Food Truck" className="food-menu">
+      {itens.map((i) => (
+        <a key={i.id} href={i.href} className={i.id === ativo ? 'botao food-menu-ativo' : 'botao'} aria-current={i.id === ativo ? 'page' : undefined}>
+          {i.rotulo}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function FormularioFicha({ ficha }: { ficha?: FichaFoodTruck }) {
+  return (
+    <form action={salvarFichaAcao} className="perfis-form">
+      <div className="perfis-novo-campos">
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Nome do Food Truck</span>
+          <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Tipo de comida</span>
+          <select name="tipoComida" required defaultValue={ficha?.tipoComida ?? 'salgado'}>
+            {(Object.keys(ROTULO) as Array<keyof typeof ROTULO>).map((k) => (
+              <option key={k} value={k}>{ROTULO[k]}</option>
+            ))}
+          </select>
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">O que vende</span>
+          <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span>
+          <input type="tel" name="whatsapp" required maxLength={20} placeholder="19999990000" defaultValue={ficha?.whatsapp} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
+          <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Nome do responsável</span>
+          <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">CPF do responsável (só números)</span>
+          <input type="text" name="cpf" required inputMode="numeric" maxLength={14} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Endereço completo</span>
+          <input type="text" name="endereco" required maxLength={300} defaultValue={ficha?.endereco} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Placa do veículo</span>
+          <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</span>
+          <input type="file" name="documento" accept="application/pdf,image/jpeg,image/png" required={!ficha?.documentoNome} />
+        </label>
+      </div>
+      <button className="perfis-cadastrar" type="submit">Salvar ficha</button>
+    </form>
+  );
+}

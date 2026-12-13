@@ -7,12 +7,13 @@ const CLASSE: Record<string, string> = { livre: 'cal-livre', parcial: 'cal-parci
 const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Algumas categorias lotadas', lotado: 'Lotado', sem_visita: 'Sem visita' };
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje,
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck',
 }: {
   ano: number;
   mes: number;
   vagas: Record<string, Record<CategoriaFoodTruck, number>>;
   hoje: string;
+  caminho?: string;
 }) {
   const primeiroDia = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
@@ -24,9 +25,9 @@ export function CalendarioVagas({
   return (
     <div className="cal-vagas">
       <div className="cal-cabecalho">
-        <Link className="botao" href={`/portal/food-truck?mes=${anterior}`}>‹ Mês anterior</Link>
+        <Link className="botao" href={`${caminho}?mes=${anterior}`}>‹ Mês anterior</Link>
         <h3>{NOMES_MES[mes - 1].replace(/^./, (c) => c.toUpperCase())} de {ano}</h3>
-        <Link className="botao" href={`/portal/food-truck?mes=${proximo}`}>Próximo mês ›</Link>
+        <Link className="botao" href={`${caminho}?mes=${proximo}`}>Próximo mês ›</Link>
       </div>
       <ul className="cal-legenda" aria-label="Legenda">
         <li><span className="cal-cor cal-livre" aria-hidden="true" /> Vagas disponíveis</li>

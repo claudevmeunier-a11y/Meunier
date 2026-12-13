@@ -693,3 +693,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-recolher > summary::-webkit-details-marker { display: none; }
 .perfis-recolher > summary::after { content: '+'; font-size: 1.5rem; line-height: 1; color: #c7a66b; }
 .perfis-recolher[open] > summary::after { content: '−'; }
+
+/* Menu do Food Truck: botões lado a lado; o item atual fica em destaque. */
+.food-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.food-menu-ativo { background: #1f3329; color: #f5efe0; }
