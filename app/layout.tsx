@@ -25,7 +25,7 @@ export default async function RaizLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
       <body className={logado ? 'com-barra-inferior' : undefined}>
-        <Cabecalho />
+        {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
         <Rodape />
         {logado && <BarraInferior />}

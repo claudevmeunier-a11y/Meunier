@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { sairAcao } from './acoes-sessao';
 import { Icone } from './icones';
 
-/** Barra fixa no rodapé do celular/computador, só para quem está logado. Hoje tem só o Início. */
+/** Barra fixa no rodapé, só para quem está logado: Início e Sair (o cabeçalho some depois do login). */
 export function BarraInferior() {
   return (
     <nav className="barra-inferior" aria-label="Navegação rápida">
@@ -9,6 +10,12 @@ export function BarraInferior() {
         <span className="barra-inferior-icone"><Icone chave="casa" /></span>
         <span>Início</span>
       </Link>
+      <form action={sairAcao}>
+        <button type="submit" className="barra-inferior-item barra-inferior-botao">
+          <span className="barra-inferior-icone"><Icone chave="cadeado" /></span>
+          <span>Sair</span>
+        </button>
+      </form>
     </nav>
   );
 }
