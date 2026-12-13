@@ -26,6 +26,16 @@ export async function novaOrganizacao(): Promise<{ id: string; admin: { id: stri
     nome: 'Organização de teste',
     administradorEmail: admin.email,
   });
+  // Teste: o administrador de teste também recebe o gestor do sistema, para executar as ações de edição.
+  // Em produção, o gestor é só a conta externa do proprietário.
+  await bancos.dono.query(
+    `INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id)
+     SELECT pa.organizacao_id, pa.id, pap.id
+       FROM identidade.participacoes pa
+       JOIN identidade.papeis pap ON pap.organizacao_id = pa.organizacao_id AND pap.codigo = 'gestor_sistema'
+      WHERE pa.organizacao_id = $1 AND pa.usuario_id = $2`,
+    [id, admin.id],
+  );
   return { id, admin };
 }
 

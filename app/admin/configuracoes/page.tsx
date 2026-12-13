@@ -4,6 +4,12 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
+
+/** Configurações do sistema (só o gestor). Novas opções entram aqui. */
+const ITENS_SISTEMA: { titulo: string; texto: string }[] = [
+  { titulo: 'Agenda', texto: 'Calendários Associação, Restaurante e Food Truck. Só o gestor escolhe o calendário ao cadastrar.' },
+  { titulo: 'Food Truck', texto: 'Cancelamento até as 16h do dia; falta automática para quem não cancela; bloqueio de 1, 3 e 6 meses a cada 2 faltas.' },
+];
 export const metadata = { title: 'Configurações · Golden Park Ecolazer Residence' };
 
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -55,6 +61,21 @@ export default async function Pagina() {
           </header>
           <div className="perfis-conteudo">
             <p><a href="/admin/mfa">Autenticação em dois fatores (MFA)</a>: código do aplicativo autenticador para acessar a administração.</p>
+          </div>
+        </section>
+      )}
+      {permissoes.has('sistema.configurar') && (
+        <section className="perfis-bloco" aria-labelledby="cfg-sistema">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
+            <span id="cfg-sistema">Sistema (gestor)</span>
+          </header>
+          <div className="perfis-conteudo">
+            <ul className="perfis-lista">
+              {ITENS_SISTEMA.map((i) => (
+                <li key={i.titulo} className="ft-linha"><span className="ft-linha-texto"><strong>{i.titulo}</strong>: {i.texto}</span></li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

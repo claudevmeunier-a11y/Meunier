@@ -67,7 +67,7 @@ export const MODELOS_PAPEL = [
     nome: 'Gestor do sistema',
     // Edita e configura tudo. Mantém fora o que a segregação de funções proíbe: financeiro.lancar e mudancas.obras.
     permissoes: [
-      'agenda.criar', 'agenda.ver', 'agenda.escolher', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
+      'agenda.criar', 'agenda.ver', 'agenda.escolher', 'sistema.configurar', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
       'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar', 'conteudo.publicar', 'conteudo.ver',
       'contratos.gerenciar', 'contratos.ver', 'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
       'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
