@@ -11,7 +11,7 @@ export function FormularioCadastro({ papeis }: { papeis: { codigo: string; nome:
       <p><label>Nome<br /><input name="nome" required minLength={2} maxLength={120} /></label></p>
       <p><label>E-mail<br /><input name="email" type="email" required maxLength={200} autoComplete="off" /></label></p>
       <fieldset>
-        <legend>Papéis (permissões)</legend>
+        <legend>Perfil (permissões)</legend>
         {papeis.map((p) => (
           <label key={p.codigo} style={{ display: 'block' }}>
             <input type="checkbox" name="papeis" value={p.codigo} /> {p.nome}

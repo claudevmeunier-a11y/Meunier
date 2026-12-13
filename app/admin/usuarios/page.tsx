@@ -35,17 +35,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <form action={papeisAcao}>
                 <input type="hidden" name="participacao" value={p.participacao_id} />
                 <fieldset>
-                  <legend>Papéis</legend>
+                  <legend>Perfil</legend>
                   {papeis.map((r) => (
                     <label key={r.codigo} style={{ display: 'block' }}>
                       <input type="checkbox" name="papeis" value={r.codigo} defaultChecked={p.papeis.includes(r.codigo)} /> {r.nome}
                     </label>
                   ))}
                 </fieldset>
-                <button className="botao" type="submit">Salvar papéis</button>
+                <button className="botao" type="submit">Salvar perfil</button>
               </form>
             ) : (
-              <p>Papéis: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
+              <p>Perfil: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
             )}
           </article>
         ))}
@@ -53,7 +53,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       {podeGerenciar && (
         <section aria-labelledby="novo">
-          <h2 id="novo">Adicionar pessoa</h2>
+          <h2 id="novo">Adicionar perfil</h2>
           <FormularioCadastro papeis={papeis} />
         </section>
       )}
