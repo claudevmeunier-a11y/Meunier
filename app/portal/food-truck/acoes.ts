@@ -22,13 +22,22 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    const arquivo = fd.get('documento');
+    let documento: { nome: string; dados: Buffer } | undefined;
+    if (arquivo instanceof File && arquivo.size > 0) {
+      documento = { nome: arquivo.name, dados: Buffer.from(await arquivo.arrayBuffer()) };
+    }
     await salvarFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, {
       nome: String(fd.get('nome') ?? ''),
       tipoComida: String(fd.get('tipoComida') ?? ''),
       descricao: String(fd.get('descricao') ?? ''),
       whatsapp: String(fd.get('whatsapp') ?? ''),
       cardapioUrl: String(fd.get('cardapioUrl') ?? ''),
-    });
+      responsavelNome: String(fd.get('responsavelNome') ?? ''),
+      cpf: String(fd.get('cpf') ?? ''),
+      endereco: String(fd.get('endereco') ?? ''),
+      placa: String(fd.get('placa') ?? ''),
+    }, documento);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
   }

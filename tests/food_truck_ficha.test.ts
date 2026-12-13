@@ -16,18 +16,22 @@ describe('ficha do Food Truck', () => {
   afterAll(fecharBancos);
 
   it('valida os campos da ficha', () => {
-    expect(() => validarFicha({ nome: '', tipoComida: 'doce', descricao: 'x', whatsapp: '19999999999' })).toThrow('nome');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'outra', descricao: 'x', whatsapp: '19999999999' })).toThrow('tipo');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: '', whatsapp: '19999999999' })).toThrow('vende');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: 'x', whatsapp: '123' })).toThrow('WhatsApp');
+    expect(() => validarFicha({ nome: '', tipoComida: 'doce', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' })).toThrow('nome');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'outra', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' })).toThrow('tipo');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: '', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' })).toThrow('vende');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: 'x', whatsapp: '123', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' })).toThrow('WhatsApp');
   });
 
   it('salva, atualiza e lê a ficha da própria pessoa', async () => {
     expect(await lerFicha(app, org.id, pessoa.id)).toBeNull();
-    await salvarFicha(app, org.id, pessoa.id, { nome: 'Truck Azul', tipoComida: 'salgado', descricao: 'Coxinha', whatsapp: '19999990000' });
-    await salvarFicha(app, org.id, pessoa.id, { nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000' });
+    const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23' };
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Coxinha' });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Brigadeiro' });
     const f = await lerFicha(app, org.id, pessoa.id);
-    expect(f).toEqual({ nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null });
+    expect(f).toEqual({
+      nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
+      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', documentoNome: null,
+    });
     expect(descricaoEvento(f!)).toContain('https://wa.me/5519999990000');
   });
 

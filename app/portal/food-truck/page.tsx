@@ -13,7 +13,7 @@ export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residen
 
 const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
-function FormularioFicha({ ficha }: { ficha?: { nome: string; tipoComida: 'salgado' | 'doce' | 'livre'; descricao: string; whatsapp: string; cardapioUrl: string | null } }) {
+function FormularioFicha({ ficha }: { ficha?: { nome: string; tipoComida: 'salgado' | 'doce' | 'livre'; descricao: string; whatsapp: string; cardapioUrl: string | null; responsavelNome: string; cpfFinal: string; endereco: string; placa: string; documentoNome: string | null } }) {
   return (
     <form action={salvarFichaAcao} className="perfis-form">
       <div className="perfis-novo-campos">
@@ -40,6 +40,26 @@ function FormularioFicha({ ficha }: { ficha?: { nome: string; tipoComida: 'salga
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
           <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Nome do responsável</span>
+          <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">CPF do responsável (só números)</span>
+          <input type="text" name="cpf" required inputMode="numeric" maxLength={14} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Endereço completo</span>
+          <input type="text" name="endereco" required maxLength={300} defaultValue={ficha?.endereco} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Placa do veículo</span>
+          <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</span>
+          <input type="file" name="documento" accept="application/pdf,image/jpeg,image/png" required={!ficha?.documentoNome} />
         </label>
       </div>
       <button className="perfis-cadastrar" type="submit">Salvar ficha</button>
