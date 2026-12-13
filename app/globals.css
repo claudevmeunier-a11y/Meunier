@@ -792,7 +792,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .reservas-regras a { color: var(--verde-floresta); font-weight: 600; }
 
 /* Cartão de área comum com miniatura quadrada à esquerda (mesma proporção da arte de referência). */
-.reservas-cartao-linha { display: flex; gap: 14px; align-items: flex-start; }
+.reservas-cartao-linha { display: flex; gap: 14px; align-items: center; }
 .reservas-cartao-conteudo { flex: 1; min-width: 0; }
 .reservas-foto { flex: 0 0 30%; max-width: 150px; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #263d33; }
 .reservas-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
