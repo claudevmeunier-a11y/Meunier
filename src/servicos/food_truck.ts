@@ -68,3 +68,66 @@ export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: str
     livre: LIMITE_DIARIO.livre - (usadas.livre ?? 0),
   };
 }
+
+export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; eventoId: string | null };
+
+/** Visitas futuras da própria pessoa. Nunca lista visitas de outras pessoas. */
+export async function minhasVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string, hoje: string): Promise<MinhaVisita[]> {
+  const r = await comOrganizacao(pool, organizacaoId, (c) =>
+    c.query(
+      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, evento_id
+         FROM servicos.agendamentos_food_truck
+        WHERE organizacao_id = $1 AND agendado_por = $2 AND estado IN ('agendada','confirmada') AND data >= $3
+        ORDER BY data`,
+      [organizacaoId, usuarioId, hoje],
+    ),
+  );
+  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, eventoId: (l.evento_id as string | null) ?? null }));
+}
+
+export type SituacaoDia = 'livre' | 'parcial' | 'lotado' | 'sem_visita';
+
+/**
+ * Vagas de cada dia do mês (AAAA-MM), por categoria. Usado no calendário de vagas.
+ * Domingos não têm visita. Uma única consulta para o mês inteiro.
+ */
+export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: number, mes: number): Promise<Record<string, Record<CategoriaFoodTruck, number>>> {
+  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
+  const r = await comOrganizacao(pool, organizacaoId, (c) =>
+    c.query(
+      `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
+         FROM servicos.agendamentos_food_truck
+        WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
+        GROUP BY 1, 2`,
+      [inicio, fim],
+    ),
+  );
+  const usadas: Record<string, Record<string, number>> = {};
+  for (const linha of r.rows) {
+    usadas[linha.data] ??= {};
+    usadas[linha.data][linha.categoria] = linha.total;
+  }
+  const dias: Record<string, Record<CategoriaFoodTruck, number>> = {};
+  for (let d = 1; d <= ultimo; d++) {
+    const data = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const u = usadas[data] ?? {};
+    dias[data] = {
+      salgado: LIMITE_DIARIO.salgado - (u.salgado ?? 0),
+      doce: LIMITE_DIARIO.doce - (u.doce ?? 0),
+      livre: LIMITE_DIARIO.livre - (u.livre ?? 0),
+    };
+  }
+  return dias;
+}
+
+/** Classifica o dia para a cor do calendário. Domingo não tem visita. */
+export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, number>): SituacaoDia {
+  const diaSemana = new Date(`${data}T00:00:00Z`).getUTCDay();
+  if (diaSemana === 0) return 'sem_visita';
+  const total = vagas.salgado + vagas.doce + vagas.livre;
+  if (total <= 0) return 'lotado';
+  if (vagas.salgado <= 0 || vagas.doce <= 0 || vagas.livre <= 0) return 'parcial';
+  return 'livre';
+}

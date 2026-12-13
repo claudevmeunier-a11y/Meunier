@@ -93,3 +93,18 @@ export async function listarProximosEventos(
     diaInteiro: !e.start?.dateTime,
   }));
 }
+
+/** Remove um evento da agenda da associação. Evento já inexistente conta como removido. */
+export async function excluirEventoAgenda(
+  p: { calendarId: string; eventoId: string },
+  opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<void> {
+  const buscar = opcoes.buscar ?? fetch;
+  const credenciais = opcoes.credenciais ?? lerCredenciais();
+  const token = await obterToken(credenciais, buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events/${encodeURIComponent(p.eventoId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok && r.status !== 404 && r.status !== 410) throw new Error(`Falha ao remover evento da agenda (${r.status})`);
+}

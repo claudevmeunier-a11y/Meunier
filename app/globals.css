@@ -612,3 +612,35 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .painel-agrupar legend { font-size: 0.9rem; padding: 0; margin-bottom: 4px; }
 .painel-agrupar label { flex-direction: row; align-items: center; }
 .painel-resumo { margin: 0 0 12px; font-size: 0.95rem; }
+
+/* Calendário de vagas do Food Truck (mês completo, cores por situação). */
+.cal-vagas { font-size: 0.95rem; }
+.cal-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cal-cabecalho h3 { margin: 0; font-size: 1.2rem; }
+.cal-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; margin: 0 0 12px; font-size: 0.85rem; }
+.cal-legenda li { display: flex; align-items: center; gap: 6px; }
+.cal-cor { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-semana { text-align: center; font-weight: 600; font-size: 0.8rem; color: #5a5a5a; padding: 4px 0; }
+.cal-vazio { min-height: 64px; }
+.cal-dia { min-height: 64px; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #d9cfb4; }
+.cal-numero { font-weight: 700; }
+.cal-vagas-n { font-size: 0.75rem; }
+.cal-livre { background: #dcefe3; border-color: #7fb596; color: #14432b; }
+.cal-parcial { background: #f6ecd2; border-color: #c7a66b; color: #5a4316; }
+.cal-lotado { background: #f6dcda; border-color: #b3261e; color: #7a1d17; }
+.cal-inativo { background: #ededed; border-color: #cfcfcf; color: #6a6a6a; }
+.cal-livre.cal-cor, .cal-cor.cal-livre { background: #7fb596; }
+.cal-cor.cal-parcial { background: #c7a66b; }
+.cal-cor.cal-lotado { background: #b3261e; }
+.cal-cor.cal-inativo { background: #cfcfcf; }
+@media (max-width: 760px) { .cal-dia { min-height: 52px; padding: 4px; } .cal-vagas-n { font-size: 0.65rem; } }
+
+/* Atalhos do portal do morador (grade após o login). */
+.atalhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
+@media (min-width: 760px) { .atalhos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.atalho { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 104px; padding: 14px 10px; border-radius: 16px; background: #fbf9f3; border: 1px solid #d9cfb4; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); color: #1f3329; text-decoration: none; text-align: center; font-weight: 600; }
+.atalho:hover { border-color: #c7a66b; }
+.atalho:focus-visible { outline: 3px solid #c7a66b; outline-offset: 2px; }
+.atalho-icone { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #1f3329; color: #f5efe0; }
+.atalho-rotulo { font-size: 0.92rem; line-height: 1.2; }

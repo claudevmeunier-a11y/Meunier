@@ -4,9 +4,10 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { vagasDoDia } from '@/src/servicos/food_truck';
+import { minhasVisitas, vagasDoDia, vagasDoMes } from '@/src/servicos/food_truck';
+import { CalendarioVagas } from './calendario-vagas';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { agendarAcao, salvarFichaAcao } from './acoes';
+import { agendarAcao, cancelarVisitaAcao, salvarFichaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
@@ -77,8 +78,8 @@ function proximosDias(quantidade: number): string[] {
   return dias;
 }
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { ok, erro } = await searchParams;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string }> }) {
+  const { ok, erro, mes: mesParam } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -124,28 +125,49 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const dias = proximosDias(14);
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
+  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
+  const mesPedido = /^\d{4}-\d{2}$/.test(mesParam ?? '') ? mesParam!.split('-').map(Number) : null;
+  const ano = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[0] : anoAtual;
+  const mes = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[1] : mesAtual;
+  const vagasMes = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const vagas = await Promise.all(dias.map((d) => vagasDoDia(pool, sessao.ctx.organizacaoId, d)));
   const tipo = ficha.tipoComida;
   return (
     <div className="perfis-tela portal-tela">
       {cabecalho}
       {avisos}
-      <section className="perfis-bloco portal-bloco" aria-labelledby="minha-ficha">
+      <section className="perfis-bloco portal-bloco" aria-labelledby="minhas-visitas">
         <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-          <h2 id="minha-ficha">{ficha.nome}</h2>
+          <svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M8 12l3 3 5-6" /></svg>
+          <h2 id="minhas-visitas">Minhas visitas</h2>
         </header>
         <div className="perfis-corpo">
-          <div className="perfis-dados">
-            <span className="perfis-papel">Tipo: {ROTULO[tipo]}</span>
-            <span className="perfis-papel">O que vende: {ficha.descricao}</span>
-            <span className="perfis-data">WhatsApp: {ficha.whatsapp}</span>
-            {ficha.cardapioUrl && <span className="perfis-data">Cardápio: {ficha.cardapioUrl}</span>}
-          </div>
-          <details>
-            <summary>Editar ficha</summary>
-            <FormularioFicha ficha={ficha} />
-          </details>
+          {visitas.length === 0 && <p className="perfis-vazio">Você não tem visitas marcadas.</p>}
+          <ul className="perfis-lista">
+            {visitas.map((v) => (
+              <li className="perfis-linha" key={v.id}>
+                <div className="perfis-dados">
+                  <span className="perfis-nome">{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
+                  <span className="perfis-papel">{ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria}</span>
+                </div>
+                <form action={cancelarVisitaAcao}>
+                  <input type="hidden" name="id" value={v.id} />
+                  <button className="botao botao-perigo" type="submit">Cancelar visita</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-food">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+          <h2 id="agenda-food">Agenda de vagas</h2>
+        </header>
+        <div className="perfis-corpo">
+          <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} />
         </div>
       </section>
       <section className="perfis-bloco portal-bloco" aria-labelledby="data">
@@ -172,6 +194,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </label>
             <button className="perfis-cadastrar" type="submit">Agendar visita</button>
           </form>
+        </div>
+      </section>
+      <section className="perfis-bloco portal-bloco" aria-labelledby="minha-ficha">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+          <h2 id="minha-ficha">{ficha.nome}</h2>
+        </header>
+        <div className="perfis-corpo">
+          <div className="perfis-dados">
+            <span className="perfis-papel">Tipo: {ROTULO[tipo]}</span>
+            <span className="perfis-papel">O que vende: {ficha.descricao}</span>
+            <span className="perfis-data">WhatsApp: {ficha.whatsapp}</span>
+            {ficha.cardapioUrl && <span className="perfis-data">Cardápio: {ficha.cardapioUrl}</span>}
+          </div>
+          <details>
+            <summary>Editar ficha</summary>
+            <FormularioFicha ficha={ficha} />
+          </details>
         </div>
       </section>
     </div>

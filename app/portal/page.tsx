@@ -2,6 +2,10 @@ import { notFound } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { ROTULOS_CATEGORIA, ROTULOS_TIPO, contagemDetalhadaOcorrencias, contagemOcorrencias, contagemMensalOcorrencias, type TipoOcorrencia } from '@/src/ocorrencias/servico';
 import { PainelOcorrencias } from './painel-ocorrencias';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { itensDoMenu } from '@/src/site/areas';
+import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -14,10 +18,13 @@ export default async function Pagina() {
   if (!sessao) notFound();
 
   let comunicados;
+  let atalhos: ReturnType<typeof itensDoMenu> = [];
   let contagem: Record<TipoOcorrencia, number>;
   let mensal;
   let detalhada;
   try {
+    const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
+    atalhos = itensDoMenu(permissoes).filter((i) => i.grupo === 'Portal' && i.href !== '/portal');
     comunicados = await listarPublicados(obterPool(), sessao.ctx);
     contagem = await contagemOcorrencias(obterPool(), sessao.ctx);
     mensal = await contagemMensalOcorrencias(obterPool(), sessao.ctx);
@@ -33,9 +40,18 @@ export default async function Pagina() {
   return (
     <div className="perfis-tela portal-tela">
       <div className="perfis-titulo">
-        <h1>Comunicados</h1>
+        <h1>Início</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      <nav aria-label="Atalhos do portal" className="atalhos">
+        {atalhos.map((a) => (
+          <a className="atalho" href={a.href} key={a.href}>
+            <span className="atalho-icone"><Icone chave={a.icone} /></span>
+            <span className="atalho-rotulo">{a.titulo}</span>
+          </a>
+        ))}
+      </nav>
+
       <section className="perfis-bloco portal-bloco" aria-labelledby="indices">
         <header className="perfis-faixa">
           <h2 id="indices">Serviços online · índices</h2>

@@ -2,10 +2,11 @@
 import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
-import { agendarFoodTruck, CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { cancelarVisita } from '@/src/servicos/food_truck_automacao';
 import { lerFicha, salvarFicha, descricaoEvento } from '@/src/servicos/food_truck_ficha';
 import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
-import { criarEventoComHorario, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -69,4 +70,34 @@ export async function agendarAcao(fd: FormData): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
   }
   voltar('ok', 'Visita agendada. Ela já aparece na agenda da associação.');
+}
+
+/** A pessoa cancela somente a própria visita. A vaga é liberada e o evento sai da agenda. */
+export async function cancelarVisitaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  const pool = obterPool();
+  const { organizacaoId, usuarioId } = sessao.ctx;
+  const id = String(fd.get('id') ?? '');
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  let aviso: string | null = null;
+  try {
+    await comOrganizacao(pool, organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    const visita = (await minhasVisitas(pool, organizacaoId, usuarioId, hoje)).find((v) => v.id === id);
+    if (!visita) throw new ErroValidacao('Esta visita não pode ser cancelada');
+    // O banco confere de novo que a visita é da própria pessoa antes de liberar a vaga.
+    // O aviso da fila de espera ainda não tem canal de envio; por enquanto não é enviado.
+    await cancelarVisita(pool, organizacaoId, id, usuarioId, new Date(), async () => {});
+    if (visita.eventoId) {
+      try {
+        await excluirEventoAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, eventoId: visita.eventoId });
+      } catch {
+        aviso = 'Visita cancelada, mas o evento na agenda precisa ser removido pela administração.';
+      }
+    }
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Falha ao cancelar a visita.');
+  }
+  if (aviso) voltar('erro', aviso);
+  voltar('ok', 'Visita cancelada.');
 }

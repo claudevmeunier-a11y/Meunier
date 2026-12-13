@@ -51,27 +51,29 @@ export async function Cabecalho() {
           </div>
         )}
       </div>
-      <nav aria-label="Principal">
-        <ul className="menu">
-          <li>
-            <Link href="/">
-              <span className="icone" aria-hidden="true">{ICONES['/']}</span>
-              Início
-            </Link>
-          </li>
-          {MENU_VISIVEL.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href}>
-                <span className="icone" aria-hidden="true">{ICONES[item.href]}</span>
-                {item.rotulo}
+      {!sessao && (
+        <nav aria-label="Principal">
+          <ul className="menu">
+            <li>
+              <Link href="/">
+                <span className="icone" aria-hidden="true">{ICONES['/']}</span>
+                Início
               </Link>
             </li>
-          ))}
-          <li className="menu-acesso">
-            <Link href="/entrar" className="login-botao">Login</Link>
-          </li>
-        </ul>
-      </nav>
+            {MENU_VISIVEL.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>
+                  <span className="icone" aria-hidden="true">{ICONES[item.href]}</span>
+                  {item.rotulo}
+                </Link>
+              </li>
+            ))}
+            <li className="menu-acesso">
+              <Link href="/entrar" className="login-botao">Login</Link>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
