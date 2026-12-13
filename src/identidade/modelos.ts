@@ -14,7 +14,7 @@ export const MODELOS_PAPEL = [
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
       'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar',
       'agenda.criar', 'agenda.ver', 'regulamentos.gerenciar',
-      'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver',
+      'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
     ],
   },
   {
@@ -35,7 +35,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'morador',
     nome: 'Morador',
-    permissoes: ['portal.acessar'],
+    permissoes: ['portal.acessar', 'reservas.ver', 'reservas.solicitar'],
   },
   {
     codigo: 'food_truck',
@@ -60,7 +60,7 @@ export const MODELOS_PAPEL = [
       'agenda.ver', 'auditoria.ver', 'biblioteca.ver', 'conteudo.ver', 'contratos.ver',
       'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
       'financeiro.ver', 'food_truck.documentos', 'modulos.ver', 'mudanca.acompanhar', 'org.ver',
-      'portal.acessar', 'projetos.ver', 'unidades.ver', 'usuarios.ver', 'veiculos.ver', 'estoque.ver',
+      'portal.acessar', 'projetos.ver', 'unidades.ver', 'usuarios.ver', 'veiculos.ver', 'estoque.ver', 'reservas.ver',
     ],
   },
   {
@@ -72,7 +72,7 @@ export const MODELOS_PAPEL = [
       'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar', 'conteudo.publicar', 'conteudo.ver',
       'contratos.gerenciar', 'contratos.ver', 'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
       'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
-      'modulos.ver', 'mudanca.acompanhar', 'ocorrencias.administrar', 'org.configurar', 'org.ver', 'papeis.gerenciar', 'portal.acessar', 'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver',
+      'modulos.ver', 'mudanca.acompanhar', 'ocorrencias.administrar', 'org.configurar', 'org.ver', 'papeis.gerenciar', 'portal.acessar', 'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
       'posse.verificar', 'projetos.excluir', 'projetos.ver', 'servicos.decidir', 'unidades.dados', 'unidades.ver',
       'usuarios.gerenciar', 'usuarios.ver',
     ],

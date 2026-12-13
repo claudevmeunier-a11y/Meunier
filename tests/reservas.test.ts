@@ -1,0 +1,79 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
+import { adicionarParticipante } from '../src/identidade/participacoes.js';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { criarEspaco, decidirReserva, listarEspacos, solicitarReserva, cancelarReserva, minhasReservas, pedidosPendentes, horariosDoDia } from '../src/reservas/servico.js';
+import { hojeEmSaoPaulo } from '../src/cadastro/aniversarios.js';
+import { ErroValidacao } from '../src/nucleo/erros.js';
+
+const app = bancos.app;
+afterAll(fecharBancos);
+
+function daqui(dias: number): string {
+  const d = new Date(`${hojeEmSaoPaulo()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+describe('reservas de áreas comuns', () => {
+  let admin: { organizacaoId: string; usuarioId: string };
+  let morador: { organizacaoId: string; usuarioId: string };
+  let outroMorador: { organizacaoId: string; usuarioId: string };
+  let espacoId: string;
+
+  beforeAll(async () => {
+    const org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador', 'reservas'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    await definirModulo(bancos.plataforma, org.id, 'reservas', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const m = await novoUsuario('reserva-morador');
+    await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
+    morador = { organizacaoId: org.id, usuarioId: m.id };
+    const o = await novoUsuario('reserva-outro');
+    await adicionarParticipante(app, admin, { email: o.email, papeis: ['morador'] });
+    outroMorador = { organizacaoId: org.id, usuarioId: o.id };
+    espacoId = await criarEspaco(app, admin, 'Salão de festas');
+  });
+
+  it('a administração cadastra espaços; morador não cadastra', async () => {
+    expect((await listarEspacos(app, morador)).map((e) => e.nome)).toContain('Salão de festas');
+    await expect(criarEspaco(app, morador, 'Quadra')).rejects.toThrow();
+  });
+
+  it('morador pede horário, que fica pendente; outro morador não pega o mesmo horário', async () => {
+    const id = await solicitarReserva(app, morador, espacoId, daqui(3), 18);
+    expect(id).toBeTruthy();
+    const dia = await horariosDoDia(app, morador, espacoId, daqui(3));
+    expect(dia.find((h) => h.hora === 18)).toMatchObject({ estado: 'pendente', minha: true });
+    await expect(solicitarReserva(app, outroMorador, espacoId, daqui(3), 18)).rejects.toBeInstanceOf(ErroValidacao);
+  });
+
+  it('só uma reserva por morador por dia', async () => {
+    await expect(solicitarReserva(app, morador, espacoId, daqui(3), 10)).rejects.toThrow(/uma por dia/);
+  });
+
+  it('a administração vê o pedido e aprova; depois o horário aparece como reservado', async () => {
+    const pend = await pedidosPendentes(app, admin);
+    const mine = pend.find((p) => p.hora === 18);
+    expect(mine).toBeTruthy();
+    await decidirReserva(app, admin, mine!.id, true);
+    const dia = await horariosDoDia(app, outroMorador, espacoId, daqui(3));
+    expect(dia.find((h) => h.hora === 18)).toMatchObject({ estado: 'aprovada', minha: false });
+    await expect(decidirReserva(app, morador, mine!.id, false)).rejects.toThrow();
+  });
+
+  it('morador cancela a própria reserva, que volta a ficar livre', async () => {
+    const minhas = await minhasReservas(app, morador);
+    const r = minhas.find((x) => x.hora === 18)!;
+    await cancelarReserva(app, morador, r.id);
+    const dia = await horariosDoDia(app, outroMorador, espacoId, daqui(3));
+    expect(dia.find((h) => h.hora === 18)).toMatchObject({ estado: 'livre' });
+  });
+
+  it('recusa data passada, horário fora da faixa e data longe demais', async () => {
+    await expect(solicitarReserva(app, morador, espacoId, daqui(-1), 10)).rejects.toThrow(/passou/);
+    await expect(solicitarReserva(app, morador, espacoId, daqui(2), 7)).rejects.toThrow(/Horário inválido/);
+    await expect(solicitarReserva(app, morador, espacoId, daqui(90), 10)).rejects.toThrow(/antecedência/);
+  });
+});
