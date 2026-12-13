@@ -54,7 +54,8 @@ export default async function Pagina() {
 
       {atalhos.length > 0 || temPortal ? (
         <nav aria-label="Áreas liberadas para você" className="inicio-grade">
-          {atalhos.map((a) => (
+          {/* Pedido de saída fica sempre por último: é quando o morador deixa a associação. */}
+          {atalhos.filter((a) => a.href !== '/portal/saida').map((a) => (
             <a className="inicio-cartao" href={a.href} key={a.href}>
               <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
               <span className="inicio-cartao-titulo">{a.titulo}</span>
@@ -68,6 +69,13 @@ export default async function Pagina() {
               <span className="inicio-cartao-descricao">Índices dos serviços online</span>
             </a>
           )}
+          {atalhos.filter((a) => a.href === '/portal/saida').map((a) => (
+            <a className="inicio-cartao" href={a.href} key={a.href}>
+              <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
+              <span className="inicio-cartao-titulo">{a.titulo}</span>
+              {a.descricao && <span className="inicio-cartao-descricao">{a.descricao}</span>}
+            </a>
+          ))}
         </nav>
       ) : (
         <p role="status" className="perfis-aviso">Sua conta ainda não tem áreas liberadas. Fale com a administração.</p>
