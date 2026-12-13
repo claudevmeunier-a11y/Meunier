@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
-import { MenuLateral } from '@/src/site/menu-lateral';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
+import { BarraInferior } from '@/src/site/barra-inferior';
+import { sessaoBase } from '@/src/site/sessao';
 import './globals.css';
 
 const titulos = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fonte-titulos', display: 'swap' });
@@ -19,16 +20,15 @@ export const metadata: Metadata = {
 
 export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialScale: 1 };
 
-export default function RaizLayout({ children }: { children: ReactNode }) {
+export default async function RaizLayout({ children }: { children: ReactNode }) {
+  const logado = Boolean(await sessaoBase());
   return (
     <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
-      <body>
+      <body className={logado ? 'com-barra-inferior' : undefined}>
         <Cabecalho />
-        <div className="com-menu-lateral">
-          <MenuLateral />
-          <main id="conteudo">{children}</main>
-        </div>
+        <main id="conteudo">{children}</main>
         <Rodape />
+        {logado && <BarraInferior />}
         <RegistroServiceWorker />
       </body>
     </html>

@@ -5,7 +5,8 @@ import { ROTULOS_CATEGORIA, ROTULOS_TIPO, contagemDetalhadaOcorrencias, contagem
 import { PainelOcorrencias } from './painel-ocorrencias';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { itensDoMenu } from '@/src/site/areas';
+import { funcionalidadesDaConta } from '@/src/identidade/funcionalidades';
+import type { ChaveIcone } from '@/src/site/areas';
 import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
@@ -14,18 +15,6 @@ import { sessaoBase } from '@/src/site/sessao';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Início · Golden Park Ecolazer Residence' };
 
-const DESCRICAO: Record<string, string> = {
-  '/portal/agenda': 'Calendário da associação',
-  '/portal/unidade': 'Financeiro, dados e documentos',
-  '/portal/encomendas': 'Acompanhe suas encomendas',
-  '/portal/reservas': 'Reservas e aulas',
-  '/portal/food-truck': 'Agende a visita do food truck',
-  '/portal/saida': 'Pedido de saída e mudança',
-  '/admin/contratos': 'Contratos vigentes e vencimentos',
-  '/admin/projetos': 'Projetos do Setor de Obras',
-  '/admin/usuarios': 'Pessoas, perfis e acessos',
-  '/admin/configuracoes': 'Unidades, segurança e configurações',
-};
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
@@ -34,7 +23,7 @@ export default async function Pagina() {
 
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
   // Cartões: só as áreas que este perfil pode usar (o servidor confere de novo em cada tela).
-  const atalhos = itensDoMenu(permissoes).filter((i) => i.href !== '/portal');
+  const atalhos = (await funcionalidadesDaConta(pool, permissoes)).filter((i) => i.href !== '/portal');
 
   // Dados do portal só para quem tem acesso ao portal do morador.
   let temPortal = permissoes.has('portal.acessar');
@@ -78,9 +67,9 @@ export default async function Pagina() {
         <nav aria-label="Áreas liberadas para você" className="inicio-grade">
           {atalhos.map((a) => (
             <a className="inicio-cartao" href={a.href} key={a.href}>
-              <span className="inicio-cartao-icone"><Icone chave={a.icone} /></span>
+              <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
               <span className="inicio-cartao-titulo">{a.titulo}</span>
-              {DESCRICAO[a.href] && <span className="inicio-cartao-descricao">{DESCRICAO[a.href]}</span>}
+              {a.descricao && <span className="inicio-cartao-descricao">{a.descricao}</span>}
             </a>
           ))}
         </nav>
