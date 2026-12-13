@@ -32,7 +32,8 @@ export async function listarPessoas(pool: pg.Pool, ctx: Contexto) {
 export async function listarPapeis(pool: pg.Pool, ctx: Contexto): Promise<{ codigo: string; nome: string }[]> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'usuarios.ver');
-    return (await c.query('SELECT codigo, nome FROM identidade.papeis WHERE organizacao_id = $1 ORDER BY nome', [ctx.organizacaoId])).rows;
+    // "candidato" (inquilino no processo de entrada) não é perfil: vira vínculo com a unidade
+    return (await c.query("SELECT codigo, nome FROM identidade.papeis WHERE organizacao_id = $1 AND codigo <> 'candidato' ORDER BY nome", [ctx.organizacaoId])).rows;
   });
 }
 

@@ -74,7 +74,7 @@ export async function vincularPessoa(
     await exigir(c, ctx, 'cadastro.gerenciar');
     const pessoa = (
       await c.query(
-        `SELECT u.id FROM identidade.usuarios u
+        `SELECT u.id AS usuario_id, pa.id AS participacao_id FROM identidade.usuarios u
            JOIN identidade.participacoes pa ON pa.usuario_id = u.id AND pa.organizacao_id = $1
           WHERE u.email = $2 AND pa.ativo`,
         [ctx.organizacaoId, d.email.trim().toLowerCase()],
@@ -86,9 +86,10 @@ export async function vincularPessoa(
         await c.query(
           `INSERT INTO cadastro.vinculos (organizacao_id, unidade_id, usuario_id, tipo)
            VALUES ($1, $2, $3, $4) RETURNING id`,
-          [ctx.organizacaoId, d.unidadeId, pessoa.id, d.tipo],
+          [ctx.organizacaoId, d.unidadeId, pessoa.usuario_id, d.tipo],
         )
       ).rows[0].id;
+      if (d.tipo === 'morador') await ajustarPapelMorador(c, ctx, pessoa.participacao_id, pessoa.usuario_id, true);
       await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'vinculo_criado', alvoTipo: 'vinculo', alvoId: id, dados: { unidadeId: d.unidadeId, tipo: d.tipo } });
       return id;
     } catch (erro) {
@@ -102,11 +103,19 @@ export async function vincularPessoa(
 export async function encerrarVinculo(pool: pg.Pool, ctx: Contexto, vinculoId: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
-    const r = await c.query(
-      'UPDATE cadastro.vinculos SET fim = current_date WHERE organizacao_id = $1 AND id = $2 AND fim IS NULL',
-      [ctx.organizacaoId, vinculoId],
-    );
-    if (!r.rowCount) throw new ErroValidacao('Vínculo não encontrado ou já encerrado');
+    const v = (
+      await c.query(
+        `SELECT v.tipo, v.usuario_id, pa.id AS participacao_id FROM cadastro.vinculos v
+           LEFT JOIN identidade.participacoes pa ON pa.organizacao_id = v.organizacao_id AND pa.usuario_id = v.usuario_id
+          WHERE v.organizacao_id = $1 AND v.id = $2 AND v.fim IS NULL`,
+        [ctx.organizacaoId, vinculoId],
+      )
+    ).rows[0];
+    if (!v) throw new ErroValidacao('Vínculo não encontrado ou já encerrado');
+    await c.query('UPDATE cadastro.vinculos SET fim = current_date WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, vinculoId]);
+    if (v.tipo === 'morador' && v.participacao_id) {
+      await ajustarPapelMorador(c, ctx, v.participacao_id, v.usuario_id, false);
+    }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'vinculo_encerrado', alvoTipo: 'vinculo', alvoId: vinculoId });
   });
 }
@@ -148,4 +157,33 @@ export async function listarUnidadesAdmin(
       vinculos: vinculos.filter((v) => v.unidade_id === l.id).map((v) => ({ vinculoId: v.id, tipo: v.tipo, email: v.email })),
     }));
   });
+}
+
+/**
+ * Acesso ao portal do morador = papel "morador" na participação.
+ * Ligado ao registrar um vínculo de morador; desligado quando não sobra nenhum morador ativo.
+ * Proprietário ou inquilino que não mora não recebe esse papel.
+ */
+async function ajustarPapelMorador(c: pg.PoolClient, ctx: Contexto, participacaoId: string, usuarioId: string, ligar: boolean): Promise<void> {
+  const papel = (await c.query('SELECT id FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = $2', [ctx.organizacaoId, 'morador'])).rows[0];
+  if (!papel) throw new ErroValidacao('Papel morador não existe nesta organização');
+  if (ligar) {
+    await c.query(
+      `INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id)
+       VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+      [ctx.organizacaoId, participacaoId, papel.id],
+    );
+    return;
+  }
+  const ainda = (await c.query(
+    `SELECT count(*)::int AS n FROM cadastro.vinculos
+      WHERE organizacao_id = $1 AND usuario_id = $2 AND tipo = 'morador' AND fim IS NULL`,
+    [ctx.organizacaoId, usuarioId],
+  )).rows[0].n;
+  if (ainda === 0) {
+    await c.query(
+      'DELETE FROM identidade.participacao_papeis WHERE organizacao_id = $1 AND participacao_id = $2 AND papel_id = $3',
+      [ctx.organizacaoId, participacaoId, papel.id],
+    );
+  }
 }
