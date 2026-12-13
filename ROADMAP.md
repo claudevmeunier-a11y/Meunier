@@ -11,7 +11,7 @@
 | 6 | Mudanças, saídas e processos | Pendente |
 | 7 | Frotas e integração de custos | Pendente |
 | 8 | Financeiro, orçamento, fundo de reserva e transparência | Pendente |
-| 9 | Agenda avançada, food trucks e reservas | Pendente |
+| 9 | Agenda avançada, food trucks e reservas | Pendente (decisões de food truck registradas em PROMPT_MESTRE.md, item 15; agenda própria no portal fica para o futuro) |
 | 10 | Olívia, integrações e automações | Pendente |
 | 11 | Validação com segundo tenant fictício (condomínio de 24 unidades) e piloto externo | Pendente |
 

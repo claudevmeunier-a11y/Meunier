@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { itensDoMenu } from '../src/site/areas.js';
+
+const caminhos = (p: Set<string>) => itensDoMenu(p).map((i) => i.href);
+
+describe('menu lateral das áreas logadas', () => {
+  it('conta sem permissões vê só as áreas livres do portal', () => {
+    expect(caminhos(new Set())).toEqual(['/portal', '/portal/saida']);
+  });
+
+  it('mostra cada área só com a permissão correspondente', () => {
+    const visto = caminhos(new Set(['food_truck.agendar', 'posse.verificar']));
+    expect(visto).toContain('/portal/food-truck');
+    expect(visto).toContain('/admin/posse');
+    expect(visto).not.toContain('/admin/usuarios');
+  });
+
+  it('a administradora (só posse.verificar) não vê perfis nem conteúdo', () => {
+    const visto = caminhos(new Set(['posse.verificar']));
+    expect(visto).not.toContain('/admin/usuarios');
+    expect(visto).not.toContain('/admin/conteudo');
+    expect(visto).not.toContain('/admin/servicos');
+  });
+
+  it('todo item de administração exige uma permissão', () => {
+    const semPermissao = itensDoMenu(new Set()).filter((i) => i.grupo === 'Administração');
+    expect(semPermissao).toHaveLength(0);
+  });
+});

@@ -548,3 +548,16 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
   .portal-tela { max-width: min(1400px, 96vw); }
   .portal-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
 }
+
+/* Menu lateral das áreas logadas (aparece só com sessão) */
+.com-menu-lateral { display: flex; align-items: flex-start; }
+.com-menu-lateral > main { flex: 1; min-width: 0; }
+.menu-lateral { flex: 0 0 240px; width: 240px; position: sticky; top: 0; align-self: stretch; padding: 20px 12px; background: var(--verde-escuro); color: #fff; }
+.menu-lateral h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dourado); margin: 16px 10px 6px; }
+.menu-lateral ul { list-style: none; padding: 0; margin: 0; }
+.menu-lateral a { display: block; color: #fff; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+.menu-lateral a:hover, .menu-lateral a:focus-visible { background: rgba(201, 160, 64, 0.18); color: var(--dourado); }
+@media (max-width: 760px) {
+  .com-menu-lateral { flex-direction: column; }
+  .menu-lateral { width: 100%; flex-basis: auto; position: static; }
+}

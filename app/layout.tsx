@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
+import { MenuLateral } from '@/src/site/menu-lateral';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
 import './globals.css';
 
@@ -23,7 +24,10 @@ export default function RaizLayout({ children }: { children: ReactNode }) {
     <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
       <body>
         <Cabecalho />
-        <main id="conteudo">{children}</main>
+        <div className="com-menu-lateral">
+          <MenuLateral />
+          <main id="conteudo">{children}</main>
+        </div>
         <Rodape />
         <RegistroServiceWorker />
       </body>
