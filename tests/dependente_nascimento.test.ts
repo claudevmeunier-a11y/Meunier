@@ -73,3 +73,12 @@ describe('tela: dependentes sem data de nascimento', () => {
     expect(lista.map((d) => d.id)).not.toContain(antigoId);
   });
 });
+
+describe('dependente: e-mail opcional', () => {
+  it('aceita sem e-mail, aceita e-mail válido em minúsculas e recusa e-mail inválido', () => {
+    const base = { nome: 'Filho', parentesco: 'filho', nascimento: '2015-03-02', sexo: 'nao_informado' };
+    expect(validarItemFicha('dependente', base)).not.toHaveProperty('email');
+    expect(validarItemFicha('dependente', { ...base, email: 'Filho@Teste.Invalid' })).toMatchObject({ email: 'filho@teste.invalid' });
+    expect(() => validarItemFicha('dependente', { ...base, email: 'sem-arroba' })).toThrow(ErroValidacao);
+  });
+});

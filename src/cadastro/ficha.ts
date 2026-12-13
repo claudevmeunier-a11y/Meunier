@@ -12,7 +12,7 @@ import { cifrar, decifrar } from '../seguranca/cripto';
 export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
   conjuge: ['nome'],
-  dependente: ['nome', 'parentesco', 'nascimento', 'sexo'],
+  dependente: ['nome', 'parentesco', 'nascimento', 'sexo', 'email'],
   morador: ['nome', 'telefone', 'papel', 'proprietario', 'cpf', 'nascimento', 'sexo'],
   inquilino: ['nome', 'telefone'],
   contato_emergencia: ['nome', 'parentesco', 'telefone'],
@@ -110,6 +110,11 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
       throw new ErroValidacao('Data de nascimento do dependente inválida');
     }
     if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do dependente');
+    // E-mail é opcional: só para quem quer receber os comunicados.
+    if (dados.email) {
+      dados.email = dados.email.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) throw new ErroValidacao('E-mail do dependente inválido');
+    }
   }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
@@ -141,7 +146,7 @@ async function exigirVinculoAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: st
 
 /** Administração inclui um item; ele fica pendente até OUTRA pessoa da administração validar. Exige cadastro.gerenciar. */
 export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
-  const { cpf, nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
+  const { cpf, nascimento, sexo, email, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
   if (categoria === 'morador') {
     // Erro de digitação do CPF é comum: o CPF precisa ser digitado duas vezes e as duas devem bater.
     const confirmacao = String(bruto.cpfConfirmacao ?? '').replace(/\D/g, '');
@@ -175,8 +180,8 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
     )).rows[0].id;
     if (categoria === 'dependente') {
       await c.query(
-        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo) VALUES ($1, $2, $3, $4)',
-        [ctx.organizacaoId, id, nascimento, sexo],
+        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo, email) VALUES ($1, $2, $3, $4, $5)',
+        [ctx.organizacaoId, id, nascimento, sexo, email || null],
       );
     }
     if (categoria === 'morador') {
@@ -194,7 +199,7 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
 /** Morador solicita inclusão (fica pendente até validação). Exige vínculo ativo com a unidade. */
 export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
   if (categoria === 'morador') throw new ErroValidacao('O cadastro de morador é feito pela administração');
-  const { nascimento, sexo, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
+  const { nascimento, sexo, email, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
     await exigirVinculoAtivo(c, ctx, unidadeId);
@@ -205,8 +210,8 @@ export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId
     )).rows[0].id;
     if (categoria === 'dependente') {
       await c.query(
-        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo) VALUES ($1, $2, $3, $4)',
-        [ctx.organizacaoId, id, nascimento, sexo],
+        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo, email) VALUES ($1, $2, $3, $4, $5)',
+        [ctx.organizacaoId, id, nascimento, sexo, email || null],
       );
     }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_item_solicitado', alvoTipo: 'ficha_item', alvoId: id, dados: { categoria } });

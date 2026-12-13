@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- E-mail opcional do dependente, para receber os comunicados da associação. Guardado na tabela protegida. Migração 0068 (não aplicada em produção).
 - Card "Pedido de saída" renomeado para "Aviso de saída" (ordem no fim da tela inicial). Migração 0067 (não aplicada em produção).
 - Aviso de aniversário: todo dia às 8h (horário de Brasília), e-mail ao responsável da unidade no dia do aniversário do próprio responsável (dependentes não entram). Cada aniversário é avisado uma vez por ano. A pessoa desliga o aviso em "Meu perfil". Migração 0066 (não aplicada em produção). Exige RESEND_API_KEY, MEUNIER_EMAIL_REMETENTE e CRON_SECRET no Vercel.
 - Tela para informar data de nascimento e sexo dos dependentes já cadastrados (link na tela de Unidades). Só cadastro.gerenciar.
