@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
-import { ErroValidacao } from '../nucleo/erros';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
 import { tipoDocumentoReal } from '../servicos/servico';
 
@@ -41,7 +41,18 @@ function gerarProtocolo(): string {
   return `OC-${data}-${sufixo}`;
 }
 
-/** Registra uma reclamação, sugestão, elogio ou solicitação de manutenção. Exige portal.acessar. */
+/** Responsável por alguma unidade ativa (marcado pela administração no cadastro). */
+export async function ehResponsavelDeUnidade(pool: pg.Pool, ctx: Contexto): Promise<boolean> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const r = await c.query(
+      'SELECT 1 FROM cadastro.vinculos WHERE organizacao_id = $1 AND usuario_id = $2 AND responsavel AND fim IS NULL LIMIT 1',
+      [ctx.organizacaoId, ctx.usuarioId],
+    );
+    return Boolean(r.rowCount);
+  });
+}
+
+/** Registra uma reclamação, sugestão, elogio ou solicitação de manutenção. Exige portal.acessar e ser responsável pela unidade. */
 export async function registrarOcorrencia(pool: pg.Pool, ctx: Contexto, v: NovaOcorrencia): Promise<{ id: string; protocolo: string }> {
   if (!(TIPOS_OCORRENCIA as readonly string[]).includes(v.tipo)) throw new ErroValidacao('Tipo inválido');
   if (!(CATEGORIAS_OCORRENCIA as readonly string[]).includes(v.categoria)) throw new ErroValidacao('Assunto inválido');
@@ -58,6 +69,11 @@ export async function registrarOcorrencia(pool: pg.Pool, ctx: Contexto, v: NovaO
 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
+    const resp = await c.query(
+      'SELECT 1 FROM cadastro.vinculos WHERE organizacao_id = $1 AND usuario_id = $2 AND responsavel AND fim IS NULL LIMIT 1',
+      [ctx.organizacaoId, ctx.usuarioId],
+    );
+    if (!resp.rowCount) throw new ErroAutorizacao('Só o responsável da unidade pode abrir reclamações, sugestões ou pedidos de serviço');
     let protocolo = gerarProtocolo();
     for (let tentativa = 0; tentativa < 3; tentativa++) {
       const existe = (await c.query('SELECT 1 FROM servicos.ocorrencias WHERE organizacao_id = $1 AND protocolo = $2', [ctx.organizacaoId, protocolo])).rowCount;

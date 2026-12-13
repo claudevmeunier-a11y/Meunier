@@ -118,6 +118,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <select name="tipo" defaultValue="morador">
                   {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{ROTULO_VINCULO[t]}</option>)}
                 </select>{' '}
+                <label><input type="checkbox" name="responsavel" value="sim" /> Responsável pela unidade</label>{' '}
                 <button type="submit">Vincular</button>
               </form>
             </li>

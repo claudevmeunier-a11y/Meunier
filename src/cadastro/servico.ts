@@ -74,7 +74,7 @@ export async function criarUnidade(
 export async function vincularPessoa(
   pool: pg.Pool,
   ctx: Contexto,
-  d: { unidadeId: string; email: string; tipo: string },
+  d: { unidadeId: string; email: string; tipo: string; responsavel?: boolean },
 ): Promise<string> {
   if (!(TIPOS_VINCULO as readonly string[]).includes(d.tipo)) throw new ErroValidacao('Tipo de vínculo inválido');
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
@@ -89,11 +89,15 @@ export async function vincularPessoa(
     ).rows[0];
     if (!pessoa) throw new ErroValidacao('Pessoa não é participante ativa desta organização');
     try {
+      // Só um responsável ativo por unidade: o novo marcado troca o anterior.
+      if (d.responsavel) {
+        await c.query('UPDATE cadastro.vinculos SET responsavel = false WHERE organizacao_id = $1 AND unidade_id = $2 AND responsavel AND fim IS NULL', [ctx.organizacaoId, d.unidadeId]);
+      }
       const id = (
         await c.query(
-          `INSERT INTO cadastro.vinculos (organizacao_id, unidade_id, usuario_id, tipo)
-           VALUES ($1, $2, $3, $4) RETURNING id`,
-          [ctx.organizacaoId, d.unidadeId, pessoa.usuario_id, d.tipo],
+          `INSERT INTO cadastro.vinculos (organizacao_id, unidade_id, usuario_id, tipo, responsavel)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [ctx.organizacaoId, d.unidadeId, pessoa.usuario_id, d.tipo, Boolean(d.responsavel)],
         )
       ).rows[0].id;
       if (d.tipo === 'morador') await ajustarPapelMorador(c, ctx, pessoa.participacao_id, pessoa.usuario_id, true);

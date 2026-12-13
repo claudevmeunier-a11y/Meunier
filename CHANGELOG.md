@@ -2,6 +2,9 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Serviços online: só o responsável da unidade abre reclamações, sugestões, elogios e pedidos de serviço. Dependentes e demais moradores não abrem esses pedidos (reservas continuam liberadas).
+- Responsável pela unidade marcado pela administração ao vincular a pessoa (caixa "Responsável pela unidade"). Só o responsável vê os documentos do setor de obras. Migração 0075 (não aplicada em produção).
+- Minha unidade: atalhos para dependentes, veículos, pets, documentos de obras e ocorrências.
 - Biblioteca: leitura por perfil. O gestor escolhe, em "Leitura da biblioteca por perfil", quais perfis leem cada tipo de documento. Novos tipos: notas fiscais e contratos. Só administração (anexar e excluir) e gestor (configurar leitura) alteram documentos; diretoria só consulta. Migração 0073 (não aplicada em produção).
 - O card "Documentos" do portal passa a se chamar "Biblioteca". Migração 0072 (não aplicada em produção).
 - Biblioteca: a administração (papel administradora) anexa e exclui documentos. Excluir arquiva as versões (somem da área do morador; arquivo e histórico ficam guardados). Migração 0071 (não aplicada em produção).

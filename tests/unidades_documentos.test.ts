@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { criarUnidade } from '../src/cadastro/servico.js';
+import { criarUnidade, vincularPessoa } from '../src/cadastro/servico.js';
 import { confirmarImportacao } from '../src/cadastro/importacao.js';
 import { anexarDocumentoUnidade, baixarDocumentoUnidade, listarDocumentosUnidade } from '../src/cadastro/documentos_unidade.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
@@ -95,5 +95,17 @@ describe('documentos por setor da unidade', () => {
     expect(await baixarDocumentoUnidade(app, outraAdmin, docId)).toBeNull();
     await expect(anexarDocumentoUnidade(app, outraAdmin, { unidadeId, setor: 'obras', nomeArquivo: 'x.pdf', dados: PDF }))
       .rejects.toBeInstanceOf(ErroValidacao);
+  });
+  it('documento do setor de obras: só o responsável marcado no cadastro vê e baixa', async () => {
+    const obras = await anexarDocumentoUnidade(app, admin, { unidadeId, setor: 'obras', nomeArquivo: 'projeto.pdf', dados: PDF });
+    const resp = await novoUsuario('unidade-responsavel');
+    await adicionarParticipante(app, admin, { email: resp.email, papeis: ['morador'] });
+    await vincularPessoa(app, admin, { unidadeId, email: resp.email, tipo: 'morador', responsavel: true });
+    await vincularPessoa(app, admin, { unidadeId, email: morador.usuarioId ? (await bancos.dono.query('SELECT email FROM identidade.usuarios WHERE id = $1', [morador.usuarioId])).rows[0].email : '', tipo: 'morador' });
+    const ctxResp = { organizacaoId: org.id, usuarioId: resp.id };
+    expect((await listarDocumentosUnidade(app, ctxResp, unidadeId)).map((d) => d.id)).toContain(obras);
+    expect((await baixarDocumentoUnidade(app, ctxResp, obras))?.dados.equals(PDF)).toBe(true);
+    expect((await listarDocumentosUnidade(app, morador, unidadeId)).map((d) => d.id)).not.toContain(obras);
+    await expect(baixarDocumentoUnidade(app, morador, obras)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 });

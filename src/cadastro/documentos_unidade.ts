@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
-import { ErroValidacao } from '../nucleo/erros';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
 import { tipoDocumentoReal } from '../servicos/servico';
 
@@ -41,11 +41,27 @@ export async function anexarDocumentoUnidade(
   });
 }
 
+/** Responsável da unidade: vínculo ativo marcado como responsável pela administração no cadastro. */
+async function ehResponsavelDaUnidade(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<boolean> {
+  const r = await c.query(
+    `SELECT 1 FROM cadastro.vinculos
+      WHERE organizacao_id = $1 AND unidade_id = $2 AND usuario_id = $3 AND responsavel AND fim IS NULL`,
+    [ctx.organizacaoId, unidadeId, ctx.usuarioId],
+  );
+  return Boolean(r.rowCount);
+}
+
 /** Lista os documentos de uma unidade apenas dos setores que a pessoa pode ver (sem conteúdo). */
 export async function listarDocumentosUnidade(pool: pg.Pool, ctx: Contexto, unidadeId: string) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     const visiveis: string[] = [];
+    const responsavel = await ehResponsavelDaUnidade(c, ctx, unidadeId);
     for (const setor of SETORES_UNIDADE) {
+      if (setor === 'obras') {
+        // Obras: só o responsável da unidade vê.
+        if (responsavel) visiveis.push(setor);
+        continue;
+      }
       try {
         await exigir(c, ctx, permissaoDoSetor(setor));
         visiveis.push(setor);
@@ -71,7 +87,11 @@ export async function baixarDocumentoUnidade(pool: pg.Pool, ctx: Contexto, id: s
       await c.query('SELECT setor, unidade_id, nome_arquivo, tipo_mime, dados FROM cadastro.documentos_unidade WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])
     ).rows[0];
     if (!d) return null;
-    await exigir(c, ctx, permissaoDoSetor(d.setor));
+    if (d.setor === 'obras') {
+      if (!(await ehResponsavelDaUnidade(c, ctx, d.unidade_id as string))) throw new ErroAutorizacao('Só o responsável da unidade pode ver este documento');
+    } else {
+      await exigir(c, ctx, permissaoDoSetor(d.setor));
+    }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'documento_unidade_baixado', alvoTipo: 'unidade', alvoId: d.unidade_id, dados: { setor: d.setor } });
     return { nome: d.nome_arquivo as string, tipo: d.tipo_mime as string, dados: decifrarBytes(d.dados as Buffer) };
   });

@@ -38,7 +38,7 @@ export async function abrirUnidadeAcao(fd: FormData): Promise<void> {
 export async function vincularAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   try {
-    await vincularPessoa(obterPool(), ctx, { unidadeId: campo(fd, 'unidadeId'), email: campo(fd, 'email'), tipo: campo(fd, 'tipo') });
+    await vincularPessoa(obterPool(), ctx, { unidadeId: campo(fd, 'unidadeId'), email: campo(fd, 'email'), tipo: campo(fd, 'tipo'), responsavel: fd.get('responsavel') === 'sim' });
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Falha ao vincular.');
   }

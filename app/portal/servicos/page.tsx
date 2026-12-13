@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
-import { meusPedidos, ROTULOS_CATEGORIA, ROTULOS_TIPO, CATEGORIAS_OCORRENCIA, TIPOS_OCORRENCIA } from '@/src/ocorrencias/servico';
+import { ehResponsavelDeUnidade, meusPedidos, ROTULOS_CATEGORIA, ROTULOS_TIPO, CATEGORIAS_OCORRENCIA, TIPOS_OCORRENCIA } from '@/src/ocorrencias/servico';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { registrarAcao } from './acoes';
@@ -16,8 +16,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   await exigirAcessoPortal(sessao);
   const { ok, erro } = await searchParams;
   let pedidos;
+  let responsavel = false;
   try {
     pedidos = await meusPedidos(obterPool(), sessao.ctx);
+    responsavel = await ehResponsavelDeUnidade(obterPool(), sessao.ctx);
   } catch (e) {
     if (e instanceof ErroAutorizacao) return <p role="alert">Sua conta não tem acesso aos serviços online.</p>;
     throw e;
@@ -32,6 +34,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
+      {!responsavel && (
+        <p role="status" className="perfis-aviso">Só o responsável da unidade pode abrir reclamações, sugestões ou pedidos de serviço.</p>
+      )}
+      {responsavel && (
       <section className="perfis-bloco" aria-label="Novo pedido">
         <header className="perfis-faixa"><span>Novo pedido</span></header>
         <form action={registrarAcao} encType="multipart/form-data" className="perfis-conteudo">
@@ -51,6 +57,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <button type="submit" className="botao">Enviar pedido</button>
         </form>
       </section>
+      )}
 
       <section className="perfis-bloco" aria-label="Meus pedidos">
         <header className="perfis-faixa"><span>Meus pedidos</span></header>

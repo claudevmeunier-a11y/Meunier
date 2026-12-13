@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { criarUnidade, vincularPessoa } from '../src/cadastro/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import {
   baixarAnexoOcorrencia, contagemDetalhadaOcorrencias, contagemMensalOcorrencias, contagemOcorrencias, filaOcorrencias, meusPedidos, registrarOcorrencia, responderOcorrencia,
@@ -21,8 +22,9 @@ describe('serviços online do morador', () => {
 
   beforeAll(async () => {
     org = await novaOrganizacao();
-    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador'], validaDe: '2020-01-01' });
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador', 'cadastro_basico'], validaDe: '2020-01-01' });
     await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
     admin = { organizacaoId: org.id, usuarioId: org.admin.id };
     const m = await novoUsuario('oc-morador');
     await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
@@ -30,6 +32,9 @@ describe('serviços online do morador', () => {
     const o = await novoUsuario('oc-outro');
     await adicionarParticipante(app, admin, { email: o.email, papeis: ['morador'] });
     outro = { organizacaoId: org.id, usuarioId: o.id };
+    // Só o responsável da unidade abre reclamações, sugestões e pedidos de serviço.
+    const unidadeOc = await criarUnidade(app, admin, { identificador: 'OC-1', tipo: 'lote' });
+    await vincularPessoa(app, admin, { unidadeId: unidadeOc, email: m.email, tipo: 'morador', responsavel: true });
   });
 
   afterAll(async () => {
@@ -37,6 +42,7 @@ describe('serviços online do morador', () => {
   });
 
   it('recusa tipo, assunto fora da lista e anexo inválido', async () => {
+    await expect(registrarOcorrencia(app, outro, base)).rejects.toBeInstanceOf(ErroAutorizacao);
     await expect(registrarOcorrencia(app, morador, { ...base, tipo: 'outro' })).rejects.toBeInstanceOf(ErroValidacao);
     await expect(registrarOcorrencia(app, morador, { ...base, categoria: 'livre' })).rejects.toBeInstanceOf(ErroValidacao);
     await expect(registrarOcorrencia(app, morador, { ...base, anexo: { nome: 'x.html', dados: Buffer.from('<x>') } })).rejects.toBeInstanceOf(ErroValidacao);
