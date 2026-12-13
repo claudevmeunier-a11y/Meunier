@@ -2,7 +2,7 @@ import { createSign } from 'node:crypto';
 import { ErroValidacao } from '../nucleo/erros';
 
 /**
- * Cria eventos de dia inteiro na agenda da associação pela API do Google Agenda.
+ * Cria eventos com horário na agenda da associação pela API do Google Agenda.
  * As credenciais da conta de serviço vêm de GOOGLE_AGENDA_CREDENCIAIS (JSON) e nunca ficam no repositório.
  */
 export type CredenciaisGoogle = { client_email: string; private_key: string; token_uri: string };
@@ -37,14 +37,10 @@ export async function obterToken(c: CredenciaisGoogle, buscar: Buscar = fetch): 
   return ((await r.json()) as { access_token: string }).access_token;
 }
 
-/** Dia inteiro: "YYYY-MM-DD" até o dia seguinte (fim exclusivo, exigido pela API). */
-function diaSeguinte(data: string): string {
-  const d = new Date(`${data}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
+/** Horário da visita do Food Truck: 18h às 22h, em Brasília (UTC-3, sem horário de verão). */
+export const HORARIO_FOOD_TRUCK = { inicio: '18:00', fim: '22:00' } as const;
 
-export async function criarEventoDiaInteiro(
+export async function criarEventoComHorario(
   p: { calendarId: string; titulo: string; data: string; descricao?: string },
   opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
 ): Promise<string> {
@@ -58,8 +54,8 @@ export async function criarEventoDiaInteiro(
     body: JSON.stringify({
       summary: p.titulo,
       description: p.descricao ?? '',
-      start: { date: p.data },
-      end: { date: diaSeguinte(p.data) },
+      start: { dateTime: `${p.data}T${HORARIO_FOOD_TRUCK.inicio}:00-03:00`, timeZone: 'America/Sao_Paulo' },
+      end: { dateTime: `${p.data}T${HORARIO_FOOD_TRUCK.fim}:00-03:00`, timeZone: 'America/Sao_Paulo' },
     }),
   });
   if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);

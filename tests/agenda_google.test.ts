@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateKeyPairSync, createVerify } from 'node:crypto';
-import { criarEventoDiaInteiro, lerCredenciais, montarJwt } from '../src/servicos/agenda_google.js';
+import { criarEventoComHorario, lerCredenciais, montarJwt } from '../src/servicos/agenda_google.js';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -33,23 +33,24 @@ describe('agenda do Google', () => {
     expect(ok).toBe(true);
   });
 
-  it('cria evento de dia inteiro com token e fim no dia seguinte', async () => {
+  it('cria evento das 18h às 22h com token', async () => {
     const { f, chamadas } = buscarFalso([{ ok: true, body: { access_token: 'tok' } }, { ok: true, body: { id: 'evt123' } }]);
-    const id = await criarEventoDiaInteiro(
+    const id = await criarEventoComHorario(
       { calendarId: 'agenda@group.calendar.google.com', titulo: 'Food Truck', data: '2030-03-31' },
       { credenciais, buscar: f },
     );
     expect(id).toBe('evt123');
     const corpo = JSON.parse(String(chamadas[1].init!.body));
-    expect(corpo.start.date).toBe('2030-03-31');
-    expect(corpo.end.date).toBe('2030-04-01');
+    expect(corpo.start.dateTime).toBe('2030-03-31T18:00:00-03:00');
+    expect(corpo.end.dateTime).toBe('2030-03-31T22:00:00-03:00');
+    expect(corpo.start.date).toBeUndefined();
     expect((chamadas[1].init!.headers as Record<string, string>).Authorization).toBe('Bearer tok');
   });
 
   it('falha de autenticação ou da API vira erro', async () => {
     const { f } = buscarFalso([{ ok: false, status: 401, body: {} }]);
     await expect(
-      criarEventoDiaInteiro({ calendarId: 'x', titulo: 't', data: '2030-03-31' }, { credenciais, buscar: f }),
+      criarEventoComHorario({ calendarId: 'x', titulo: 't', data: '2030-03-31' }, { credenciais, buscar: f }),
     ).rejects.toThrow('autenticar');
   });
 });

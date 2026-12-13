@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { criarEventoDiaInteiro, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { criarEventoComHorario, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
 
@@ -22,7 +22,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
       categoria: String(fd.get('categoria') ?? '') as CategoriaFoodTruck,
       nome: String(fd.get('nome') ?? ''),
       agendadoPor: sessao.ctx.usuarioId,
-      criarEvento: ({ titulo, data }) => criarEventoDiaInteiro({ calendarId: AGENDA_ASSOCIACAO_ID, titulo, data }),
+      criarEvento: ({ titulo, data }) => criarEventoComHorario({ calendarId: AGENDA_ASSOCIACAO_ID, titulo, data }),
     });
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
