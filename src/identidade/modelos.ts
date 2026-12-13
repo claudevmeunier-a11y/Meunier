@@ -40,6 +40,16 @@ export const MODELOS_PAPEL = [
     permissoes: ['food_truck.agendar'],
   },
   {
+    codigo: 'juridico',
+    nome: 'Setor jurídico',
+    permissoes: ['documentos_unidade.juridico', 'unidades.ver', 'financeiro.ver'],
+  },
+  {
+    codigo: 'restaurante',
+    nome: 'Restaurante',
+    permissoes: ['agenda.criar'],
+  },
+  {
     codigo: 'diretoria',
     nome: 'Diretoria',
     permissoes: [

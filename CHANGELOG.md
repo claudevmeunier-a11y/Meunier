@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Perfis "Setor jurídico" (documentos jurídicos das unidades, consulta às unidades e ao financeiro para cobrança) e "Restaurante" (criar eventos na agenda). Migração 0043 (pendente de aplicação em produção). Testes em tests/perfis_juridico_restaurante.test.ts. O painel de processos ainda não existe.
 - Script de dados de demonstração (scripts/demo_sintetico.ts, comando `npm run demo`): cria organização, unidade, administradora, Setor de Obras, candidato e pedido de mudança, todos sintéticos. Exige MEUNIER_DEMO=1 e não roda em produção.
 - Design System, fase 4 (formulários): campos, mensagens de erro e de sucesso, ações e responsividade para celular nas telas do candidato e da administradora. Conferido em celular e computador com dados sintéticos.
 - Tela da administradora em /admin/posse: verificação do documento de posse ou de aluguel, com aceite ou reprovação (motivo obrigatório e e-mail ao solicitante). Não aprova a mudança. Migração 0035 (pendente de aplicação em produção). Testes em tests/posse_verificacao.test.ts.
