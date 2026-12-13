@@ -17,13 +17,18 @@ describe('autorização por papel e módulo', () => {
   });
   afterAll(fecharBancos);
 
-  it('diretoria não tem permissão para gerenciar participantes', async () => {
-    const d = await novoUsuario('diretor');
-    await adicionarParticipante(app, ctxAdmin(), { email: d.email, papeis: ['diretoria'] });
+  it('administração não gerencia perfis e acessos; a diretoria gerencia', async () => {
+    const adm = await novoUsuario('adm');
+    await adicionarParticipante(app, ctxAdmin(), { email: adm.email, papeis: ['administrador'] });
+    const dir = await novoUsuario('diretor');
+    await adicionarParticipante(app, ctxAdmin(), { email: dir.email, papeis: ['diretoria'] });
     const alvo = await novoUsuario('alvo');
     await expect(
-      adicionarParticipante(app, { organizacaoId: org.id, usuarioId: d.id }, { email: alvo.email, papeis: ['diretoria'] }),
+      adicionarParticipante(app, { organizacaoId: org.id, usuarioId: adm.id }, { email: alvo.email, papeis: ['diretoria'] }),
     ).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(
+      adicionarParticipante(app, { organizacaoId: org.id, usuarioId: dir.id }, { email: alvo.email, papeis: ['morador'] }),
+    ).resolves.toBeTruthy();
   });
 
   it('administrador adiciona participante e o registro vai para a auditoria', async () => {

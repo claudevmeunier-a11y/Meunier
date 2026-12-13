@@ -6,11 +6,10 @@ export const MODELOS_PAPEL = [
     codigo: 'administrador',
     nome: 'Administrador',
     permissoes: [
-      'org.ver', 'org.configurar', 'usuarios.ver', 'usuarios.gerenciar',
+      'org.ver', 'org.configurar',
       'papeis.gerenciar', 'auditoria.ver', 'modulos.ver', 'exportacao.solicitar',
-      'conteudo.ver', 'conteudo.editar', 'conteudo.publicar',
       'portal.acessar', 'comunicados.editar', 'comunicados.publicar',
-      'cadastro.gerenciar', 'servicos.decidir',
+      'cadastro.gerenciar', 'servicos.decidir', 'posse.verificar',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
     ],
@@ -39,9 +38,9 @@ export const MODELOS_PAPEL = [
     codigo: 'diretoria',
     nome: 'Diretoria',
     permissoes: [
-      'org.ver', 'usuarios.ver', 'auditoria.ver', 'modulos.ver',
+      'org.ver', 'usuarios.ver', 'usuarios.gerenciar', 'auditoria.ver', 'modulos.ver',
+      'conteudo.ver', 'conteudo.editar', 'conteudo.publicar', 'posse.verificar',
       'financeiro.ver', 'financeiro.aprovar_fechamento',
-      'conteudo.ver', 'conteudo.publicar',
     ],
   },
   {

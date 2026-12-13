@@ -31,13 +31,16 @@ export async function criarOrganizacao(
         [orgId, usuario.id],
       )
     ).rows[0].id as string;
-    const papel = (
-      await c.query("SELECT id FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = 'administrador'", [orgId])
-    ).rows[0];
-    await c.query(
-      'INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id) VALUES ($1, $2, $3)',
-      [orgId, participacaoId, papel.id],
-    );
+    // O administrador inicial recebe administrador (configuração) e diretoria (perfis e acessos).
+    for (const codigo of ['administrador', 'diretoria']) {
+      const papel = (
+        await c.query('SELECT id FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = $2', [orgId, codigo])
+      ).rows[0];
+      await c.query(
+        'INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id) VALUES ($1, $2, $3)',
+        [orgId, participacaoId, papel.id],
+      );
+    }
 
     await registrar(c, { organizacaoId: orgId, acao: 'organizacao_criada', alvoTipo: 'organizacao', alvoId: orgId, dados: { slug: p.slug } });
     return orgId;
