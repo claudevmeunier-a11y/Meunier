@@ -683,7 +683,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .com-barra-inferior { padding-bottom: 84px; }
 
 /* Sair na barra inferior (o cabeçalho some depois do login). */
-.barra-inferior form { margin: 0; }
+.barra-inferior form { margin: 0; display: flex; }
 .barra-inferior-botao { background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: normal; color: #1f3329; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 4px 8px; border-radius: 10px; }
 
 /* Bloco recolhível: a faixa do título vira um botão que abre e fecha o conteúdo. */
@@ -794,9 +794,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 /* Cartão de área comum com miniatura quadrada à esquerda (mesma proporção da arte de referência). */
 .reservas-cartao-linha { display: flex; gap: 14px; align-items: flex-start; }
 .reservas-cartao-conteudo { flex: 1; min-width: 0; }
-.reservas-foto { flex: 0 0 30%; max-width: 150px; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #eef2f6; }
+.reservas-foto { flex: 0 0 30%; max-width: 150px; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #263d33; }
 .reservas-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.reservas-foto-vazia { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #9aa6b2; }
+.reservas-foto-vazia { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #c7a66b; }
 .reservas-foto-vazia svg { width: 32px; height: 32px; }
 
 /* Reformulação visual das reservas (identidade Golden Park). Só visual: regras não mudam. */
@@ -813,7 +813,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .reservas-selo-ok svg { color: #2f7a52; }
 .reservas-selo-aviso { background: #fbf1d9; color: #8a5a00; }
 .reservas-selo-aviso svg { color: #b7791f; }
-.reservas-acoes { gap: 10px; }
+.reservas-acoes { gap: 8px; flex-wrap: nowrap; }
+.reservas-acoes .reservas-botao-detalhes, .reservas-acoes .reservas-botao-reservar { min-height: 36px; padding: 6px 12px; font-size: 0.9rem; gap: 6px; white-space: nowrap; }
+.reservas-acoes .reservas-botao-reservar svg { width: 16px; height: 16px; }
 .reservas-botao-detalhes { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border: 1px solid #263d33; border-radius: 10px; color: #192f28; background: transparent; text-decoration: none; font-family: Inter, sans-serif; font-weight: 600; }
 .reservas-botao-reservar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid #192f28; border-radius: 10px; background: #192f28; color: #f8f7f3; text-decoration: none; font-family: Inter, sans-serif; font-weight: 600; }
 .reservas-botao-reservar svg { width: 18px; height: 18px; color: #c7a66b; }
