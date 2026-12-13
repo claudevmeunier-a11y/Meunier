@@ -4,7 +4,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { bloqueiaAutoPublicacao } from '@/src/seguranca/politica';
-import { enviarAcao, publicarAcao } from './acoes';
+import { enviarAcao, excluirDocumentoAcao, publicarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Biblioteca de documentos · Administração' };
@@ -21,6 +21,8 @@ const ROTULO_CATEGORIA: Record<string, string> = {
   atas: 'Atas',
   regulamento_interno: 'Regulamento interno',
   decretos_leis: 'Decretos e leis',
+  notas_fiscais: 'Notas fiscais',
+  contratos: 'Contratos',
 };
 const ROTULO_ESTADO: Record<string, string> = { rascunho: 'Aguardando publicação', publicada: 'Publicada', arquivada: 'Arquivada' };
 
@@ -30,7 +32,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('biblioteca.ver')) return <p role="alert">Sua conta não tem permissão para a biblioteca de documentos.</p>;
+  if (!permissoes.has('biblioteca.enviar') && !permissoes.has('biblioteca.publicar')) return <p role="alert">Sua conta não tem permissão para a biblioteca de documentos.</p>;
   const { ok, erro } = await searchParams;
   const versoes = await listarVersoesAdministracao(pool, ctx);
   const documentos = await listarDocumentosBiblioteca(pool, ctx);
@@ -45,11 +47,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M6 17h13" /></svg>
       </div>
 
+      {permissoes.has('biblioteca.configurar_leitura') && (
+        <p><a className="botao-discreto" href="/admin/biblioteca/leitura">Configurar leitura por perfil</a></p>
+      )}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
       {podeEnviar && (
-        <details className="perfis-recolher perfis-bloco"><summary>Enviar documento ou nova versão</summary>
+        <section className="perfis-bloco" aria-labelledby="anexar">
+          <header className="perfis-faixa">
+            <span id="anexar">Anexar documento ou nova versão</span>
+          </header>
           <form action={enviarAcao} encType="multipart/form-data" className="perfis-conteudo">
             <p>Para uma nova versão, escolha o documento existente. Para um documento novo, escolha a categoria e informe o título.</p>
             <p><label>Documento existente<br />
@@ -73,9 +81,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p><label>Arquivo (PDF, JPEG, PNG ou WebP, até 20 MB)<br />
               <input name="arquivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
             </label></p>
-            <button className="botao" type="submit">Enviar</button>
+            <button className="botao-verde" type="submit">Enviar</button>
           </form>
-        </details>
+        </section>
       )}
 
       <section className="perfis-bloco" aria-labelledby="versoes">
@@ -105,6 +113,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 )}
                 {v.estado === 'rascunho' && bloqueiaAutoPublicacao(v.enviado_por, ctx.usuarioId) && (
                   <span> · Aguardando aprovação de outro administrador</span>
+                )}
+                {podeEnviar && v.estado !== 'arquivada' && (
+                  <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>
+                    {' '}<input type="hidden" name="documento" value={v.documento_id} />
+                    <button className="botao-perigo" type="submit">Excluir documento</button>
+                  </form>
                 )}
               </p>
             </li>

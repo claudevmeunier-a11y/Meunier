@@ -1,7 +1,7 @@
 import { bloqueiaAutoPublicacao } from '../seguranca/politica';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
-import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
@@ -10,7 +10,7 @@ import { tipoDocumentoReal } from '../servicos/servico';
 export const CATEGORIAS_BIBLIOTECA = [
   'estatuto_regulamentos', 'assembleias', 'transparencia', 'formularios',
   'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria',
-  'atas', 'regulamento_interno', 'decretos_leis',
+  'atas', 'regulamento_interno', 'decretos_leis', 'notas_fiscais', 'contratos',
 ] as const;
 export type CategoriaBiblioteca = (typeof CATEGORIAS_BIBLIOTECA)[number];
 
@@ -24,6 +24,13 @@ export type NovaVersao = {
   nomeArquivo: string;
   dados: Buffer;
 };
+
+/** Administração (quem envia ou publica) vê a biblioteca inteira; os demais leem conforme a leitura por perfil. */
+async function verAdministracao(c: pg.PoolClient, ctx: Contexto): Promise<boolean> {
+  const p = await permissoesEfetivas(c, ctx);
+  if (!p.has('biblioteca.enviar') && !p.has('biblioteca.publicar')) throw new ErroAutorizacao('Sem permissão: administrar a biblioteca');
+  return p.has('biblioteca.enviar');
+}
 
 /**
  * Envia uma nova versão (ou um documento novo). A versão fica em rascunho até ser
@@ -105,14 +112,16 @@ export async function publicarVersao(pool: pg.Pool, ctx: Contexto, versaoId: str
 export async function listarBiblioteca(pool: pg.Pool, ctx: Contexto, categoria?: CategoriaBiblioteca) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'biblioteca.ver');
+    const veTudo = (await permissoesEfetivas(c, ctx)).has('biblioteca.enviar');
     const r = await c.query(
       `SELECT d.id AS documento_id, d.categoria, d.titulo, v.id AS versao_id, v.numero, v.nome_arquivo, v.tipo_mime, v.tamanho, v.publicado_em
          FROM servicos.biblioteca_documentos d
          JOIN servicos.biblioteca_versoes v
            ON v.organizacao_id = d.organizacao_id AND v.documento_id = d.id AND v.estado = 'publicada'
         WHERE d.organizacao_id = $1 AND ($2::text IS NULL OR d.categoria = $2)
+          AND ($3::boolean OR servicos.pode_ler_categoria($1, $4, d.categoria))
         ORDER BY d.categoria, d.titulo`,
-      [ctx.organizacaoId, categoria ?? null],
+      [ctx.organizacaoId, categoria ?? null, veTudo, ctx.usuarioId],
     );
     return r.rows;
   });
@@ -122,11 +131,14 @@ export async function listarBiblioteca(pool: pg.Pool, ctx: Contexto, categoria?:
 export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'biblioteca.ver');
+    const veTudo = (await permissoesEfetivas(c, ctx)).has('biblioteca.enviar');
     const v = (
       await c.query(
-        `SELECT nome_arquivo, tipo_mime, dados FROM servicos.biblioteca_versoes
-          WHERE organizacao_id = $1 AND id = $2 AND estado = 'publicada'`,
-        [ctx.organizacaoId, versaoId],
+        `SELECT v.nome_arquivo, v.tipo_mime, v.dados FROM servicos.biblioteca_versoes v
+           JOIN servicos.biblioteca_documentos d ON d.organizacao_id = v.organizacao_id AND d.id = v.documento_id
+          WHERE v.organizacao_id = $1 AND v.id = $2 AND v.estado = 'publicada'
+            AND ($3::boolean OR servicos.pode_ler_categoria($1, $4, d.categoria))`,
+        [ctx.organizacaoId, versaoId, veTudo, ctx.usuarioId],
       )
     ).rows[0];
     if (!v) return null;
@@ -135,10 +147,28 @@ export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versao
   });
 }
 
+/**
+ * Exclui um documento da biblioteca: todas as versões vão para arquivada e somem da área
+ * do morador. O arquivo e o histórico continuam guardados (nada é apagado). Exige biblioteca.enviar.
+ */
+export async function excluirDocumento(pool: pg.Pool, ctx: Contexto, documentoId: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.enviar');
+    const existe = (await c.query('SELECT 1 FROM servicos.biblioteca_documentos WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, documentoId])).rows[0];
+    if (!existe) throw new ErroValidacao('Documento não encontrado nesta organização');
+    await c.query(
+      `UPDATE servicos.biblioteca_versoes SET estado = 'arquivada'
+        WHERE organizacao_id = $1 AND documento_id = $2 AND estado IN ('publicada', 'rascunho')`,
+      [ctx.organizacaoId, documentoId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_documento_excluido', alvoTipo: 'biblioteca_documento', alvoId: documentoId, dados: {} });
+  });
+}
+
 /** Todas as versões (inclusive rascunhos e arquivadas), sem conteúdo. Exige biblioteca.ver. */
 export async function listarVersoesAdministracao(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'biblioteca.ver');
+    await verAdministracao(c, ctx);
     const r = await c.query(
       `SELECT v.id AS versao_id, v.documento_id, d.titulo, d.categoria, v.numero, v.nome_arquivo, v.tamanho,
               v.estado, v.enviado_por, ue.email AS enviado_por_email, v.enviado_em,
@@ -157,7 +187,7 @@ export async function listarVersoesAdministracao(pool: pg.Pool, ctx: Contexto) {
 /** Documentos existentes da organização, para anexar nova versão. Exige biblioteca.ver. */
 export async function listarDocumentosBiblioteca(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'biblioteca.ver');
+    await verAdministracao(c, ctx);
     return (await c.query(
       'SELECT id, categoria, titulo FROM servicos.biblioteca_documentos WHERE organizacao_id = $1 ORDER BY titulo',
       [ctx.organizacaoId],
@@ -168,7 +198,7 @@ export async function listarDocumentosBiblioteca(pool: pg.Pool, ctx: Contexto) {
 /** Conteúdo de qualquer versão, inclusive rascunho, para revisão interna. Exige biblioteca.ver e é auditado. */
 export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'biblioteca.ver');
+    await verAdministracao(c, ctx);
     const v = (
       await c.query(
         'SELECT nome_arquivo, tipo_mime, dados FROM servicos.biblioteca_versoes WHERE organizacao_id = $1 AND id = $2',
@@ -178,5 +208,32 @@ export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, ve
     if (!v) return null;
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_versao_baixada_admin', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
     return { nome: v.nome_arquivo as string, tipo: v.tipo_mime as string, dados: decifrarBytes(v.dados as Buffer) };
+  });
+}
+
+/** Perfis da organização e as categorias que cada um lê. Exige biblioteca.configurar_leitura. */
+export async function listarLeituraPorPerfil(pool: pg.Pool, ctx: Contexto) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.configurar_leitura');
+    const papeis = (await c.query('SELECT id, codigo, nome FROM identidade.papeis WHERE organizacao_id = $1 ORDER BY nome', [ctx.organizacaoId])).rows;
+    const marcados = (await c.query('SELECT categoria, papel_id FROM servicos.biblioteca_leitura WHERE organizacao_id = $1', [ctx.organizacaoId])).rows;
+    return { papeis, marcados };
+  });
+}
+
+/** Substitui a lista de leitura. Pares = categoria + perfil. Exige biblioteca.configurar_leitura e é auditado. */
+export async function salvarLeituraPorPerfil(pool: pg.Pool, ctx: Contexto, pares: { categoria: string; papelId: string }[]): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'biblioteca.configurar_leitura');
+    const papeis = new Set((await c.query('SELECT id FROM identidade.papeis WHERE organizacao_id = $1', [ctx.organizacaoId])).rows.map((r) => r.id as string));
+    for (const p of pares) {
+      if (!(CATEGORIAS_BIBLIOTECA as readonly string[]).includes(p.categoria)) throw new ErroValidacao('Categoria inválida');
+      if (!papeis.has(p.papelId)) throw new ErroValidacao('Perfil não encontrado nesta organização');
+    }
+    await c.query('DELETE FROM servicos.biblioteca_leitura WHERE organizacao_id = $1', [ctx.organizacaoId]);
+    for (const p of pares) {
+      await c.query('INSERT INTO servicos.biblioteca_leitura (organizacao_id, categoria, papel_id) VALUES ($1, $2, $3)', [ctx.organizacaoId, p.categoria, p.papelId]);
+    }
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_leitura_alterada', alvoTipo: 'organizacao', alvoId: ctx.organizacaoId, dados: { marcacoes: pares.length } });
   });
 }

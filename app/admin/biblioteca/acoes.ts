@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { CATEGORIAS_BIBLIOTECA, enviarVersao, publicarVersao, type CategoriaBiblioteca } from '@/src/biblioteca/servico';
+import { CATEGORIAS_BIBLIOTECA, enviarVersao, excluirDocumento, publicarVersao, type CategoriaBiblioteca } from '@/src/biblioteca/servico';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
@@ -38,4 +38,14 @@ export async function publicarAcao(fd: FormData): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Falha ao publicar.');
   }
   voltar('ok', 'Versão publicada.');
+}
+
+export async function excluirDocumentoAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  try {
+    await excluirDocumento(obterPool(), ctx, String(fd.get('documento')));
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Falha ao excluir.');
+  }
+  voltar('ok', 'Documento excluído da biblioteca. O histórico foi mantido.');
 }

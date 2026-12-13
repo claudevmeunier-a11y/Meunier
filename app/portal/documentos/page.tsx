@@ -10,7 +10,7 @@ import { sessaoBase } from '@/src/site/sessao';
 import { Icone } from '@/src/site/icones';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Documentos · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Biblioteca · Golden Park Ecolazer Residence' };
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
@@ -32,7 +32,7 @@ export default async function Pagina() {
   return (
     <div className="perfis-tela portal-tela">
       <div className="perfis-titulo">
-        <h1>Documentos</h1>
+        <h1>Biblioteca</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       <nav aria-label="Tipos de documento" className="inicio-grade">

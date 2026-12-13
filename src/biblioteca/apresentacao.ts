@@ -13,11 +13,13 @@ export const APRESENTACAO_CATEGORIA: Record<CategoriaBiblioteca, { rotulo: strin
   obras_engenharia: { rotulo: 'Obras e engenharia', descricao: 'Projetos e cronogramas de obra', icone: 'predio' },
   meio_ambiente: { rotulo: 'Meio ambiente', descricao: 'Ações e normas ambientais', icone: 'site' },
   manuais_orientacoes: { rotulo: 'Manuais e orientações', descricao: 'Guias de uso', icone: 'livro' },
+  notas_fiscais: { rotulo: 'Notas fiscais', descricao: 'Notas fiscais e comprovantes', icone: 'caixa' },
+  contratos: { rotulo: 'Contratos', descricao: 'Contratos firmados pela associação', icone: 'escudo' },
   memoria: { rotulo: 'Memória Golden Park', descricao: 'História da associação', icone: 'calendario' },
 };
 
 /** Ordem em que os tipos aparecem na tela. */
 export const ORDEM_CATEGORIAS: CategoriaBiblioteca[] = [
   'estatuto_regulamentos', 'regulamento_interno', 'atas', 'decretos_leis',
-  'assembleias', 'transparencia', 'formularios', 'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria',
+  'assembleias', 'transparencia', 'formularios', 'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria', 'notas_fiscais', 'contratos',
 ];

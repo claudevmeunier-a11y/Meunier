@@ -2,6 +2,9 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Biblioteca: leitura por perfil. O gestor escolhe, em "Leitura da biblioteca por perfil", quais perfis leem cada tipo de documento. Novos tipos: notas fiscais e contratos. Só administração (anexar e excluir) e gestor (configurar leitura) alteram documentos; diretoria só consulta. Migração 0073 (não aplicada em produção).
+- O card "Documentos" do portal passa a se chamar "Biblioteca". Migração 0072 (não aplicada em produção).
+- Biblioteca: a administração (papel administradora) anexa e exclui documentos. Excluir arquiva as versões (somem da área do morador; arquivo e histórico ficam guardados). Migração 0071 (não aplicada em produção).
 - Documentos no portal do morador: card "Documentos" com atas, estatuto e regulamentos, regulamento interno, decretos e leis (biblioteca publicada, só leitura) e regulamento das áreas comuns. Novas categorias na biblioteca. Migração 0070 (não aplicada em produção).
 - Reservas: cada espaço tem descrição, aprovação (automática ou com aprovação), capacidade, duração por reserva, mobiliado e horário de funcionamento, mostrados na tela de detalhes. Migração 0069 (não aplicada em produção).
 - Reservas de áreas comuns: a administração cadastra espaços e aprova ou recusa pedidos; o morador pede horário (8h às 21h), vê o calendário por cor e cancela. Uma reserva por morador por dia. Migração 0069 (não aplicada em produção).
