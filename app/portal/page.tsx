@@ -31,8 +31,8 @@ export default async function Pagina() {
   let unidade: string | null = null;
   if (temPortal) {
     try {
-      const pessoa = await pool.query('SELECT nome FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-      nome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined);
+      const pessoa = await pool.query('SELECT nome, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+      nome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined, pessoa.rows[0]?.apelido as string | undefined);
       unidade = (await minhasUnidades(pool, sessao.ctx).catch(() => []))[0]?.unidade.identificador ?? null;
     } catch (erro) {
       if (!(erro instanceof ErroAutorizacao)) throw erro;

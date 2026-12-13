@@ -2,11 +2,25 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { trocarSenha } from '@/src/identidade/servico';
+import { salvarApelido } from '@/src/identidade/nomes';
 import { obterPool } from '@/src/nucleo/pool';
 import { ErroAutenticacao, ErroValidacao } from '@/src/nucleo/erros';
 import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
 
 const CAMINHO = '/meu-perfil';
+
+/** Grava como a pessoa quer ser chamada. Vale para qualquer perfil. */
+export async function salvarApelidoAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  try {
+    await salvarApelido(obterPool(), sessao.ctx.usuarioId, String(fd.get('apelido') ?? ''));
+  } catch (erro) {
+    if (erro instanceof ErroValidacao) redirect(`${CAMINHO}?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  redirect(`${CAMINHO}?ok=${encodeURIComponent('Apelido salvo.')}`);
+}
 
 /** Troca a senha de quem está logado (qualquer perfil). Encerra as sessões e volta ao login. */
 export async function trocarSenhaAcao(fd: FormData): Promise<void> {

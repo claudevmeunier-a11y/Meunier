@@ -27,8 +27,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
 
-  const pessoa = await pool.query('SELECT nome FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const primeiroNome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined);
+  const pessoa = await pool.query('SELECT nome, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+  const primeiroNome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined, pessoa.rows[0]?.apelido as string | undefined);
   const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!';
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');

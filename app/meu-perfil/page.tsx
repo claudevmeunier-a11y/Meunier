@@ -1,17 +1,17 @@
 import { notFound } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { trocarSenhaAcao } from './acoes';
+import { salvarApelidoAcao, trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Golden Park Ecolazer Residence' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ erro?: string; ok?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) notFound();
-  const { erro } = await searchParams;
-  const r = await obterPool().query('SELECT nome, email FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const conta = r.rows[0] as { nome: string; email: string } | undefined;
+  const { erro, ok } = await searchParams;
+  const r = await obterPool().query('SELECT nome, email, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+  const conta = r.rows[0] as { nome: string; email: string; apelido: string | null } | undefined;
 
   return (
     <div className="perfis-tela">
@@ -20,6 +20,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
 
       <section className="perfis-bloco" aria-labelledby="dados-conta">
         <header className="perfis-faixa">
@@ -29,6 +30,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p><strong>Nome:</strong> {conta?.nome ?? '—'}</p>
           <p><strong>E-mail:</strong> {conta?.email ?? '—'}</p>
         </div>
+      </section>
+
+      <section className="perfis-bloco" aria-labelledby="apelido-titulo">
+        <header className="perfis-faixa">
+          <span id="apelido-titulo">Como deseja ser chamado</span>
+        </header>
+        <form action={salvarApelidoAcao} className="perfis-conteudo">
+          <p><label>Apelido ou nome como prefere<br /><input name="apelido" maxLength={40} defaultValue={conta?.apelido ?? ''} placeholder="Ex.: Zé, Dona Lu" /></label></p>
+          <p><small>Esse nome aparece na saudação de boas-vindas. Se ficar vazio, usamos o seu primeiro nome.</small></p>
+          <button className="botao" type="submit">Salvar</button>
+        </form>
       </section>
 
       <section className="perfis-bloco" aria-labelledby="senha-titulo">
