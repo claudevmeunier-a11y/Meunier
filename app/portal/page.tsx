@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
@@ -34,73 +33,97 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw erro;
   }
 
+  const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   return (
-    <>
-      <CabecalhoPagina titulo="Portal do morador" subtitulo="Seus dados, comunicados e pedidos em um só lugar." />
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
-      <section aria-labelledby="comunicados">
-        <h2 id="comunicados">Comunicados</h2>
-        {comunicados.length === 0 && <p>Nenhum comunicado publicado no momento.</p>}
-        {comunicados.map((c) => (
-          <article className="cartao" key={c.id}>
-            <h3>{c.titulo}</h3>
-            <p style={{ whiteSpace: 'pre-line' }}>{c.corpo}</p>
-            {c.publicadoEm && <p><small>Publicado em {new Date(c.publicadoEm).toLocaleString('pt-BR')}</small></p>}
-          </article>
-        ))}
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Portal do morador</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-4 3-8 9-9 0 6-2 11-2 16Z" /><path d="M4 20c3-4 6-7 10-9" /></svg>
+      </div>
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      <section className="perfis-bloco" aria-labelledby="comunicados">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M4 4h16v12H5.2L4 17.2Z" /><path d="M8 9h8M8 12h5" /></svg>
+          <h2 id="comunicados">Comunicados</h2>
+        </header>
+        {comunicados.length === 0 && <p className="perfis-corpo">Nenhum comunicado publicado no momento.</p>}
+        <ul className="perfis-lista">
+          {comunicados.map((c) => (
+            <li className="perfis-linha" key={c.id}>
+              <div className="perfis-dados">
+                <span className="perfis-nome">{c.titulo}</span>
+                <span className="perfis-papel" style={{ whiteSpace: 'pre-line' }}>{c.corpo}</span>
+                {c.publicadoEm && <span className="perfis-data">Publicado em {new Date(c.publicadoEm).toLocaleString('pt-BR')}</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section aria-labelledby="agenda">
-        <h2 id="agenda">Agenda da associação</h2>
-        <p><small>Lista de eventos e visitas marcadas. Para marcar a visita de um Food Truck, use a página de agendamento.</small></p>
-        <iframe
-          title="Agenda da associação"
-          src={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(AGENDA_ID)}&ctz=America%2FSao_Paulo&mode=AGENDA&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0`}
-          style={{ width: '100%', height: 480, border: 0 }}
-          loading="lazy"
-        />
+
+      <section className="perfis-bloco" aria-labelledby="agenda">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+          <h2 id="agenda">Agenda da associação</h2>
+        </header>
+        <div className="perfis-corpo">
+          <iframe
+            title="Agenda da associação"
+            src={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(AGENDA_ID)}&ctz=America%2FSao_Paulo&mode=WEEK&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0`}
+            style={{ width: '100%', height: 360, border: 0 }}
+            loading="lazy"
+          />
+        </div>
       </section>
-      <section aria-labelledby="unidade">
-        <h2 id="unidade">Minha unidade</h2>
-        {unidades.length === 0 && <p>Nenhuma unidade vinculada à sua conta. Fale com a administração.</p>}
+
+      <section className="perfis-bloco" aria-labelledby="unidade">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
+          <h2 id="unidade">Minha unidade</h2>
+        </header>
+        {unidades.length === 0 && <p className="perfis-corpo">Nenhuma unidade vinculada à sua conta. Fale com a administração.</p>}
         {unidades.map((v) => (
-          <article className="cartao" key={v.vinculoId}>
-            <h3>{v.unidade.identificador}</h3>
-            <p>
-              {v.unidade.tipo}
-              {v.unidade.agrupamento ? ` · ${v.unidade.agrupamento}` : ''}
-              {v.unidade.numero ? ` · nº ${v.unidade.numero}` : ''}
-            </p>
-            <p><small>Vínculo: {v.tipo}</small></p>
-            <h4>Ficha da unidade</h4>
+          <div className="perfis-corpo" key={v.vinculoId}>
+            <div className="perfis-dados">
+              <span className="perfis-nome">{v.unidade.identificador}</span>
+              <span className="perfis-papel">
+                {v.unidade.tipo}
+                {v.unidade.agrupamento ? ` · ${v.unidade.agrupamento}` : ''}
+                {v.unidade.numero ? ` · nº ${v.unidade.numero}` : ''}
+              </span>
+              <span className="perfis-data">Vínculo: {v.tipo}</span>
+            </div>
             {(fichas[v.unidade.id] ?? []).length === 0 && <p>Nenhum item cadastrado.</p>}
-            <ul>
+            <ul className="perfis-lista">
               {(fichas[v.unidade.id] ?? []).map((i) => (
-                <li key={i.id}>
-                  {ROTULOS_CATEGORIA[i.categoria]}: {Object.values(i.dados).join(' · ')}
-                  {i.estado === 'pendente' ? ' (aguardando validação)' : ''}
+                <li className="perfis-linha" key={i.id}>
+                  <span>
+                    {ROTULOS_CATEGORIA[i.categoria]}: {Object.values(i.dados).join(' · ')}
+                    {i.estado === 'pendente' ? ' (aguardando validação)' : ''}
+                    {i.saidaSolicitadaEm ? ' (saída solicitada)' : ''}
+                  </span>
                   {i.estado === 'validado' && !i.saidaSolicitadaEm && (
-                    <form action={solicitarSaidaAcao} style={{ display: 'inline' }}>
-                      <input type="hidden" name="itemId" value={i.id} />{' '}
-                      <button type="submit">Pedir saída</button>
+                    <form action={solicitarSaidaAcao}>
+                      <input type="hidden" name="itemId" value={i.id} />
+                      <button className="botao" type="submit">Pedir saída</button>
                     </form>
                   )}
-                  {i.saidaSolicitadaEm ? ' (saída solicitada)' : ''}
                 </li>
               ))}
             </ul>
             <details>
               <summary>Incluir pessoa, pet ou veículo</summary>
-              <form action={solicitarItemAcao}>
+              <form action={solicitarItemAcao} className="perfis-form">
                 <input type="hidden" name="unidadeId" value={v.unidade.id} />
                 <CamposFicha />
-                <button type="submit">Enviar para validação</button>
+                <button className="perfis-cadastrar" type="submit">Enviar para validação</button>
               </form>
             </details>
-          </article>
+          </div>
         ))}
-        <p><small>Em breve: solicitação de atualização cadastral.</small></p>
       </section>
-    </>
+    </div>
   );
 }
