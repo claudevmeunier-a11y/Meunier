@@ -11,7 +11,7 @@ export type AreaLogada = {
   permissao?: string;
 };
 
-export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado';
+export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado' | 'ajustes';
 
 export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/portal', titulo: 'Portal do morador', grupo: 'Portal', icone: 'casa' },
@@ -23,7 +23,8 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/admin/biblioteca', titulo: 'Biblioteca', grupo: 'Administração', icone: 'livro', permissao: 'biblioteca.ver' },
   { href: '/admin/servicos', titulo: 'Serviços online', grupo: 'Administração', icone: 'doc', permissao: 'servicos.decidir' },
   { href: '/admin/posse', titulo: 'Documentação de posse', grupo: 'Administração', icone: 'escudo', permissao: 'posse.verificar' },
-  { href: '/admin/mfa', titulo: 'Segurança (MFA)', grupo: 'Administração', icone: 'cadeado', permissao: 'usuarios.gerenciar' },
+  { href: '/admin/mfa', titulo: 'Segurança', grupo: 'Administração', icone: 'cadeado', permissao: 'usuarios.gerenciar' },
+  { href: '/admin/configuracoes', titulo: 'Configurações', grupo: 'Administração', icone: 'ajustes', permissao: 'usuarios.gerenciar' },
 ];
 
 /** Itens do menu lateral para um conjunto de permissões efetivas. */

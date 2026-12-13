@@ -10,7 +10,6 @@ export const metadata = { title: 'Ativar MFA · Administração' };
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar');
-  if (sessao.mfaVerificado) redirect('/admin/conteudo');
 
   const pool = obterPool();
   const { ok, erro } = await searchParams;
@@ -27,7 +26,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert">{erro}</p>}
 
       {ativo ? (
-        <p>O MFA já está ativo. Saia e entre novamente com o código para acessar a administração.</p>
+        <p>{sessao.mfaVerificado ? 'O MFA está ativo e verificado nesta sessão.' : 'O MFA já está ativo. Saia e entre novamente com o código para acessar a administração.'}</p>
       ) : (
         <section className="cartao">
           <p>No aplicativo, adicione uma conta com a chave abaixo (tipo: baseada em tempo):</p>

@@ -16,6 +16,7 @@ const PATHS: Record<ChaveIcone, string> = {
   escudo: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
   doc: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
   cadeado: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6',
 };
 
 function Icone({ chave }: { chave: ChaveIcone }) {

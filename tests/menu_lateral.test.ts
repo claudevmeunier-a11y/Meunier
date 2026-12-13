@@ -26,4 +26,9 @@ describe('menu lateral das áreas logadas', () => {
     const semPermissao = itensDoMenu(new Set()).filter((i) => i.grupo === 'Administração');
     expect(semPermissao).toHaveLength(0);
   });
+
+  it('Configurações é o último item da administração', () => {
+    const admin = itensDoMenu(new Set(['usuarios.gerenciar', 'usuarios.ver', 'posse.verificar'])).filter((i) => i.grupo === 'Administração');
+    expect(admin[admin.length - 1]?.href).toBe('/admin/configuracoes');
+  });
 });
