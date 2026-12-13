@@ -9,32 +9,42 @@ export const metadata = { title: 'Administração · Golden Park Ecolazer Reside
 /** Cada área aparece só para quem tem a permissão correspondente. A tela também confere no servidor. */
 const ATALHOS = [
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', texto: 'Cadastrar pessoas, definir perfis e excluir acessos.', permissao: 'usuarios.ver' },
-  { href: '/admin/conteudo', titulo: 'Conteúdo do site', texto: 'Textos, fotos e contatos do site público.', permissao: 'conteudo.ver' },
   { href: '/admin/mfa', titulo: 'Segurança (MFA)', texto: 'Configurar a verificação em duas etapas.', permissao: 'usuarios.gerenciar' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Autorização de mudança e comunicado de saída.', permissao: 'servicos.decidir' },
   { href: '/admin/posse', titulo: 'Documentação de posse', texto: 'Documentos de posse dos moradores, junto à administradora.', permissao: 'posse.verificar' },
 ];
+
+const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   const visiveis = ATALHOS.filter((a) => permissoes.has(a.permissao));
   return (
-    <div className="tela-admin">
-      <header className="pagina-cabecalho">
-        <div className="pagina-cabecalho-texto">
-          <h1>Administração</h1>
-          <p>Escolha uma área. Cada tela confere, no servidor, se a sua conta tem permissão.</p>
-        </div>
-      </header>
-      <ul className="lista-cartoes" style={{ listStyle: 'none', padding: 0 }}>
-        {visiveis.map((a) => (
-          <li key={a.href} className="cartao">
-            <a href={a.href}><strong>{a.titulo}</strong></a>
-            <p style={{ margin: '4px 0 0' }}>{a.texto}</p>
-          </li>
-        ))}
-      </ul>
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Administração</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+      </div>
+
+      <section className="perfis-bloco" aria-label="Áreas da administração">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <span>Escolha uma área. Cada tela confere, no servidor, se a sua conta tem permissão.</span>
+        </header>
+        {visiveis.length === 0 && <p className="perfis-vazio">Sua conta não tem áreas disponíveis.</p>}
+        <ul className="perfis-lista">
+          {visiveis.map((a) => (
+            <li key={a.href} className="perfis-linha">
+              <div className="perfis-dados">
+                <a href={a.href} className="perfis-nome">{a.titulo}</a>
+                <span className="perfis-papel">{a.texto}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

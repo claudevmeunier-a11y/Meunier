@@ -11,6 +11,8 @@ export const metadata = { title: 'Documentos da unidade · Administração' };
 const ROTULO_SETOR: Record<string, string> = { administrativo: 'Setor administrativo', obras: 'Setor de obras', juridico: 'Setor jurídico' };
 const UUID = /^[0-9a-f-]{36}$/i;
 
+const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
 export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { id } = await params;
   const { ctx } = await exigirAdministracao();
@@ -23,23 +25,35 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const documentos = await listarDocumentosUnidade(pool, ctx, id);
 
   return (
-    <>
-      <h1>Documentos da unidade</h1>
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Documentos da unidade</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /></svg>
+      </div>
+
       <p><a href={`/admin/unidades/${id}`}>Voltar à ficha da unidade</a></p>
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
       {setoresPermitidos.map((setor) => (
-        <section key={setor} aria-labelledby={`setor-${setor}`}>
-          <h2 id={`setor-${setor}`}>{ROTULO_SETOR[setor]}</h2>
-          {documentos.filter((d) => d.setor === setor).length === 0 && <p>Nenhum documento anexado.</p>}
-          <ul>
+        <section key={setor} className="perfis-bloco" aria-labelledby={`setor-${setor}`}>
+          <header className="perfis-faixa">
+            <svg {...ICONE}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /></svg>
+            <span id={`setor-${setor}`}>{ROTULO_SETOR[setor]}</span>
+          </header>
+          {documentos.filter((d) => d.setor === setor).length === 0 && <p className="perfis-vazio">Nenhum documento anexado.</p>}
+          <ul className="perfis-lista">
             {documentos.filter((d) => d.setor === setor).map((d) => (
-              <li key={d.id}>
-                <a href={`/admin/unidades/documentos/${d.id}`}>{d.nome_arquivo}</a> · {new Date(d.enviado_em).toLocaleDateString('pt-BR')}
+              <li key={d.id} className="perfis-linha">
+                <div className="perfis-dados">
+                  <a href={`/admin/unidades/documentos/${d.id}`} className="perfis-nome">{d.nome_arquivo}</a>
+                  <span className="perfis-data">Enviado em {new Date(d.enviado_em).toLocaleDateString('pt-BR')}</span>
+                </div>
               </li>
             ))}
           </ul>
-          <form action={anexarAcao} encType="multipart/form-data" className="cartao">
+          <form action={anexarAcao} encType="multipart/form-data" className="perfis-conteudo">
             <input type="hidden" name="unidade" value={id} />
             <input type="hidden" name="setor" value={setor} />
             <label>Anexar arquivo (PDF, JPEG, PNG ou WebP, até 20 MB)
@@ -49,6 +63,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           </form>
         </section>
       ))}
-    </>
+    </div>
   );
 }

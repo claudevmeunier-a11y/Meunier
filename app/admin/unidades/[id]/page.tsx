@@ -18,6 +18,8 @@ const ROTULO_CAMPO: Record<string, string> = {
 };
 const data = (d: Date | string) => new Date(d).toLocaleString('pt-BR');
 
+const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
 export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { id } = await params;
   const { ctx } = await exigirAdministracao();
@@ -35,17 +37,25 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const ciclos = await ciclosDaUnidade(pool, ctx, id);
 
   return (
-    <>
-      <h1>Unidade {unidade.identificador}</h1>
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Unidade {unidade.identificador}</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
+      </div>
+
       <p>
         <a href="/admin/unidades">Voltar às unidades</a> · <a href={`/admin/unidades/${id}/documentos`}>Documentos por setor</a>
       </p>
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      <section aria-labelledby="dados">
-        <h2 id="dados">Dados da unidade</h2>
-        <form action={atualizarUnidadeAcao} className="cartao">
+      <section className="perfis-bloco" aria-labelledby="dados">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M3 21V8l9-5 9 5v13" /></svg>
+          <span id="dados">Dados da unidade</span>
+        </header>
+        <form action={atualizarUnidadeAcao} className="perfis-conteudo">
           <input type="hidden" name="unidadeId" value={id} />
           <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
@@ -58,50 +68,62 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </form>
       </section>
 
-      <section aria-labelledby="vinculos">
-        <h2 id="vinculos">Moradores e vínculos</h2>
-        {historico.vinculos.length === 0 && <p>Nenhum vínculo registrado.</p>}
-        <ul>
+      <section className="perfis-bloco" aria-labelledby="vinculos">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.1-5.5 6.5-5.5s5.9 2.1 6.5 5.5" /></svg>
+          <span id="vinculos">Moradores e vínculos</span>
+        </header>
+        {historico.vinculos.length === 0 && <p className="perfis-vazio">Nenhum vínculo registrado.</p>}
+        <ul className="perfis-lista">
           {historico.vinculos.map((v, i) => (
-            <li key={i}>
-              {v.nome} ({v.email}) · {v.tipo} · desde {new Date(v.inicio).toLocaleDateString('pt-BR')}
-              {v.fim ? ` até ${new Date(v.fim).toLocaleDateString('pt-BR')} (encerrado)` : ' · ativo'}
+            <li key={i} className="perfis-linha">
+              <div className="perfis-dados">
+                <span className="perfis-nome">{v.nome} ({v.email})</span>
+                <span className="perfis-papel">{v.tipo} · desde {new Date(v.inicio).toLocaleDateString('pt-BR')}</span>
+                <span className="perfis-data">{v.fim ? `até ${new Date(v.fim).toLocaleDateString('pt-BR')} (encerrado)` : 'Ativo'}</span>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="ficha">
-        <h2 id="ficha">Ficha da unidade</h2>
-        {itens.length === 0 && <p>Nenhum item cadastrado.</p>}
-        {itens.map((i) => (
-          <article className="cartao" key={i.id}>
-            <p>
-              <strong>{ROTULOS_CATEGORIA[i.categoria]}</strong> · {Object.entries(i.dados).map(([k, v]) => `${k}: ${v}`).join(' · ')}
-            </p>
-            {dadosMoradores[i.id] && (
-              <p>
-                Documento: {dadosMoradores[i.id].cpfMascarado} · nascimento {new Date(`${dadosMoradores[i.id].nascimento}T00:00:00`).toLocaleDateString('pt-BR')} ({idadeEm(dadosMoradores[i.id].nascimento)} anos) · {rotuloSexo[dadosMoradores[i.id].sexo]}
-              </p>
-            )}
-            <p><small>{i.estado === 'pendente' ? 'Aguardando validação' : 'Validado'}{i.saidaSolicitadaEm ? ' · saída solicitada pelo morador' : ''}</small></p>
-            {i.estado === 'pendente' && i.solicitadoPor !== ctx.usuarioId && (
-              <form action={decidirFichaAcao}>
-                <input type="hidden" name="unidadeId" value={id} />
-                <input type="hidden" name="itemId" value={i.id} />
-                <button className="botao" type="submit" name="acao" value="incluir">Validar</button>
-              </form>
-            )}
-            {i.saidaSolicitadaEm && i.estado === 'validado' && (
-              <form action={decidirFichaAcao}>
-                <input type="hidden" name="unidadeId" value={id} />
-                <input type="hidden" name="itemId" value={i.id} />
-                <button type="submit" name="acao" value="encerrar">Validar saída</button>
-              </form>
-            )}
-          </article>
-        ))}
-        <form action={incluirFichaAcao} className="cartao">
+      <section className="perfis-bloco" aria-labelledby="ficha">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /></svg>
+          <span id="ficha">Ficha da unidade</span>
+        </header>
+        {itens.length === 0 && <p className="perfis-vazio">Nenhum item cadastrado.</p>}
+        <ul className="perfis-lista">
+          {itens.map((i) => (
+            <li key={i.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+              <div className="perfis-dados">
+                <span className="perfis-nome">{ROTULOS_CATEGORIA[i.categoria]}</span>
+                <span className="perfis-papel">{Object.entries(i.dados).map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>
+                {dadosMoradores[i.id] && (
+                  <span className="perfis-data">
+                    Documento: {dadosMoradores[i.id].cpfMascarado} · nascimento {new Date(`${dadosMoradores[i.id].nascimento}T00:00:00`).toLocaleDateString('pt-BR')} ({idadeEm(dadosMoradores[i.id].nascimento)} anos) · {rotuloSexo[dadosMoradores[i.id].sexo]}
+                  </span>
+                )}
+                <span className="perfis-data">{i.estado === 'pendente' ? 'Aguardando validação' : 'Validado'}{i.saidaSolicitadaEm ? ' · saída solicitada pelo morador' : ''}</span>
+              </div>
+              {i.estado === 'pendente' && i.solicitadoPor !== ctx.usuarioId && (
+                <form action={decidirFichaAcao}>
+                  <input type="hidden" name="unidadeId" value={id} />
+                  <input type="hidden" name="itemId" value={i.id} />
+                  <button className="botao" type="submit" name="acao" value="incluir">Validar</button>
+                </form>
+              )}
+              {i.saidaSolicitadaEm && i.estado === 'validado' && (
+                <form action={decidirFichaAcao}>
+                  <input type="hidden" name="unidadeId" value={id} />
+                  <input type="hidden" name="itemId" value={i.id} />
+                  <button type="submit" name="acao" value="encerrar">Validar saída</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+        <form action={incluirFichaAcao} className="perfis-conteudo">
           <input type="hidden" name="unidadeId" value={id} />
           <h3>Incluir item na ficha</h3>
           <CamposFicha />
@@ -109,37 +131,49 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </form>
       </section>
 
-      <section aria-labelledby="ciclos">
-        <h2 id="ciclos">Ciclos de ocupação</h2>
-        {ciclos.length === 0 && <p>Nenhuma ocupação registrada.</p>}
-        {ciclos.map((c) => (
-          <article className="cartao" key={c.id}>
-            <p>
-              <strong>{c.encerradoEm ? 'Encerrado' : 'Em aberto'}</strong> · entrada em {data(c.abertoEm)}
-              {c.encerradoEm ? ` · saída em ${data(c.encerradoEm)}` : ''}
-            </p>
-            <ul>
-              {c.itens.map((i) => (
-                <li key={i.id}>
-                  {ROTULOS_CATEGORIA[i.categoria]}: {i.dados.nome}{i.dados.telefone ? ` · ${i.dados.telefone}` : ''}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </section>
-
-      <section aria-labelledby="historico">
-        <h2 id="historico">Histórico de alterações</h2>
-        {historico.alteracoes.length === 0 && <p>Nenhuma alteração de dados registrada.</p>}
-        <ul>
-          {historico.alteracoes.map((h, i) => (
-            <li key={i}>
-              {data(h.alterado_em)} · {h.por} · {ROTULO_CAMPO[h.campo] ?? h.campo}: “{h.valor_anterior ?? '—'}” → “{h.valor_novo ?? '—'}”
+      <section className="perfis-bloco" aria-labelledby="ciclos">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+          <span id="ciclos">Ciclos de ocupação</span>
+        </header>
+        {ciclos.length === 0 && <p className="perfis-vazio">Nenhuma ocupação registrada.</p>}
+        <ul className="perfis-lista">
+          {ciclos.map((c) => (
+            <li key={c.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+              <div className="perfis-dados">
+                <span className="perfis-nome">{c.encerradoEm ? 'Encerrado' : 'Em aberto'}</span>
+                <span className="perfis-papel">Entrada em {data(c.abertoEm)}{c.encerradoEm ? ` · saída em ${data(c.encerradoEm)}` : ''}</span>
+              </div>
+              <ul>
+                {c.itens.map((i) => (
+                  <li key={i.id}>
+                    {ROTULOS_CATEGORIA[i.categoria]}: {i.dados.nome}{i.dados.telefone ? ` · ${i.dados.telefone}` : ''}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>
       </section>
-    </>
+
+      <section className="perfis-bloco" aria-labelledby="historico">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          <span id="historico">Histórico de alterações</span>
+        </header>
+        {historico.alteracoes.length === 0 && <p className="perfis-vazio">Nenhuma alteração de dados registrada.</p>}
+        <ul className="perfis-lista">
+          {historico.alteracoes.map((h, i) => (
+            <li key={i} className="perfis-linha">
+              <div className="perfis-dados">
+                <span className="perfis-nome">{ROTULO_CAMPO[h.campo] ?? h.campo}</span>
+                <span className="perfis-papel">“{h.valor_anterior ?? '—'}” → “{h.valor_novo ?? '—'}”</span>
+                <span className="perfis-data">{data(h.alterado_em)} · {h.por}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

@@ -9,6 +9,8 @@ import { abrirUnidadeAcao, criarUnidadeAcao, encerrarAcao, vincularAcao } from '
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Unidades · Administração' };
 
+const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
@@ -21,26 +23,38 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const resumo = await resumoMoradores(pool, ctx);
 
   return (
-    <>
-      <h1>Unidades e moradores</h1>
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Unidades e moradores</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
+      </div>
+
       <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>
-      <section className="cartao" aria-labelledby="estatisticas">
-        <h2 id="estatisticas">Moradores no condomínio</h2>
-        {resumo.total === 0 ? (
-          <p>Nenhum morador validado em ocupação aberta.</p>
-        ) : (
-          <ul>
-            <li>Total de moradores: {resumo.total}</li>
-            <li>Idade média: {resumo.idadeMedia} anos</li>
-            <li>Homens: {resumo.homens} · Mulheres: {resumo.mulheres} · Outros ou não informado: {resumo.outrosOuNaoInformado}</li>
-            <li>Crianças (menores de 12 anos): {resumo.criancas}</li>
-          </ul>
-        )}
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      <section className="perfis-bloco" aria-labelledby="estatisticas">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.1-5.5 6.5-5.5s5.9 2.1 6.5 5.5" /></svg>
+          <span id="estatisticas">Moradores no condomínio</span>
+        </header>
+        <div className="perfis-conteudo">
+          {resumo.total === 0 ? (
+            <p>Nenhum morador validado em ocupação aberta.</p>
+          ) : (
+            <ul>
+              <li>Total de moradores: {resumo.total}</li>
+              <li>Idade média: {resumo.idadeMedia} anos</li>
+              <li>Homens: {resumo.homens} · Mulheres: {resumo.mulheres} · Outros ou não informado: {resumo.outrosOuNaoInformado}</li>
+              <li>Crianças (menores de 12 anos): {resumo.criancas}</li>
+            </ul>
+          )}
+        </div>
       </section>
 
-      <section className="cartao" aria-labelledby="abrir">
-        <h2 id="abrir">Abrir unidade</h2>
-        <form action={abrirUnidadeAcao}>
+      <details className="perfis-recolher perfis-bloco"><summary>Abrir unidade</summary>
+        <form action={abrirUnidadeAcao} className="perfis-conteudo">
           <p>
             <label>Selecione a unidade<br />
               <select name="unidadeId" required defaultValue="">
@@ -57,52 +71,55 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </p>
           <button className="botao" type="submit">Abrir ficha</button>
         </form>
-      </section>
+      </details>
 
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
-
-      <section className="cartao" aria-labelledby="nova">
-        <h2 id="nova">Nova unidade</h2>
-        <form action={criarUnidadeAcao}>
+      <details className="perfis-recolher perfis-bloco"><summary>Nova unidade</summary>
+        <form action={criarUnidadeAcao} className="perfis-conteudo">
           <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
           <p><label>CEP<br /><input name="cep" maxLength={9} placeholder="00000-000" /></label></p>
           <button className="botao" type="submit">Cadastrar unidade</button>
         </form>
-      </section>
+      </details>
 
-      <section aria-labelledby="lista">
-        <h2 id="lista">Unidades cadastradas</h2>
-        {unidades.length === 0 && <p>Nenhuma unidade cadastrada.</p>}
-        {unidades.map((x) => (
-          <article className="cartao" key={x.unidade.id}>
-            <h3>{x.unidade.identificador} · <a href={`/admin/unidades/${x.unidade.id}`}>Ficha</a></h3>
-            <p>{x.unidade.tipo}{x.unidade.agrupamento ? ` · ${x.unidade.agrupamento}` : ''}{x.unidade.numero ? ` · nº ${x.unidade.numero}` : ''}</p>
-            <ul>
-              {x.vinculos.length === 0 && <li>Sem vínculos ativos.</li>}
-              {x.vinculos.map((v) => (
-                <li key={v.vinculoId}>
-                  {v.email} ({ROTULO_VINCULO[v.tipo as keyof typeof ROTULO_VINCULO] ?? v.tipo})
-                  <form action={encerrarAcao} style={{ display: 'inline' }}>
-                    <input type="hidden" name="vinculoId" value={v.vinculoId} />
-                    {' '}<button type="submit">Encerrar vínculo</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-            <form action={vincularAcao}>
-              <input type="hidden" name="unidadeId" value={x.unidade.id} />
-              <label>E-mail da pessoa <input name="email" type="email" required /></label>{' '}
-              <select name="tipo" defaultValue="morador">
-                {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{ROTULO_VINCULO[t]}</option>)}
-              </select>{' '}
-              <button type="submit">Vincular</button>
-            </form>
-          </article>
-        ))}
+      <section className="perfis-bloco" aria-labelledby="lista">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          <span id="lista">Unidades cadastradas</span>
+        </header>
+        {unidades.length === 0 && <p className="perfis-vazio">Nenhuma unidade cadastrada.</p>}
+        <ul className="perfis-lista">
+          {unidades.map((x) => (
+            <li key={x.unidade.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+              <div className="perfis-dados">
+                <span className="perfis-nome">Unidade {x.unidade.identificador} · <a href={`/admin/unidades/${x.unidade.id}`}>Ficha</a></span>
+                <span className="perfis-papel">{x.unidade.tipo}{x.unidade.agrupamento ? ` · ${x.unidade.agrupamento}` : ''}{x.unidade.numero ? ` · nº ${x.unidade.numero}` : ''}</span>
+              </div>
+              <ul>
+                {x.vinculos.length === 0 && <li>Sem vínculos ativos.</li>}
+                {x.vinculos.map((v) => (
+                  <li key={v.vinculoId}>
+                    {v.email} ({ROTULO_VINCULO[v.tipo as keyof typeof ROTULO_VINCULO] ?? v.tipo})
+                    <form action={encerrarAcao} style={{ display: 'inline' }}>
+                      <input type="hidden" name="vinculoId" value={v.vinculoId} />
+                      {' '}<button type="submit">Encerrar vínculo</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+              <form action={vincularAcao} className="perfis-conteudo">
+                <input type="hidden" name="unidadeId" value={x.unidade.id} />
+                <label>E-mail da pessoa <input name="email" type="email" required /></label>{' '}
+                <select name="tipo" defaultValue="morador">
+                  {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{ROTULO_VINCULO[t]}</option>)}
+                </select>{' '}
+                <button type="submit">Vincular</button>
+              </form>
+            </li>
+          ))}
+        </ul>
       </section>
-    </>
+    </div>
   );
 }

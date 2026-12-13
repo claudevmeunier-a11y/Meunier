@@ -34,17 +34,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
 
-      <section className="perfis-bloco" aria-labelledby="novo">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-          <span id="novo">Novo comunicado</span>
-        </header>
+      <details className="perfis-recolher perfis-bloco"><summary>Novo comunicado</summary>
         <form action={criarAcao} className="perfis-conteudo">
           <p><label>Título<br /><input name="titulo" required maxLength={200} style={{ width: '100%' }} /></label></p>
           <p><label>Texto<br /><textarea name="corpo" required rows={5} maxLength={20000} style={{ width: '100%' }} /></label></p>
           <button className="botao" type="submit">Salvar rascunho</button>
         </form>
-      </section>
+      </details>
 
       <section className="perfis-bloco" aria-labelledby="lista">
         <header className="perfis-faixa">

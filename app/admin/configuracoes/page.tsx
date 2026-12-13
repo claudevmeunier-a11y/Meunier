@@ -11,11 +11,12 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('cadastro.gerenciar')) {
+  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('cadastro.gerenciar') && !permissoes.has('conteudo.ver')) {
     return <p role="alert">Sua conta não tem permissão para as configurações.</p>;
   }
   const podeSeguranca = permissoes.has('usuarios.gerenciar');
   const podeUnidades = permissoes.has('cadastro.gerenciar');
+  const podeSite = permissoes.has('conteudo.ver');
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
@@ -32,6 +33,17 @@ export default async function Pagina() {
           </header>
           <div className="perfis-conteudo">
             <p><a href="/admin/unidades">Base de dados das unidades</a>: cadastro, vínculos e importação.</p>
+          </div>
+        </section>
+      )}
+      {podeSite && (
+        <section className="perfis-bloco" aria-labelledby="cfg-site">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /></svg>
+            <span id="cfg-site">Site</span>
+          </header>
+          <div className="perfis-conteudo">
+            <p><a href="/admin/conteudo">Conteúdo do site</a>: textos, fotos e contatos do site público.</p>
           </div>
         </section>
       )}

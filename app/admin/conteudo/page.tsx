@@ -25,6 +25,8 @@ const ESTADOS: Record<Versao['estado'], string> = {
   arquivada: 'Arquivada',
 };
 
+const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
 function Campos({ chave, valores }: { chave: BlocoConteudo; valores: Record<string, string> }) {
   if (chave === 'contato') {
     return (
@@ -79,65 +81,70 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   );
 
   return (
-    <>
-      <h1>Conteúdo do site</h1>
+    <div className="perfis-tela">
+      <div className="perfis-titulo">
+        <h1>Conteúdo do site</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18" /><path d="M12 3a14 14 0 0 0 0 18" /></svg>
+      </div>
+
       <p><a href="/admin/comunicados">Comunicados do portal</a> · <a href="/admin/unidades">Unidades e moradores</a> · <a href="/admin/servicos">Serviços online</a> · <a href="/admin/conteudo/fotos">Fotos do site</a></p>
-      <p>Edite o rascunho, envie para revisão e depois publique. Quem escreveu não pode publicar.</p>
-      {ok && <p role="status">{ok}</p>}
-      {erro && <p role="alert">{erro}</p>}
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
       {blocos.map((b) => {
         const autorDoAberta = b.aberta?.autorId === ctx.usuarioId;
         return (
-          <section key={b.chave} className="cartao" aria-labelledby={`bloco-${b.chave}`}>
-            <h2 id={`bloco-${b.chave}`}>{ROTULOS[b.chave]}</h2>
-            <p>
-              Situação: {b.aberta ? `${ESTADOS[b.aberta.estado]} (de ${b.aberta.autorId === ctx.usuarioId ? 'você' : 'outro usuário'})` : 'sem alteração pendente'}
-              {' · '}Publicada: {b.publicada ? 'sim' : 'não'}
-            </p>
+          <details className="perfis-recolher perfis-bloco"><summary>{ROTULOS[b.chave]}</summary>
+            <div className="perfis-conteudo">
+              <p>
+                Situação: {b.aberta ? `${ESTADOS[b.aberta.estado]} (de ${b.aberta.autorId === ctx.usuarioId ? 'você' : 'outro usuário'})` : 'sem alteração pendente'}
+                {' · '}Publicada: {b.publicada ? 'sim' : 'não'}
+              </p>
 
-            {podeEditar && (
-              <form action={salvarAcao}>
-                <input type="hidden" name="chave" value={b.chave} />
-                <Campos chave={b.chave} valores={camposDoBloco(b.chave, b.base)} />
-                <button className="botao" type="submit">Salvar rascunho</button>
-              </form>
-            )}
-
-            {b.aberta?.estado === 'rascunho' && podeEditar && autorDoAberta && (
-              <form action={enviarAcao}>
-                <input type="hidden" name="versao" value={b.aberta.id} />
-                <button className="botao" type="submit">Enviar para revisão</button>
-              </form>
-            )}
-
-            {b.aberta?.estado === 'em_revisao' && podePublicar && !autorDoAberta && (
-              <>
-                <form action={publicarAcao}>
-                  <input type="hidden" name="versao" value={b.aberta.id} />
-                  <button className="botao" type="submit">Publicar</button>
+              {podeEditar && (
+                <form action={salvarAcao}>
+                  <input type="hidden" name="chave" value={b.chave} />
+                  <Campos chave={b.chave} valores={camposDoBloco(b.chave, b.base)} />
+                  <button className="botao" type="submit">Salvar rascunho</button>
                 </form>
-                <form action={devolverAcao}>
-                  <input type="hidden" name="versao" value={b.aberta.id} />
-                  <button className="botao" type="submit">Devolver ao autor</button>
-                </form>
-              </>
-            )}
+              )}
 
-            <details>
-              <summary>Histórico ({b.versoes.length})</summary>
-              <ul>
-                {b.versoes.map((v) => (
-                  <li key={v.id}>
-                    {new Date(v.criadoEm).toLocaleString('pt-BR')} · {ESTADOS[v.estado]}
-                    {v.publicadoEm ? ` · publicada em ${new Date(v.publicadoEm).toLocaleString('pt-BR')}` : ''}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </section>
+              {b.aberta?.estado === 'rascunho' && podeEditar && autorDoAberta && (
+                <form action={enviarAcao}>
+                  <input type="hidden" name="versao" value={b.aberta.id} />
+                  <button className="botao" type="submit">Enviar para revisão</button>
+                </form>
+              )}
+
+              {b.aberta?.estado === 'em_revisao' && podePublicar && !autorDoAberta && (
+                <>
+                  <form action={publicarAcao}>
+                    <input type="hidden" name="versao" value={b.aberta.id} />
+                    <button className="botao" type="submit">Publicar</button>
+                  </form>
+                  <form action={devolverAcao}>
+                    <input type="hidden" name="versao" value={b.aberta.id} />
+                    <button className="botao" type="submit">Devolver ao autor</button>
+                  </form>
+                </>
+              )}
+
+              <details>
+                <summary>Histórico ({b.versoes.length})</summary>
+                <ul>
+                  {b.versoes.map((v) => (
+                    <li key={v.id}>
+                      {new Date(v.criadoEm).toLocaleString('pt-BR')} · {ESTADOS[v.estado]}
+                      {v.publicadoEm ? ` · publicada em ${new Date(v.publicadoEm).toLocaleString('pt-BR')}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          </details>
         );
       })}
-    </>
+    </div>
   );
 }
