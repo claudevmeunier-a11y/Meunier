@@ -7,6 +7,13 @@ import { registrar } from '../auditoria/registro';
 export const TIPOS_UNIDADE = ['lote', 'casa', 'apartamento', 'sala', 'loja', 'outro'] as const;
 export const TIPOS_VINCULO = ['proprietario', 'morador', 'locatario'] as const;
 
+/** Nomes que aparecem na tela. O código guarda o tipo; a tela mostra o rótulo. */
+export const ROTULO_VINCULO: Record<(typeof TIPOS_VINCULO)[number], string> = {
+  proprietario: 'Proprietário',
+  morador: 'Morador',
+  locatario: 'Locatário',
+};
+
 export type Unidade = {
   id: string;
   identificador: string;

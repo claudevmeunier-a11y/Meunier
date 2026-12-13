@@ -1,4 +1,4 @@
-import { listarUnidadesAdmin, TIPOS_VINCULO } from '@/src/cadastro/servico';
+import { listarUnidadesAdmin, ROTULO_VINCULO, TIPOS_VINCULO } from '@/src/cadastro/servico';
 import { resumoMoradores } from '@/src/cadastro/ficha';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -84,7 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               {x.vinculos.length === 0 && <li>Sem vínculos ativos.</li>}
               {x.vinculos.map((v) => (
                 <li key={v.vinculoId}>
-                  {v.email} ({v.tipo})
+                  {v.email} ({ROTULO_VINCULO[v.tipo as keyof typeof ROTULO_VINCULO] ?? v.tipo})
                   <form action={encerrarAcao} style={{ display: 'inline' }}>
                     <input type="hidden" name="vinculoId" value={v.vinculoId} />
                     {' '}<button type="submit">Encerrar vínculo</button>
@@ -96,7 +96,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <input type="hidden" name="unidadeId" value={x.unidade.id} />
               <label>E-mail da pessoa <input name="email" type="email" required /></label>{' '}
               <select name="tipo" defaultValue="morador">
-                {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{t}</option>)}
+                {TIPOS_VINCULO.map((t) => <option key={t} value={t}>{ROTULO_VINCULO[t]}</option>)}
               </select>{' '}
               <button type="submit">Vincular</button>
             </form>
