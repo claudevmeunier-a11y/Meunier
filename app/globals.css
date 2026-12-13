@@ -525,7 +525,10 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-novo-perfil { border: 1px solid #e0d7bd; border-radius: 10px; margin: 0 0 18px; padding: 12px 14px; }
 .perfis-novo-perfil legend { display: inline-flex; align-items: center; gap: 8px; padding: 0 6px; font-weight: 700; }
 .perfis-novo-perfil legend svg { color: #263d33; }
-.perfis-novo-perfil label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 16px 4px 0; white-space: nowrap; }
+.perfis-novo-perfil { display: grid; grid-template-columns: 1fr; gap: 10px 16px; }
+@media (min-width: 601px) { .perfis-novo-perfil { grid-template-columns: 1fr 1fr; } }
+.perfis-novo-perfil legend { grid-column: 1 / -1; }
+.perfis-novo-perfil label { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid #e0d7bd; border-radius: 8px; background: #fff; }
 .perfis-cadastrar { display: inline-flex; align-items: center; gap: 10px; background: #c7a66b; color: #1f2a24; border: 1px solid #a88a4f; border-radius: 10px; padding: 12px 22px; font: inherit; font-weight: 700; cursor: pointer; }
 .perfis-cadastrar:disabled { opacity: 0.6; cursor: wait; }
 @media (max-width: 600px) {
