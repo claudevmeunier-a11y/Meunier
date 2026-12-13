@@ -64,3 +64,32 @@ export async function criarEventoComHorario(
 
 /** Agenda pública oficial da associação (ID não é segredo). */
 export const AGENDA_ASSOCIACAO_ID = 'dae7d1550b615120ecb2042a0c7e841c97379e45e6ed7758888a95ed2c844eb4@group.calendar.google.com';
+
+export type EventoAgenda = { id: string; titulo: string; inicio: string; diaInteiro: boolean };
+
+/** Próximos eventos da agenda, em ordem de início, para leitura na página do portal. */
+export async function listarProximosEventos(
+  calendarId: string,
+  opcoes: { dias?: number; limite?: number; agora?: Date; credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<EventoAgenda[]> {
+  const agora = opcoes.agora ?? new Date();
+  const fim = new Date(agora.getTime() + (opcoes.dias ?? 30) * 86400000);
+  const buscar = opcoes.buscar ?? fetch;
+  const credenciais = opcoes.credenciais ?? lerCredenciais();
+  const token = await obterToken(credenciais, buscar);
+  const url = new URL(`${API}/calendars/${encodeURIComponent(calendarId)}/events`);
+  url.searchParams.set('timeMin', agora.toISOString());
+  url.searchParams.set('timeMax', fim.toISOString());
+  url.searchParams.set('singleEvents', 'true');
+  url.searchParams.set('orderBy', 'startTime');
+  url.searchParams.set('maxResults', String(opcoes.limite ?? 10));
+  const r = await buscar(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`Falha ao listar a agenda (${r.status})`);
+  const j = (await r.json()) as { items?: { id: string; summary?: string; start?: { dateTime?: string; date?: string } }[] };
+  return (j.items ?? []).map((e) => ({
+    id: e.id,
+    titulo: (e.summary ?? 'Sem título').trim(),
+    inicio: e.start?.dateTime ?? `${e.start?.date}T12:00:00-03:00`,
+    diaInteiro: !e.start?.dateTime,
+  }));
+}
