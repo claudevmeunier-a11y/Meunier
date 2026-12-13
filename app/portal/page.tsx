@@ -44,7 +44,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      <section className="perfis-bloco" aria-labelledby="comunicados">
+      <section className="perfis-bloco portal-bloco" aria-labelledby="comunicados">
         <header className="perfis-faixa">
           <svg {...ICONE}><path d="M4 4h16v12H5.2L4 17.2Z" /><path d="M8 9h8M8 12h5" /></svg>
           <h2 id="comunicados">Comunicados</h2>
@@ -63,7 +63,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </ul>
       </section>
 
-      <section className="perfis-bloco agenda-bloco" aria-labelledby="agenda">
+      <section className="perfis-bloco portal-bloco" aria-labelledby="agenda">
         <header className="perfis-faixa">
           <svg {...ICONE}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
           <h2 id="agenda">Agenda da associação</h2>
@@ -86,7 +86,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </section>
 
-      <section className="perfis-bloco" aria-labelledby="unidade">
+      <section className="perfis-bloco portal-bloco" aria-labelledby="unidade">
         <header className="perfis-faixa">
           <svg {...ICONE}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
           <h2 id="unidade">Minha unidade</h2>

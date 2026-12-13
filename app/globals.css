@@ -548,4 +548,4 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 @media (min-width: 601px) { .agenda-celular { display: none; } .agenda-desktop { display: block; } }
 
 /* No desktop, o bloco da agenda ocupa mais largura para a semana ficar legível. */
-@media (min-width: 601px) { .agenda-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); } .agenda-desktop { height: 620px !important; } }
+@media (min-width: 601px) { .portal-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); } .agenda-desktop { height: 620px !important; } }
