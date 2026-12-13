@@ -6,9 +6,6 @@ import { marcaDoSite } from '@/src/site/marca';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
 import { BarraInferior } from '@/src/site/barra-inferior';
 import { sessaoBase } from '@/src/site/sessao';
-import { comOrganizacao } from '@/src/nucleo/db';
-import { obterPool } from '@/src/nucleo/pool';
-import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import './globals.css';
 
 const titulos = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fonte-titulos', display: 'swap' });
@@ -25,15 +22,7 @@ export const metadata: Metadata = {
 export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialScale: 1 };
 
 export default async function RaizLayout({ children }: { children: ReactNode }) {
-  const sessao = await sessaoBase();
-  const logado = Boolean(sessao);
-  // Aba da Biblioteca na barra inferior: só para quem lê a biblioteca (o servidor confere de novo na página).
-  const biblioteca = sessao
-    ? await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, async (c) => {
-        const p = await permissoesEfetivas(c, sessao.ctx);
-        return p.has('portal.acessar') && p.has('biblioteca.ver');
-      })
-    : false;
+  const logado = Boolean(await sessaoBase());
   const marca = await marcaDoSite();
   const cssMarca = marca ? `:root{--verde-escuro:${marca.corPrincipal};--dourado:${marca.corDestaque};}` : null;
   return (
@@ -43,7 +32,7 @@ export default async function RaizLayout({ children }: { children: ReactNode }) 
         {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
         {!logado && <Rodape />}
-        {logado && <BarraInferior biblioteca={biblioteca} />}
+        {logado && <BarraInferior />}
         <RegistroServiceWorker />
       </body>
     </html>
