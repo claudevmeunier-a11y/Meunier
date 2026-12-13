@@ -43,8 +43,10 @@ export default async function Pagina() {
   return (
     <div className="portal-tela inicio">
       <section className="inicio-topo" aria-label="Saudação">
-        <img className="inicio-olivia" src="/marca/olivia-arvore.jpg" alt="Olivia" width={64} height={64} />
-        <p className="inicio-saudacao">{nome ? `Olá, ${nome}!` : 'Olá!'}</p>
+        <div className="inicio-saudacao-linha">
+          <img className="inicio-olivia" src="/marca/olivia-arvore.png" alt="Olivia" width={64} height={64} />
+          <p className="inicio-saudacao">{nome ? `Olá, ${nome}!` : 'Olá!'}</p>
+        </div>
         {unidade && <p className="inicio-unidade">Unidade {unidade}</p>}
       </section>
 
