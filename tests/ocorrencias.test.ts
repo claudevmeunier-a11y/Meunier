@@ -1,0 +1,76 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
+import { adicionarParticipante } from '../src/identidade/participacoes.js';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
+import {
+  baixarAnexoOcorrencia, contagemOcorrencias, filaOcorrencias, meusPedidos, registrarOcorrencia, responderOcorrencia,
+} from '../src/ocorrencias/servico.js';
+
+const app = bancos.app;
+const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.from('anexo sintetico')]);
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+const base = { tipo: 'reclamacao', categoria: 'iluminacao', titulo: 'Poste apagado', descricao: 'Poste da alameda 3 sem luz há dias.' };
+
+describe('serviços online do morador', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let admin: { organizacaoId: string; usuarioId: string };
+  let morador: { organizacaoId: string; usuarioId: string };
+  let outro: { organizacaoId: string; usuarioId: string };
+  let pedidoId: string;
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const m = await novoUsuario('oc-morador');
+    await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
+    morador = { organizacaoId: org.id, usuarioId: m.id };
+    const o = await novoUsuario('oc-outro');
+    await adicionarParticipante(app, admin, { email: o.email, papeis: ['morador'] });
+    outro = { organizacaoId: org.id, usuarioId: o.id };
+  });
+
+  afterAll(async () => {
+    await fecharBancos();
+  });
+
+  it('recusa tipo, assunto fora da lista e anexo inválido', async () => {
+    await expect(registrarOcorrencia(app, morador, { ...base, tipo: 'outro' })).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(registrarOcorrencia(app, morador, { ...base, categoria: 'livre' })).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(registrarOcorrencia(app, morador, { ...base, anexo: { nome: 'x.html', dados: Buffer.from('<x>') } })).rejects.toBeInstanceOf(ErroValidacao);
+  });
+
+  it('registra com protocolo, aceita foto e PDF', async () => {
+    const r = await registrarOcorrencia(app, morador, { ...base, anexo: { nome: 'poste.png', dados: PNG } });
+    expect(r.protocolo).toMatch(/^OC-\d{8}-[A-Z0-9]{6}$/);
+    pedidoId = r.id;
+    await registrarOcorrencia(app, morador, { ...base, tipo: 'elogio', categoria: 'limpeza', titulo: 'Bom trabalho', anexo: { nome: 'a.pdf', dados: PDF } });
+  });
+
+  it('morador vê só os próprios pedidos e baixa o próprio anexo', async () => {
+    expect((await meusPedidos(app, morador)).length).toBe(2);
+    expect((await meusPedidos(app, outro)).length).toBe(0);
+    expect((await baixarAnexoOcorrencia(app, morador, pedidoId))?.dados.equals(PNG)).toBe(true);
+    await expect(baixarAnexoOcorrencia(app, outro, pedidoId)).rejects.toBeInstanceOf(ErroAutorizacao);
+  });
+
+  it('painel de contagem soma por tipo', async () => {
+    const c = await contagemOcorrencias(app, outro);
+    expect(c.reclamacao).toBe(1);
+    expect(c.elogio).toBe(1);
+    expect(c.sugestao).toBe(0);
+  });
+
+  it('só a administração vê a fila e responde', async () => {
+    await expect(filaOcorrencias(app, morador)).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(responderOcorrencia(app, morador, pedidoId, 'x')).rejects.toBeInstanceOf(ErroAutorizacao);
+    const fila = await filaOcorrencias(app, admin);
+    expect(fila.length).toBe(2);
+    await responderOcorrencia(app, admin, pedidoId, 'Equipe enviada.');
+    const meu = (await meusPedidos(app, morador)).find((p) => p.id === pedidoId);
+    expect(meu?.estado).toBe('respondido');
+    expect(meu?.resposta).toBe('Equipe enviada.');
+  });
+});

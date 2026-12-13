@@ -1,0 +1,101 @@
+import { listarProjetos, TIPOS_PROJETO } from '@/src/projetos/servico';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { obterPool } from '@/src/nucleo/pool';
+import { exigirAdministracao } from '@/src/site/sessao';
+import { cadastrarAcao, confirmarExclusaoAcao, pedirExclusaoAcao } from './acoes';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Projetos · Setor de Obras' };
+
+const ROTULO_TIPO: Record<string, string> = {
+  arquitetonico: 'Arquitetônico', estrutural: 'Estrutural', eletrico: 'Elétrico', hidraulico: 'Hidráulico', outro: 'Outro',
+};
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ctx } = await exigirAdministracao();
+  const pool = obterPool();
+  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('projetos.ver')) return <p role="alert">Sua conta não tem permissão para os projetos.</p>;
+  const { ok, erro } = await searchParams;
+  const projetos = await listarProjetos(pool, ctx);
+
+  return (
+    <div className="perfis-tela">
+    <div className="perfis-titulo">
+        <h1>Projetos</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      </div>
+
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      {permissoes.has('projetos.enviar') && (
+        <section className="perfis-bloco" aria-label="Cadastrar projeto">
+          <header className="perfis-faixa"><span>Cadastrar projeto</span></header>
+          <form action={cadastrarAcao} encType="multipart/form-data" className="perfis-conteudo">
+            <label>Nome do projeto<input name="nome" required maxLength={200} /></label>
+            <label>Tipo
+              <select name="tipo" defaultValue="estrutural">
+                {TIPOS_PROJETO.map((t) => <option key={t} value={t}>{ROTULO_TIPO[t]}</option>)}
+              </select>
+            </label>
+            <label>Data<input type="date" name="data" required /></label>
+            <label>Responsável<input name="responsavel" required maxLength={200} /></label>
+            <label>Arquivo (PDF)<input type="file" name="arquivo" accept="application/pdf,.pdf" required /></label>
+            <button type="submit">Cadastrar</button>
+          </form>
+        </section>
+      )}
+
+      <section className="perfis-bloco" aria-label="Projetos cadastrados">
+        <header className="perfis-faixa"><span>Projetos cadastrados</span></header>
+        {projetos.length === 0 ? (
+          <p className="perfis-vazio">Nenhum projeto cadastrado.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Data</th>
+                <th scope="col">Responsável</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Arquivo</th>
+                <th scope="col">Exclusão</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projetos.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.nome}</td>
+                  <td>{ROTULO_TIPO[p.tipo]}</td>
+                  <td>{p.data.split('-').reverse().join('/')}</td>
+                  <td>{p.responsavel}</td>
+                  <td>{p.estado === 'exclusao_pedida' ? `Exclusão pedida: ${p.motivoExclusao}` : 'Ativo'}</td>
+                  <td><a href={`/admin/projetos/${p.id}/arquivo`}>Baixar PDF</a></td>
+                  <td>
+                    {p.estado === 'ativo' && permissoes.has('projetos.pedir_exclusao') && (
+                      <form action={pedirExclusaoAcao}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <label>Motivo<input name="motivo" required maxLength={500} /></label>
+                        <button type="submit">Pedir exclusão</button>
+                      </form>
+                    )}
+                    {p.estado === 'exclusao_pedida' && permissoes.has('projetos.excluir') && (
+                      <form action={confirmarExclusaoAcao}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <button type="submit">Confirmar exclusão</button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -24,6 +24,8 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', icone: 'pessoas', permissao: 'usuarios.ver' },
   { href: '/admin/conteudo', titulo: 'Conteúdo do site', grupo: 'Administração', icone: 'site', permissao: 'conteudo.ver' },
   { href: '/admin/comunicados', titulo: 'Comunicados', grupo: 'Administração', icone: 'megafone', permissao: 'comunicados.editar' },
+  { href: '/admin/projetos', titulo: 'Projetos', grupo: 'Administração', icone: 'doc', permissao: 'projetos.ver' },
+  { href: '/admin/contratos', titulo: 'Contratos', grupo: 'Administração', icone: 'doc', permissao: 'contratos.ver' },
   { href: '/admin/biblioteca', titulo: 'Biblioteca', grupo: 'Administração', icone: 'livro', permissao: 'biblioteca.ver' },
   { href: '/admin/servicos', titulo: 'Serviços online', grupo: 'Administração', icone: 'doc', permissao: 'servicos.decidir' },
   { href: '/admin/posse', titulo: 'Documentação de posse', grupo: 'Administração', icone: 'escudo', permissao: 'posse.verificar' },

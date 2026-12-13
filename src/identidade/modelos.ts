@@ -12,12 +12,13 @@ export const MODELOS_PAPEL = [
       'cadastro.gerenciar', 'servicos.decidir', 'posse.verificar',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
+      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar',
     ],
   },
   {
     codigo: 'obras',
     nome: 'Setor de Obras',
-    permissoes: ['mudancas.obras', 'servicos.decidir'],
+    permissoes: ['mudancas.obras', 'servicos.decidir', 'projetos.ver', 'projetos.enviar', 'projetos.pedir_exclusao'],
   },
   {
     codigo: 'candidato',
@@ -62,7 +63,8 @@ export const MODELOS_PAPEL = [
       'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos',
       'modulos.ver', 'mudanca.acompanhar', 'org.configurar', 'org.ver',
       'papeis.gerenciar', 'portal.acessar', 'posse.verificar', 'servicos.decidir', 'unidades.ver',
-      'usuarios.gerenciar', 'usuarios.ver',
+      'usuarios.gerenciar', 'usuarios.ver', 'contratos.ver',
+      'projetos.ver', 'projetos.excluir', 'ocorrencias.administrar',
     ],
   },
   {

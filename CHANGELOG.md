@@ -8,6 +8,8 @@
 - Detalhes em PROMPT_MESTRE.md, item 15.
 
 ### Adicionado
+- Contratos (Fase 5, primeira entrega): cadastro com PDF digitalizado (cifrado), lista de vigentes por vencimento e alertas de 60 e 30 dias. Permissões `contratos.ver` e `contratos.gerenciar`. Migração 0044 (pendente de aplicação em produção). Testes em tests/contratos.test.ts.
+- Diretoria com quase todas as permissões: exceto `financeiro.lancar` (segregação de funções) e `mudancas.obras` (aprovação de obras é só do Setor de Obras).
 - Perfis "Setor jurídico" (documentos jurídicos das unidades, consulta às unidades e ao financeiro para cobrança) e "Restaurante" (criar eventos na agenda). Migração 0043 (pendente de aplicação em produção). Testes em tests/perfis_juridico_restaurante.test.ts. O painel de processos ainda não existe.
 - Script de dados de demonstração (scripts/demo_sintetico.ts, comando `npm run demo`): cria organização, unidade, administradora, Setor de Obras, candidato e pedido de mudança, todos sintéticos. Exige MEUNIER_DEMO=1 e não roda em produção.
 - Design System, fase 4 (formulários): campos, mensagens de erro e de sucesso, ações e responsividade para celular nas telas do candidato e da administradora. Conferido em celular e computador com dados sintéticos.

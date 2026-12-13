@@ -7,7 +7,7 @@
 | 2 | Site público e CMS; identidade Golden Park; portal básico e PWA | **Em andamento: itens técnicos prontos. Faltam conteúdo oficial do Golden Park, decisão sobre CPF/documentos da ficha (base legal) e aceitação da Fase 2** |
 | 3 | Administração e cadastros mestres; importação e validação | Pendente |
 | 4 | Biblioteca e arquivo documental | Pendente |
-| 5 | Contratos | Pendente |
+| 5 | Contratos | Em andamento: cadastro com PDF, lista de vigentes e alertas prontos; falta aplicar a migração 0044 em produção |
 | 6 | Mudanças, saídas e processos | Pendente |
 | 7 | Frotas e integração de custos | Pendente |
 | 8 | Financeiro, orçamento, fundo de reserva e transparência | Pendente |
