@@ -1,0 +1,67 @@
+import { createSign } from 'node:crypto';
+import { ErroValidacao } from '../nucleo/erros';
+
+/**
+ * Cria eventos de dia inteiro na agenda da associação pela API do Google Agenda.
+ * As credenciais da conta de serviço vêm de GOOGLE_AGENDA_CREDENCIAIS (JSON) e nunca ficam no repositório.
+ */
+export type CredenciaisGoogle = { client_email: string; private_key: string; token_uri: string };
+
+const ESCOPO = 'https://www.googleapis.com/auth/calendar.events';
+const API = 'https://www.googleapis.com/calendar/v3';
+type Buscar = typeof fetch;
+
+export function lerCredenciais(texto = process.env.GOOGLE_AGENDA_CREDENCIAIS): CredenciaisGoogle {
+  if (!texto) throw new Error('Agenda do Google não configurada (GOOGLE_AGENDA_CREDENCIAIS)');
+  const j = JSON.parse(texto) as Partial<CredenciaisGoogle>;
+  if (!j.client_email || !j.private_key || !j.token_uri) throw new Error('Credenciais da agenda incompletas');
+  return { client_email: j.client_email, private_key: j.private_key, token_uri: j.token_uri };
+}
+
+const base64url = (s: string | Buffer) => Buffer.from(s).toString('base64url');
+
+export function montarJwt(c: CredenciaisGoogle, agora = Math.floor(Date.now() / 1000)): string {
+  const cabecalho = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const corpo = base64url(JSON.stringify({ iss: c.client_email, scope: ESCOPO, aud: c.token_uri, iat: agora, exp: agora + 3600 }));
+  const assinatura = createSign('RSA-SHA256').update(`${cabecalho}.${corpo}`).sign(c.private_key).toString('base64url');
+  return `${cabecalho}.${corpo}.${assinatura}`;
+}
+
+export async function obterToken(c: CredenciaisGoogle, buscar: Buscar = fetch): Promise<string> {
+  const r = await buscar(c.token_uri, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: montarJwt(c) }),
+  });
+  if (!r.ok) throw new Error(`Falha ao autenticar na agenda (${r.status})`);
+  return ((await r.json()) as { access_token: string }).access_token;
+}
+
+/** Dia inteiro: "YYYY-MM-DD" até o dia seguinte (fim exclusivo, exigido pela API). */
+function diaSeguinte(data: string): string {
+  const d = new Date(`${data}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export async function criarEventoDiaInteiro(
+  p: { calendarId: string; titulo: string; data: string; descricao?: string },
+  opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<string> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.data)) throw new ErroValidacao('Data inválida');
+  const buscar = opcoes.buscar ?? fetch;
+  const credenciais = opcoes.credenciais ?? lerCredenciais();
+  const token = await obterToken(credenciais, buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      summary: p.titulo,
+      description: p.descricao ?? '',
+      start: { date: p.data },
+      end: { date: diaSeguinte(p.data) },
+    }),
+  });
+  if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
+  return ((await r.json()) as { id: string }).id;
+}

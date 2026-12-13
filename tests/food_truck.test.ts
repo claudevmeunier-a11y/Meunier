@@ -12,7 +12,6 @@ describe('agendamento de Food Truck', () => {
     org = await novaOrganizacao();
     quem = await novoUsuario('foodtruck');
   });
-  afterAll(fecharBancos);
 
   it('aceita até o limite por categoria e recusa o excedente', async () => {
     const data = '2030-03-10';
@@ -43,3 +42,27 @@ describe('agendamento de Food Truck', () => {
     expect((await vagasDoDia(app, outra.id, '2030-03-10')).salgado).toBe(2);
   });
 });
+
+describe('agendamento com evento na agenda', () => {
+  it('desfaz a marcação quando a agenda falha e guarda o id do evento quando funciona', async () => {
+    const org = await novaOrganizacao();
+    const quem = await novoUsuario('foodtruck_evento');
+    const data = '2030-05-02';
+    await expect(
+      agendarFoodTruck(app, org.id, {
+        data, categoria: 'doce', nome: 'Falha', agendadoPor: quem.id,
+        criarEvento: async () => { throw new Error('agenda fora'); },
+      }),
+    ).rejects.toThrow('agenda fora');
+    expect((await vagasDoDia(app, org.id, data)).doce).toBe(1);
+
+    await agendarFoodTruck(app, org.id, {
+      data, categoria: 'doce', nome: 'Ok', agendadoPor: quem.id,
+      criarEvento: async () => 'evt-1',
+    });
+    const r = await bancos.dono.query('SELECT evento_id FROM servicos.agendamentos_food_truck WHERE nome = $1', ['Ok']);
+    expect(r.rows[0].evento_id).toBe('evt-1');
+  });
+});
+
+afterAll(fecharBancos);
