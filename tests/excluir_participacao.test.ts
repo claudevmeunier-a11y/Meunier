@@ -18,7 +18,7 @@ describe('exclusão de perfil', () => {
 
   it('perfil excluído some da lista, perde o acesso e o histórico permanece com o nome', async () => {
     const u = await novoUsuario('excluido');
-    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['diretoria'] });
+    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gestor_sistema'] });
     await excluirParticipante(app, ctxAdmin(), participacao);
 
     const lista = await listarPessoas(app, ctxAdmin());
@@ -48,7 +48,7 @@ describe('exclusão de perfil', () => {
 
   it('desativado pode ser reativado; excluído não', async () => {
     const u = await novoUsuario('reativavel');
-    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['diretoria'] });
+    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gestor_sistema'] });
     await bancos.dono.query('UPDATE identidade.participacoes SET ativo = false WHERE id = $1', [participacao]);
     await reativarParticipante(app, ctxAdmin(), participacao);
     const ativo = await bancos.dono.query('SELECT ativo FROM identidade.participacoes WHERE id = $1', [participacao]);

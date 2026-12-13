@@ -32,7 +32,7 @@ describe('contratos', () => {
     await definirModulo(bancos.plataforma, org.id, 'contratos', true);
     admin = { organizacaoId: org.id, usuarioId: org.admin.id };
     const d = await novoUsuario('contrato-diretor');
-    await adicionarParticipante(app, admin, { email: d.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, admin, { email: d.email, papeis: ['gestor_sistema'] });
     diretor = { organizacaoId: org.id, usuarioId: d.id };
     const m = await novoUsuario('contrato-morador');
     await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });

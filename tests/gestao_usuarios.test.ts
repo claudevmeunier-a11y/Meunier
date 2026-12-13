@@ -52,9 +52,9 @@ describe('gestão de pessoas e permissões', () => {
   });
 
   it('altera os papéis de uma pessoa', async () => {
-    await definirPapeis(app, admin, participacaoMorador, ['morador', 'diretoria']);
+    await definirPapeis(app, admin, participacaoMorador, ['morador', 'gestor_sistema']);
     const p = (await listarPessoas(app, admin)).find((x) => x.participacao_id === participacaoMorador);
-    expect(p?.papeis).toEqual(['diretoria', 'morador']);
+    expect(p?.papeis).toEqual(['gestor_sistema', 'morador']);
   });
 
   it('o administrador não pode tirar o próprio papel de administrador', async () => {

@@ -54,25 +54,27 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'diretoria',
     nome: 'Diretoria',
-    // Todas as permissões, exceto financeiro.lancar (segregação de funções com financeiro.aprovar_fechamento)
-    // e mudancas.obras (aprovação de mudanças é só do Setor de Obras).
+    // Perfil só de consulta: vê, não edita nem configura nada. Quem edita e configura é o Gestor do sistema.
     permissoes: [
-      'agenda.criar', 'agenda.ver', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
-      'cadastro.gerenciar', 'unidades.dados', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar',
-      'conteudo.publicar', 'conteudo.ver', 'documentos_unidade.administrativo',
-      'documentos_unidade.juridico', 'documentos_unidade.obras', 'exportacao.solicitar',
-      'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
-      'modulos.ver', 'mudanca.acompanhar', 'org.configurar', 'org.ver',
-      'papeis.gerenciar', 'portal.acessar', 'posse.verificar', 'servicos.decidir', 'unidades.ver',
-      'usuarios.gerenciar', 'usuarios.ver', 'contratos.ver',
-      'projetos.ver', 'projetos.excluir', 'ocorrencias.administrar',
+      'agenda.ver', 'auditoria.ver', 'biblioteca.ver', 'conteudo.ver', 'contratos.ver',
+      'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
+      'financeiro.ver', 'food_truck.documentos', 'modulos.ver', 'mudanca.acompanhar', 'org.ver',
+      'portal.acessar', 'projetos.ver', 'unidades.ver', 'usuarios.ver',
     ],
   },
   {
     codigo: 'gestor_sistema',
     nome: 'Gestor do sistema',
-    // Configurações do aplicativo: unidades (dados e identificadores), conteúdo do site e segurança. Não faz o dia a dia da associação.
-    permissoes: ['unidades.dados', 'unidades.ver', 'usuarios.ver', 'usuarios.gerenciar', 'conteudo.ver', 'conteudo.editar', 'conteudo.publicar'],
+    // Edita e configura tudo. Mantém fora o que a segregação de funções proíbe: financeiro.lancar e mudancas.obras.
+    permissoes: [
+      'agenda.criar', 'agenda.ver', 'agenda.escolher', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
+      'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar', 'conteudo.publicar', 'conteudo.ver',
+      'contratos.gerenciar', 'contratos.ver', 'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
+      'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
+      'modulos.ver', 'mudanca.acompanhar', 'ocorrencias.administrar', 'org.configurar', 'org.ver', 'papeis.gerenciar', 'portal.acessar',
+      'posse.verificar', 'projetos.excluir', 'projetos.ver', 'servicos.decidir', 'unidades.dados', 'unidades.ver',
+      'usuarios.gerenciar', 'usuarios.ver',
+    ],
   },
   {
     codigo: 'gerente_administrativo',

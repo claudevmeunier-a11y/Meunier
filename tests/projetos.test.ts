@@ -29,7 +29,7 @@ describe('projetos do Setor de Obras', () => {
     await adicionarParticipante(app, admin, { email: o.email, papeis: ['obras'] });
     obras = { organizacaoId: org.id, usuarioId: o.id };
     const d = await novoUsuario('projeto-diretor');
-    await adicionarParticipante(app, admin, { email: d.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, admin, { email: d.email, papeis: ['gestor_sistema'] });
     diretor = { organizacaoId: org.id, usuarioId: d.id };
     const m = await novoUsuario('projeto-morador');
     await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });

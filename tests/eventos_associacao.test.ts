@@ -11,12 +11,16 @@ describe('agenda de eventos da associação', () => {
 
   it('administração e restaurante cadastram eventos (agenda.criar)', () => {
     expect(perfil('administrador')).toContain('agenda.criar');
-    expect(perfil('diretoria')).toContain('agenda.criar');
+    expect(perfil('gestor_sistema')).toContain('agenda.criar');
+    expect(perfil('gestor_sistema')).toContain('agenda.escolher');
+    expect(perfil('administrador')).not.toContain('agenda.escolher');
+    expect(perfil('restaurante')).not.toContain('agenda.escolher');
+    expect(perfil('diretoria')).not.toContain('agenda.criar');
     expect(perfil('restaurante')).toContain('agenda.criar');
   });
 
   it('todos os perfis que precisam veem a agenda (agenda.ver), inclusive o food truck', () => {
-    for (const codigo of ['administrador', 'diretoria', 'restaurante', 'food_truck']) expect(perfil(codigo)).toContain('agenda.ver');
+    for (const codigo of ['administrador', 'diretoria', 'restaurante', 'food_truck', 'gestor_sistema']) expect(perfil(codigo)).toContain('agenda.ver');
   });
 
   it('juridico e morador comum não veem a agenda de eventos', () => {

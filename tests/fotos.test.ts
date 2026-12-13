@@ -40,7 +40,7 @@ describe('fotos do site: revisão e publicação', () => {
     }
     admin = { organizacaoId: org.id, usuarioId: org.admin.id };
     const r = await novoUsuario('revisor-foto');
-    await adicionarParticipante(app, admin, { email: r.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, admin, { email: r.email, papeis: ['gestor_sistema'] });
     revisor = { organizacaoId: org.id, usuarioId: r.id };
   });
   afterAll(fecharBancos);

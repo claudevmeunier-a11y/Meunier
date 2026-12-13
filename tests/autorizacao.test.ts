@@ -21,10 +21,10 @@ describe('autorização por papel e módulo', () => {
     const adm = await novoUsuario('adm');
     await adicionarParticipante(app, ctxAdmin(), { email: adm.email, papeis: ['administrador'] });
     const dir = await novoUsuario('diretor');
-    await adicionarParticipante(app, ctxAdmin(), { email: dir.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, ctxAdmin(), { email: dir.email, papeis: ['gestor_sistema'] });
     const alvo = await novoUsuario('alvo');
     await expect(
-      adicionarParticipante(app, { organizacaoId: org.id, usuarioId: adm.id }, { email: alvo.email, papeis: ['diretoria'] }),
+      adicionarParticipante(app, { organizacaoId: org.id, usuarioId: adm.id }, { email: alvo.email, papeis: ['gestor_sistema'] }),
     ).rejects.toBeInstanceOf(ErroAutorizacao);
     await expect(
       adicionarParticipante(app, { organizacaoId: org.id, usuarioId: dir.id }, { email: alvo.email, papeis: ['morador'] }),
@@ -43,20 +43,20 @@ describe('autorização por papel e módulo', () => {
 
   it('usuário inexistente é rejeitado com erro de validação', async () => {
     await expect(
-      adicionarParticipante(app, ctxAdmin(), { email: 'ninguem@teste.invalid', papeis: ['diretoria'] }),
+      adicionarParticipante(app, ctxAdmin(), { email: 'ninguem@teste.invalid', papeis: ['gestor_sistema'] }),
     ).rejects.toBeInstanceOf(ErroValidacao);
   });
 
   it('segregação de funções: lançar e aprovar fechamento no mesmo participante é bloqueado', async () => {
     const u = await novoUsuario('conflito');
     await expect(
-      adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gerente_administrativo', 'diretoria'] }),
+      adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gerente_administrativo', 'gestor_sistema'] }),
     ).rejects.toThrow(/segregação de funções/);
   });
 
   it('desativar participante bloqueia o acesso sem apagar o registro', async () => {
     const u = await novoUsuario('saida');
-    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['diretoria'] });
+    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gestor_sistema'] });
     await desativarParticipante(app, ctxAdmin(), participacao);
     const perms = await comOrganizacao(app, org.id, (c) =>
       permissoesEfetivas(c, { organizacaoId: org.id, usuarioId: u.id }),

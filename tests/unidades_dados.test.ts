@@ -11,14 +11,18 @@ describe('dados da unidade só para configuração', () => {
   });
 
   it('diretoria recebe a permissão de dados da unidade', () => {
-    expect(perfil('diretoria')).toContain('unidades.dados');
+    expect(perfil('gestor_sistema')).toContain('unidades.dados');
+    expect(perfil('diretoria')).not.toContain('unidades.dados');
   });
 
-  it('gestor do sistema tem a permissão de dados da unidade e não faz o dia a dia da administração', () => {
-    const permissoes = perfil('gestor_sistema');
-    expect(permissoes).toContain('unidades.dados');
-    expect(permissoes).toContain('conteudo.editar');
-    expect(permissoes).not.toContain('cadastro.gerenciar');
-    expect(permissoes).not.toContain('servicos.decidir');
+  it('gestor do sistema edita e configura tudo; diretoria só consulta', () => {
+    const gestor = perfil('gestor_sistema');
+    expect(gestor).toContain('unidades.dados');
+    expect(gestor).toContain('conteudo.editar');
+    expect(gestor).toContain('cadastro.gerenciar');
+    const diretoria = perfil('diretoria');
+    for (const editar of ['unidades.dados', 'cadastro.gerenciar', 'conteudo.editar', 'food_truck.gerenciar', 'usuarios.gerenciar', 'org.configurar']) {
+      expect(diretoria).not.toContain(editar);
+    }
   });
 });

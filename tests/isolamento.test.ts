@@ -80,7 +80,7 @@ describe('isolamento entre organizações', () => {
   it('administrador de A não administra B usando IDs conhecidos', async () => {
     const alvo = await novoUsuario();
     await expect(
-      adicionarParticipante(app, { organizacaoId: B.id, usuarioId: A.admin.id }, { email: alvo.email, papeis: ['diretoria'] }),
+      adicionarParticipante(app, { organizacaoId: B.id, usuarioId: A.admin.id }, { email: alvo.email, papeis: ['gestor_sistema'] }),
     ).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 

@@ -31,8 +31,8 @@ export async function criarOrganizacao(
         [orgId, usuario.id],
       )
     ).rows[0].id as string;
-    // O administrador inicial recebe administrador (configuração) e diretoria (perfis e acessos).
-    for (const codigo of ['administrador', 'diretoria']) {
+    // O administrador inicial recebe administrador (operação) e gestor do sistema (dono do sistema: edita e configura tudo).
+    for (const codigo of ['administrador', 'gestor_sistema']) {
       const papel = (
         await c.query('SELECT id FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = $2', [orgId, codigo])
       ).rows[0];

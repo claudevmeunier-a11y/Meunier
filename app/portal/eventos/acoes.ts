@@ -18,6 +18,7 @@ export async function cadastrarEventoAcao(fd: FormData): Promise<void> {
       tipo: String(fd.get('tipo') ?? ''),
       data,
       descricao: String(fd.get('descricao') ?? ''),
+      agenda: String(fd.get('agenda') ?? 'associacao'),
     });
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) {

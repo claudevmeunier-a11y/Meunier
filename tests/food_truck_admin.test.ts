@@ -6,7 +6,8 @@ describe('administração do Food Truck', () => {
 
   it('administrador e diretoria podem gerenciar fichas e visitas', () => {
     expect(perfil('administrador')).toContain('food_truck.gerenciar');
-    expect(perfil('diretoria')).toContain('food_truck.gerenciar');
+    expect(perfil('gestor_sistema')).toContain('food_truck.gerenciar');
+    expect(perfil('diretoria')).not.toContain('food_truck.gerenciar');
   });
 
   it('o perfil Food truck (terceirizado) não gerencia a administração nem vê documentos de outros', () => {

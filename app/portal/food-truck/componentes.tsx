@@ -21,7 +21,7 @@ export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha'
     { id: 'inicio', href: '/portal/food-truck', rotulo: 'Início' },
     { id: 'agendar', href: '/portal/food-truck/agendar', rotulo: 'Agendar visita' },
     { id: 'ficha', href: '/portal/food-truck/ficha', rotulo: 'Minha ficha' },
-    { id: 'eventos', href: '/portal/eventos', rotulo: 'Agenda de eventos' },
+    { id: 'eventos', href: '/portal/eventos', rotulo: 'Agenda' },
   ] as const;
   return (
     <nav aria-label="Menu do Food Truck" className="food-menu">
