@@ -4,7 +4,7 @@ import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade } from '../src/cadastro/servico.js';
 import { decidirItemFicha, incluirItemFicha, resumoMoradores, validarItemFicha } from '../src/cadastro/ficha.js';
-import { ErroValidacao } from '../src/nucleo/erros.js';
+import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
 afterAll(fecharBancos);
@@ -39,5 +39,37 @@ describe('dependente: data de nascimento e sexo', () => {
     expect(r.total).toBe(1);
     expect(r.mulheres).toBe(1);
     expect(r.criancas).toBe(1);
+  });
+});
+
+describe('tela: dependentes sem data de nascimento', () => {
+  it('lista o antigo, grava data e sexo, e recusa dado inválido e quem não tem permissão', async () => {
+    const { listarDependentesSemDados, informarDadosDependente } = await import('../src/cadastro/dependentes_sem_dados.js');
+    const { comOrganizacao } = await import('../src/nucleo/db.js');
+    const org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
+    const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const unidade = await criarUnidade(app, ctx, { identificador: 'L-1', tipo: 'casa', agrupamento: 'L' });
+    // Cadastro antigo: dependente sem linha em dependente_dados.
+    const antigoId = await comOrganizacao(app, org.id, async (c) =>
+      (await c.query(
+        `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por)
+         VALUES ($1, $2, 'dependente', '{"nome":"Antigo","parentesco":"filho"}', 'pendente', $3) RETURNING id`,
+        [org.id, unidade, org.admin.id],
+      )).rows[0].id as string,
+    );
+    let lista = await listarDependentesSemDados(app, ctx);
+    expect(lista.map((d) => d.id)).toContain(antigoId);
+
+    await expect(informarDadosDependente(app, ctx, antigoId, '2099-01-01', 'feminino')).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(informarDadosDependente(app, ctx, antigoId, '2015-03-02', 'xyz')).rejects.toBeInstanceOf(ErroValidacao);
+
+    const comum = await novoUsuario('dep-tela-comum');
+    await expect(informarDadosDependente(app, { organizacaoId: org.id, usuarioId: comum.id }, antigoId, '2015-03-02', 'feminino')).rejects.toBeInstanceOf(ErroAutorizacao);
+
+    await informarDadosDependente(app, ctx, antigoId, '2015-03-02', 'feminino');
+    lista = await listarDependentesSemDados(app, ctx);
+    expect(lista.map((d) => d.id)).not.toContain(antigoId);
   });
 });

@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Tela para informar data de nascimento e sexo dos dependentes já cadastrados (link na tela de Unidades). Só cadastro.gerenciar.
 - Dependente com data de nascimento e sexo (opção "prefiro não opinar"), guardados em tabela própria; dependentes validados entram nas estatísticas de Informações. Migração 0064 (não aplicada em produção).
 - Como deseja ser chamado: apelido no "Meu perfil", usado na saudação de boas-vindas (portal e Food Truck). Sem apelido, usa primeiro e último nome. Migração 0065 (não aplicada em produção).
 - Estoque: item "Estoque" no menu da administração, com abas Almoxarifado e DML (Depósito de Material de Limpeza) (casca, ainda sem itens). Permissão `estoque.ver`. Migração 0063 (não aplicada em produção).

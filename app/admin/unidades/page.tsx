@@ -28,6 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <div className="perfis-titulo">
         <h1>Unidades e moradores</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
+        <a href="/admin/dependentes">Dependentes sem data de nascimento</a>
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
       </div>
 
