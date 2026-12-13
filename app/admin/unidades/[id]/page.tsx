@@ -30,6 +30,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const { ok, erro } = await searchParams;
   const unidade = await obterUnidade(pool, ctx, id);
   if (!unidade) return <p role="alert">Unidade não encontrada.</p>;
+  const podeDados = permissoes.has('unidades.dados');
   const itens = await fichaDaUnidade(pool, ctx, id);
   const dadosMoradores = await dadosMoradoresDaUnidade(pool, ctx, id);
   const rotuloSexo: Record<string, string> = { masculino: 'masculino', feminino: 'feminino', outro: 'outro', nao_informado: 'prefere não informar' };
@@ -55,6 +56,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <svg {...ICONE}><path d="M3 21V8l9-5 9 5v13" /></svg>
           <span id="dados">Dados da unidade</span>
         </header>
+        {podeDados ? (
         <form action={atualizarUnidadeAcao} className="perfis-conteudo">
           <input type="hidden" name="unidadeId" value={id} />
           <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
@@ -66,6 +68,9 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <button className="botao" type="submit">Salvar alterações</button>
           <p><small>Cada campo alterado fica registrado no histórico abaixo, com o valor anterior e o novo.</small></p>
         </form>
+        ) : (
+          <div className="perfis-conteudo"><p>Unidade {unidade.identificador}. Somente a Diretoria ou o gestor do sistema alteram os dados da unidade.</p></div>
+        )}
       </section>
 
       <section className="perfis-bloco" aria-labelledby="vinculos">

@@ -12,6 +12,7 @@ const ATALHOS = [
   { href: '/admin/mfa', titulo: 'Segurança (MFA)', texto: 'Configurar a verificação em duas etapas.', permissao: 'usuarios.gerenciar' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Autorização de mudança e comunicado de saída.', permissao: 'servicos.decidir' },
   { href: '/admin/posse', titulo: 'Documentação de posse', texto: 'Documentos de posse dos moradores, junto à administradora.', permissao: 'posse.verificar' },
+  { href: '/admin/configuracoes', titulo: 'Configurações', texto: 'Unidades, conteúdo do site e segurança.', permissao: ['usuarios.gerenciar', 'cadastro.gerenciar', 'conteudo.ver'] },
 ];
 
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -19,7 +20,7 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  const visiveis = ATALHOS.filter((a) => permissoes.has(a.permissao));
+  const visiveis = ATALHOS.filter((a) => (Array.isArray(a.permissao) ? a.permissao.some((p) => permissoes.has(p)) : permissoes.has(a.permissao)));
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">

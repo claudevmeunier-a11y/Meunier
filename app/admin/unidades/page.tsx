@@ -21,6 +21,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { ok, erro } = await searchParams;
   const unidades = await listarUnidadesAdmin(pool, ctx);
   const resumo = await resumoMoradores(pool, ctx);
+  const podeDados = permissoes.has('unidades.dados');
 
   return (
     <div className="perfis-tela">
@@ -30,7 +31,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
       </div>
 
-      <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>
+      {podeDados && <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
@@ -73,6 +74,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </form>
       </details>
 
+      {podeDados && (
       <details className="perfis-recolher perfis-bloco"><summary>Nova unidade</summary>
         <form action={criarUnidadeAcao} className="perfis-conteudo">
           <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
@@ -82,6 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <button className="botao" type="submit">Cadastrar unidade</button>
         </form>
       </details>
+      )}
 
       <section className="perfis-bloco" aria-labelledby="lista">
         <header className="perfis-faixa">

@@ -11,11 +11,11 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('cadastro.gerenciar') && !permissoes.has('conteudo.ver')) {
+  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('unidades.dados') && !permissoes.has('conteudo.ver')) {
     return <p role="alert">Sua conta não tem permissão para as configurações.</p>;
   }
   const podeSeguranca = permissoes.has('usuarios.gerenciar');
-  const podeUnidades = permissoes.has('cadastro.gerenciar');
+  const podeUnidades = permissoes.has('unidades.dados');
   const podeSite = permissoes.has('conteudo.ver');
   return (
     <div className="perfis-tela">

@@ -55,7 +55,7 @@ export async function criarUnidade(
   if (d.cep && !/^[0-9]{5}-?[0-9]{3}$/.test(d.cep)) throw new ErroValidacao('CEP inválido (use 00000-000)');
   if (!(TIPOS_UNIDADE as readonly string[]).includes(d.tipo)) throw new ErroValidacao('Tipo de unidade inválido');
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'cadastro.gerenciar');
+    await exigir(c, ctx, 'unidades.dados');
     const existe = await c.query('SELECT 1 FROM cadastro.unidades WHERE organizacao_id = $1 AND identificador = $2', [ctx.organizacaoId, identificador]);
     if (existe.rowCount) throw new ErroValidacao('Já existe unidade com este identificador');
     const id = (

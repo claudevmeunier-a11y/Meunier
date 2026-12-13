@@ -57,7 +57,7 @@ export const MODELOS_PAPEL = [
     // e mudancas.obras (aprovação de mudanças é só do Setor de Obras).
     permissoes: [
       'agenda.criar', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
-      'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar',
+      'cadastro.gerenciar', 'unidades.dados', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar',
       'conteudo.publicar', 'conteudo.ver', 'documentos_unidade.administrativo',
       'documentos_unidade.juridico', 'documentos_unidade.obras', 'exportacao.solicitar',
       'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos',
@@ -66,6 +66,12 @@ export const MODELOS_PAPEL = [
       'usuarios.gerenciar', 'usuarios.ver', 'contratos.ver',
       'projetos.ver', 'projetos.excluir', 'ocorrencias.administrar',
     ],
+  },
+  {
+    codigo: 'gestor_sistema',
+    nome: 'Gestor do sistema',
+    // Configurações do aplicativo: unidades (dados e identificadores), conteúdo do site e segurança. Não faz o dia a dia da associação.
+    permissoes: ['unidades.dados', 'unidades.ver', 'usuarios.ver', 'usuarios.gerenciar', 'conteudo.ver', 'conteudo.editar', 'conteudo.publicar'],
   },
   {
     codigo: 'gerente_administrativo',

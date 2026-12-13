@@ -50,7 +50,7 @@ export function analisarCsv(texto: string): { linhas: LinhaImportacao[]; erroGer
 /** Confere com as unidades já cadastradas. Exige cadastro.gerenciar. */
 export async function previaImportacao(pool: pg.Pool, ctx: Contexto, texto: string) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'cadastro.gerenciar');
+    await exigir(c, ctx, 'unidades.dados');
     const analise = analisarCsv(texto);
     if (analise.erroGeral) return analise;
     const existentes = new Set(
@@ -72,7 +72,7 @@ export async function previaImportacao(pool: pg.Pool, ctx: Contexto, texto: stri
  */
 export async function confirmarImportacao(pool: pg.Pool, ctx: Contexto, texto: string): Promise<{ importadas: number; ignoradas: number }> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'cadastro.gerenciar');
+    await exigir(c, ctx, 'unidades.dados');
     const analise = analisarCsv(texto);
     if (analise.erroGeral) throw new ErroValidacao(analise.erroGeral);
     const existentes = new Set(

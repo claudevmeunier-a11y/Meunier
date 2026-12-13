@@ -61,7 +61,7 @@ export async function atualizarUnidade(
   if (novos.cep && !CEP.test(novos.cep)) throw new ErroValidacao('CEP inválido (use 00000-000)');
 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'cadastro.gerenciar');
+    await exigir(c, ctx, 'unidades.dados');
     const atual = (await c.query(
       `SELECT ${Object.keys(CAMPOS).join(', ')} FROM cadastro.unidades WHERE organizacao_id = $1 AND id = $2 FOR UPDATE`,
       [ctx.organizacaoId, unidadeId],

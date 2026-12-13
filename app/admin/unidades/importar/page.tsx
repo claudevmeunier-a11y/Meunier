@@ -12,7 +12,7 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('cadastro.gerenciar')) return <p role="alert">Sua conta não tem permissão para importar unidades.</p>;
+  if (!permissoes.has('unidades.dados')) return <p role="alert">Sua conta não tem permissão para importar unidades.</p>;
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
