@@ -63,7 +63,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </ul>
       </section>
 
-      <section className="perfis-bloco" aria-labelledby="agenda">
+      <section className="perfis-bloco agenda-bloco" aria-labelledby="agenda">
         <header className="perfis-faixa">
           <svg {...ICONE}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
           <h2 id="agenda">Agenda da associação</h2>
