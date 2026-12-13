@@ -35,8 +35,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <strong>{p.espaco}</strong> · {p.data.split('-').reverse().join('/')} · {String(p.hora).padStart(2, '0')}:00 · {p.solicitante}
                 <form action={decidirReservaAcao}>
                   <input type="hidden" name="id" value={p.id} />
-                  <button type="submit" name="decisao" value="aprovar" className="botao">Aprovar</button>
-                  <button type="submit" name="decisao" value="recusar" className="botao">Recusar</button>
+                  <button type="submit" name="decisao" value="aprovar" className="botao-verde">Aprovar</button>
+                  <button type="submit" name="decisao" value="recusar" className="botao-perigo">Recusar</button>
                 </form>
               </li>
             ))}
@@ -70,7 +70,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </label></p>
           <p><label>Funcionamento: das<br /><input name="funcionamentoInicio" type="number" min={0} max={23} defaultValue={8} /></label>
             {' '}às <input name="funcionamentoFim" type="number" min={1} max={24} defaultValue={22} /> h</p>
-          <button className="botao" type="submit">Cadastrar espaço</button>
+          <button className="botao-verde" type="submit">Cadastrar espaço</button>
         </form>
       </section>
     </div>

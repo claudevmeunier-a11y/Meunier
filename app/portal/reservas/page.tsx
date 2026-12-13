@@ -21,6 +21,12 @@ function mesVizinho(mes: string, delta: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+function duracaoTexto(min: number): string {
+  if (min < 60) return `${min} min`;
+  if (min === 60) return '1h';
+  return `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
+}
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ espaco?: string; mes?: string; dia?: string; ok?: string; erro?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal/reservas');
@@ -31,57 +37,100 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const pode = permissoes.has('reservas.solicitar');
   const { espaco, mes, dia, ok, erro } = await searchParams;
   const hoje = hojeEmSaoPaulo();
-  const mesAtual = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : hoje.slice(0, 7);
   const espacos = await listarEspacos(pool, sessao.ctx);
-  const atual = espacos.find((e) => e.id === espaco) ?? espacos[0];
   const minhas = pode ? await minhasReservas(pool, sessao.ctx) : [];
+  const aviso = (
+    <>
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+    </>
+  );
 
+  // Lista de espaços (tela inicial das reservas).
+  const atual = espacos.find((e) => e.id === espaco);
   if (!atual) {
     return (
-      <div className="perfis-tela portal-tela">
+      <div className="perfis-tela portal-tela reservas-tela">
         <h1>Reservas</h1>
-        <p className="perfis-aviso">Nenhum espaço disponível para reserva no momento.</p>
+        {aviso}
+        {espacos.length === 0 && <p className="perfis-aviso">Nenhum espaço disponível para reserva no momento.</p>}
+        <ul className="reservas-lista">
+          {espacos.map((e) => (
+            <li key={e.id} className="cartao reservas-cartao">
+              <h2>{e.nome}</h2>
+              {e.descricao && <p className="reservas-cartao-descricao">{e.descricao}</p>}
+              <p className="reservas-selos">
+                <span className={e.aprovacao === 'automatica' ? 'reservas-selo reservas-selo-ok' : 'reservas-selo reservas-selo-info'}>
+                  {e.aprovacao === 'automatica' ? '✔ Aprovação automática' : 'ⓘ Requer aprovação'}
+                </span>
+                {e.capacidade && <span className="reservas-selo">{e.capacidade} pessoas</span>}
+                <span className="reservas-selo">{duracaoTexto(e.duracaoMinutos)} por reserva</span>
+              </p>
+              <div className="reservas-acoes">
+                <Link href={`${CAMINHO}?espaco=${e.id}`} className="botao-discreto">Detalhes</Link>
+                {pode && <Link href={`${CAMINHO}?espaco=${e.id}#calendario`} className="botao-verde">Reservar</Link>}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {pode && (
+          <section className="cartao" aria-labelledby="minhas-titulo">
+            <h2 id="minhas-titulo">Minhas reservas</h2>
+            {minhas.length === 0 ? <p>Você não tem reservas ativas.</p> : (
+              <ul className="reservas-lista">
+                {minhas.map((r) => (
+                  <li key={r.id} className="reservas-minha">
+                    <span>{r.espaco} · {r.data.split('-').reverse().join('/')} · {String(r.hora).padStart(2, '0')}:00</span>
+                    <span className={r.estado === 'aprovada' ? 'reservas-selo reservas-selo-ok' : 'reservas-selo reservas-selo-aviso'}>
+                      {r.estado === 'aprovada' ? '✔ Aprovada' : '● Aguardando aprovação'}
+                    </span>
+                    <form action={cancelarReservaAcao}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <button type="submit" className="botao-perigo">Cancelar</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     );
   }
 
+  // Detalhes do espaço, calendário e horários.
+  const mesAtual = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : hoje.slice(0, 7);
   const calendario = await calendarioDoMes(pool, sessao.ctx, atual.id, mesAtual);
   const diaSel = dia && calendario.some((d) => d.data === dia) ? dia : undefined;
   const horarios = diaSel ? await horariosDoDia(pool, sessao.ctx, atual.id, diaSel) : [];
   const [ano, m] = mesAtual.split('-').map(Number);
   const primeiroDia = new Date(Date.UTC(ano, m - 1, 1)).getUTCDay();
-  const link = (extra: string) => `${CAMINHO}?espaco=${atual.id}&mes=${mesAtual}${extra}`;
 
   return (
     <div className="perfis-tela portal-tela reservas-tela">
-      <h1>Reservas</h1>
-      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
-      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      <div className="reservas-topo">
+        <Link href={CAMINHO} className="botao-discreto">‹ Voltar</Link>
+        <h1>{atual.nome}</h1>
+      </div>
+      {aviso}
 
-      <nav aria-label="Espaços" className="reservas-espacos">
-        {espacos.map((e) => (
-          <Link key={e.id} href={`${CAMINHO}?espaco=${e.id}`} aria-current={e.id === atual.id ? 'page' : undefined} className={e.id === atual.id ? 'reservas-espaco reservas-espaco-ativo' : 'reservas-espaco'}>
-            {e.nome}
-          </Link>
-        ))}
-      </nav>
-
-      <section className="reservas-detalhes" aria-labelledby="det-titulo">
-        <h2 id="det-titulo">{atual.nome}</h2>
+      <section className="cartao" aria-labelledby="det-titulo">
+        <h2 id="det-titulo">Detalhes</h2>
         {atual.descricao && <p>{atual.descricao}</p>}
-        <dl>
+        <dl className="reservas-dl">
           <div><dt>Aprovação</dt><dd>{atual.aprovacao === 'automatica' ? 'Automática' : 'Requer aprovação'}</dd></div>
           {atual.capacidade && <div><dt>Capacidade</dt><dd>{atual.capacidade} pessoas</dd></div>}
-          <div><dt>Duração por reserva</dt><dd>{atual.duracaoMinutos >= 60 ? `${atual.duracaoMinutos / 60}h`.replace('1.5h', '1h30') : `${atual.duracaoMinutos} min`}</dd></div>
+          <div><dt>Duração por reserva</dt><dd>{duracaoTexto(atual.duracaoMinutos)}</dd></div>
           <div><dt>Mobiliado</dt><dd>{atual.mobiliado ? 'Sim' : 'Não'}</dd></div>
           <div><dt>Funcionamento</dt><dd>{String(atual.funcionamentoInicio).padStart(2, '0')}:00 — {String(atual.funcionamentoFim).padStart(2, '0')}:00</dd></div>
         </dl>
       </section>
 
-      <section className="reservas-calendario" aria-labelledby="cal-titulo">
+      <section className="cartao" id="calendario" aria-labelledby="cal-titulo">
         <header className="reservas-mes">
           <Link href={`${CAMINHO}?espaco=${atual.id}&mes=${mesVizinho(mesAtual, -1)}`} aria-label="Mês anterior">‹</Link>
-          <span id="cal-titulo">{NOMES_MESES[m - 1]} de {ano}</span>
+          <h2 id="cal-titulo">{NOMES_MESES[m - 1]} de {ano}</h2>
           <Link href={`${CAMINHO}?espaco=${atual.id}&mes=${mesVizinho(mesAtual, 1)}`} aria-label="Próximo mês">›</Link>
         </header>
         <div className="reservas-semana" aria-hidden="true">
@@ -90,7 +139,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <div className="reservas-dias">
           {Array.from({ length: primeiroDia }).map((_, i) => <span key={`v${i}`} />)}
           {calendario.map((d) => (
-            <Link key={d.data} href={link(`&dia=${d.data}`)} className={`reservas-dia reservas-dia-${d.situacao}${d.data === diaSel ? ' reservas-dia-escolhido' : ''}`} aria-label={`${d.data.slice(8)}, ${ROTULO[d.situacao]}`}>
+            <Link key={d.data} href={`${CAMINHO}?espaco=${atual.id}&mes=${mesAtual}&dia=${d.data}#dia`} className={`reservas-dia reservas-dia-${d.situacao}${d.data === diaSel ? ' reservas-dia-escolhido' : ''}`} aria-label={`${d.data.slice(8)}, ${ROTULO[d.situacao]}`}>
               {Number(d.data.slice(8))}
             </Link>
           ))}
@@ -104,7 +153,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </section>
 
       {diaSel && (
-        <section className="reservas-dia-detalhe" aria-labelledby="dia-titulo">
+        <section className="cartao" id="dia" aria-labelledby="dia-titulo">
           <h2 id="dia-titulo">{diaSel.split('-').reverse().join('/')}</h2>
           <ul className="reservas-horarios">
             {horarios.map((h) => {
@@ -118,39 +167,22 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                         <input type="hidden" name="espacoId" value={atual.id} />
                         <input type="hidden" name="data" value={diaSel} />
                         <input type="hidden" name="hora" value={h.hora} />
-                        <button type="submit" className="botao">Pedir</button>
+                        <button type="submit" className="botao-verde">Reservar</button>
                       </form>
-                    ) : <em>Livre</em>}
+                    ) : <span className="reservas-selo">Livre</span>}
                   </li>
                 );
               }
               return (
                 <li key={h.hora}>
                   <span>{rotulo}</span>
-                  <em>{h.minha ? 'Sua reserva' : h.estado === 'aprovada' ? 'Reservado' : 'Aguardando aprovação'}{h.solicitante ? ` · ${h.solicitante}` : ''}</em>
+                  <span className={h.estado === 'aprovada' ? 'reservas-selo reservas-selo-cinza' : 'reservas-selo reservas-selo-aviso'}>
+                    {h.minha ? 'Sua reserva' : h.estado === 'aprovada' ? 'Reservado' : 'Aguardando aprovação'}{h.solicitante ? ` · ${h.solicitante}` : ''}
+                  </span>
                 </li>
               );
             })}
           </ul>
-        </section>
-      )}
-
-      {pode && (
-        <section className="reservas-minhas" aria-labelledby="minhas-titulo">
-          <h2 id="minhas-titulo">Minhas reservas</h2>
-          {minhas.length === 0 ? <p>Você não tem reservas ativas.</p> : (
-            <ul>
-              {minhas.map((r) => (
-                <li key={r.id}>
-                  {r.espaco} · {r.data.split('-').reverse().join('/')} · {String(r.hora).padStart(2, '0')}:00 · {r.estado === 'aprovada' ? 'Aprovada' : 'Aguardando aprovação'}
-                  <form action={cancelarReservaAcao}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <button type="submit" className="botao">Cancelar</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
       )}
     </div>
