@@ -37,7 +37,7 @@ export async function agendarFoodTruck(
   return comOrganizacao(pool, organizacaoId, async (c) => {
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
     const ocupadas = (await c.query(
-      'SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND categoria = $2',
+      "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada')",
       [p.data, p.categoria],
     )).rows[0].total as number;
     if (ocupadas >= LIMITE_DIARIO[p.categoria]) {
@@ -58,7 +58,7 @@ export async function agendarFoodTruck(
 /** Quantas vagas ainda existem em cada categoria no dia. */
 export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
-    c.query('SELECT categoria, count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 GROUP BY categoria', [data]),
+    c.query("SELECT categoria, count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND estado IN ('agendada','confirmada') GROUP BY categoria", [data]),
   );
   const usadas: Record<string, number> = {};
   for (const linha of r.rows) usadas[linha.categoria] = linha.total;
