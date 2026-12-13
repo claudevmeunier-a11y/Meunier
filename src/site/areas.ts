@@ -17,7 +17,7 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/portal', titulo: 'Comunicados', grupo: 'Portal', icone: 'megafone' },
   { href: '/portal/unidade', titulo: 'Minha unidade', grupo: 'Portal', icone: 'predio' },
   { href: '/portal/eventos', titulo: 'Agenda', grupo: 'Portal', icone: 'calendario', permissao: 'agenda.ver' },
-  { href: '/portal/saida', titulo: 'Pedido de saída', grupo: 'Portal', icone: 'saida' },
+  { href: '/portal/saida', titulo: 'Aviso de saída', grupo: 'Portal', icone: 'saida' },
   { href: '/portal/encomendas', titulo: 'Encomendas', grupo: 'Portal', icone: 'caixa' },
   { href: '/portal/reservas', titulo: 'Reservas', grupo: 'Portal', icone: 'calendario' },
   { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', icone: 'pacote', permissao: 'food_truck.agendar' },
