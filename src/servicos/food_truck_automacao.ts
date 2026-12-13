@@ -2,6 +2,8 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import type { CategoriaFoodTruck } from './food_truck';
+import { exigir } from '../autorizacao/permissoes';
+import { FALTAS_PARA_BLOQUEIO, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
 export type Aviso = { para: string; assunto: string; texto: string };
 export type Envio = (aviso: Aviso) => Promise<void>;
@@ -10,6 +12,12 @@ export type Envio = (aviso: Aviso) => Promise<void>;
 export const HORA_LEMBRETE = 10;
 export const HORA_LIMITE_CONFIRMACAO = 16;
 export const MINUTOS_PRAZO_CONVOCACAO = 60;
+
+/** Confirmação e cancelamento valem até as 16h do dia da visita. */
+export function prazoAberto(dataVisita: string, agora: Date): boolean {
+  const { data, hora } = horaLocal(agora);
+  return dataVisita > data || (dataVisita === data && hora < HORA_LIMITE_CONFIRMACAO);
+}
 
 /** Data (YYYY-MM-DD) e hora decimal, em Brasília. */
 export function horaLocal(agora: Date): { data: string; hora: number } {
@@ -83,20 +91,36 @@ export async function processarPrazos(
         envios.push({
           para: l.email,
           assunto: 'Confirme sua visita de hoje',
-          texto: `Hoje há visita do seu Food Truck (${l.nome}), das 18h às 22h. Confirme sua presença no portal até as 16h, ou a vaga será liberada: ${linkPortal()}`,
+          texto: [
+            `Hoje há visita do seu Food Truck (${l.nome}), das 18h às 22h.`,
+            `1. Confirme sua presença no portal: ${linkPortal()}`,
+            '2. Se não puder vir, cancele até as 16h de hoje. Cancelando até lá, não há falta.',
+            '3. Quem não cancelar até as 16h tem falta. Quem confirmou e não comparecer também tem falta.',
+            '4. A cada 2 faltas, o Food Truck fica bloqueado para novas visitas: 1 mês; depois 3 meses; depois 6 meses.',
+          ].join('\n'),
         });
       }
     }
 
     if (hora >= HORA_LIMITE_CONFIRMACAO) {
+      // Não confirmou e não cancelou até as 16h: falta automática. A vaga reabre e a fila é chamada.
+      // Confirmou e não compareceu: a falta é marcada manualmente pela administração.
       const r = await c.query(
-        `UPDATE servicos.agendamentos_food_truck SET estado = 'liberada', estado_em = $3
+        `UPDATE servicos.agendamentos_food_truck SET estado = 'falta', estado_em = $3
           WHERE organizacao_id = $1 AND data = $2 AND estado = 'agendada'
-          RETURNING categoria`,
+          RETURNING categoria, agendado_por, (SELECT email FROM identidade.usuarios u WHERE u.id = agendado_por) AS email`,
         [organizacaoId, data, agora],
       );
       for (const l of r.rows) {
         contagem.liberadas++;
+        const bloqueio = await registrarFalta(c, organizacaoId, l.agendado_por as string, data);
+        envios.push({
+          para: l.email,
+          assunto: 'Falta registrada na visita do Food Truck',
+          texto: bloqueio
+            ? `Sua visita de ${data} virou falta, pois não foi cancelada até as 16h. Você ficou bloqueado para novas visitas até ${bloqueio}.`
+            : `Sua visita de ${data} virou falta, pois não foi cancelada até as 16h.`,
+        });
         await convocarProximo(c, organizacaoId, data, l.categoria, agora, envios);
       }
     }
@@ -117,15 +141,44 @@ export async function processarPrazos(
   return contagem;
 }
 
+/** Registra falta: a cada 2 faltas, aplica bloqueio (1, 3 e 6 meses). Retorna a data do bloqueio, se houve. */
+export async function registrarFalta(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<string | null> {
+  const f = await c.query(
+    `SELECT faltas_pendentes, bloqueios_aplicados FROM servicos.fichas_food_truck
+      WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE`,
+    [organizacaoId, usuarioId],
+  );
+  if (!f.rows[0]) return null;
+  let pendentes = (f.rows[0].faltas_pendentes as number) + 1;
+  let bloqueios = f.rows[0].bloqueios_aplicados as number;
+  let bloqueadoAte: string | null = null;
+  if (pendentes >= FALTAS_PARA_BLOQUEIO) {
+    bloqueadoAte = somarMeses(data, mesesDeBloqueio(bloqueios));
+    bloqueios += 1;
+    pendentes = 0;
+  }
+  await c.query(
+    `UPDATE servicos.fichas_food_truck
+        SET faltas_pendentes = $3, bloqueios_aplicados = $4, bloqueado_ate = COALESCE($5::date, bloqueado_ate)
+      WHERE organizacao_id = $1 AND usuario_id = $2`,
+    [organizacaoId, usuarioId, pendentes, bloqueios, bloqueadoAte],
+  );
+  return bloqueadoAte;
+}
+
 /** A pessoa confirma a visita (até as 16h). */
 export async function confirmarVisita(pool: pg.Pool, organizacaoId: string, agendamentoId: string, usuarioId: string, agora: Date): Promise<void> {
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const r = await c.query(
       `UPDATE servicos.agendamentos_food_truck SET estado = 'confirmada', estado_em = $4
-        WHERE organizacao_id = $1 AND id = $2 AND agendado_por = $3 AND estado = 'agendada'`,
-      [organizacaoId, agendamentoId, usuarioId, agora],
+        WHERE organizacao_id = $1 AND id = $2 AND agendado_por = $3 AND estado = 'agendada'
+          AND to_char(data, 'YYYY-MM-DD') >= $5
+        RETURNING to_char(data, 'YYYY-MM-DD') AS data`,
+      [organizacaoId, agendamentoId, usuarioId, agora, horaLocal(agora).data],
     );
-    if (r.rowCount !== 1) throw new ErroValidacao('Esta visita não pode mais ser confirmada');
+    if (r.rowCount !== 1 || !prazoAberto(r.rows[0].data as string, agora)) {
+      throw new ErroValidacao('Esta visita não pode mais ser confirmada (o prazo termina às 16h do dia).');
+    }
   });
 }
 
@@ -140,6 +193,9 @@ export async function cancelarVisita(pool: pg.Pool, organizacaoId: string, agend
       [organizacaoId, agendamentoId, usuarioId, agora],
     );
     if (r.rowCount !== 1) throw new ErroValidacao('Esta visita não pode ser cancelada');
+    if (!prazoAberto(r.rows[0].data as string, agora)) {
+      throw new ErroValidacao('O prazo para cancelar terminou às 16h do dia da visita. Sem cancelamento, a visita vira falta.');
+    }
     const l = r.rows[0];
     await convocarProximo(c, organizacaoId, l.data, l.categoria, agora, envios);
   });
@@ -158,4 +214,56 @@ export async function aceitarConvocacao(pool: pg.Pool, organizacaoId: string, fi
     if (r.rowCount !== 1) throw new ErroValidacao('Esta convocação não está mais disponível');
     return { data: r.rows[0].data, categoria: r.rows[0].categoria };
   });
+}
+
+/** Cancelamento feito pela administração (food_truck.gerenciar). Libera a vaga e convoca a fila. */
+export async function cancelarVisitaDaAdministracao(
+  pool: pg.Pool, ctx: { organizacaoId: string; usuarioId: string }, agendamentoId: string, agora: Date, enviar: Envio,
+): Promise<{ eventoId: string | null }> {
+  const envios: Aviso[] = [];
+  let eventoId: string | null = null;
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada', estado_em = $2
+        WHERE organizacao_id = $3 AND id = $1 AND estado IN ('agendada','confirmada')
+        RETURNING to_char(data, 'YYYY-MM-DD') AS data, categoria, evento_id`,
+      [agendamentoId, agora, ctx.organizacaoId],
+    );
+    if (r.rowCount !== 1) throw new ErroValidacao('Esta visita não pode ser cancelada');
+    const l = r.rows[0];
+    eventoId = (l.evento_id as string | null) ?? null;
+    await convocarProximo(c, ctx.organizacaoId, l.data, l.categoria, agora, envios);
+  });
+  for (const aviso of envios) await enviar(aviso);
+  return { eventoId };
+}
+
+/** Administração marca falta de visita confirmada que não compareceu (food_truck.gerenciar). Segue a escada de bloqueios. */
+export async function marcarFaltaDaAdministracao(
+  pool: pg.Pool, ctx: { organizacaoId: string; usuarioId: string }, agendamentoId: string, agora: Date, enviar: Envio,
+): Promise<void> {
+  const envios: Aviso[] = [];
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const { data: hoje } = horaLocal(agora);
+    const r = await c.query(
+      `UPDATE servicos.agendamentos_food_truck SET estado = 'falta', estado_em = $2
+        WHERE organizacao_id = $3 AND id = $1 AND estado = 'confirmada' AND data <= $4::date
+        RETURNING to_char(data, 'YYYY-MM-DD') AS data, agendado_por,
+          (SELECT email FROM identidade.usuarios u WHERE u.id = agendado_por) AS email`,
+      [agendamentoId, agora, ctx.organizacaoId, hoje],
+    );
+    if (r.rowCount !== 1) throw new ErroValidacao('Só é possível marcar falta de visita confirmada já realizada');
+    const l = r.rows[0];
+    const bloqueio = await registrarFalta(c, ctx.organizacaoId, l.agendado_por as string, l.data as string);
+    envios.push({
+      para: l.email as string,
+      assunto: 'Falta registrada na visita do Food Truck',
+      texto: bloqueio
+        ? `Sua visita de ${l.data} foi marcada como falta, pois você confirmou e não compareceu. Você ficou bloqueado para novas visitas até ${bloqueio}.`
+        : `Sua visita de ${l.data} foi marcada como falta, pois você confirmou e não compareceu.`,
+    });
+  });
+  for (const aviso of envios) await enviar(aviso);
 }

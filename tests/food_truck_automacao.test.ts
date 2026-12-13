@@ -86,7 +86,7 @@ describe('automação do Food Truck', () => {
     const r = await processarPrazos(app, org.id, dia(16), async (a) => { envios.push(a); });
 
     expect(r.liberadas).toBe(1);
-    expect((await estadoVisita(naoConfirmada)).estado).toBe('liberada');
+    expect((await estadoVisita(naoConfirmada)).estado).toBe('falta');
     expect(await estadoFila(filaA)).toBe('convocada');
     expect(envios.some((e) => e.para && e.assunto.includes('Vaga aberta'))).toBe(true);
   });
@@ -98,7 +98,7 @@ describe('automação do Food Truck', () => {
     await processarPrazos(app, org.id, dia(16, 5), async () => {}); // convoca truck2 (libera nada, mas fila salgado já existe)
     // Garante convocação de f1 mesmo sem visita liberada: convoca via cancelamento.
     const visita = await criarVisita(truck1.id, 'Para cancelar');
-    await cancelarVisita(app, org.id, visita, truck1.id, dia(16, 10), async () => {});
+    await cancelarVisita(app, org.id, visita, truck1.id, dia(12), async () => {});
     expect(await estadoFila(f1)).toBe('convocada');
     expect(await estadoFila(f2)).toBe('aguardando');
 

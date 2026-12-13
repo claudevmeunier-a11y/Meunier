@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { MODELOS_PAPEL } from '../src/identidade/modelos.js';
+import { TIPOS_EVENTO } from '../src/servicos/eventos_associacao.js';
+
+describe('agenda de eventos da associação', () => {
+  const perfil = (codigo: string) => [...(MODELOS_PAPEL.find((m) => m.codigo === codigo)?.permissoes ?? [])];
+
+  it('tem os tipos de festa pedidos para contagem anual', () => {
+    expect(Object.values(TIPOS_EVENTO)).toEqual(expect.arrayContaining(['Festa de Natal', 'Chegada do Papai Noel', 'Festa do Dia das Crianças', 'Halloween']));
+  });
+
+  it('administração e restaurante cadastram eventos (agenda.criar)', () => {
+    expect(perfil('administrador')).toContain('agenda.criar');
+    expect(perfil('diretoria')).toContain('agenda.criar');
+    expect(perfil('restaurante')).toContain('agenda.criar');
+  });
+
+  it('todos os perfis que precisam veem a agenda (agenda.ver), inclusive o food truck', () => {
+    for (const codigo of ['administrador', 'diretoria', 'restaurante', 'food_truck']) expect(perfil(codigo)).toContain('agenda.ver');
+  });
+
+  it('juridico e morador comum não veem a agenda de eventos', () => {
+    expect(perfil('juridico')).not.toContain('agenda.ver');
+  });
+});

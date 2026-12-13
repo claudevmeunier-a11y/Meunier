@@ -18,8 +18,8 @@ describe('perfil do setor jurídico', () => {
 describe('perfil do restaurante', () => {
   const perfil = MODELOS_PAPEL.find((m) => m.codigo === 'restaurante');
 
-  it('existe com o nome certo e só pode criar eventos na agenda', () => {
+  it('existe com o nome certo; cria e vê eventos na agenda', () => {
     expect(perfil?.nome).toBe('Restaurante');
-    expect([...(perfil?.permissoes ?? [])]).toEqual(['agenda.criar']);
+    expect([...(perfil?.permissoes ?? [])]).toEqual(['agenda.criar', 'agenda.ver']);
   });
 });

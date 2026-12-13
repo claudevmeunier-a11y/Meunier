@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { sessaoBase } from '@/src/site/sessao';
+import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agenda · Golden Park Ecolazer Residence' };
@@ -10,6 +10,7 @@ const AGENDA_ID = 'dae7d1550b615120ecb2042a0c7e841c97379e45e6ed7758888a95ed2c844
 export default async function Pagina() {
   const sessao = await sessaoBase();
   if (!sessao) notFound();
+  await exigirAcessoPortal(sessao);
   return (
     <div className="perfis-tela portal-tela">
       <div className="perfis-titulo">

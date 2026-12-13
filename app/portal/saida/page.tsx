@@ -3,7 +3,7 @@ import { meusComunicadosSaida } from '@/src/servicos/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { sessaoBase } from '@/src/site/sessao';
+import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { registrarSaidaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +20,7 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal/saida');
+  await exigirAcessoPortal(sessao);
   const pool = obterPool();
   let vinculos;
   let pedidos;

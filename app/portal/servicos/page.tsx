@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { meusPedidos, ROTULOS_CATEGORIA, ROTULOS_TIPO, CATEGORIAS_OCORRENCIA, TIPOS_OCORRENCIA } from '@/src/ocorrencias/servico';
 import { obterPool } from '@/src/nucleo/pool';
-import { sessaoBase } from '@/src/site/sessao';
+import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { registrarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +13,7 @@ const ROTULO_ESTADO: Record<string, string> = { recebido: 'Recebido', em_analise
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) notFound();
+  await exigirAcessoPortal(sessao);
   const { ok, erro } = await searchParams;
   let pedidos;
   try {

@@ -29,11 +29,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const primeiroNome = ((pessoa.rows[0]?.nome as string | undefined) ?? '').split(' ')[0];
   const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!';
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const bloqueioRow = ficha
+    ? (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
+        `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
+          WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= CURRENT_DATE`,
+        [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
+      ))).rows[0]
+    : undefined;
 
   const avisos = (
     <>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      {bloqueioRow && <p role="alert" className="perfis-aviso perfis-aviso-erro">Seu Food Truck está bloqueado para novas visitas até {String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.</p>}
     </>
   );
 

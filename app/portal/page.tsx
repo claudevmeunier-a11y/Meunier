@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { ROTULOS_CATEGORIA, ROTULOS_TIPO, contagemDetalhadaOcorrencias, contagemOcorrencias, contagemMensalOcorrencias, type TipoOcorrencia } from '@/src/ocorrencias/servico';
@@ -22,6 +22,8 @@ export default async function Pagina() {
   const pool = obterPool();
 
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
+  // Food truck é terceirizado, não é morador: a conta só enxerga a área dele.
+  if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) redirect('/portal/food-truck');
   // Cartões: só as áreas que este perfil pode usar (o servidor confere de novo em cada tela).
   const atalhos = (await funcionalidadesDaConta(pool, permissoes)).filter((i) => i.href !== '/portal');
 

@@ -5,7 +5,7 @@ import { CamposFicha } from '@/src/site/campos-ficha';
 import { solicitarItemAcao, solicitarSaidaAcao } from '../acoes-ficha';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { sessaoBase } from '@/src/site/sessao';
+import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Minha unidade · Golden Park Ecolazer Residence' };
@@ -14,6 +14,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
+  await exigirAcessoPortal(sessao);
 
   let unidades;
   let fichas: Record<string, Awaited<ReturnType<typeof minhaFicha>>> = {};

@@ -36,6 +36,12 @@ export async function agendarFoodTruck(
 
   return comOrganizacao(pool, organizacaoId, async (c) => {
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
+    const bloqueio = (await c.query(
+      `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
+        WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= $3::date`,
+      [organizacaoId, p.agendadoPor, p.data],
+    )).rows[0];
+    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
     const ocupadas = (await c.query(
       "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada')",
       [p.data, p.categoria],

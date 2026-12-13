@@ -12,7 +12,8 @@ export const MODELOS_PAPEL = [
       'cadastro.gerenciar', 'servicos.decidir', 'posse.verificar',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
-      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar',
+      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar',
+      'agenda.criar', 'agenda.ver',
     ],
   },
   {
@@ -38,7 +39,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'food_truck',
     nome: 'Food truck',
-    permissoes: ['food_truck.agendar'],
+    permissoes: ['food_truck.agendar', 'agenda.ver'],
   },
   {
     codigo: 'juridico',
@@ -48,7 +49,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'restaurante',
     nome: 'Restaurante',
-    permissoes: ['agenda.criar'],
+    permissoes: ['agenda.criar', 'agenda.ver'],
   },
   {
     codigo: 'diretoria',
@@ -56,11 +57,11 @@ export const MODELOS_PAPEL = [
     // Todas as permissões, exceto financeiro.lancar (segregação de funções com financeiro.aprovar_fechamento)
     // e mudancas.obras (aprovação de mudanças é só do Setor de Obras).
     permissoes: [
-      'agenda.criar', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
+      'agenda.criar', 'agenda.ver', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
       'cadastro.gerenciar', 'unidades.dados', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar',
       'conteudo.publicar', 'conteudo.ver', 'documentos_unidade.administrativo',
       'documentos_unidade.juridico', 'documentos_unidade.obras', 'exportacao.solicitar',
-      'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos',
+      'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
       'modulos.ver', 'mudanca.acompanhar', 'org.configurar', 'org.ver',
       'papeis.gerenciar', 'portal.acessar', 'posse.verificar', 'servicos.decidir', 'unidades.ver',
       'usuarios.gerenciar', 'usuarios.ver', 'contratos.ver',
