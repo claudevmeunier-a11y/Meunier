@@ -171,7 +171,8 @@ export async function trocarSenha(
   usuarioId: string,
   p: { senhaAtual: string; novaSenha: string },
 ): Promise<void> {
-  validarSenha(p.novaSenha);
+  // Troca feita pela própria conta logada: mínimo de 8 caracteres.
+  if (p.novaSenha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
   await transacao(pool, async (c) => {
     const u = (await c.query('SELECT senha_hash FROM identidade.usuarios WHERE id = $1 FOR UPDATE', [usuarioId])).rows[0];
     if (!u || !(await verificarSenha(p.senhaAtual, u.senha_hash))) {

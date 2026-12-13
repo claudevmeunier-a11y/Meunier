@@ -1,0 +1,30 @@
+'use server';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { trocarSenha } from '@/src/identidade/servico';
+import { obterPool } from '@/src/nucleo/pool';
+import { ErroAutenticacao, ErroValidacao } from '@/src/nucleo/erros';
+import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
+
+const CAMINHO = '/meu-perfil';
+
+/** Troca a senha de quem está logado (qualquer perfil). Encerra as sessões e volta ao login. */
+export async function trocarSenhaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const senhaAtual = String(fd.get('senhaAtual') ?? '');
+  const novaSenha = String(fd.get('novaSenha') ?? '');
+  const confirmacao = String(fd.get('confirmacao') ?? '');
+  if (novaSenha.length < 8) redirect(`${CAMINHO}?erro=${encodeURIComponent('A senha deve ter pelo menos 8 caracteres.')}`);
+  if (novaSenha !== confirmacao) redirect(`${CAMINHO}?erro=${encodeURIComponent('A confirmação não confere com a nova senha.')}`);
+  try {
+    await trocarSenha(obterPool(), sessao.ctx.usuarioId, { senhaAtual, novaSenha });
+  } catch (erro) {
+    if (erro instanceof ErroAutenticacao || erro instanceof ErroValidacao) {
+      redirect(`${CAMINHO}?erro=${encodeURIComponent(erro.message)}`);
+    }
+    throw erro;
+  }
+  (await cookies()).delete(NOME_COOKIE);
+  redirect('/entrar?senha=trocada');
+}
