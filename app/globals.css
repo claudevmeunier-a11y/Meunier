@@ -549,15 +549,27 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
   .portal-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
 }
 
-/* Menu lateral das áreas logadas (aparece só com sessão) */
-.com-menu-lateral { display: flex; align-items: flex-start; }
+/* Menu lateral das áreas logadas: claro, com as cores do site (sessão apenas) */
+.com-menu-lateral { display: flex; align-items: stretch; }
 .com-menu-lateral > main { flex: 1; min-width: 0; }
-.menu-lateral { flex: 0 0 240px; width: 240px; position: sticky; top: 0; align-self: stretch; padding: 20px 12px; background: var(--verde-escuro); color: #fff; }
-.menu-lateral h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dourado); margin: 16px 10px 6px; }
+.menu-lateral { flex: 0 0 248px; width: 248px; position: sticky; top: 0; align-self: flex-start; min-height: 100vh; padding: 16px 12px; background: var(--ds-bege); border-right: 1px solid var(--ds-borda); color: var(--ds-texto); box-sizing: border-box; }
+.menu-lateral.recolhido { flex-basis: 72px; width: 72px; padding: 16px 8px; }
+.menu-lateral-topo { display: flex; gap: 8px; margin-bottom: 12px; }
+.menu-lateral-topo button { flex: 1; min-height: 40px; background: #fff; color: var(--ds-verde-escuro); border: 1px solid var(--ds-borda); border-radius: 8px; cursor: pointer; font: inherit; font-size: 0.95rem; }
+.menu-lateral-topo button:hover, .menu-lateral-topo button:focus-visible { border-color: var(--ds-dourado); }
+.menu-lateral.recolhido .menu-lateral-topo button.ocultar-texto { display: none; }
+.menu-lateral-grupo h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-verde); margin: 18px 10px 6px; font-weight: 600; }
 .menu-lateral ul { list-style: none; padding: 0; margin: 0; }
-.menu-lateral a { display: block; color: #fff; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
-.menu-lateral a:hover, .menu-lateral a:focus-visible { background: rgba(201, 160, 64, 0.18); color: var(--dourado); }
+.menu-lateral li + li { margin-top: 2px; }
+.menu-lateral a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; color: var(--ds-texto); text-decoration: none; font-size: 0.98rem; }
+.menu-lateral a svg { color: var(--ds-verde); flex: 0 0 auto; }
+.menu-lateral a:hover, .menu-lateral a:focus-visible { background: #fff; color: var(--ds-verde-escuro); }
+.menu-lateral a[aria-current='page'] { background: var(--ds-status-ok-fundo); color: var(--ds-verde-escuro); font-weight: 600; box-shadow: inset 3px 0 0 var(--ds-dourado); }
+.menu-lateral.recolhido a { justify-content: center; padding: 10px 0; }
+.menu-lateral.recolhido a span { display: none; }
+.menu-lateral-mostrar { position: sticky; top: 12px; margin: 12px 0 0 12px; align-self: flex-start; min-height: 40px; padding: 0 14px; background: #fff; color: var(--ds-verde-escuro); border: 1px solid var(--ds-borda); border-radius: 8px; cursor: pointer; font: inherit; }
+.menu-lateral-mostrar:focus-visible, .menu-lateral-topo button:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: 2px; }
 @media (max-width: 760px) {
   .com-menu-lateral { flex-direction: column; }
-  .menu-lateral { width: 100%; flex-basis: auto; position: static; }
+  .menu-lateral, .menu-lateral.recolhido { flex-basis: auto; width: 100%; position: static; min-height: 0; border-right: 0; border-bottom: 1px solid var(--ds-borda); }
 }

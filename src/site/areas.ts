@@ -6,21 +6,24 @@ export type AreaLogada = {
   href: string;
   titulo: string;
   grupo: 'Portal' | 'Administração';
+  icone: ChaveIcone;
   /** Sem permissão = visível para qualquer conta logada. */
   permissao?: string;
 };
 
+export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 'site' | 'pessoas' | 'escudo' | 'doc' | 'cadeado';
+
 export const AREAS_LOGADAS: readonly AreaLogada[] = [
-  { href: '/portal', titulo: 'Portal do morador', grupo: 'Portal' },
-  { href: '/portal/saida', titulo: 'Pedido de saída', grupo: 'Portal' },
-  { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', permissao: 'food_truck.agendar' },
-  { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', permissao: 'usuarios.ver' },
-  { href: '/admin/conteudo', titulo: 'Conteúdo do site', grupo: 'Administração', permissao: 'conteudo.ver' },
-  { href: '/admin/comunicados', titulo: 'Comunicados', grupo: 'Administração', permissao: 'comunicados.editar' },
-  { href: '/admin/biblioteca', titulo: 'Biblioteca', grupo: 'Administração', permissao: 'biblioteca.ver' },
-  { href: '/admin/servicos', titulo: 'Serviços online', grupo: 'Administração', permissao: 'servicos.decidir' },
-  { href: '/admin/posse', titulo: 'Documentação de posse', grupo: 'Administração', permissao: 'posse.verificar' },
-  { href: '/admin/mfa', titulo: 'Segurança (MFA)', grupo: 'Administração', permissao: 'usuarios.gerenciar' },
+  { href: '/portal', titulo: 'Portal do morador', grupo: 'Portal', icone: 'casa' },
+  { href: '/portal/saida', titulo: 'Pedido de saída', grupo: 'Portal', icone: 'saida' },
+  { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', icone: 'pacote', permissao: 'food_truck.agendar' },
+  { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', icone: 'pessoas', permissao: 'usuarios.ver' },
+  { href: '/admin/conteudo', titulo: 'Conteúdo do site', grupo: 'Administração', icone: 'site', permissao: 'conteudo.ver' },
+  { href: '/admin/comunicados', titulo: 'Comunicados', grupo: 'Administração', icone: 'megafone', permissao: 'comunicados.editar' },
+  { href: '/admin/biblioteca', titulo: 'Biblioteca', grupo: 'Administração', icone: 'livro', permissao: 'biblioteca.ver' },
+  { href: '/admin/servicos', titulo: 'Serviços online', grupo: 'Administração', icone: 'doc', permissao: 'servicos.decidir' },
+  { href: '/admin/posse', titulo: 'Documentação de posse', grupo: 'Administração', icone: 'escudo', permissao: 'posse.verificar' },
+  { href: '/admin/mfa', titulo: 'Segurança (MFA)', grupo: 'Administração', icone: 'cadeado', permissao: 'usuarios.gerenciar' },
 ];
 
 /** Itens do menu lateral para um conjunto de permissões efetivas. */
