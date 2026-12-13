@@ -12,8 +12,10 @@ export const DIAS_DE_ANTECEDENCIA = 60;
 export type Espaco = {
   id: string; nome: string; descricao: string | null; aprovacao: 'automatica' | 'aprovacao';
   capacidade: number | null; duracaoMinutos: number; mobiliado: boolean; funcionamentoInicio: number; funcionamentoFim: number;
+  preco: number | null; temRegras: boolean;
 };
 export type DadosEspaco = {
+  preco?: number | null;
   nome: string; descricao?: string; aprovacao: 'automatica' | 'aprovacao'; capacidade?: number | null;
   duracaoMinutos: number; mobiliado: boolean; funcionamentoInicio: number; funcionamentoFim: number;
 };
@@ -29,9 +31,11 @@ function validarEspaco(d: DadosEspaco): DadosEspaco {
   }
   const cap = d.capacidade ?? null;
   if (cap !== null && (!Number.isInteger(cap) || cap < 1 || cap > 500)) throw new ErroValidacao('Capacidade inválida');
+  const preco = d.preco ?? null;
+  if (preco !== null && (typeof preco !== 'number' || !Number.isFinite(preco) || preco < 0 || preco > 99999.99)) throw new ErroValidacao('Valor inválido');
   const desc = (d.descricao ?? '').trim();
   if (desc.length > 1000) throw new ErroValidacao('Descrição com mais de 1000 caracteres');
-  return { ...d, nome, descricao: desc || undefined, capacidade: cap };
+  return { ...d, nome, descricao: desc || undefined, capacidade: cap, preco };
 }
 
 async function janelaDoEspaco(c: pg.PoolClient, espacoId: string): Promise<Janela | null> {
@@ -57,7 +61,8 @@ export async function listarEspacos(pool: pg.Pool, ctx: Contexto): Promise<Espac
     await exigir(c, ctx, 'reservas.ver');
     const r = await c.query(
       `SELECT id, nome, descricao, aprovacao, capacidade, duracao_minutos AS "duracaoMinutos", mobiliado,
-              funcionamento_inicio AS "funcionamentoInicio", funcionamento_fim AS "funcionamentoFim"
+              funcionamento_inicio AS "funcionamentoInicio", funcionamento_fim AS "funcionamentoFim",
+              preco::float8 AS preco, (regras_nome IS NOT NULL) AS "temRegras"
          FROM reservas.espacos WHERE ativo ORDER BY nome`,
     );
     return r.rows as Espaco[];
@@ -69,13 +74,29 @@ export async function criarEspaco(pool: pg.Pool, ctx: Contexto, bruto: DadosEspa
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'reservas.gerenciar');
     const r = await c.query(
-      `INSERT INTO reservas.espacos (organizacao_id, nome, descricao, aprovacao, capacidade, duracao_minutos, mobiliado, funcionamento_inicio, funcionamento_fim)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (organizacao_id, nome) DO NOTHING RETURNING id`,
-      [ctx.organizacaoId, d.nome, d.descricao ?? null, d.aprovacao, d.capacidade ?? null, d.duracaoMinutos, d.mobiliado, d.funcionamentoInicio, d.funcionamentoFim],
+      `INSERT INTO reservas.espacos (organizacao_id, nome, descricao, aprovacao, capacidade, duracao_minutos, mobiliado, funcionamento_inicio, funcionamento_fim, preco)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (organizacao_id, nome) DO NOTHING RETURNING id`,
+      [ctx.organizacaoId, d.nome, d.descricao ?? null, d.aprovacao, d.capacidade ?? null, d.duracaoMinutos, d.mobiliado, d.funcionamentoInicio, d.funcionamentoFim, d.preco ?? null],
     );
     if (!r.rows[0]) throw new ErroValidacao('Já existe um espaço com este nome');
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'espaco_criado', alvoTipo: 'espaco', alvoId: r.rows[0].id, dados: {} });
     return r.rows[0].id as string;
+  });
+}
+
+/** Atualiza as configurações do espaço (painel de controle). Exige reservas.gerenciar. */
+export async function atualizarEspaco(pool: pg.Pool, ctx: Contexto, espacoId: string, bruto: DadosEspaco): Promise<void> {
+  const d = validarEspaco(bruto);
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'reservas.gerenciar');
+    const r = await c.query(
+      `UPDATE reservas.espacos SET nome = $3, descricao = $4, aprovacao = $5, capacidade = $6, duracao_minutos = $7,
+              mobiliado = $8, funcionamento_inicio = $9, funcionamento_fim = $10, preco = $11
+        WHERE organizacao_id = $1 AND id = $2 RETURNING id`,
+      [ctx.organizacaoId, espacoId, d.nome, d.descricao ?? null, d.aprovacao, d.capacidade ?? null, d.duracaoMinutos, d.mobiliado, d.funcionamentoInicio, d.funcionamentoFim, d.preco ?? null],
+    );
+    if (!r.rows[0]) throw new ErroValidacao('Espaço não encontrado');
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'espaco_alterado', alvoTipo: 'espaco', alvoId: espacoId, dados: {} });
   });
 }
 

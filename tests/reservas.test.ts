@@ -101,3 +101,33 @@ describe('reservas: detalhes do espaço', () => {
     expect(espacos.find((e) => e.id === auto)).toMatchObject({ aprovacao: 'automatica', funcionamentoInicio: 6, funcionamentoFim: 16 });
   });
 });
+
+describe('painel de controle e regras em PDF', () => {
+  it('atualiza espaço, valida preço, aceita só PDF e entrega o arquivo ao morador', async () => {
+    const { atualizarEspaco } = await import('../src/reservas/servico.js');
+    const { salvarRegrasEspaco, lerRegrasEspaco } = await import('../src/reservas/regras.js');
+    const org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador', 'reservas'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    await definirModulo(bancos.plataforma, org.id, 'reservas', true);
+    const admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const m = await novoUsuario('reserva-painel');
+    await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
+    const ctxM = { organizacaoId: org.id, usuarioId: m.id };
+    const id = await criarEspaco(app, admin, { nome: 'Quadra painel', aprovacao: 'aprovacao', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 8, funcionamentoFim: 22 });
+
+    await atualizarEspaco(app, admin, id, { nome: 'Quadra painel', aprovacao: 'automatica', duracaoMinutos: 60, mobiliado: true, funcionamentoInicio: 6, funcionamentoFim: 16, preco: 25.5 });
+    const e = (await listarEspacos(app, ctxM)).find((x) => x.id === id)!;
+    expect(e).toMatchObject({ aprovacao: 'automatica', mobiliado: true, preco: 25.5, temRegras: false });
+
+    await expect(atualizarEspaco(app, admin, id, { nome: 'X', aprovacao: 'automatica', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 8, funcionamentoFim: 22, preco: -1 })).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(salvarRegrasEspaco(app, admin, id, 'texto.txt', Buffer.from('não é pdf'))).rejects.toThrow(/PDF/);
+    await expect(salvarRegrasEspaco(app, ctxM, id, 'regras.pdf', Buffer.from('%PDF-1.4 x'))).rejects.toThrow();
+
+    await salvarRegrasEspaco(app, admin, id, 'regras.pdf', Buffer.from('%PDF-1.4 conteudo de teste'));
+    const lido = await lerRegrasEspaco(app, ctxM, id);
+    expect(lido?.nome).toBe('regras.pdf');
+    expect(lido?.dados.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect((await listarEspacos(app, ctxM)).find((x) => x.id === id)?.temRegras).toBe(true);
+  });
+});

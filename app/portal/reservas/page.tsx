@@ -64,6 +64,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   {e.aprovacao === 'automatica' ? '✔ Aprovação automática' : 'ⓘ Requer aprovação'}
                 </span>
                 {e.capacidade && <span className="reservas-selo">{e.capacidade} pessoas</span>}
+                <span className="reservas-selo">{e.preco === null ? 'Gratuito' : `R$ ${e.preco.toFixed(2).replace('.', ',')}`}</span>
                 <span className="reservas-selo">{duracaoTexto(e.duracaoMinutos)} por reserva</span>
               </p>
               <div className="reservas-acoes">
@@ -124,7 +125,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <div><dt>Duração por reserva</dt><dd>{duracaoTexto(atual.duracaoMinutos)}</dd></div>
           <div><dt>Mobiliado</dt><dd>{atual.mobiliado ? 'Sim' : 'Não'}</dd></div>
           <div><dt>Funcionamento</dt><dd>{String(atual.funcionamentoInicio).padStart(2, '0')}:00 — {String(atual.funcionamentoFim).padStart(2, '0')}:00</dd></div>
+          <div><dt>Valor</dt><dd>{atual.preco === null ? 'Gratuito' : `R$ ${atual.preco.toFixed(2).replace('.', ',')}`}</dd></div>
         </dl>
+        {atual.temRegras && (
+          <p className="reservas-regras">
+            <a href={`${CAMINHO}/regras/${atual.id}`} target="_blank" rel="noopener noreferrer">Abrir regras de uso (PDF)</a>
+          </p>
+        )}
       </section>
 
       <section className="cartao" id="calendario" aria-labelledby="cal-titulo">
