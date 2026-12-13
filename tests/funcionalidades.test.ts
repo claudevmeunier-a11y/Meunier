@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos } from './apoio.js';
 import { funcionalidadesDaConta } from '../src/identidade/funcionalidades.js';
-import { AREAS_LOGADAS } from '../src/site/areas.js';
 
 const app = bancos.app;
 
@@ -21,10 +20,11 @@ describe('catálogo de funcionalidades', () => {
     expect(comContratos).not.toContain('/admin/projetos');
   });
 
-  it('o catálogo tem as mesmas áreas do menu lateral', async () => {
-    const todas = await funcionalidadesDaConta(app, new Set(AREAS_LOGADAS.flatMap((a) => (a.permissao ? [a.permissao] : []))));
-    const doCatalogo = todas.map((f) => f.href).sort();
-    const doMenu = AREAS_LOGADAS.map((a) => a.href).filter((h) => h !== '/portal').sort();
-    expect(doCatalogo).toEqual(doMenu);
+  it('cartões de serviços online aparecem só para quem tem a permissão', async () => {
+    const morador = (await funcionalidadesDaConta(app, new Set(['portal.acessar']))).map((f) => f.href);
+    expect(morador).toContain('/portal/servicos');
+    expect(morador).not.toContain('/admin/ocorrencias');
+    const analista = (await funcionalidadesDaConta(app, new Set(['ocorrencias.administrar']))).map((f) => f.href);
+    expect(analista).toContain('/admin/ocorrencias');
   });
 });

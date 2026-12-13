@@ -87,3 +87,13 @@ A parte visual não altera regras de negócio, fluxos de aprovação, estrutura 
 4. Formulários de cadastro.
 5. Aplicação progressiva aos demais módulos.
 6. Validação de responsividade e acessibilidade, e conferência de funcionalidades.
+
+## 15. Padrão de tela logada (regra obrigatória)
+Toda tela depois do login segue o mesmo modelo da página de **Perfis e acessos** (`app/admin/usuarios`):
+- Envolver a tela em `perfis-tela`, com título em `perfis-titulo` (h1, linha dourada e ícone).
+- Cada bloco é uma `perfis-bloco` com cabeçalho `perfis-faixa` (ícone e título da seção).
+- Conteúdo de formulários em `perfis-conteudo`; listas em `perfis-lista` / `perfis-linha` / `perfis-dados`; vazio em `perfis-vazio`.
+- Mensagens de sucesso e erro em `perfis-aviso` (erro: `perfis-aviso-erro`), com `role="status"` ou `role="alert"`.
+- Não criar classes ou cores soltas por página. Qualquer necessidade nova entra no `globals.css` como padrão reutilizável.
+- Telas públicas (site institucional, entrada, acompanhamento de pedido) seguem o layout próprio do site.
+- A página inicial logada (`/portal`) é a referência dos cartões de navegação.
