@@ -6,6 +6,9 @@ import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 export const LIMITE_DIARIO = { salgado: 2, doce: 1, livre: 1 } as const;
 export type CategoriaFoodTruck = keyof typeof LIMITE_DIARIO;
 
+/** Emoji do evento na agenda, por categoria. */
+export const EMOJI_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: '🥟', doce: '🍩', livre: '🛍️' };
+
 const CATEGORIA_ROTULO: Record<CategoriaFoodTruck, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
 
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
@@ -23,7 +26,7 @@ export async function agendarFoodTruck(
     nome: string;
     agendadoPor: string;
     /** Cria o evento na agenda; se falhar, a marcação inteira é desfeita. */
-    criarEvento?: (dados: { titulo: string; data: string }) => Promise<string>;
+    criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string>;
   },
 ): Promise<string> {
   if (!DATA_VALIDA.test(p.data)) throw new ErroValidacao('Data inválida');
@@ -40,7 +43,9 @@ export async function agendarFoodTruck(
     if (ocupadas >= LIMITE_DIARIO[p.categoria]) {
       throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
     }
-    const eventoId = p.criarEvento ? await p.criarEvento({ titulo: `Food Truck (${CATEGORIA_ROTULO[p.categoria]}): ${nome}`, data: p.data }) : null;
+    const eventoId = p.criarEvento
+      ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das 18h às 22h` })
+      : null;
     const r = await c.query(
       `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,

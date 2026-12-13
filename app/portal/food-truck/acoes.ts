@@ -3,26 +3,58 @@ import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { lerFicha, salvarFicha, descricaoEvento } from '@/src/servicos/food_truck_ficha';
+import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
 import { criarEventoComHorario, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
 
+const CAMINHO = '/portal/food-truck';
+
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`/portal/food-truck?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`${CAMINHO}?${tipo}=${encodeURIComponent(msg)}`);
+}
+
+export async function salvarFichaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  const pool = obterPool();
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    await salvarFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, {
+      nome: String(fd.get('nome') ?? ''),
+      tipoComida: String(fd.get('tipoComida') ?? ''),
+      descricao: String(fd.get('descricao') ?? ''),
+      whatsapp: String(fd.get('whatsapp') ?? ''),
+      cardapioUrl: String(fd.get('cardapioUrl') ?? ''),
+    });
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
+  }
+  voltar('ok', 'Ficha salva. Agora escolha a data da visita.');
 }
 
 export async function agendarAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
-  if (!sessao) redirect('/entrar?destino=/portal/food-truck');
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+    if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de escolher a data.');
     await agendarFoodTruck(pool, sessao.ctx.organizacaoId, {
       data: String(fd.get('data') ?? ''),
-      categoria: String(fd.get('categoria') ?? '') as CategoriaFoodTruck,
-      nome: String(fd.get('nome') ?? ''),
+      categoria: ficha.tipoComida as CategoriaFoodTruck,
+      nome: ficha.nome,
       agendadoPor: sessao.ctx.usuarioId,
-      criarEvento: ({ titulo, data }) => criarEventoComHorario({ calendarId: AGENDA_ASSOCIACAO_ID, titulo, data }),
+      criarEvento: ({ data }) =>
+        criarEventoComHorario({
+          calendarId: AGENDA_ASSOCIACAO_ID,
+          titulo: `${emojiDoFoodTruck(ficha.descricao, ficha.tipoComida)} ${ficha.nome}`,
+          data,
+          descricao: descricaoEvento(ficha),
+        }),
     });
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
