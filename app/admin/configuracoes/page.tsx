@@ -1,6 +1,10 @@
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { infoRegulamento } from '@/src/servicos/regulamentos';
+import { enviarRegulamentoAcao } from './regulamento-acoes';
+import { trocarMarcaAcao } from './marca-acoes';
+import { FormularioMarca } from '@/src/site/formulario-marca';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
@@ -17,10 +21,11 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('unidades.dados') && !permissoes.has('conteudo.ver')) {
+  if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('unidades.dados') && !permissoes.has('conteudo.ver') && !permissoes.has('regulamentos.gerenciar')) {
     return <p role="alert">Sua conta não tem permissão para as configurações.</p>;
   }
   const podeSeguranca = permissoes.has('usuarios.gerenciar');
+  const regFoodTruck = permissoes.has('regulamentos.gerenciar') ? await infoRegulamento(obterPool(), ctx.organizacaoId, 'food_truck') : null;
   const podeUnidades = permissoes.has('unidades.dados');
   const podeSite = permissoes.has('conteudo.ver');
   return (
@@ -64,6 +69,23 @@ export default async function Pagina() {
           </div>
         </section>
       )}
+      {permissoes.has('regulamentos.gerenciar') && (
+        <section className="perfis-bloco" aria-labelledby="cfg-regulamentos">
+              <header className="perfis-faixa"><span id="cfg-regulamentos">Regulamentos (PDF)</span></header>
+              <div className="perfis-conteudo">
+                <p>
+                  <strong>Food Truck:</strong>{' '}
+                  {regFoodTruck ? <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">{regFoodTruck.arquivoNome}</a> : 'nenhum enviado'}
+                  {regFoodTruck && <small> · atualizado em {regFoodTruck.atualizadoEm}</small>}
+                </p>
+                <form action={enviarRegulamentoAcao}>
+                  <input type="hidden" name="chave" value="food_truck" />
+                  <p><label>Enviar novo PDF (até 5 MB)<br /><input name="arquivo" type="file" accept="application/pdf" required /></label></p>
+                  <button className="botao" type="submit">Enviar regulamento</button>
+                </form>
+              </div>
+        </section>
+      )}
       {permissoes.has('sistema.configurar') && (
         <section className="perfis-bloco" aria-labelledby="cfg-sistema">
           <header className="perfis-faixa">
@@ -71,6 +93,13 @@ export default async function Pagina() {
             <span id="cfg-sistema">Sistema (gestor)</span>
           </header>
           <div className="perfis-conteudo">
+            <section className="perfis-bloco" aria-labelledby="cfg-marca">
+              <header className="perfis-faixa"><span id="cfg-marca">Logomarca e cores</span></header>
+              <div className="perfis-conteudo">
+                <p><small>Ao trocar a logomarca, as cores do sistema seguem as cores dela.</small></p>
+                <FormularioMarca acao={trocarMarcaAcao} />
+              </div>
+            </section>
             <ul className="perfis-lista">
               {ITENS_SISTEMA.map((i) => (
                 <li key={i.titulo} className="ft-linha"><span className="ft-linha-texto"><strong>{i.titulo}</strong>: {i.texto}</span></li>

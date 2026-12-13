@@ -6,6 +6,7 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
 import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
@@ -29,6 +30,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const primeiroNome = ((pessoa.rows[0]?.nome as string | undefined) ?? '').split(' ')[0];
   const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!';
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
   const bloqueioRow = ficha
     ? (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
         `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
@@ -86,6 +88,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
       </div>
+      {regulamento && <p><a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">Ler o regulamento do Food Truck (PDF)</a></p>}
       <p className="inicio-saudacao">{saudacao}</p>
       <MenuFoodTruck ativo="inicio" />
       {avisos}

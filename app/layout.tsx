@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
+import { marcaDoSite } from '@/src/site/marca';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
 import { BarraInferior } from '@/src/site/barra-inferior';
 import { sessaoBase } from '@/src/site/sessao';
@@ -22,9 +23,12 @@ export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialS
 
 export default async function RaizLayout({ children }: { children: ReactNode }) {
   const logado = Boolean(await sessaoBase());
+  const marca = await marcaDoSite();
+  const cssMarca = marca ? `:root{--verde-escuro:${marca.corPrincipal};--dourado:${marca.corDestaque};}` : null;
   return (
     <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
       <body className={logado ? 'com-barra-inferior' : undefined}>
+        {cssMarca && <style dangerouslySetInnerHTML={{ __html: cssMarca }} />}
         {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
         {!logado && <Rodape />}
