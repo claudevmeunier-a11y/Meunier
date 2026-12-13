@@ -6,6 +6,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { itensDoMenu } from '@/src/site/areas';
 import { Icone } from '@/src/site/icones';
+import { minhasUnidades } from '@/src/cadastro/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -22,9 +23,15 @@ export default async function Pagina() {
   let contagem: Record<TipoOcorrencia, number>;
   let mensal;
   let detalhada;
+  let nome = '';
+  let unidade: string | null = null;
   try {
     const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
     atalhos = itensDoMenu(permissoes).filter((i) => i.grupo === 'Portal' && i.href !== '/portal');
+    const pessoa = await obterPool().query('SELECT nome FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+    nome = ((pessoa.rows[0]?.nome as string | undefined) ?? '').split(' ')[0];
+    const unidades = await minhasUnidades(obterPool(), sessao.ctx).catch(() => []);
+    unidade = unidades[0]?.unidade.identificador ?? null;
     comunicados = await listarPublicados(obterPool(), sessao.ctx);
     contagem = await contagemOcorrencias(obterPool(), sessao.ctx);
     mensal = await contagemMensalOcorrencias(obterPool(), sessao.ctx);
@@ -37,17 +44,30 @@ export default async function Pagina() {
   }
 
   const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  const DESCRICAO: Record<string, string> = {
+    '/portal/agenda': 'Calendário da associação',
+    '/portal/unidade': 'Financeiro, dados e documentos',
+    '/portal/encomendas': 'Acompanhe suas encomendas',
+    '/portal/reservas': 'Reservas e aulas',
+    '/portal/food-truck': 'Agende a visita do food truck',
+    '/portal/saida': 'Pedido de saída e mudança',
+  };
   return (
-    <div className="perfis-tela portal-tela">
-      <div className="perfis-titulo">
-        <h1>Início</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-      </div>
-      <nav aria-label="Atalhos do portal" className="atalhos">
+    <div className="portal-tela inicio">
+      <section className="inicio-topo" aria-label="Saudação">
+        <p className="inicio-saudacao">{nome ? `Olá, ${nome}!` : 'Olá!'}</p>
+        {unidade && <p className="inicio-unidade">Unidade {unidade}</p>}
+      </section>
+      <a className="inicio-banner" href="#comunicados">
+        <span className="inicio-banner-icone"><Icone chave="megafone" /></span>
+        <span className="inicio-banner-texto"><strong>Comunicados</strong><small>Avisos e novidades da Associação</small></span>
+      </a>
+      <nav aria-label="Atalhos do portal" className="inicio-grade">
         {atalhos.map((a) => (
-          <a className="atalho" href={a.href} key={a.href}>
-            <span className="atalho-icone"><Icone chave={a.icone} /></span>
-            <span className="atalho-rotulo">{a.titulo}</span>
+          <a className="inicio-cartao" href={a.href} key={a.href}>
+            <span className="inicio-cartao-icone"><Icone chave={a.icone} /></span>
+            <span className="inicio-cartao-titulo">{a.titulo}</span>
+            <span className="inicio-cartao-descricao">{DESCRICAO[a.href] ?? ''}</span>
           </a>
         ))}
       </nav>
@@ -81,7 +101,7 @@ export default async function Pagina() {
         </div>
       </section>
 
-      <section className="perfis-bloco portal-bloco" aria-labelledby="comunicados">
+      <section className="perfis-bloco portal-bloco" id="comunicados" aria-labelledby="comunicados">
         <header className="perfis-faixa">
           <svg {...ICONE}><path d="M4 4h16v12H5.2L4 17.2Z" /><path d="M8 9h8M8 12h5" /></svg>
           <h2 id="comunicados">Comunicados</h2>
@@ -99,6 +119,10 @@ export default async function Pagina() {
           ))}
         </ul>
       </section>
+      <a className="inicio-banner inicio-banner-servicos" href="/servicos-online">
+        <span className="inicio-banner-icone"><Icone chave="site" /></span>
+        <span className="inicio-banner-texto"><strong>Serviços da Associação</strong><small>Telefones úteis, documentos e outras informações</small></span>
+      </a>
     </div>
   );
 }
