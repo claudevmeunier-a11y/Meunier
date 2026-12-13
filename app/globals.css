@@ -604,3 +604,11 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .grafico-cor.grafico-sugestao { color: #c7a66b; }
 .grafico-cor.grafico-elogio { color: #263d33; }
 .grafico-cor.grafico-manutencao { color: #8a8f86; }
+
+/* Painel interativo de índices (filtros e agrupamento). */
+.painel-controles { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin: 0 0 12px; }
+.painel-controles label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.painel-agrupar { display: flex; gap: 12px; border: 0; margin: 0; padding: 0; font-size: 0.9rem; }
+.painel-agrupar legend { font-size: 0.9rem; padding: 0; margin-bottom: 4px; }
+.painel-agrupar label { flex-direction: row; align-items: center; }
+.painel-resumo { margin: 0 0 12px; font-size: 0.95rem; }

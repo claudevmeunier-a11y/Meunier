@@ -196,3 +196,25 @@ export async function contagemMensalOcorrencias(pool: pg.Pool, ctx: Contexto): P
     return [...meses.values()];
   });
 }
+
+export type LinhaDetalhada = { mes: string; tipo: TipoOcorrencia; categoria: CategoriaOcorrencia; n: number };
+
+/** Contagem por mês, tipo e assunto (12 meses), para o painel interativo. Sem dados pessoais. Exige portal.acessar. */
+export async function contagemDetalhadaOcorrencias(pool: pg.Pool, ctx: Contexto): Promise<LinhaDetalhada[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'portal.acessar');
+    const r = await c.query(
+      `SELECT to_char(date_trunc('month', criado_em), 'YYYY-MM') AS mes, tipo, categoria, count(*)::int AS n
+         FROM servicos.ocorrencias
+        WHERE organizacao_id = $1 AND criado_em >= date_trunc('month', now()) - interval '11 months'
+        GROUP BY 1, 2, 3 ORDER BY 1`,
+      [ctx.organizacaoId],
+    );
+    return r.rows.map((row) => ({
+      mes: row.mes as string,
+      tipo: row.tipo as TipoOcorrencia,
+      categoria: row.categoria as CategoriaOcorrencia,
+      n: row.n as number,
+    }));
+  });
+}

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { listarPublicados } from '@/src/comunicacao/servico';
-import { ROTULOS_TIPO, contagemOcorrencias, contagemMensalOcorrencias, type TipoOcorrencia } from '@/src/ocorrencias/servico';
+import { ROTULOS_CATEGORIA, ROTULOS_TIPO, contagemDetalhadaOcorrencias, contagemOcorrencias, contagemMensalOcorrencias, type TipoOcorrencia } from '@/src/ocorrencias/servico';
+import { PainelOcorrencias } from './painel-ocorrencias';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -15,10 +16,12 @@ export default async function Pagina() {
   let comunicados;
   let contagem: Record<TipoOcorrencia, number>;
   let mensal;
+  let detalhada;
   try {
     comunicados = await listarPublicados(obterPool(), sessao.ctx);
     contagem = await contagemOcorrencias(obterPool(), sessao.ctx);
     mensal = await contagemMensalOcorrencias(obterPool(), sessao.ctx);
+    detalhada = await contagemDetalhadaOcorrencias(obterPool(), sessao.ctx);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao) {
       return <p role="alert">Sua conta ainda não tem acesso ao portal. Fale com a administração.</p>;
@@ -53,35 +56,12 @@ export default async function Pagina() {
           return <p className="perfis-corpo">{lider ? `Mais registrado: ${ROTULOS_TIPO[lider]} (${max}).` : 'Ainda não há registros.'}</p>;
         })()}
         <div className="perfis-corpo">
-          <div className="grafico-legenda" aria-hidden="true">
-            <span className="grafico-cor grafico-reclamacao">Reclamações</span>
-            <span className="grafico-cor grafico-sugestao">Sugestões</span>
-            <span className="grafico-cor grafico-elogio">Elogios</span>
-            <span className="grafico-cor grafico-manutencao">Manutenção</span>
-          </div>
-          <div className="grafico-barras" role="img" aria-label="Registros por mês nos últimos 12 meses">
-            {mensal.map((l) => {
-              const maxMes = Math.max(1, ...mensal.flatMap((m) => [m.reclamacao, m.sugestao, m.elogio, m.manutencao]));
-              const tipos: [TipoOcorrencia, string][] = [['reclamacao', 'grafico-reclamacao'], ['sugestao', 'grafico-sugestao'], ['elogio', 'grafico-elogio'], ['manutencao', 'grafico-manutencao']];
-              return (
-                <div className="grafico-coluna" key={l.mes}>
-                  <div className="grafico-grupo">
-                    {tipos.map(([t, cls]) => (
-                      <span
-                        key={t}
-                        className={`grafico-barra ${cls}`}
-                        style={{ height: `${Math.round((l[t] / maxMes) * 100)}%` }}
-                        title={`${ROTULOS_TIPO[t]}: ${l[t]}`}
-                      >
-                        {l[t] > 0 ? l[t] : ''}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="grafico-mes">{l.mes.split('-').reverse().join('/')}</span>
-                </div>
-              );
-            })}
-          </div>
+          <PainelOcorrencias
+            linhas={detalhada}
+            meses={mensal.map((m) => m.mes)}
+            rotulosTipo={ROTULOS_TIPO}
+            rotulosCategoria={ROTULOS_CATEGORIA}
+          />
         </div>
       </section>
 
