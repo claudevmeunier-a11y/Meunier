@@ -18,7 +18,7 @@ export function FormularioEntrada({ destino }: { destino: string }) {
       {estado.pedirMfa && (
         <p className="campo"><label>Código do autenticador<br /><input name="codigo" inputMode="numeric" autoComplete="one-time-code" required /></label></p>
       )}
-      {estado.erro && <p role="alert">{estado.erro}</p>}
+      {estado.erro && <p role="alert" className="entrar-erro">{estado.erro}</p>}
       <p><button className="botao" type="submit" disabled={pendente}>Entrar</button></p>
     </form>
   );
