@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Não publicado] — Fase 2 (em andamento)
+### Alterado
+- Diretoria só consulta. Quem edita e configura tudo é o Gestor do sistema, uma conta externa do proprietário (não é conta da administração). Migração 0055 (aplicada em produção).
+- Agenda única com três calendários (Associação, Restaurante e Food Truck, este composto pelas visitas). Quem cadastra grava no calendário do próprio perfil; só o gestor escolhe. Migração 0056 (aplicada em produção).
+- Configurações: seção "Sistema (gestor)", visível só para quem tem `sistema.configurar`.
+- Produção: a conta do proprietário (`claudevmeunier@gmail.com`) ficou com os perfis gestor do sistema e diretoria, sem o perfil administrador.
+
 ### Decidido
 - Food trucks: a agenda oficial fica no Google Agenda (fonte de verdade, usada nas agendas dos moradores). Agenda própria no portal fica para o futuro.
 - Eventos e cadastros de food truck e restaurante não levam logomarca. Cardápio e demais links externos são campos de link.
