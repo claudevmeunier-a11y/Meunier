@@ -8,6 +8,7 @@ const ATALHOS = [
   { href: '/admin/mfa', titulo: 'Segurança (MFA)', texto: 'Configurar a verificação em duas etapas.' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Fila do Setor de Obras e comunicados de saída.' },
   { href: '/admin/posse', titulo: 'Posse e aluguel', texto: 'Verificação de posse dos pedidos de mudança.' },
+  { href: '/admin/usuarios', titulo: 'Usuários e papéis', texto: 'Cadastrar pessoas e definir o papel de cada uma.' },
 ];
 
 export default async function Pagina() {
