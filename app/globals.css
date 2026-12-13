@@ -806,7 +806,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .reservas-subtitulo { margin: 2px 0 0; color: #292d2a; font-size: 0.95rem; }
 .reservas-divisoria { border: 0; height: 1px; background: #c7a66b; margin: 12px 0 16px; }
 .reservas-cartao { background: #ffffff; border: 1px solid #e3e0d6; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04); }
-.reservas-cartao h2 { font-family: var(--fonte-titulos, serif); color: #192f28; font-size: 1.2rem; }
+.reservas-cartao h2 { font-family: var(--fonte-corpo, Inter), sans-serif; font-weight: 600; letter-spacing: -0.01em; color: #192f28; font-size: 1.15rem; }
 .reservas-selos { gap: 6px; }
 .reservas-selo { background: #f3f1ea; color: #292d2a; font-weight: 500; }
 .reservas-selo svg { width: 14px; height: 14px; color: #c7a66b; flex: 0 0 auto; }
