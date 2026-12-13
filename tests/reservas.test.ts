@@ -33,12 +33,12 @@ describe('reservas de áreas comuns', () => {
     const o = await novoUsuario('reserva-outro');
     await adicionarParticipante(app, admin, { email: o.email, papeis: ['morador'] });
     outroMorador = { organizacaoId: org.id, usuarioId: o.id };
-    espacoId = await criarEspaco(app, admin, 'Salão de festas');
+    espacoId = await criarEspaco(app, admin, { nome: 'Salão de festas', aprovacao: 'aprovacao', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 8, funcionamentoFim: 22 });
   });
 
   it('a administração cadastra espaços; morador não cadastra', async () => {
     expect((await listarEspacos(app, morador)).map((e) => e.nome)).toContain('Salão de festas');
-    await expect(criarEspaco(app, morador, 'Quadra')).rejects.toThrow();
+    await expect(criarEspaco(app, morador, { nome: 'Quadra', aprovacao: 'automatica', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 8, funcionamentoFim: 22 })).rejects.toThrow();
   });
 
   it('morador pede horário, que fica pendente; outro morador não pega o mesmo horário', async () => {
@@ -73,7 +73,31 @@ describe('reservas de áreas comuns', () => {
 
   it('recusa data passada, horário fora da faixa e data longe demais', async () => {
     await expect(solicitarReserva(app, morador, espacoId, daqui(-1), 10)).rejects.toThrow(/passou/);
-    await expect(solicitarReserva(app, morador, espacoId, daqui(2), 7)).rejects.toThrow(/Horário inválido/);
+    await expect(solicitarReserva(app, morador, espacoId, daqui(2), 7)).rejects.toThrow(/fora do funcionamento/);
     await expect(solicitarReserva(app, morador, espacoId, daqui(90), 10)).rejects.toThrow(/antecedência/);
+  });
+});
+
+describe('reservas: detalhes do espaço', () => {
+  it('espaço automático entra aprovado; espaço com aprovação fica pendente; horário fora do funcionamento é recusado', async () => {
+    const org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador', 'reservas'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    await definirModulo(bancos.plataforma, org.id, 'reservas', true);
+    const admin = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const m = await novoUsuario('reserva-det');
+    await adicionarParticipante(app, admin, { email: m.email, papeis: ['morador'] });
+    const ctxM = { organizacaoId: org.id, usuarioId: m.id };
+    const auto = await criarEspaco(app, admin, { nome: 'Quadra auto', aprovacao: 'automatica', duracaoMinutos: 60, mobiliado: false, funcionamentoInicio: 6, funcionamentoFim: 16 });
+    const manual = await criarEspaco(app, admin, { nome: 'Salão manual', aprovacao: 'aprovacao', duracaoMinutos: 60, mobiliado: true, funcionamentoInicio: 8, funcionamentoFim: 22 });
+    await solicitarReserva(app, ctxM, auto, daqui(5), 7);
+    const dia = await horariosDoDia(app, ctxM, auto, daqui(5));
+    expect(dia.find((h) => h.hora === 7)).toMatchObject({ estado: 'aprovada' });
+    expect(dia.some((h) => h.hora === 16)).toBe(false);
+    await solicitarReserva(app, ctxM, manual, daqui(6), 9);
+    const dia2 = await horariosDoDia(app, ctxM, manual, daqui(6));
+    expect(dia2.find((h) => h.hora === 9)).toMatchObject({ estado: 'pendente' });
+    const espacos = await listarEspacos(app, ctxM);
+    expect(espacos.find((e) => e.id === auto)).toMatchObject({ aprovacao: 'automatica', funcionamentoInicio: 6, funcionamentoFim: 16 });
   });
 });

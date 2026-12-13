@@ -66,6 +66,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         ))}
       </nav>
 
+      <section className="reservas-detalhes" aria-labelledby="det-titulo">
+        <h2 id="det-titulo">{atual.nome}</h2>
+        {atual.descricao && <p>{atual.descricao}</p>}
+        <dl>
+          <div><dt>Aprovação</dt><dd>{atual.aprovacao === 'automatica' ? 'Automática' : 'Requer aprovação'}</dd></div>
+          {atual.capacidade && <div><dt>Capacidade</dt><dd>{atual.capacidade} pessoas</dd></div>}
+          <div><dt>Duração por reserva</dt><dd>{atual.duracaoMinutos >= 60 ? `${atual.duracaoMinutos / 60}h`.replace('1.5h', '1h30') : `${atual.duracaoMinutos} min`}</dd></div>
+          <div><dt>Mobiliado</dt><dd>{atual.mobiliado ? 'Sim' : 'Não'}</dd></div>
+          <div><dt>Funcionamento</dt><dd>{String(atual.funcionamentoInicio).padStart(2, '0')}:00 — {String(atual.funcionamentoFim).padStart(2, '0')}:00</dd></div>
+        </dl>
+      </section>
+
       <section className="reservas-calendario" aria-labelledby="cal-titulo">
         <header className="reservas-mes">
           <Link href={`${CAMINHO}?espaco=${atual.id}&mes=${mesVizinho(mesAtual, -1)}`} aria-label="Mês anterior">‹</Link>

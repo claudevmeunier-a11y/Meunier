@@ -772,4 +772,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .reservas-horarios { list-style: none; padding: 0; margin: 0; }
 .reservas-horarios li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: #f7f8fa; }
 .reservas-minhas li { margin-bottom: 10px; }
+.reservas-detalhes { background: #fff; border-radius: 16px; padding: 14px; margin: 12px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.reservas-detalhes dl { margin: 10px 0 0; }
+.reservas-detalhes dl > div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #eef0f3; }
+.reservas-detalhes dt { color: #6b7280; }
+.reservas-detalhes dd { margin: 0; font-weight: 600; color: #1f2937; }
 

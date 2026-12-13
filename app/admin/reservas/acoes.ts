@@ -14,8 +14,18 @@ function voltar(tipo: 'ok' | 'erro', msg: string): never {
 
 export async function criarEspacoAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
+  const num = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Number(v));
   try {
-    await criarEspaco(obterPool(), ctx, String(fd.get('nome') ?? ''));
+    await criarEspaco(obterPool(), ctx, {
+      nome: String(fd.get('nome') ?? ''),
+      descricao: String(fd.get('descricao') ?? ''),
+      aprovacao: fd.get('aprovacao') === 'automatica' ? 'automatica' : 'aprovacao',
+      capacidade: num(fd.get('capacidade')),
+      duracaoMinutos: Number(fd.get('duracaoMinutos') ?? 60),
+      mobiliado: fd.get('mobiliado') === 'sim',
+      funcionamentoInicio: Number(fd.get('funcionamentoInicio') ?? 8),
+      funcionamentoFim: Number(fd.get('funcionamentoFim') ?? 22),
+    });
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message);
     throw erro;

@@ -46,9 +46,30 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <section className="perfis-bloco" aria-labelledby="espacos-titulo">
         <header className="perfis-faixa"><span id="espacos-titulo">Espaços para reserva</span></header>
-        <ul>{espacos.map((e) => <li key={e.id}>{e.nome}</li>)}</ul>
+        <ul>{espacos.map((e) => <li key={e.id}>{e.nome} · {e.aprovacao === 'automatica' ? 'automática' : 'requer aprovação'}</li>)}</ul>
         <form action={criarEspacoAcao} className="perfis-conteudo">
           <p><label>Nome do espaço<br /><input name="nome" required maxLength={80} placeholder="Ex.: Salão de festas" /></label></p>
+          <p><label>Descrição<br /><textarea name="descricao" maxLength={1000} rows={3} /></label></p>
+          <p><label>Aprovação<br />
+            <select name="aprovacao" defaultValue="aprovacao">
+              <option value="automatica">Automática</option>
+              <option value="aprovacao">Requer aprovação</option>
+            </select>
+          </label></p>
+          <p><label>Capacidade (pessoas)<br /><input name="capacidade" type="number" min={1} max={500} /></label></p>
+          <p><label>Duração por reserva<br />
+            <select name="duracaoMinutos" defaultValue="60">
+              <option value="30">30 min</option>
+              <option value="60">1 hora</option>
+              <option value="90">1h30</option>
+              <option value="120">2 horas</option>
+            </select>
+          </label></p>
+          <p><label>Mobiliado<br />
+            <select name="mobiliado" defaultValue="nao"><option value="nao">Não</option><option value="sim">Sim</option></select>
+          </label></p>
+          <p><label>Funcionamento: das<br /><input name="funcionamentoInicio" type="number" min={0} max={23} defaultValue={8} /></label>
+            {' '}às <input name="funcionamentoFim" type="number" min={1} max={24} defaultValue={22} /> h</p>
           <button className="botao" type="submit">Cadastrar espaço</button>
         </form>
       </section>

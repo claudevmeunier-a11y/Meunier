@@ -9,7 +9,35 @@ export const HORA_INICIAL = 8;
 export const HORA_FINAL = 21; // último horário que pode ser reservado (21h–22h)
 export const DIAS_DE_ANTECEDENCIA = 60;
 
-export type Espaco = { id: string; nome: string };
+export type Espaco = {
+  id: string; nome: string; descricao: string | null; aprovacao: 'automatica' | 'aprovacao';
+  capacidade: number | null; duracaoMinutos: number; mobiliado: boolean; funcionamentoInicio: number; funcionamentoFim: number;
+};
+export type DadosEspaco = {
+  nome: string; descricao?: string; aprovacao: 'automatica' | 'aprovacao'; capacidade?: number | null;
+  duracaoMinutos: number; mobiliado: boolean; funcionamentoInicio: number; funcionamentoFim: number;
+};
+type Janela = { inicio: number; fim: number; aprovacao: string };
+
+function validarEspaco(d: DadosEspaco): DadosEspaco {
+  const nome = d.nome.trim();
+  if (!nome || nome.length > 80) throw new ErroValidacao('Informe o nome do espaço (até 80 caracteres)');
+  if (!['automatica', 'aprovacao'].includes(d.aprovacao)) throw new ErroValidacao('Escolha a aprovação');
+  if (![30, 60, 90, 120].includes(d.duracaoMinutos)) throw new ErroValidacao('Duração inválida');
+  if (!Number.isInteger(d.funcionamentoInicio) || !Number.isInteger(d.funcionamentoFim) || d.funcionamentoInicio < 0 || d.funcionamentoFim > 24 || d.funcionamentoInicio >= d.funcionamentoFim) {
+    throw new ErroValidacao('Horário de funcionamento inválido');
+  }
+  const cap = d.capacidade ?? null;
+  if (cap !== null && (!Number.isInteger(cap) || cap < 1 || cap > 500)) throw new ErroValidacao('Capacidade inválida');
+  const desc = (d.descricao ?? '').trim();
+  if (desc.length > 1000) throw new ErroValidacao('Descrição com mais de 1000 caracteres');
+  return { ...d, nome, descricao: desc || undefined, capacidade: cap };
+}
+
+async function janelaDoEspaco(c: pg.PoolClient, espacoId: string): Promise<Janela | null> {
+  const r = await c.query('SELECT funcionamento_inicio AS inicio, funcionamento_fim AS fim, aprovacao FROM reservas.espacos WHERE id = $1 AND ativo', [espacoId]);
+  return (r.rows[0] as Janela | undefined) ?? null;
+}
 export type SituacaoDia = 'disponivel' | 'com_reservas' | 'aguardando' | 'indisponivel' | 'passado';
 export type DiaCalendario = { data: string; situacao: SituacaoDia };
 export type ReservaDoDia = { hora: number; estado: string; minha: boolean; solicitante?: string };
@@ -27,17 +55,24 @@ function validarData(data: string): void {
 export async function listarEspacos(pool: pg.Pool, ctx: Contexto): Promise<Espaco[]> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'reservas.ver');
-    const r = await c.query('SELECT id, nome FROM reservas.espacos WHERE ativo ORDER BY nome');
+    const r = await c.query(
+      `SELECT id, nome, descricao, aprovacao, capacidade, duracao_minutos AS "duracaoMinutos", mobiliado,
+              funcionamento_inicio AS "funcionamentoInicio", funcionamento_fim AS "funcionamentoFim"
+         FROM reservas.espacos WHERE ativo ORDER BY nome`,
+    );
     return r.rows as Espaco[];
   });
 }
 
-export async function criarEspaco(pool: pg.Pool, ctx: Contexto, nome: string): Promise<string> {
-  const limpo = nome.trim();
-  if (!limpo || limpo.length > 80) throw new ErroValidacao('Informe o nome do espaço (até 80 caracteres)');
+export async function criarEspaco(pool: pg.Pool, ctx: Contexto, bruto: DadosEspaco): Promise<string> {
+  const d = validarEspaco(bruto);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'reservas.gerenciar');
-    const r = await c.query('INSERT INTO reservas.espacos (organizacao_id, nome) VALUES ($1, $2) ON CONFLICT (organizacao_id, nome) DO NOTHING RETURNING id', [ctx.organizacaoId, limpo]);
+    const r = await c.query(
+      `INSERT INTO reservas.espacos (organizacao_id, nome, descricao, aprovacao, capacidade, duracao_minutos, mobiliado, funcionamento_inicio, funcionamento_fim)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (organizacao_id, nome) DO NOTHING RETURNING id`,
+      [ctx.organizacaoId, d.nome, d.descricao ?? null, d.aprovacao, d.capacidade ?? null, d.duracaoMinutos, d.mobiliado, d.funcionamentoInicio, d.funcionamentoFim],
+    );
     if (!r.rows[0]) throw new ErroValidacao('Já existe um espaço com este nome');
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'espaco_criado', alvoTipo: 'espaco', alvoId: r.rows[0].id, dados: {} });
     return r.rows[0].id as string;
@@ -57,6 +92,8 @@ export async function calendarioDoMes(pool: pg.Pool, ctx: Contexto, espacoId: st
   }
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'reservas.ver');
+    const janela = await janelaDoEspaco(c, espacoId);
+    if (!janela) throw new ErroValidacao('Espaço não encontrado');
     const r = await c.query(
       `SELECT to_char(data, 'YYYY-MM-DD') AS data, estado, count(*)::int AS total
          FROM reservas.reservas
@@ -71,7 +108,7 @@ export async function calendarioDoMes(pool: pg.Pool, ctx: Contexto, espacoId: st
       else atual.pendentes += x.total;
       por.set(x.data, atual);
     }
-    const total = HORA_FINAL - HORA_INICIAL + 1;
+    const total = janela.fim - janela.inicio;
     return dias.map((data) => {
       if (data < hoje) return { data, situacao: 'passado' as const };
       const q = por.get(data) ?? { aprovadas: 0, pendentes: 0 };
@@ -99,8 +136,10 @@ export async function horariosDoDia(pool: pg.Pool, ctx: Contexto, espacoId: stri
     for (const x of r.rows as { hora: number; estado: string; usuario_id: string; solicitante: string }[]) {
       ocupados.set(x.hora, { estado: x.estado, minha: x.usuario_id === ctx.usuarioId, solicitante: gerencia ? x.solicitante : undefined });
     }
+    const janela = await janelaDoEspaco(c, espacoId);
+    if (!janela) throw new ErroValidacao('Espaço não encontrado');
     const lista: ReservaDoDia[] = [];
-    for (let h = HORA_INICIAL; h <= HORA_FINAL; h++) {
+    for (let h = janela.inicio; h < janela.fim; h++) {
       const o = ocupados.get(h);
       lista.push(o ? { hora: h, ...o } : { hora: h, estado: 'livre', minha: false });
     }
@@ -111,14 +150,15 @@ export async function horariosDoDia(pool: pg.Pool, ctx: Contexto, espacoId: stri
 /** Pede um horário. Fica pendente até a administração aprovar. Um pedido por morador por dia. */
 export async function solicitarReserva(pool: pg.Pool, ctx: Contexto, espacoId: string, data: string, hora: number): Promise<string> {
   validarData(data);
-  if (!Number.isInteger(hora) || hora < HORA_INICIAL || hora > HORA_FINAL) throw new ErroValidacao('Horário inválido');
+  if (!Number.isInteger(hora)) throw new ErroValidacao('Horário inválido');
   const hoje = hojeEmSaoPaulo();
   if (data < hoje) throw new ErroValidacao('Não é possível reservar uma data que já passou');
   if (data > somarDias(hoje, DIAS_DE_ANTECEDENCIA)) throw new ErroValidacao(`Reservas podem ser pedidas com até ${DIAS_DE_ANTECEDENCIA} dias de antecedência`);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'reservas.solicitar');
-    const espaco = await c.query('SELECT 1 FROM reservas.espacos WHERE id = $1 AND ativo', [espacoId]);
-    if (!espaco.rows[0]) throw new ErroValidacao('Espaço não encontrado');
+    const janela = await janelaDoEspaco(c, espacoId);
+    if (!janela) throw new ErroValidacao('Espaço não encontrado');
+    if (hora < janela.inicio || hora >= janela.fim) throw new ErroValidacao('Horário fora do funcionamento do espaço');
     const mesmoDia = await c.query(
       `SELECT 1 FROM reservas.reservas WHERE usuario_id = $1 AND data = $2 AND estado IN ('pendente','aprovada')`,
       [ctx.usuarioId, data],
@@ -127,8 +167,8 @@ export async function solicitarReserva(pool: pg.Pool, ctx: Contexto, espacoId: s
     try {
       const r = await c.query(
         `INSERT INTO reservas.reservas (organizacao_id, espaco_id, usuario_id, data, hora, estado)
-         VALUES ($1, $2, $3, $4, $5, 'pendente') RETURNING id`,
-        [ctx.organizacaoId, espacoId, ctx.usuarioId, data, hora],
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [ctx.organizacaoId, espacoId, ctx.usuarioId, data, hora, janela.aprovacao === 'automatica' ? 'aprovada' : 'pendente'],
       );
       const id = r.rows[0].id as string;
       await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'reserva_solicitada', alvoTipo: 'reserva', alvoId: id, dados: { data, hora } });
