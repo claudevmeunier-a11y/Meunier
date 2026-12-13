@@ -52,10 +52,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </section>
       <section aria-labelledby="agenda">
         <h2 id="agenda">Agenda da associação</h2>
+        <p><small>Lista de eventos e visitas marcadas. Para marcar a visita de um Food Truck, use a página de agendamento.</small></p>
         <iframe
           title="Agenda da associação"
-          src={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(AGENDA_ID)}&ctz=America%2FSao_Paulo`}
-          style={{ width: '100%', height: 600, border: 0 }}
+          src={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(AGENDA_ID)}&ctz=America%2FSao_Paulo&mode=AGENDA&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0`}
+          style={{ width: '100%', height: 480, border: 0 }}
           loading="lazy"
         />
       </section>
