@@ -35,6 +35,11 @@ export const MODELOS_PAPEL = [
     permissoes: ['portal.acessar'],
   },
   {
+    codigo: 'food_truck',
+    nome: 'Food truck',
+    permissoes: ['food_truck.agendar'],
+  },
+  {
     codigo: 'diretoria',
     nome: 'Diretoria',
     permissoes: [

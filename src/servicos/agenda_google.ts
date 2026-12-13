@@ -65,3 +65,6 @@ export async function criarEventoDiaInteiro(
   if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
   return ((await r.json()) as { id: string }).id;
 }
+
+/** Agenda pública oficial da associação (ID não é segredo). */
+export const AGENDA_ASSOCIACAO_ID = 'dae7d1550b615120ecb2042a0c7e841c97379e45e6ed7758888a95ed2c844eb4@group.calendar.google.com';
