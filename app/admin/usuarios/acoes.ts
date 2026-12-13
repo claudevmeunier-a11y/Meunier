@@ -40,7 +40,7 @@ export async function excluirAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao excluir.')}`);
   }
-  redirect('/admin/usuarios');
+  redirect(`/admin/usuarios?ok=${encodeURIComponent('Acesso excluído.')}`);
 }
 
 export async function desativarAcao(fd: FormData): Promise<void> {
