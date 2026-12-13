@@ -50,9 +50,11 @@ export async function adicionarParticipante(
 export async function desativarParticipante(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'usuarios.gerenciar');
+    const alvo = (await c.query('SELECT usuario_id FROM identidade.participacoes WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, participacaoId])).rows[0];
+    if (alvo?.usuario_id === ctx.usuarioId) throw new ErroValidacao('Você não pode excluir o seu próprio acesso');
     const r = await c.query(
-      'UPDATE identidade.participacoes SET ativo = false WHERE id = $1 AND ativo RETURNING id',
-      [participacaoId],
+      'UPDATE identidade.participacoes SET ativo = false WHERE organizacao_id = $1 AND id = $2 AND ativo RETURNING id',
+      [ctx.organizacaoId, participacaoId],
     );
     if (r.rowCount === 0) throw new ErroValidacao('Participação não encontrada ou já inativa');
     await registrar(c, {

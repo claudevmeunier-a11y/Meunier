@@ -3,7 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { papeisAcao } from './acoes';
+import { excluirAcao, papeisAcao } from './acoes';
 import { FormularioCadastro } from './formulario';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +32,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {pessoas.map((p) => (
             <li key={p.participacao_id}>
               {podeGerenciar ? (
+                <div className="lista-perfis-linha">
                 <details>
                   <summary>
                     <span className="lista-perfis-nome">{p.nome}</span>
@@ -51,6 +52,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <button className="botao" type="submit">Salvar perfil</button>
                   </form>
                 </details>
+                <details className="lista-perfis-excluir">
+                  <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#b3261e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+                  </summary>
+                  <form action={excluirAcao} className="lista-perfis-form">
+                    <input type="hidden" name="participacao" value={p.participacao_id} />
+                    <p>Excluir o acesso de <strong>{p.nome}</strong>? A pessoa deixa de entrar com este acesso. O histórico é mantido.</p>
+                    <button className="botao botao-perigo" type="submit">Confirmar exclusão</button>
+                  </form>
+                </details>
+                </div>
               ) : (
                 <p className="lista-perfis-nome">{p.nome} · Perfil: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
               )}

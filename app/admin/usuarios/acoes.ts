@@ -1,6 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { cadastrarPessoa, definirPapeis } from '@/src/identidade/gestao_usuarios';
+import { desativarParticipante } from '@/src/identidade/participacoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
@@ -29,5 +30,15 @@ export async function papeisAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao alterar.')}`);
   }
-  redirect(`/admin/usuarios?ok=${encodeURIComponent('Perfil atualizado.')}`);
+  redirect('/admin/usuarios');
+}
+
+export async function excluirAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  try {
+    await desativarParticipante(obterPool(), ctx, String(fd.get('participacao')));
+  } catch (erro) {
+    redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao excluir.')}`);
+  }
+  redirect(`/admin/usuarios?ok=${encodeURIComponent('Acesso excluído.')}`);
 }

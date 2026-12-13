@@ -430,3 +430,12 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .lista-perfis-form fieldset label { display: inline-block; margin-right: 16px; }
 .lista-perfis li > p { margin: 0; padding: 10px 14px; }
 .lista-perfis-email { margin: 0 0 8px !important; padding: 0 !important; color: #5a5a5a; }
+.lista-perfis-linha { display: flex; align-items: flex-start; gap: 8px; }
+.lista-perfis-linha > details:first-child { flex: 1 1 auto; min-width: 0; }
+.lista-perfis-excluir { flex: 0 0 auto; padding: 10px 14px 0 0; }
+.lista-perfis-excluir > summary { list-style: none; cursor: pointer; display: inline-flex; padding: 4px; border-radius: 6px; }
+.lista-perfis-excluir > summary::-webkit-details-marker { display: none; }
+.lista-perfis-excluir > summary:focus-visible { outline: 3px solid var(--ds-dourado, #c7a66b); }
+.lista-perfis-excluir[open] { position: relative; }
+.lista-perfis-excluir[open] > form { position: absolute; right: 0; top: 100%; z-index: 20; width: min(320px, 86vw); background: #fff; border: 1px solid #b3261e; border-radius: 10px; padding: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+.botao-perigo { background: #b3261e; color: #fff; border-color: #b3261e; }
