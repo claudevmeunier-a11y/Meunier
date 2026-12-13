@@ -461,3 +461,10 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 @media (max-width: 600px) {
   .lista-perfis-acoes details[open] > form { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-height: 60vh; overflow: auto; z-index: 50; }
 }
+
+/* Opções de perfil lado a lado e mais compactas, para ganhar altura na lista */
+.lista-perfis-form fieldset { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; padding: 6px 10px 8px; }
+.lista-perfis-form fieldset legend { padding: 0 4px; font-size: 0.9rem; }
+.lista-perfis-form fieldset label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.95rem; white-space: nowrap; }
+.lista-perfis-form fieldset input[type="checkbox"] { margin: 0; }
+.lista-perfis-form .botao { padding: 6px 14px; }
