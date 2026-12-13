@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Biblioteca: sem aprovação em dupla. Quem anexa um documento também pode publicá-lo. A administração (papel administradora) ganha permissão de publicar. Migração 0076 (não aplicada em produção).
 - Minha unidade: Notificações (comunicados, respostas às suas solicitações e avisos de cadastro da unidade para o responsável) e Histórico da unidade (entradas e saídas, cadastro, documentos, pedidos e alterações; só o responsável).
 - Serviços online: só o responsável da unidade abre reclamações, sugestões, elogios e pedidos de serviço. Dependentes e demais moradores não abrem esses pedidos (reservas continuam liberadas).
 - Responsável pela unidade marcado pela administração ao vincular a pessoa (caixa "Responsável pela unidade"). Só o responsável vê os documentos do setor de obras. Migração 0075 (não aplicada em produção).

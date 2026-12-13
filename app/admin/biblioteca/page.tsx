@@ -3,7 +3,6 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { bloqueiaAutoPublicacao } from '@/src/seguranca/politica';
 import { enviarAcao, excluirDocumentoAcao, publicarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -105,14 +104,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>
               <p>
                 <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
-                {podePublicar && v.estado === 'rascunho' && !bloqueiaAutoPublicacao(v.enviado_por, ctx.usuarioId) && (
+                {podePublicar && v.estado === 'rascunho' && (
                   <form action={publicarAcao} style={{ display: 'inline' }}>
                     {' '}<input type="hidden" name="versao" value={v.versao_id} />
                     <button className="botao" type="submit">Publicar esta versão</button>
                   </form>
-                )}
-                {v.estado === 'rascunho' && bloqueiaAutoPublicacao(v.enviado_por, ctx.usuarioId) && (
-                  <span> · Aguardando aprovação de outro administrador</span>
                 )}
                 {podeEnviar && v.estado !== 'arquivada' && (
                   <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>

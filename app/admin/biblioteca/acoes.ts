@@ -27,7 +27,7 @@ export async function enviarAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Falha ao enviar.');
   }
-  voltar('ok', 'Versão enviada. Ela só aparece para os moradores depois de publicada por outro administrador.');
+  voltar('ok', 'Versão enviada. Publique para os moradores verem.');
 }
 
 export async function publicarAcao(fd: FormData): Promise<void> {

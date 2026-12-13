@@ -1,4 +1,3 @@
-import { bloqueiaAutoPublicacao } from '../seguranca/politica';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
@@ -80,7 +79,7 @@ export async function enviarVersao(pool: pg.Pool, ctx: Contexto, v: NovaVersao):
 
 /**
  * Publica uma versão em rascunho. Exige biblioteca.publicar. Quem enviou a versão não
- * pode publicá-la (aprovação em dupla). A versão publicada anterior vai para arquivada.
+ * pode publicá-la: não há aprovação em dupla. A versão publicada anterior vai para arquivada.
  */
 export async function publicarVersao(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
@@ -93,7 +92,6 @@ export async function publicarVersao(pool: pg.Pool, ctx: Contexto, versaoId: str
       )
     ).rows[0];
     if (!v) throw new ErroValidacao('Versão não está em rascunho');
-    if (bloqueiaAutoPublicacao(v.enviado_por, ctx.usuarioId)) throw new ErroAutorizacao('Quem enviou a versão não pode publicá-la');
     await c.query(
       `UPDATE servicos.biblioteca_versoes SET estado = 'arquivada'
         WHERE organizacao_id = $1 AND documento_id = $2 AND estado = 'publicada'`,

@@ -1,4 +1,3 @@
-import { APROVACAO_EM_DUPLA } from '../src/seguranca/politica.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -66,12 +65,12 @@ describe('biblioteca de documentos', () => {
     expect(await baixarVersaoPublicada(app, autor, versao1)).toBeNull();
   });
 
-  it.skipIf(!APROVACAO_EM_DUPLA)('quem enviou não pode publicar a própria versão', async () => {
-    await expect(publicarVersao(app, autor, versao1)).rejects.toBeInstanceOf(ErroAutorizacao);
+  it('sem aprovação em dupla: quem enviou também pode publicar', async () => {
+    await publicarVersao(app, autor, versao1);
+    expect((await listarBiblioteca(app, morador)).some((d) => d.titulo === 'Cronograma de obra')).toBe(false);
   });
 
-  it('outro administrador publica; a versão aparece e o download devolve o conteúdo original', async () => {
-    await publicarVersao(app, aprovador, versao1);
+  it('a versão aparece e o download devolve o conteúdo original', async () => {
     const lista = await listarBiblioteca(app, aprovador, 'obras_engenharia');
     expect(lista).toHaveLength(1);
     expect(lista[0].titulo).toBe('Cronograma de obra');
