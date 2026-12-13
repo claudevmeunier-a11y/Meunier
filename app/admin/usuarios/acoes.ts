@@ -29,5 +29,5 @@ export async function papeisAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     redirect(`/admin/usuarios?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Falha ao alterar.')}`);
   }
-  redirect(`/admin/usuarios?ok=${encodeURIComponent('Papéis atualizados.')}`);
+  redirect(`/admin/usuarios?ok=${encodeURIComponent('Perfil atualizado.')}`);
 }
