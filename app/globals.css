@@ -468,3 +468,14 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .lista-perfis-form fieldset label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.95rem; white-space: nowrap; }
 .lista-perfis-form fieldset input[type="checkbox"] { margin: 0; }
 .lista-perfis-form .botao { padding: 6px 14px; }
+
+/* Adicionar perfil: nome e e-mail lado a lado, campos largos e perfis lado a lado */
+.form-cadastro-perfil .form-cadastro-duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-bottom: 14px; }
+.form-cadastro-perfil label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.form-cadastro-perfil input:not([type="checkbox"]) { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid #b9b2a0; border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
+.form-cadastro-perfil input:not([type="checkbox"]):focus-visible { outline: 3px solid var(--ds-dourado, #c7a66b); outline-offset: 1px; border-color: var(--ds-verde, #263d33); }
+.form-cadastro-perfil fieldset { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; padding: 8px 12px 10px; }
+.form-cadastro-perfil fieldset label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 400; white-space: nowrap; }
+@media (max-width: 600px) {
+  .form-cadastro-perfil .form-cadastro-duas-colunas { grid-template-columns: 1fr; }
+}

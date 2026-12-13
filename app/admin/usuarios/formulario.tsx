@@ -7,13 +7,15 @@ const inicial: EstadoCadastro = {};
 export function FormularioCadastro({ papeis }: { papeis: { codigo: string; nome: string }[] }) {
   const [estado, acao, pendente] = useActionState(cadastrarAcao, inicial);
   return (
-    <form action={acao} className="cartao">
-      <p><label>Nome<br /><input name="nome" required minLength={2} maxLength={120} /></label></p>
-      <p><label>E-mail<br /><input name="email" type="email" required maxLength={200} autoComplete="off" /></label></p>
+    <form action={acao} className="cartao form-cadastro-perfil">
+      <div className="form-cadastro-duas-colunas">
+        <label>Nome<input name="nome" required minLength={2} maxLength={120} /></label>
+        <label>E-mail<input name="email" type="email" required maxLength={200} autoComplete="off" /></label>
+      </div>
       <fieldset>
         <legend>Perfil (permissões)</legend>
         {papeis.map((p) => (
-          <label key={p.codigo} style={{ display: 'block' }}>
+          <label key={p.codigo}>
             <input type="checkbox" name="papeis" value={p.codigo} /> {p.nome}
           </label>
         ))}
