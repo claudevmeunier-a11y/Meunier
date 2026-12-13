@@ -52,10 +52,17 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'diretoria',
     nome: 'Diretoria',
+    // Todas as permissões, exceto financeiro.lancar (segregação de funções com financeiro.aprovar_fechamento)
+    // e mudancas.obras (aprovação de mudanças é só do Setor de Obras).
     permissoes: [
-      'org.ver', 'usuarios.ver', 'usuarios.gerenciar', 'auditoria.ver', 'modulos.ver',
-      'conteudo.ver', 'conteudo.editar', 'conteudo.publicar', 'posse.verificar',
-      'financeiro.ver', 'financeiro.aprovar_fechamento',
+      'agenda.criar', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver',
+      'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar',
+      'conteudo.publicar', 'conteudo.ver', 'documentos_unidade.administrativo',
+      'documentos_unidade.juridico', 'documentos_unidade.obras', 'exportacao.solicitar',
+      'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos',
+      'modulos.ver', 'mudanca.acompanhar', 'org.configurar', 'org.ver',
+      'papeis.gerenciar', 'portal.acessar', 'posse.verificar', 'servicos.decidir', 'unidades.ver',
+      'usuarios.gerenciar', 'usuarios.ver',
     ],
   },
   {

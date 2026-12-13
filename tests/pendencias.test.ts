@@ -104,7 +104,7 @@ describe('papéis customizados e conflitos', () => {
 
   it('sem permissão papeis.gerenciar, não cria papel', async () => {
     const d = await novoUsuario('dir');
-    await adicionarParticipante(app, ctxAdmin(), { email: d.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, ctxAdmin(), { email: d.email, papeis: ['gerente_administrativo'] });
     await expect(
       criarPapel(app, { organizacaoId: org.id, usuarioId: d.id }, { codigo: 'x1', nome: 'X', permissoes: ['org.ver'] }),
     ).rejects.toBeInstanceOf(ErroAutorizacao);
@@ -155,7 +155,7 @@ describe('exportação dos dados da organização', () => {
 
   it('sem permissão de exportação, a solicitação é negada', async () => {
     const d = await novoUsuario('dirx');
-    await adicionarParticipante(app, { organizacaoId: A.id, usuarioId: A.admin.id }, { email: d.email, papeis: ['diretoria'] });
+    await adicionarParticipante(app, { organizacaoId: A.id, usuarioId: A.admin.id }, { email: d.email, papeis: ['gerente_administrativo'] });
     await expect(exportarOrganizacao(app, { organizacaoId: A.id, usuarioId: d.id })).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 
