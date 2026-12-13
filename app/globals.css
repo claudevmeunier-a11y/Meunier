@@ -416,3 +416,17 @@ main#conteudo:has(> .hero:first-child) { padding-bottom: 0; }
 /* Áreas de texto: largura total e altura confortável, no mesmo padrão dos campos */
 textarea { display: block; width: 100%; box-sizing: border-box; min-height: 9rem; margin-top: 6px; padding: 10px 12px; border: 1px solid #b9b2a0; border-radius: 8px; font: inherit; font-size: 1.05rem; line-height: 1.5; background: #fff; color: var(--ds-texto); resize: vertical; }
 textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1px; border-color: var(--ds-verde); }
+
+/* Lista compacta de perfis: uma linha por pessoa, com o botão de ver perfil ao lado do nome */
+.lista-perfis { list-style: none; margin: 0; padding: 0; border: 1px solid #d9d3c3; border-radius: 10px; background: #fff; }
+.lista-perfis li { border-top: 1px solid #ece7da; }
+.lista-perfis li:first-child { border-top: 0; }
+.lista-perfis details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.lista-perfis details > summary::-webkit-details-marker { display: none; }
+.lista-perfis-nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lista-perfis-ver { flex: 0 0 auto; font-size: 0.9rem; padding: 4px 12px; border: 1px solid var(--ds-dourado, #c7a66b); border-radius: 999px; }
+.lista-perfis details[open] > summary .lista-perfis-ver { background: rgba(199, 166, 107, 0.2); }
+.lista-perfis-form { padding: 4px 14px 14px; }
+.lista-perfis-form fieldset label { display: inline-block; margin-right: 16px; }
+.lista-perfis li > p { margin: 0; padding: 10px 14px; }
+.lista-perfis-email { margin: 0 0 8px !important; padding: 0 !important; color: #5a5a5a; }

@@ -7,7 +7,7 @@ import { papeisAcao } from './acoes';
 import { FormularioCadastro } from './formulario';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Pessoas e permissões · Administração' };
+export const metadata = { title: 'Perfis e permissões · Administração' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -21,34 +21,42 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <h1>Pessoas e permissões</h1>
+      <h1>Perfis e permissões</h1>
       {ok && <p role="status">{ok}</p>}
       {erro && <p role="alert">{erro}</p>}
 
       <section aria-labelledby="lista">
-        <h2 id="lista">Pessoas cadastradas ({pessoas.length})</h2>
+        <h2 id="lista">Perfis cadastrados ({pessoas.length})</h2>
         {pessoas.length === 0 && <p>Nenhuma pessoa cadastrada.</p>}
-        {pessoas.map((p) => (
-          <article className="cartao" key={p.participacao_id}>
-            <p><strong>{p.nome}</strong> · {p.email} {p.ativo ? '' : '(inativa)'}</p>
-            {podeGerenciar ? (
-              <form action={papeisAcao}>
-                <input type="hidden" name="participacao" value={p.participacao_id} />
-                <fieldset>
-                  <legend>Perfil</legend>
-                  {papeis.map((r) => (
-                    <label key={r.codigo} style={{ display: 'block' }}>
-                      <input type="checkbox" name="papeis" value={r.codigo} defaultChecked={p.papeis.includes(r.codigo)} /> {r.nome}
-                    </label>
-                  ))}
-                </fieldset>
-                <button className="botao" type="submit">Salvar perfil</button>
-              </form>
-            ) : (
-              <p>Perfil: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
-            )}
-          </article>
-        ))}
+        <ul className="lista-perfis">
+          {pessoas.map((p) => (
+            <li key={p.participacao_id}>
+              {podeGerenciar ? (
+                <details>
+                  <summary>
+                    <span className="lista-perfis-nome">{p.nome}</span>
+                    <span className="lista-perfis-ver">Ver perfil</span>
+                  </summary>
+                  <form action={papeisAcao} className="lista-perfis-form">
+                    <input type="hidden" name="participacao" value={p.participacao_id} />
+                    <p className="lista-perfis-email">{p.email} {p.ativo ? '' : '(inativa)'}</p>
+                    <fieldset>
+                      <legend>Perfil</legend>
+                      {papeis.map((r) => (
+                        <label key={r.codigo}>
+                          <input type="checkbox" name="papeis" value={r.codigo} defaultChecked={p.papeis.includes(r.codigo)} /> {r.nome}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <button className="botao" type="submit">Salvar perfil</button>
+                  </form>
+                </details>
+              ) : (
+                <p className="lista-perfis-nome">{p.nome} · Perfil: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {podeGerenciar && (
