@@ -439,3 +439,20 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .lista-perfis-excluir[open] { position: relative; }
 .lista-perfis-excluir[open] > form { position: absolute; right: 0; top: 100%; z-index: 20; width: min(320px, 86vw); background: #fff; border: 1px solid #b3261e; border-radius: 10px; padding: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
 .botao-perigo { background: #b3261e; color: #fff; border-color: #b3261e; }
+
+/* Linha do perfil: nome, e-mail, data de inclusão e botões de ação */
+.lista-perfis li { position: relative; }
+.lista-perfis-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.lista-perfis-dados { display: flex; flex-direction: column; min-width: 0; }
+.lista-perfis-dados .lista-perfis-nome { white-space: normal; font-weight: 600; }
+.lista-perfis-perfil, .lista-perfis-data { font-size: 0.92rem; color: #5a5a5a; overflow-wrap: anywhere; }
+.lista-perfis-acoes { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.lista-perfis-acoes > details > summary, .lista-perfis-lapis { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ds-verde, #263d33); padding: 0; }
+.lista-perfis-acoes > details > summary::-webkit-details-marker { display: none; }
+.lista-perfis-acoes > details > summary:hover, .lista-perfis-ver[open] > summary { background: rgba(199, 166, 107, 0.2); }
+.lista-perfis-lapis:disabled { opacity: 0.4; cursor: not-allowed; }
+.lista-perfis-acoes > details > summary:focus-visible { outline: 3px solid var(--ds-dourado, #c7a66b); }
+.lista-perfis-acoes details[open] > form { position: absolute; right: 14px; top: 100%; z-index: 20; width: min(320px, 86vw); background: #fff; border: 1px solid #c7a66b; border-radius: 10px; padding: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+.lista-perfis-acoes details.lista-perfis-excluir[open] > form { border-color: #b3261e; }
+.lista-perfis-acoes details { position: relative; }
+.lista-perfis-acoes .lista-perfis-form p { margin: 0 0 10px; }

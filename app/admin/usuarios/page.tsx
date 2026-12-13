@@ -33,35 +33,43 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <li key={p.participacao_id}>
               {podeGerenciar ? (
                 <div className="lista-perfis-linha">
-                <details>
-                  <summary>
+                  <div className="lista-perfis-dados">
                     <span className="lista-perfis-nome">{p.nome}</span>
-                    <span className="lista-perfis-ver">Ver perfil</span>
-                  </summary>
-                  <form action={papeisAcao} className="lista-perfis-form">
-                    <input type="hidden" name="participacao" value={p.participacao_id} />
-                    <p className="lista-perfis-email">{p.email} {p.ativo ? '' : '(inativa)'}</p>
-                    <fieldset>
-                      <legend>Perfil</legend>
-                      {papeis.map((r) => (
-                        <label key={r.codigo}>
-                          <input type="checkbox" name="papeis" value={r.codigo} defaultChecked={p.papeis.includes(r.codigo)} /> {r.nome}
-                        </label>
-                      ))}
-                    </fieldset>
-                    <button className="botao" type="submit">Salvar perfil</button>
-                  </form>
-                </details>
-                <details className="lista-perfis-excluir">
-                  <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#b3261e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
-                  </summary>
-                  <form action={excluirAcao} className="lista-perfis-form">
-                    <input type="hidden" name="participacao" value={p.participacao_id} />
-                    <p>Excluir o acesso de <strong>{p.nome}</strong>? A pessoa deixa de entrar com este acesso. O histórico é mantido.</p>
-                    <button className="botao botao-perigo" type="submit">Confirmar exclusão</button>
-                  </form>
-                </details>
+                    <span className="lista-perfis-perfil">{p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'Sem perfil'}{p.ativo ? '' : ' (inativa)'}</span>
+                    <span className="lista-perfis-data">Incluído em {new Date(p.criado_em).toLocaleDateString('pt-BR')}</span>
+                  </div>
+                  <div className="lista-perfis-acoes">
+                    <details className="lista-perfis-ver">
+                      <summary aria-label={`Ver perfil de ${p.nome}`} title="Ver perfil">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                      </summary>
+                      <form action={papeisAcao} className="lista-perfis-form">
+                        <input type="hidden" name="participacao" value={p.participacao_id} />
+                        <fieldset>
+                          <legend>Perfil</legend>
+                          {papeis.map((r) => (
+                            <label key={r.codigo}>
+                              <input type="checkbox" name="papeis" value={r.codigo} defaultChecked={p.papeis.includes(r.codigo)} /> {r.nome}
+                            </label>
+                          ))}
+                        </fieldset>
+                        <button className="botao" type="submit">Salvar perfil</button>
+                      </form>
+                    </details>
+                    <button type="button" className="lista-perfis-lapis" disabled aria-label={`Editar ${p.nome} (em breve)`} title="Editar (em breve)">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </button>
+                    <details className="lista-perfis-excluir">
+                      <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#b3261e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+                      </summary>
+                      <form action={excluirAcao} className="lista-perfis-form">
+                        <input type="hidden" name="participacao" value={p.participacao_id} />
+                        <p>Excluir o acesso de <strong>{p.nome}</strong>? A pessoa deixa de entrar com este acesso. O histórico é mantido.</p>
+                        <button className="botao botao-perigo" type="submit">Confirmar exclusão</button>
+                      </form>
+                    </details>
+                  </div>
                 </div>
               ) : (
                 <p className="lista-perfis-nome">{p.nome} · Perfil: {p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'nenhum'}</p>

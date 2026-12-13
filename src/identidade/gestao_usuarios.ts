@@ -12,14 +12,14 @@ export async function listarPessoas(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'usuarios.ver');
     return (await c.query(
-      `SELECT pa.id AS participacao_id, u.email, u.nome, pa.ativo,
+      `SELECT pa.id AS participacao_id, u.email, u.nome, pa.ativo, pa.criado_em,
               COALESCE(array_agg(p.codigo ORDER BY p.codigo) FILTER (WHERE p.codigo IS NOT NULL), '{}') AS papeis
          FROM identidade.participacoes pa
          JOIN identidade.usuarios u ON u.id = pa.usuario_id
          LEFT JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
          LEFT JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
         WHERE pa.organizacao_id = $1
-        GROUP BY pa.id, u.email, u.nome, pa.ativo
+        GROUP BY pa.id, u.email, u.nome, pa.ativo, pa.criado_em
         ORDER BY u.nome`,
       [ctx.organizacaoId],
     )).rows;
