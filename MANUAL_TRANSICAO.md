@@ -1,6 +1,6 @@
 # Manual de transição
 
-Objetivo: garantir que a organização continue com acesso aos seus dados, documentos e histórico após mudança de diretoria, de administrador ou de fornecedor.
+Objetivo: garantir que a organização continue com acesso aos seus dados, documentos e histórico após mudança de diretoria, de administrador ou de fornecedor do sistema.
 
 ## Princípios
 - As contas institucionais (e-mail, domínio, dados) ficam sob controle da organização.
