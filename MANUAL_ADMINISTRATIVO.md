@@ -9,6 +9,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - A fila mostra as cinco solicitações prioritárias. "Analisar" abre os Serviços online.
 - A agenda mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
+- O sino mostra as notificações não lidas. Clique em uma para abrir o registro; ela fica marcada como lida só para você. Use "Ver histórico" para os últimos 30 dias.
 - A busca no topo encontra unidades e protocolos que a sua conta pode ver.
 - Em "Analisar", a tela do pedido mostra dados, documentos, histórico e etapas. Ali você registra observações (internas ou para o solicitante) e pede complementação ao morador; quando ele resolver, marque como resolvida.
 - Os prazos ficam em Configurações › Prazos das solicitações (`/admin/prazos`). Só o Gestor do Sistema altera. O prazo conta em dias corridos desde a abertura; campo vazio remove o prazo.

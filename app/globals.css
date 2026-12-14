@@ -1447,3 +1447,23 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .lista-busca .botao { min-height: 42px; }
 .lista-paginas { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px; border-top: 1px solid var(--ds-borda); }
 .lista-paginas a { color: var(--ds-verde-escuro); font-weight: 600; }
+
+/* Central de notificações */
+.admin-notif { position: relative; }
+.admin-busca + .admin-notif { margin-left: 4px; }
+.admin-notif summary { list-style: none; cursor: pointer; position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; }
+.admin-notif summary::-webkit-details-marker { display: none; }
+.admin-notif summary:focus-visible { outline: 3px solid var(--ds-dourado); }
+.admin-notif-contador { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--ds-dourado); color: var(--ds-verde-escuro); font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.admin-notif-painel { position: absolute; right: 0; top: calc(100% + 8px); width: min(360px, 92vw); background: #fff; color: var(--ds-texto); border: 1px solid var(--ds-borda); border-radius: var(--ds-raio); box-shadow: 0 6px 20px rgba(0, 45, 25, 0.14); z-index: 60; }
+.admin-notif-topo { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--ds-borda); }
+.admin-notif-topo button, .admin-notif-todas { background: none; border: 0; color: var(--ds-verde-escuro); font: inherit; font-size: 0.85rem; cursor: pointer; text-decoration: underline; }
+.admin-notif-painel ul, .notif-lista { list-style: none; margin: 0; padding: 0; }
+.admin-notif-painel li button, .notif-lista li button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--ds-borda); padding: 10px 14px; font: inherit; color: inherit; cursor: pointer; }
+.admin-notif-painel li button:hover, .notif-lista li button:hover, .admin-notif-painel li button:focus-visible, .notif-lista li button:focus-visible { background: var(--ds-cinza-claro); }
+.admin-notif-painel li span, .notif-lista li span { font-size: 0.88rem; color: #4b5650; }
+.notif-lista li small { color: #5e6963; }
+.is-nao-lida button { border-left: 4px solid var(--ds-dourado) !important; background: var(--ds-status-andamento-fundo); }
+.admin-notif-vazio { padding: 14px; margin: 0; color: #5e6963; }
+.admin-notif-todas { display: block; text-align: center; padding: 10px; }
+@media (max-width: 767px) { .admin-notif { margin-left: auto; } .admin-notif + .admin-conta { margin-left: 0; } .admin-notif-painel { position: fixed; right: 8px; left: 8px; top: 64px; width: auto; } }

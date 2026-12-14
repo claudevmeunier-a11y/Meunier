@@ -5,6 +5,9 @@ import { permissoesEfetivas, type Contexto } from '@/src/autorizacao/permissoes'
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
 import { EstruturaAdmin } from './estrutura-admin';
+import { notificacoesAdministracao } from '@/src/painel/notificacoes';
+import { hojeSaoPaulo } from '@/src/painel/datas';
+import { abrirNotificacaoAcao, marcarTodasLidasAcao } from '@/app/admin/notificacoes/acoes';
 
 /** Monta o layout administrativo do departamento com o menu filtrado pelas permissões da conta. */
 export async function LayoutAdmin({ ctx, departamento = 'administracao', children }: { ctx: Contexto; departamento?: string; children: ReactNode }) {
@@ -13,6 +16,14 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
     comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx)),
     nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId),
   ]);
+  let notificacoes: Awaited<ReturnType<typeof notificacoesAdministracao>> = [];
+  try { notificacoes = await notificacoesAdministracao(obterPool(), ctx, hojeSaoPaulo()); } catch { /* o sino fica vazio */ }
+  const avisos = {
+    naoLidas: notificacoes.filter((n) => !n.lida).length,
+    recentes: notificacoes.slice(0, 6).map(({ chave, titulo, texto, lida }) => ({ chave, titulo, texto, lida })),
+    abrir: abrirNotificacaoAcao,
+    marcarTodas: marcarTodasLidasAcao,
+  };
   const itens = navegacaoPermitida(dep, permissoes).map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
-  return <EstruturaAdmin departamento={dep.nome} itens={itens} nomeUsuario={nome}>{children}</EstruturaAdmin>;
+  return <EstruturaAdmin departamento={dep.nome} itens={itens} nomeUsuario={nome} avisos={avisos}>{children}</EstruturaAdmin>;
 }

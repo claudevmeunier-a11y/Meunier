@@ -10,9 +10,16 @@ export type ItemMenuAdmin = { id: string; rotulo: string; href: string; icone: C
 
 const CHAVE = 'gp-admin-menu-recolhido';
 
+export type AvisosAdmin = {
+  naoLidas: number;
+  recentes: { chave: string; titulo: string; texto: string; lida: boolean }[];
+  abrir: (fd: FormData) => Promise<void>;
+  marcarTodas: () => Promise<void>;
+};
+
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, children }: {
-  departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string; children: ReactNode;
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, children }: {
+  departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string; avisos: AvisosAdmin; children: ReactNode;
 }) {
   const caminho = usePathname() ?? '';
   const [recolhido, setRecolhido] = useState(false);
@@ -67,6 +74,30 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, children }: {
           <label className="sr-only" htmlFor="admin-busca-campo">Buscar</label>
           <input id="admin-busca-campo" name="q" type="search" minLength={2} maxLength={60} placeholder="Buscar unidade ou protocolo" autoComplete="off" />
         </form>
+        <details className="admin-notif">
+          <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+            {avisos.naoLidas > 0 && <span className="admin-notif-contador" aria-hidden="true">{avisos.naoLidas > 99 ? '99+' : avisos.naoLidas}</span>}
+          </summary>
+          <div className="admin-notif-painel">
+            <div className="admin-notif-topo">
+              <strong>Notificações</strong>
+              {avisos.naoLidas > 0 && <form action={avisos.marcarTodas}><button type="submit">Marcar todas como lidas</button></form>}
+            </div>
+            {avisos.recentes.length === 0 && <p className="admin-notif-vazio">Nenhuma notificação.</p>}
+            <ul>
+              {avisos.recentes.map((n) => (
+                <li key={n.chave} className={n.lida ? undefined : 'is-nao-lida'}>
+                  <form action={avisos.abrir}>
+                    <input type="hidden" name="chave" value={n.chave} />
+                    <button type="submit"><strong>{n.titulo}</strong><span>{n.texto}</span></button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+            <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
+          </div>
+        </details>
         <details className="admin-conta">
           <summary>
             <span className="admin-avatar" aria-hidden="true">{iniciais}</span>

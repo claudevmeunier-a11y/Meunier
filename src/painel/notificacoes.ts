@@ -1,0 +1,112 @@
+import type pg from 'pg';
+import { comOrganizacao } from '../nucleo/db';
+import { permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
+import { ErroAutorizacao } from '../nucleo/erros';
+import { somarDias } from './datas';
+
+/**
+ * Central de notificações da administração. Como no portal, as notificações são calculadas a partir dos fatos
+ * (sem cópia), e a leitura fica em comunicacao.notificacoes_lidas. A chave é estável, o que evita duplicidade.
+ */
+export interface NotificacaoAdmin {
+  chave: string;
+  quando: string;
+  titulo: string;
+  texto: string;
+  href: string;
+  lida: boolean;
+}
+
+export const JANELA_DIAS = 30;
+export const LIMITE = 100;
+
+export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, hoje: string): Promise<NotificacaoAdmin[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const p = await permissoesEfetivas(c, ctx);
+    const lista: Omit<NotificacaoAdmin, 'lida'>[] = [];
+    const desde = somarDias(hoje, -JANELA_DIAS);
+    const iso = (d: Date | string) => new Date(d).toISOString();
+
+    if (p.has('servicos.decidir')) {
+      const mud = await c.query(
+        `SELECT a.id, a.protocolo, a.unidade_identificador AS unidade, a.criado_em,
+                to_char(((a.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + pr.dias), 'YYYY-MM-DD') AS prazo
+           FROM servicos.autorizacoes_mudanca a
+           LEFT JOIN servicos.prazos_solicitacao pr ON pr.organizacao_id = a.organizacao_id AND pr.tipo = 'mudanca'
+          WHERE a.organizacao_id = $1 AND a.estado = 'aberta'`,
+        [ctx.organizacaoId],
+      );
+      const sai = await c.query(
+        `SELECT s.id, s.protocolo, u.identificador AS unidade, s.criado_em,
+                to_char(((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + pr.dias), 'YYYY-MM-DD') AS prazo
+           FROM servicos.comunicados_saida s
+           JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
+           JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+           LEFT JOIN servicos.prazos_solicitacao pr ON pr.organizacao_id = s.organizacao_id AND pr.tipo = 'saida'
+          WHERE s.organizacao_id = $1 AND s.estado = 'aguardando_validacao'`,
+        [ctx.organizacaoId],
+      );
+      const abertas = [
+        ...mud.rows.map((l) => ({ ...l, tipo: 'mudanca', nome: 'Autorização de mudança', href: `/admin/servicos/mudanca/${l.id}` })),
+        ...sai.rows.map((l) => ({ ...l, tipo: 'saida', nome: 'Comunicado de saída', href: '/admin/servicos' })),
+      ];
+      for (const s of abertas) {
+        const texto = `${s.nome} · ${s.protocolo} · unidade ${s.unidade}`;
+        if (iso(s.criado_em).slice(0, 10) >= desde) {
+          lista.push({ chave: `adm:nova:${s.tipo}:${s.id}`, quando: iso(s.criado_em), titulo: 'Nova solicitação recebida', texto, href: s.href });
+        }
+        if (s.prazo && s.prazo < hoje) {
+          lista.push({ chave: `adm:prazo-vencido:${s.tipo}:${s.id}:${s.prazo}`, quando: `${somarDias(s.prazo, 1)}T03:00:00.000Z`, titulo: 'Prazo vencido', texto, href: s.href });
+        } else if (s.prazo && s.prazo <= somarDias(hoje, 1)) {
+          lista.push({ chave: `adm:prazo-proximo:${s.tipo}:${s.id}:${s.prazo}`, quando: `${hoje}T03:00:00.000Z`, titulo: s.prazo === hoje ? 'Prazo vence hoje' : 'Prazo vence amanhã', texto, href: s.href });
+        }
+      }
+      const docs = await c.query(
+        `SELECT d.id, d.criado_em, a.id AS autorizacao_id, a.protocolo
+           FROM servicos.documentos_mudanca d
+           JOIN servicos.autorizacoes_mudanca a ON a.organizacao_id = d.organizacao_id AND a.id = d.autorizacao_id
+          WHERE d.organizacao_id = $1 AND a.estado = 'aberta' AND d.criado_em >= $2::date`,
+        [ctx.organizacaoId, desde],
+      );
+      for (const d of docs.rows) {
+        lista.push({ chave: `adm:doc:${d.id}`, quando: iso(d.criado_em), titulo: 'Documento recebido', texto: `Autorização de mudança · ${d.protocolo}`, href: `/admin/servicos/mudanca/${d.autorizacao_id}` });
+      }
+    }
+
+    if (p.has('agenda.ver')) {
+      const ev = await c.query(
+        `SELECT id, titulo, to_char(data, 'YYYY-MM-DD') AS data, criado_em FROM servicos.eventos_associacao
+          WHERE organizacao_id = $1 AND criado_em >= $2::date AND data >= $3::date`,
+        [ctx.organizacaoId, desde, hoje],
+      );
+      for (const e of ev.rows) {
+        const [a, m, d] = String(e.data).split('-');
+        lista.push({ chave: `adm:evento:${e.id}`, quando: iso(e.criado_em), titulo: 'Novo compromisso na agenda', texto: `${e.titulo} · ${d}/${m}/${a}`, href: `/admin/painel?dia=${e.data}` });
+      }
+    }
+
+    const lidas = new Set((await c.query(
+      'SELECT chave FROM comunicacao.notificacoes_lidas WHERE organizacao_id = $1 AND usuario_id = $2 AND chave LIKE $3',
+      [ctx.organizacaoId, ctx.usuarioId, 'adm:%'],
+    )).rows.map((r) => r.chave as string));
+    return lista
+      .sort((x, y) => y.quando.localeCompare(x.quando))
+      .slice(0, LIMITE)
+      .map((n) => ({ ...n, lida: lidas.has(n.chave) }));
+  });
+}
+
+/** Marca como lidas apenas chaves da administração, para a própria pessoa. */
+export async function marcarLidasAdministracao(pool: pg.Pool, ctx: Contexto, chaves: string[]): Promise<void> {
+  const validas = [...new Set(chaves.filter((k) => /^adm:[a-z-]+:[\w:-]{1,190}$/.test(k)))].slice(0, LIMITE);
+  if (!validas.length) return;
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const p = await permissoesEfetivas(c, ctx);
+    if (!p.has('servicos.decidir') && !p.has('agenda.ver')) throw new ErroAutorizacao('Sem permissão: notificações da administração');
+    await c.query(
+      `INSERT INTO comunicacao.notificacoes_lidas (organizacao_id, usuario_id, chave)
+       SELECT $1, $2, unnest($3::text[]) ON CONFLICT DO NOTHING`,
+      [ctx.organizacaoId, ctx.usuarioId, validas],
+    );
+  });
+}

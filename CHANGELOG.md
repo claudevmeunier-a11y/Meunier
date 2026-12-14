@@ -2,6 +2,13 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 5): central de notificações
+- Sino no cabeçalho com contador de não lidas, as 6 mais recentes, "Marcar todas como lidas" e histórico em `/admin/notificacoes` (últimos 30 dias).
+- Notificações calculadas a partir dos fatos, como no portal (sem cópia, chave estável, sem duplicidade): nova solicitação, documento recebido, prazo vence hoje ou amanhã, prazo vencido e novo compromisso na agenda.
+- Leitura por pessoa em `comunicacao.notificacoes_lidas` (chaves `adm:`). Abrir uma notificação marca como lida e leva ao registro; o destino vem do servidor.
+- Cada tipo respeita a permissão correspondente (`servicos.decidir`, `agenda.ver`). Sem migração nova.
+- Ainda não implementado: atribuição ao colaborador, encaminhamento ao departamento e alteração ou cancelamento de compromisso (dependem de dados que ainda não existem).
+
 ### Painel administrativo (etapa 4): lista de solicitações
 - Nova página `/admin/solicitacoes`: filtros por situação (em aberto, novas, em análise, prazo vencido, concluídas hoje, decididas), tipo e protocolo ou unidade, com paginação no banco (20 por página).
 - Os quatro cartões e o "Ver todas" do painel abrem a lista com o filtro aplicado. O item "Solicitações" do menu passa a abrir esta página.
