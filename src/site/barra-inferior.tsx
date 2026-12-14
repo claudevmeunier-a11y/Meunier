@@ -10,7 +10,7 @@ const SVG = (d: React.ReactNode) => (
 
 type Item = { href: string; rotulo: string; icone: React.ReactNode };
 
-/** Menu do Food Truck, mostrado na barra de baixo enquanto o morador está na área do Food Truck. */
+/** Menu do Food Truck, mostrado na barra de baixo enquanto o prestador está na área do Food Truck. */
 const ITENS_FOOD_TRUCK: Item[] = [
   { href: '/portal/food-truck', rotulo: 'Início', icone: SVG(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
 ];

@@ -36,7 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela perfil-compacto">
       <div className="perfis-titulo">
-        <h1>{pessoal && doFoodTruck ? 'Dados pessoais' : 'Meu perfil'}</h1>
+        <h1>{pessoal && doFoodTruck ? 'Dados da conta' : 'Meu perfil'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
