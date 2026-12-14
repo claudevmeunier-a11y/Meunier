@@ -988,3 +988,18 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-ficha-editar > summary::-webkit-details-marker { display: none; }
 .ft-ficha-editar > summary svg { color: var(--gp-dourado-icone, #96743d); }
 .ft-ficha-editar[open] > summary { margin-bottom: 12px; }
+
+/* Food Truck: alinhamento e espaçamento uniformes entre os blocos da página */
+.ft-campos > * { box-sizing: border-box; width: 100%; margin-left: 0; margin-right: 0; }
+.ft-campos > .perfis-titulo { margin-bottom: 14px; }
+.ft-campos > .ft-subtitulo { margin: 0 0 16px; }
+.ft-campos > .inicio-topo { margin: 0 0 16px; }
+.ft-campos > .food-menu { margin: 0 0 16px; }
+.ft-campos > .ft-pendente { margin: 0; }
+.ft-campos > .perfis-aviso { margin: 0 0 16px; }
+.ft-campos > .perfis-bloco { margin: 0 0 16px; }
+.ft-campos > .ft-pendente { padding: 20px; }
+
+/* Food Truck: textos das abas alinhados no topo e sem quebrar palavras */
+.food-menu .food-menu-item { justify-content: flex-start; padding-top: 14px; }
+.food-menu .food-menu-item span { min-height: 2.3em; display: flex; align-items: flex-start; justify-content: center; word-break: keep-all; overflow-wrap: normal; font-size: 0.74rem; }
