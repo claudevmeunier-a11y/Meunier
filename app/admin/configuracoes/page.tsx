@@ -93,6 +93,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </div>
               </section>
             )}
+            <section className="perfis-bloco" aria-labelledby="cfg-prazos">
+              <header className="perfis-faixa"><span id="cfg-prazos">Prazos das solicitações</span></header>
+              <div className="perfis-conteudo">
+                <p><a href="/admin/prazos">Prazos de atendimento</a>: dias para cada tipo de solicitação, usados na fila do painel administrativo.</p>
+              </div>
+            </section>
             <section className="perfis-bloco" aria-labelledby="cfg-marca">
               <header className="perfis-faixa"><span id="cfg-marca">Logomarca e cores</span></header>
               <div className="perfis-conteudo">

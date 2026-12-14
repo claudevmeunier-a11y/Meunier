@@ -50,7 +50,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {ind && <>
             <Indicador href="/admin/servicos" rotulo="Novas solicitações" valor={ind.novas} icone="doc" tom="verde" />
             <Indicador href="/admin/servicos" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
-            <Indicador rotulo="Prazo vencido" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Prazos ainda não cadastrados" />
+            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/servicos'} rotulo="Prazo vencido" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Prazos ainda não cadastrados" />
             <Indicador href="/admin/servicos" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
           </>}
         </section>

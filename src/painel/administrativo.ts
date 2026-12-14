@@ -17,14 +17,14 @@ export interface ItemFila {
   protocolo: string;
   unidade: string;
   criadaEm: string;
-  /** Prazo cadastrado pelo gestor (AAAA-MM-DD). Ainda não há cadastro de prazos: sempre null. */
+  /** Abertura + prazo do tipo cadastrado pelo gestor (AAAA-MM-DD); null sem prazo cadastrado. */
   prazo: string | null;
 }
 
 export interface Indicadores {
   novas: number;
   emAnalise: number;
-  /** null enquanto não houver prazos cadastrados pelo gestor. */
+  /** null quando nenhum prazo estiver cadastrado pelo gestor. */
   prazoVencido: number | null;
   concluidasHoje: number;
 }
@@ -61,23 +61,26 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
     await exigir(c, ctx, 'servicos.decidir');
     // Em análise: a administração já movimentou o processo (contato confirmado, verificação ou registro de setor interno).
     const mudancas = await c.query(
-      `SELECT a.id, a.protocolo, a.unidade_identificador AS unidade, a.criado_em AS "criadaEm",
+      `SELECT a.id, a.protocolo, a.unidade_identificador AS unidade, a.criado_em AS "criadaEm", to_char(((a.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo,
               (a.verificado_em IS NOT NULL OR a.contato_confirmado_em IS NOT NULL OR EXISTS (
                  SELECT 1 FROM servicos.historico_mudanca h
                   WHERE h.organizacao_id = a.organizacao_id AND h.autorizacao_id = a.id
                     AND h.setor IN ('administradora','administracao','obras'))) AS "emAnalise"
          FROM servicos.autorizacoes_mudanca a
+         LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = a.organizacao_id AND p.tipo = 'mudanca'
         WHERE a.organizacao_id = $1 AND a.estado = 'aberta'`,
       [ctx.organizacaoId],
     );
     const saidas = await c.query(
-      `SELECT s.id, s.protocolo, u.identificador AS unidade, s.criado_em AS "criadaEm"
+      `SELECT s.id, s.protocolo, u.identificador AS unidade, s.criado_em AS "criadaEm", to_char(((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo
          FROM servicos.comunicados_saida s
          JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
          JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+         LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = s.organizacao_id AND p.tipo = 'saida'
         WHERE s.organizacao_id = $1 AND s.estado = 'aguardando_validacao'`,
       [ctx.organizacaoId],
     );
+    const comPrazo = await c.query(`SELECT count(*)::int AS n FROM servicos.prazos_solicitacao WHERE organizacao_id = $1`, [ctx.organizacaoId]);
     const concluidas = await c.query(
       `SELECT (SELECT count(*) FROM servicos.autorizacoes_mudanca
                 WHERE organizacao_id = $1 AND estado <> 'aberta' AND (decidido_em AT TIME ZONE 'America/Sao_Paulo')::date = $2::date)
@@ -87,15 +90,15 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
       [ctx.organizacaoId, hoje],
     );
     const itens: ItemFila[] = [
-      ...mudancas.rows.map((l) => ({ id: l.id, tipo: 'mudanca' as const, titulo: 'Autorização de mudança', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: null })),
-      ...saidas.rows.map((l) => ({ id: l.id, tipo: 'saida' as const, titulo: 'Comunicado de saída', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: null })),
+      ...mudancas.rows.map((l) => ({ id: l.id, tipo: 'mudanca' as const, titulo: 'Autorização de mudança', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
+      ...saidas.rows.map((l) => ({ id: l.id, tipo: 'saida' as const, titulo: 'Comunicado de saída', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
     ];
     const emAnalise = mudancas.rows.filter((l) => l.emAnalise).length;
     return {
       indicadores: {
         novas: itens.length - emAnalise,
         emAnalise,
-        prazoVencido: null,
+        prazoVencido: comPrazo.rows[0].n > 0 ? itens.filter((i) => situacaoPrazo(i.prazo, hoje) === 'vencido').length : null,
         concluidasHoje: Number(concluidas.rows[0].total),
       },
       fila: ordenarFila(itens, hoje).slice(0, ITENS_FILA_PAINEL),

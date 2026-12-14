@@ -9,6 +9,8 @@ import { compromissosDoDia } from '../src/painel/agenda_dia.js';
 import { buscarAdministracao, padraoLike } from '../src/painel/busca.js';
 import { dataCurta, dataPorExtenso, dataValida, hojeSaoPaulo, semanaDe } from '../src/painel/datas.js';
 import { DEPARTAMENTOS, navegacaoPermitida } from '../src/painel/departamentos.js';
+import { definirPrazo, listarPrazos } from '../src/painel/prazos.js';
+import { somarDias } from '../src/painel/datas.js';
 
 afterAll(fecharBancos);
 
@@ -109,5 +111,33 @@ describe('painel administrativo (banco)', () => {
     );
     expect(await compromissosDoDia(bancos.app, ctx, '2026-12-20')).toEqual([{ horario: null, titulo: 'Festa de Natal', categoria: 'Associação' }]);
     expect(await compromissosDoDia(bancos.app, ctx, '2026-12-21')).toEqual([]);
+  });
+
+  it('aplica o prazo cadastrado pelo gestor, registra auditoria e barra quem não pode configurar', async () => {
+    const org = await orgComModulos();
+    const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const hoje = hojeSaoPaulo();
+    const prot = await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Prazo', email: 'prazo@teste.invalid', unidade: 'Q2-L1', dataPrevista: '2027-01-10' });
+    await expect(definirPrazo(bancos.app, ctx, 'mudanca', 0)).rejects.toThrow('1 a 180');
+    await expect(definirPrazo(bancos.app, ctx, 'outro', 5)).rejects.toThrow('inválido');
+    await definirPrazo(bancos.app, ctx, 'mudanca', 3);
+    expect(await listarPrazos(bancos.app, ctx)).toEqual({ mudanca: 3, saida: null });
+    const painel = await painelAdministrativo(bancos.app, ctx, hoje);
+    expect(painel.fila[0]!.prazo).toBe(somarDias(hoje, 3));
+    expect(painel.indicadores.prazoVencido).toBe(0);
+    // Quatro dias depois, o prazo já venceu.
+    expect((await painelAdministrativo(bancos.app, ctx, somarDias(hoje, 4))).indicadores.prazoVencido).toBe(1);
+    const aud = await bancos.dono.query(`SELECT dados FROM auditoria.eventos WHERE organizacao_id = $1 AND acao = 'prazo_solicitacao_definido'`, [org.id]);
+    expect(aud.rows[0].dados).toEqual({ tipo: 'mudanca', anterior: null, novo: 3 });
+    await definirPrazo(bancos.app, ctx, 'mudanca', null);
+    expect((await painelAdministrativo(bancos.app, ctx, hoje)).indicadores.prazoVencido).toBeNull();
+    expect(prot).toBeTruthy();
+    // Outra organização não vê o prazo; conta sem sistema.configurar não altera.
+    const outra = await orgComModulos();
+    await definirPrazo(bancos.app, ctx, 'saida', 2);
+    expect(await listarPrazos(bancos.app, { organizacaoId: outra.id, usuarioId: outra.admin.id })).toEqual({ mudanca: null, saida: null });
+    const morador = await novoUsuario('morador');
+    await adicionarParticipante(bancos.app, ctx, { email: morador.email, papeis: ['morador'] });
+    await expect(definirPrazo(bancos.app, { organizacaoId: org.id, usuarioId: morador.id }, 'saida', 9)).rejects.toThrow('sistema.configurar');
   });
 });

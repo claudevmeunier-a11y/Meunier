@@ -10,6 +10,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - A agenda mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
 - A busca no topo encontra unidades e protocolos que a sua conta pode ver.
+- Os prazos ficam em Configurações › Prazos das solicitações (`/admin/prazos`). Só o Gestor do Sistema altera. O prazo conta em dias corridos desde a abertura; campo vazio remove o prazo.
 
 ## Área administrativa do site
 

@@ -2,6 +2,11 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 2): prazos
+- Migração `0086_prazos_solicitacoes.sql`: prazo em dias corridos por tipo de solicitação (mudança e saída), com RLS `FORCE`.
+- Tela `/admin/prazos` (link em Configurações). Só o Gestor do Sistema (`sistema.configurar`) altera; quem decide serviços apenas consulta. Toda alteração vai para a auditoria.
+- O painel passa a mostrar Vencido, Hoje, Amanhã ou a data, e o cartão Prazo vencido conta as solicitações atrasadas. Sem prazo cadastrado, continua "Sem prazo" e "—".
+
 ### Painel administrativo (etapa 1)
 - Layout administrativo compartilhado (`src/site/admin/`): menu lateral recolhível com preferência salva no navegador, gaveta no celular, cabeçalho verde com busca e menu da conta.
 - Configuração central dos departamentos (`src/painel/departamentos.ts`); o menu só mostra telas existentes e permitidas.
