@@ -17,8 +17,8 @@ import { AgendaMes } from './agenda-mes';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string }> }) {
-  const { ok, erro, mes: mesParam, dia: diaParam } = await searchParams;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string; enviado?: string }> }) {
+  const { ok, erro, mes: mesParam, dia: diaParam, enviado } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -87,6 +87,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
+  // Regularidade: visitas já passadas que não viraram falta. Sem visitas passadas, 100%.
+  const passadas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
+    `SELECT count(*)::int AS total, count(*) FILTER (WHERE estado <> 'falta')::int AS sem_falta
+       FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data < $3 AND estado IN ('agendada','confirmada','falta')`,
+    [sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje],
+  ))).rows[0] as { total: number; sem_falta: number };
+  const regularidade = passadas.total === 0 ? 100 : Math.round((passadas.sem_falta / passadas.total) * 100);
   const emEspera = (await minhasInscricoesFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje)).length;
   const faltas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
     `SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2`,
@@ -103,15 +111,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </Saudacao>
       {avisos}
 
-      <section className={`ft-status ${bloqueioRow ? 'ft-status-bloqueado' : 'ft-status-ok'}`} aria-labelledby="status-ft">
-        <span className="ft-status-icone" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d={bloqueioRow ? 'M12 7v6M12 16h.01' : 'M8 12l3 3 5-6'} /></svg>
-        </span>
-        <span className="ft-status-texto">
-          <strong id="status-ft">{bloqueioRow ? 'Bloqueado para novos agendamentos' : 'Cadastro enviado'}</strong>
-          <span>{bloqueioRow ? `Bloqueio até ${String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.` : 'Seu Food Truck está cadastrado para agendar visitas.'}</span>
-        </span>
-      </section>
+      {(bloqueioRow || enviado === '1') && (
+        <section className={`ft-status ${bloqueioRow ? 'ft-status-bloqueado' : 'ft-status-ok'}`} aria-labelledby="status-ft">
+          <span className="ft-status-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d={bloqueioRow ? 'M12 7v6M12 16h.01' : 'M8 12l3 3 5-6'} /></svg>
+          </span>
+          <span className="ft-status-texto">
+            <strong id="status-ft">{bloqueioRow ? 'Bloqueado para novos agendamentos' : 'Cadastro enviado'}</strong>
+            <span>{bloqueioRow ? `Bloqueio até ${String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.` : 'Seu Food Truck está cadastrado para agendar visitas.'}</span>
+          </span>
+        </section>
+      )}
 
       <section className="ft-proxima" aria-labelledby="proxima-visita">
         <header className="ft-proxima-faixa">
@@ -147,6 +157,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <div className="ft-indicador">
           <strong>{emEspera}</strong>
           <span>Em espera</span>
+        </div>
+        <div className="ft-indicador">
+          <strong>{regularidade}%</strong>
+          <span>Regularidade</span>
         </div>
       </div>
 

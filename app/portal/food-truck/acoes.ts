@@ -53,7 +53,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
   }
-  voltar('ok', 'Ficha salva. Agora escolha a data da visita.');
+  redirect(`${CAMINHO}?ok=${encodeURIComponent('Ficha salva. Agora escolha a data da visita.')}&enviado=1`);
 }
 
 export async function removerDocumentoFichaAcao(): Promise<void> {
