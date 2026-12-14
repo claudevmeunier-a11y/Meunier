@@ -1,8 +1,9 @@
 /**
- * Regra do acompanhamento do pedido de moradia: transforma os dados reais do pedido em etapas.
- * A administradora e o Setor de Obras ainda não têm registro próprio no banco; por isso essas etapas
- * ficam "aguardando" até que a decisão exista. Nunca mostra aprovação que ainda depende de validação humana.
+ * Regra do acompanhamento do pedido de mudança para a tela do morador.
+ * Usa a mesma regra de 6 etapas de processo_mudanca.ts, sem criar status próprio.
+ * Enquanto a administradora e a Administração não registram decisão, essas etapas ficam "aguardando".
  */
+import { montarProcesso, type DecisaoSetor, type StatusEtapa as StatusProcesso } from './processo_mudanca';
 
 export type StatusEtapa = 'concluido' | 'em_andamento' | 'aguardando' | 'pendencia';
 export type SituacaoGeral = 'andamento' | 'concluido' | 'pendencia';
@@ -23,40 +24,32 @@ export interface Acompanhamento {
   etapas: EtapaAcompanhamento[];
 }
 
-const TITULOS = [
-  'Cadastro e e-mail confirmado',
-  'Pedido enviado no site',
-  'Verificação dos documentos',
-  'Análise da administradora',
-  'Administração',
-  'Setor de Obras: pré-requisitos e aprovação',
-  'Autorização de mudança emitida',
-];
+const EXIBIDO: Record<StatusProcesso, StatusEtapa> = {
+  concluida: 'concluido',
+  em_andamento: 'em_andamento',
+  aguardando: 'aguardando',
+  pendencia: 'pendencia',
+  recusada: 'pendencia',
+};
 
 export function montarAcompanhamento(e: EntradaAcompanhamento): Acompanhamento {
-  const etapas: EtapaAcompanhamento[] = TITULOS.map((titulo) => ({ titulo, status: 'aguardando' as StatusEtapa }));
+  const aprovada = e.estado === 'aprovada';
+  const recusada = e.estado === 'recusada';
+  const decisao = (d: DecisaoSetor): DecisaoSetor => (aprovada ? 'aprovada' : recusada ? 'recusada' : d);
 
-  if (!e.emailVerificado) {
-    etapas[0].status = 'em_andamento';
-    return { situacao: 'andamento', etapas };
-  }
-  etapas[0].status = 'concluido';
-  etapas[1].status = 'concluido';
+  const processo = montarProcesso({
+    emailVerificado: e.emailVerificado,
+    // A verificação por contato ou presencial ainda não entra nesta leitura: usa só o e-mail confirmado.
+    verificado: e.emailVerificado,
+    documentosEnviados: e.documentosEnviados,
+    conferenciaAdministradora: recusada ? 'pendencia' : decisao('pendente'),
+    administracao: decisao('pendente'),
+    obras: aprovada ? 'aprovada' : 'pendente',
+    autorizacaoEmitida: aprovada,
+  });
 
-  if (e.estado === 'aprovada') {
-    etapas.forEach((t) => (t.status = 'concluido'));
-    return { situacao: 'concluido', etapas };
-  }
-
-  if (e.documentosEnviados > 0) {
-    etapas[2].status = 'em_andamento';
-  } else {
-    etapas[2].status = 'aguardando';
-  }
-
-  if (e.estado === 'recusada') {
-    etapas[3].status = 'pendencia';
-    return { situacao: 'pendencia', etapas };
-  }
-  return { situacao: 'andamento', etapas };
+  const etapas = processo.etapas.map((p) => ({ titulo: p.titulo, status: EXIBIDO[p.status] }));
+  const situacao: SituacaoGeral =
+    processo.situacao === 'concluida' ? 'concluido' : processo.situacao === 'andamento' ? 'andamento' : 'pendencia';
+  return { situacao, etapas };
 }

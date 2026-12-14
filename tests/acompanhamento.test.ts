@@ -20,7 +20,7 @@ describe('acompanhamento do pedido de moradia', () => {
   it('recusada na análise mostra pendência na etapa da administradora', () => {
     const r = montarAcompanhamento({ emailVerificado: true, estado: 'recusada', documentosEnviados: 2 });
     expect(r.situacao).toBe('pendencia');
-    expect(status(r)[3]).toBe('pendencia');
+    expect(status(r)[2]).toBe('pendencia');
   });
 
   it('aprovada conclui todas as etapas', () => {
