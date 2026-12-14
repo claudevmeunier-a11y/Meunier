@@ -3,6 +3,7 @@ import { CampoArquivo } from './campo-arquivo';
 import { TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoCpf } from './campo-cpf';
+import { CampoCep } from './campo-cep';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
@@ -56,6 +57,10 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">CPF do responsável</span>
           <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">CEP</span>
+          <CampoCep />
         </label>
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Rua</span>

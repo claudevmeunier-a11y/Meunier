@@ -1,0 +1,53 @@
+'use client';
+import { useState } from 'react';
+
+/** CEP com máscara. Ao sair do campo com 8 dígitos, preenche rua, bairro e cidade (ViaCEP). */
+export function CampoCep() {
+  const [valor, setValor] = useState('');
+  const [aviso, setAviso] = useState('');
+
+  function formatar(entrada: string): string {
+    const d = entrada.replace(/\D/g, '').slice(0, 8);
+    return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+  }
+
+  async function buscar(e: React.FocusEvent<HTMLInputElement>) {
+    const digitos = e.currentTarget.value.replace(/\D/g, '');
+    if (digitos.length !== 8) return;
+    const formulario = e.currentTarget.form;
+    if (!formulario) return;
+    setAviso('Buscando endereço...');
+    try {
+      const resposta = await fetch(`https://viacep.com.br/ws/${digitos}/json/`);
+      const dados = await resposta.json();
+      if (dados.erro) {
+        setAviso('CEP não encontrado. Preencha o endereço manualmente.');
+        return;
+      }
+      (formulario.elements.namedItem('rua') as HTMLInputElement).value = dados.logradouro ?? '';
+      (formulario.elements.namedItem('bairro') as HTMLInputElement).value = dados.bairro ?? '';
+      (formulario.elements.namedItem('cidade') as HTMLInputElement).value = dados.localidade ?? '';
+      (formulario.elements.namedItem('numero') as HTMLInputElement).focus();
+      setAviso('');
+    } catch {
+      setAviso('Não foi possível buscar o CEP. Preencha o endereço manualmente.');
+    }
+  }
+
+  return (
+    <>
+      <input
+        type="text"
+        name="cep"
+        inputMode="numeric"
+        autoComplete="postal-code"
+        maxLength={9}
+        placeholder="00000-000"
+        value={valor}
+        onChange={(e) => setValor(formatar(e.target.value))}
+        onBlur={buscar}
+      />
+      {aviso && <span className="perfis-campo-ajuda" role="status">{aviso}</span>}
+    </>
+  );
+}
