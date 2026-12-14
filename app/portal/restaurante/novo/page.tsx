@@ -6,7 +6,6 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { CATEGORIAS_RESTAURANTE, lerFichaRestaurante } from '@/src/servicos/restaurante';
 import { salvarEventoAcao } from '../acoes';
-import { MenuRestaurante } from '../componentes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Novo evento · Restaurante · Golden Park Ecolazer Residence' };
@@ -31,7 +30,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h1>Novo evento</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <MenuRestaurante ativo="novo" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <section className="perfis-bloco portal-bloco" aria-labelledby="dados-evento">

@@ -5,7 +5,6 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { CATEGORIAS_RESTAURANTE, listarEventosRestaurante } from '@/src/servicos/restaurante';
-import { MenuRestaurante } from '../componentes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Histórico · Restaurante · Golden Park Ecolazer Residence' };
@@ -31,7 +30,6 @@ export default async function Pagina() {
         <h1>Histórico</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <MenuRestaurante ativo="historico" />
       <section className="perfis-bloco portal-bloco" aria-labelledby="historico-eventos">
         <header className="perfis-faixa"><h2 id="historico-eventos">Todos os eventos</h2></header>
         <div className="perfis-corpo">
