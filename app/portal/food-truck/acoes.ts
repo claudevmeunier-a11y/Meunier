@@ -10,7 +10,7 @@ import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { marcaEModeloDoValor } from './veiculos';
+import { MODELOS_VEICULO } from './veiculos';
 
 const CAMINHO = '/portal/food-truck';
 
@@ -40,12 +40,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       endereco: String(fd.get('endereco') ?? ''),
       placa: String(fd.get('placa') ?? ''),
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
-      ...(() => {
-        const escolha = marcaEModeloDoValor(String(fd.get('veiculo') ?? ''));
-        return escolha
-          ? { marcaVeiculo: escolha.marca, modeloVeiculo: escolha.modelo }
-          : { marcaVeiculo: String(fd.get('marcaOutra') ?? ''), modeloVeiculo: String(fd.get('modeloOutro') ?? '') };
-      })(),
+      ...veiculoDoFormulario(fd),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
     }, documento);
   } catch (erro) {
@@ -121,4 +116,17 @@ export async function cancelarVisitaAcao(fd: FormData): Promise<void> {
   }
   if (aviso) voltar('erro', aviso);
   voltar('ok', 'Visita cancelada.');
+}
+
+/** Marca e modelo: da lista quando escolhidos ali; digitados quando "outra" ou "outro". */
+function veiculoDoFormulario(fd: FormData): { marcaVeiculo: string; modeloVeiculo: string } {
+  const marca = String(fd.get('marca') ?? '');
+  const modelo = String(fd.get('modelo') ?? '');
+  const marcaDaLista = marca !== 'outra' && marca in MODELOS_VEICULO;
+  const modeloDaLista = marcaDaLista && modelo !== 'outro' && MODELOS_VEICULO[marca].includes(modelo);
+  if (marcaDaLista && modeloDaLista) return { marcaVeiculo: marca, modeloVeiculo: modelo };
+  return {
+    marcaVeiculo: marca === 'outra' ? String(fd.get('marcaOutra') ?? '') : marca,
+    modeloVeiculo: String(fd.get('modeloOutro') ?? ''),
+  };
 }

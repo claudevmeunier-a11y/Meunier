@@ -1,7 +1,7 @@
 import { salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
 import { TIPOS_VEICULO, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
-import { MODELOS_VEICULO, valorVeiculo } from './veiculos';
+import { SeletorVeiculo } from './seletor-veiculo';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
@@ -90,29 +90,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             ))}
           </select>
         </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Marca e modelo do veículo</span>
-          <select name="veiculo" required defaultValue={ficha?.marcaVeiculo && ficha?.modeloVeiculo && MODELOS_VEICULO[ficha.marcaVeiculo]?.includes(ficha.modeloVeiculo) ? valorVeiculo(ficha.marcaVeiculo, ficha.modeloVeiculo) : (ficha ? 'outro' : '')}>
-            <option value="" disabled>Escolha o veículo</option>
-            {Object.entries(MODELOS_VEICULO).map(([marca, modelos]) => (
-              <optgroup key={marca} label={marca}>
-                {modelos.map((m) => <option key={m} value={valorVeiculo(marca, m)}>{marca} {m}</option>)}
-              </optgroup>
-            ))}
-            <option value="outro">Outro veículo (digitar)</option>
-          </select>
-        </label>
-        <details className="ft-outro-veiculo" open={Boolean(ficha && !(ficha.marcaVeiculo && ficha.modeloVeiculo && MODELOS_VEICULO[ficha.marcaVeiculo]?.includes(ficha.modeloVeiculo)))}>
-          <summary>Veículo que não está na lista</summary>
-          <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Marca (só se for "Outro veículo")</span>
-            <input type="text" name="marcaOutra" maxLength={60} placeholder="Ex.: Mercedes-Benz" defaultValue={ficha?.marcaVeiculo ?? ''} />
-          </label>
-          <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Modelo (só se for "Outro veículo")</span>
-            <input type="text" name="modeloOutro" maxLength={60} placeholder="Ex.: Sprinter 415" defaultValue={ficha?.modeloVeiculo ?? ''} />
-          </label>
-        </details>
+        <SeletorVeiculo marcaInicial={ficha?.marcaVeiculo ?? ''} modeloInicial={ficha?.modeloVeiculo ?? ''} />
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
           <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
