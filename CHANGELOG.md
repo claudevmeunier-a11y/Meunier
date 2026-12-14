@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Biblioteca (administração): lista de documentos publicados no topo, janela "Inserir documento (PDF)" recolhida por padrão e campo "Nome do documento" para documentos novos. Documentos aguardando publicação ficam em lista separada.
 - Segurança (MFA) saiu da página inicial e do menu da administração e passou para o painel do gestor (Configurações, seção Sistema).
 - Design System Golden Park, fase 1: tokens `--gp-*` e lista compacta (`gp-rotulo-secao`, `gp-lista`, `gp-item`) aplicada à navegação de Minha unidade, agrupada em Gestão residencial e Gestão administrativa.
 - Design System Golden Park, fase 3 (telas logadas): campo universal de envio de arquivo (`CampoDocumento`) na Biblioteca e nos documentos da unidade (administração). A linha do tempo e as telas públicas ficam para as próximas etapas.

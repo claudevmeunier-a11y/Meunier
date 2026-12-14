@@ -53,13 +53,43 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
+      <section className="perfis-bloco" aria-labelledby="publicados">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /></svg>
+          <span id="publicados">Documentos publicados</span>
+        </header>
+        {versoes.filter((v) => v.estado === 'publicada').length === 0 && <p className="perfis-vazio">Nenhum documento publicado ainda.</p>}
+        <ul className="perfis-lista">
+          {versoes.filter((v) => v.estado === 'publicada').map((v) => (
+            <li key={v.versao_id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+              <div className="perfis-dados">
+                <span className="perfis-nome">{v.titulo}</span>
+                <span className="perfis-papel">{ROTULO_CATEGORIA[v.categoria]} · versão {v.numero}</span>
+                <span className="perfis-data">
+                  Publicado em {v.publicado_em ? new Date(v.publicado_em).toLocaleDateString('pt-BR') : '—'} · enviado por {v.enviado_por_email}
+                </span>
+              </div>
+              <p>
+                <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
+                {podeEnviar && (
+                  <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>
+                    {' '}<input type="hidden" name="documento" value={v.documento_id} />
+                    <button className="botao-perigo" type="submit">Excluir documento</button>
+                  </form>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {podeEnviar && (
-        <section className="perfis-bloco" aria-labelledby="anexar">
-          <header className="perfis-faixa">
-            <span id="anexar">Anexar documento ou nova versão</span>
-          </header>
+        <details className="perfis-bloco gp-janela">
+          <summary className="perfis-faixa gp-janela-titulo">
+            <span>+ Inserir documento (PDF)</span>
+          </summary>
           <form action={enviarAcao} encType="multipart/form-data" className="perfis-conteudo">
-            <p>Para uma nova versão, escolha o documento existente. Para um documento novo, escolha a categoria e informe o título.</p>
+            <p>Para uma nova versão, escolha o documento existente. Para um documento novo, escolha a categoria e dê um nome a ele.</p>
             <p><label>Documento existente<br />
               <select name="documento" defaultValue="">
                 <option value="">— Novo documento —</option>
@@ -75,30 +105,29 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 ))}
               </select>
             </label></p>
-            <p><label>Título (para documento novo)<br />
-              <input name="titulo" maxLength={200} />
+            <p><label>Nome do documento (para documento novo)<br />
+              <input name="titulo" maxLength={200} placeholder="Ex.: Regulamento interno 2026" className="gp-campo-nome" />
             </label></p>
-            <CampoDocumento nome="arquivo" titulo="Arquivo" ajuda="PDF, JPEG, PNG ou WebP, até 20 MB" obrigatorio accept="application/pdf,image/jpeg,image/png,image/webp" />
+            <CampoDocumento nome="arquivo" titulo="Arquivo PDF" ajuda="PDF, JPEG, PNG ou WebP, até 20 MB" obrigatorio accept="application/pdf,image/jpeg,image/png,image/webp" />
             <button className="botao-verde" type="submit">Enviar</button>
           </form>
-        </section>
+        </details>
       )}
 
       <section className="perfis-bloco" aria-labelledby="versoes">
         <header className="perfis-faixa">
           <svg {...ICONE}><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /></svg>
-          <span id="versoes">Documentos e versões</span>
+          <span id="versoes">Aguardando publicação e arquivados</span>
         </header>
-        {versoes.length === 0 && <p className="perfis-vazio">Nenhum documento enviado ainda.</p>}
+        {versoes.filter((v) => v.estado !== 'publicada').length === 0 && <p className="perfis-vazio">Nenhum documento aguardando publicação.</p>}
         <ul className="perfis-lista">
-          {versoes.map((v) => (
+          {versoes.filter((v) => v.estado !== 'publicada').map((v) => (
             <li key={v.versao_id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
               <div className="perfis-dados">
                 <span className="perfis-nome">{v.titulo}</span>
                 <span className="perfis-papel">{ROTULO_CATEGORIA[v.categoria]} · versão {v.numero} · {ROTULO_ESTADO[v.estado]}</span>
                 <span className="perfis-data">
                   Enviado por {v.enviado_por_email} em {new Date(v.enviado_em).toLocaleDateString('pt-BR')}
-                  {v.publicado_em && ` · publicado em ${new Date(v.publicado_em).toLocaleDateString('pt-BR')}`}
                 </span>
               </div>
               <p>
@@ -109,7 +138,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <button className="botao" type="submit">Publicar esta versão</button>
                   </form>
                 )}
-                {podeEnviar && v.estado !== 'arquivada' && (
+                {podeEnviar && (
                   <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>
                     {' '}<input type="hidden" name="documento" value={v.documento_id} />
                     <button className="botao-perigo" type="submit">Excluir documento</button>
