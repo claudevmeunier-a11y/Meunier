@@ -1156,12 +1156,12 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-agenda-unica .cal-numero { font-size: 0.95rem; }
 .ft-agenda-unica .cal-vagas-n { font-size: 0.72rem; }
 .ft-agenda-detalhes { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.ft-agenda-unica .ft-dia { margin: 0; }
-.ft-agenda-unica .ft-dia-faixa { padding: 8px 12px; }
-.ft-agenda-unica .ft-dia-faixa h2 { font-size: 1rem; }
-.ft-agenda-unica .ft-dia-corpo { gap: 10px; padding: 12px; }
-.ft-agenda-unica .ft-dia-resumo { margin: 0; font-size: 0.9rem; color: #68716b; }
-.ft-agenda-unica .ft-dia-resumo strong { font-size: 0.95rem; }
+.ft-agenda-unica .ft-data-card { margin: 0; }
+.ft-agenda-unica .ft-data-faixa { padding: 8px 12px; }
+.ft-agenda-unica .ft-data-faixa h2 { font-size: 1rem; }
+.ft-agenda-unica .ft-data-corpo { gap: 10px; padding: 12px; }
+.ft-agenda-unica .ft-data-resumo { margin: 0; font-size: 0.9rem; color: #68716b; }
+.ft-agenda-unica .ft-data-resumo strong { font-size: 0.95rem; }
 .ft-barra { display: flex; gap: 8px; }
 .ft-barra-grupo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ft-barra-grupo-salgado { flex: 2 1 0; }
@@ -1209,3 +1209,16 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-fila-faixa { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5efe0; border: 1px solid #e0d6bd; font-size: 0.88rem; color: #292d2a; }
 .ft-fila-faixa span { font-weight: 600; color: #7a5a1f; }
 .ft-agendar-secundario { background: #fbf8ee; color: #063b25; border: 1px solid #c5a059; }
+
+/* Cartão da data selecionada (nome próprio, para não herdar a regra das células do calendário). */
+.ft-data-card { background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; overflow: visible; height: auto; min-height: 0; margin: 12px 0; }
+.ft-data-faixa { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #063b25; color: #f8f6f1; border-radius: 12px 12px 0 0; }
+.ft-data-faixa h2 { margin: 0; flex: 1; font-family: var(--fonte-titulos, serif); font-size: 1.1rem; font-weight: 600; }
+.ft-data-corpo { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; }
+.ft-data-resumo { margin: 0; display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; color: #68716b; }
+.ft-data-resumo strong { color: #202520; }
+.cal-seta { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; font-size: 1.6rem; line-height: 1; color: #c5a059; text-decoration: none; border-radius: 50%; }
+.cal-seta:hover, .cal-seta:focus-visible { background: rgba(199, 166, 107, 0.16); outline: none; }
+.cal-cabecalho { align-items: center; justify-content: space-between; }
+.cal-cabecalho h3 { font-family: var(--fonte-titulos, serif); font-weight: 600; text-align: center; }
+.cal-info { margin: 6px 0 0; font-size: 0.78rem; color: #68716b; text-align: center; }

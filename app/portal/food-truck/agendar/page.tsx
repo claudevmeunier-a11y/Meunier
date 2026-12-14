@@ -79,12 +79,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <div className="ft-agenda-detalhes">
         {dataSelecionada && (
-          <section className="ft-dia" aria-labelledby="dia-food">
-            <header className="ft-dia-faixa">
+          <section className="ft-data-card" aria-labelledby="dia-food">
+            <header className="ft-data-faixa">
               <h2 id="dia-food">{titulo} | 18h às 22h</h2>
             </header>
-            <div className="ft-dia-corpo">
-              <p className="ft-dia-resumo">Disponibilidade — <strong>{livres} de {capacidade} vagas livres</strong></p>
+            <div className="ft-data-corpo">
+              <p className="ft-data-resumo">Disponibilidade — <strong>{livres} de {capacidade} vagas livres</strong></p>
               <div className="ft-barra" role="img" aria-label="Vagas livres e ocupadas por categoria">
                 {CATEGORIAS.map((c) => (
                   <div className={`ft-barra-grupo ft-barra-grupo-${c}`} key={c}>

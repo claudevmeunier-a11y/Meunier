@@ -30,16 +30,10 @@ export function CalendarioVagas({
   return (
     <div className="cal-vagas">
       <div className="cal-cabecalho">
-        <Link className="botao" href={`${caminho}?mes=${anterior}`}>‹ Mês anterior</Link>
+        <Link className="cal-seta" href={`${caminho}?mes=${anterior}`} aria-label="Mês anterior">‹</Link>
         <h3>{NOMES_MES[mes - 1].replace(/^./, (c) => c.toUpperCase())} de {ano}</h3>
-        <Link className="botao" href={`${caminho}?mes=${proximo}`}>Próximo mês ›</Link>
+        <Link className="cal-seta" href={`${caminho}?mes=${proximo}`} aria-label="Próximo mês">›</Link>
       </div>
-      <ul className="cal-legenda" aria-label="Legenda">
-        <li><span className="cal-cor cal-livre" aria-hidden="true" /> Disponível</li>
-        <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Parcial</li>
-        <li><span className="cal-cor cal-lotado" aria-hidden="true" /> Lotado</li>
-        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita</li>
-      </ul>
       <div className="cal-grade" role="grid" aria-label={`Vagas de ${NOMES_MES[mes - 1]} de ${ano}`}>
         {DIAS_SEMANA.map((d, i) => <div className="cal-semana" role="columnheader" key={d}><span className="cal-semana-curta">{d}</span><span className="cal-semana-longa">{NOMES_DIA[i]}</span></div>)}
         {celulas.map((dia, i) => {
@@ -76,7 +70,13 @@ export function CalendarioVagas({
           );
         })}
       </div>
-      <p><small>Visitas das 18h às 22h. Visitas todos os dias. Cada dia tem 2 vagas de salgado, 1 de doce e 1 livre.</small></p>
+      <ul className="cal-legenda" aria-label="Legenda">
+        <li><span className="cal-cor cal-livre" aria-hidden="true" /> Disponível</li>
+        <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Parcial</li>
+        <li><span className="cal-cor cal-lotado" aria-hidden="true" /> Lotado</li>
+        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita</li>
+      </ul>
+      <p className="cal-info">Visitas das 18h às 22h · 2 salgados, 1 doce e 1 livre por dia</p>
     </div>
   );
 }
