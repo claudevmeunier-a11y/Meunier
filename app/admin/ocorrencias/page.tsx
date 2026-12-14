@@ -39,7 +39,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <span className="perfis-nome">{p.protocolo} · {p.titulo}</span>
                 <span className="perfis-papel">{ROTULOS_TIPO[p.tipo]} · {ROTULOS_CATEGORIA[p.categoria]} · {ROTULO_ESTADO[p.estado]}</span>
                 <span className="perfis-data">Registrado em {p.criadoEm.split('-').reverse().join('/')}{p.autor ? ` por ${p.autor}` : ''}</span>
-                <span className="perfis-papel" style={{ whiteSpace: 'pre-line' }}>{p.descricao}</span>
+                <span>className="perfis-papel perfis-texto-linhas"{p.descricao}</span>
                 {p.anexoNome && <a href={`/portal/servicos/anexo/${p.id}`}>Ver anexo</a>}
                 {p.resposta && <span className="perfis-papel">Resposta: {p.resposta}</span>}
                 <form action={responderAcao} className="perfis-conteudo">

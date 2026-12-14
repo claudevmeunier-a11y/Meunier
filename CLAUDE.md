@@ -29,6 +29,26 @@ Hierarquia recomendada (ver [ARQUITETURA.md](ARQUITETURA.md)):
 - Preparar a arquitetura para multi-tenant: condomínios e associações diferentes na mesma plataforma, com isolamento de dados, configurações e identidades institucionais.
 - Os recursos do Gestor do Sistema ainda não implementados são requisitos de desenvolvimento futuro (ver [ROADMAP.md](ROADMAP.md)). Não implementar sem aprovação de fase.
 
+## Regras permanentes de desenvolvimento
+1. Nenhum módulo cria identidade visual própria sem autorização.
+2. Toda página nova usa o Design System; estilos soltos por página não são aceitos.
+3. Antes de criar um componente, verificar se já existe um compartilhado equivalente.
+4. Alterar componente compartilhado exige avaliar o impacto em todos os módulos que o usam.
+5. Toda funcionalidade respeita permissões, validadas no servidor.
+6. Toda operação sensível tem validação no backend.
+7. Toda funcionalidade considera o contexto da organização cliente.
+8. Toda alteração relevante é documentada.
+9. Funcionalidades existentes são preservadas.
+10. A interface prioriza produtividade, clareza e facilidade de uso.
+11. Funcionalidade não implementada não aparece como operacional.
+12. Alteração estrutural crítica exige autorização.
+13. Dados de uma organização nunca ficam acessíveis a outra.
+14. Dependência nova exige justificativa técnica.
+15. Referências visuais aprovadas não são descartadas sem justificativa.
+16. Cada implementação contribui para a evolução sustentável do produto.
+
+Padronização (fases e critérios): ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), seção 14.
+
 ## Comandos
 - `npm test` antes de qualquer commit.
 - `npm run typecheck` antes de qualquer commit.

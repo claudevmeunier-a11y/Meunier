@@ -22,7 +22,7 @@ export default async function Pagina() {
           src={`https://www.google.com/maps?q=${encodeURIComponent(localMapa)}&output=embed`}
           width="100%"
           height="380"
-          style={{ border: 0, borderRadius: 12, boxShadow: '0 4px 14px rgba(0,0,0,0.15)' }}
+          className="perfis-mapa"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />

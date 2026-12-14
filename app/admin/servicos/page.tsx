@@ -55,7 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {saidas.length === 0 && <p className="perfis-vazio">Nenhum pedido pendente.</p>}
         <ul className="perfis-lista">
           {saidas.map((s) => (
-            <li key={s.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={s.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{s.protocolo}</span>
                 <span className="perfis-papel">Unidade {s.identificador} ({s.vinculo_tipo}) · saída em {s.data_saida}</span>
@@ -100,7 +100,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {mudancas.length === 0 && <p className="perfis-vazio">Nenhum pedido em aberto.</p>}
         <ul className="perfis-lista">
           {mudancas.map((m) => (
-            <li key={m.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={m.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{m.protocolo} · {m.nome} · unidade {m.unidade_identificador}</span>
                 <span className="perfis-papel">Mudança em {m.data_prevista}</span>

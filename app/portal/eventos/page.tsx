@@ -66,7 +66,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <span id="novo-evento">Novo evento</span>
           </header>
           <form action={cadastrarEventoAcao} className="perfis-conteudo">
-            <p><label>Nome do evento<br /><input name="titulo" required maxLength={200} style={{ width: '100%' }} placeholder="Ex.: Festa de Natal 2026" /></label></p>
+            <p><label>Nome do evento<br /><input name="titulo" required maxLength={200} className="perfis-largura-total" placeholder="Ex.: Festa de Natal 2026" /></label></p>
             <p>
               <label>Tipo<br />
                 <select name="tipo" required defaultValue="festa_natal">
@@ -86,7 +86,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             ) : (
               <p><small>Será registrado na agenda de {permissoes.has('cadastro.gerenciar') ? 'Associação' : 'Restaurante'}.</small></p>
             )}
-            <p><label>Observações (opcional)<br /><textarea name="descricao" rows={2} maxLength={1000} style={{ width: '100%' }} /></label></p>
+            <p><label>Observações (opcional)<br /><textarea name="descricao" rows={2} maxLength={1000} className="perfis-largura-total" /></label></p>
             <button className="botao" type="submit">Cadastrar evento</button>
           </form>
         </section>

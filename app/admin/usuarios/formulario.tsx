@@ -36,7 +36,7 @@ export function FormularioCadastro({ papeis }: { papeis: { codigo: string; nome:
       {estado.senhaTemporaria && (
         <div role="status">
           <p>Conta criada para <strong>{estado.email}</strong>. Anote a senha temporária agora: ela não será mostrada de novo. A pessoa deve trocá-la no primeiro acesso.</p>
-          <p><code style={{ fontSize: '1.2rem', letterSpacing: '0.05em' }}>{estado.senhaTemporaria}</code></p>
+          <p><code className="perfis-codigo-destaque">{estado.senhaTemporaria}</code></p>
         </div>
       )}
     </form>

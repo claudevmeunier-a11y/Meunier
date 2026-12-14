@@ -30,7 +30,7 @@ export function LinhaDoTempo({ acompanhamento }: { acompanhamento: Acompanhament
         </div>
       </div>
       <BarraProgresso passos={acompanhamento.etapas.map((e) => ({ titulo: e.titulo, status: e.status }))} />
-      <h2 style={{ fontSize: '1.3rem', color: 'var(--ds-verde-escuro)' }}>Etapas do processo</h2>
+      <h2 className="perfis-subtitulo-secao">Etapas do processo</h2>
       <ol className="trilha">
         {acompanhamento.etapas.map((e, i) => (
           <li key={e.titulo} className={`trilha-item ${e.status}`} aria-current={e.status === 'em_andamento' ? 'step' : undefined}>

@@ -28,7 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <p className="perfis-corpo">Marque quais perfis podem ler cada tipo de documento. Administração e gestor leem tudo.</p>
       <form action={salvarLeituraAcao} className="perfis-bloco">
-        <div style={{ overflowX: 'auto' }}>
+        <div className="perfis-rolagem-x">
           <table className="perfis-tabela">
             <thead>
               <tr>

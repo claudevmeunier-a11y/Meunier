@@ -61,7 +61,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {versoes.filter((v) => v.estado === 'publicada').length === 0 && <p className="perfis-vazio">Nenhum documento publicado ainda.</p>}
         <ul className="perfis-lista">
           {versoes.filter((v) => v.estado === 'publicada').map((v) => (
-            <li key={v.versao_id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={v.versao_id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{v.titulo}</span>
                 <span className="perfis-papel">{ROTULO_CATEGORIA[v.categoria]} · versão {v.numero}</span>
@@ -72,7 +72,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <p>
                 <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
                 {podeEnviar && (
-                  <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>
+                  <form action={excluirDocumentoAcao} className="perfis-em-linha">
                     {' '}<input type="hidden" name="documento" value={v.documento_id} />
                     <button className="botao-perigo" type="submit">Excluir documento</button>
                   </form>
@@ -122,7 +122,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {versoes.filter((v) => v.estado !== 'publicada').length === 0 && <p className="perfis-vazio">Nenhum documento aguardando publicação.</p>}
         <ul className="perfis-lista">
           {versoes.filter((v) => v.estado !== 'publicada').map((v) => (
-            <li key={v.versao_id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={v.versao_id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{v.titulo}</span>
                 <span className="perfis-papel">{ROTULO_CATEGORIA[v.categoria]} · versão {v.numero} · {ROTULO_ESTADO[v.estado]}</span>
@@ -133,13 +133,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <p>
                 <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
                 {podePublicar && v.estado === 'rascunho' && (
-                  <form action={publicarAcao} style={{ display: 'inline' }}>
+                  <form action={publicarAcao} className="perfis-em-linha">
                     {' '}<input type="hidden" name="versao" value={v.versao_id} />
                     <button className="botao" type="submit">Publicar esta versão</button>
                   </form>
                 )}
                 {podeEnviar && (
-                  <form action={excluirDocumentoAcao} style={{ display: 'inline' }}>
+                  <form action={excluirDocumentoAcao} className="perfis-em-linha">
                     {' '}<input type="hidden" name="documento" value={v.documento_id} />
                     <button className="botao-perigo" type="submit">Excluir documento</button>
                   </form>

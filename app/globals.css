@@ -142,6 +142,7 @@ p, li, dd { max-width: 75ch; }
 /* ===== Design System (fases 1 e 2): tokens, status, botões e cabeçalho de página ===== */
 :root {
   --ds-verde: #2f5d3f;
+  --ds-erro: #b3261e;
   --ds-verde-escuro: #1f3d2b;
   --ds-dourado: #c9a040;
   --ds-bege: #fbf8ee;
@@ -1049,3 +1050,17 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .barra-inferior-ft form { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
 .barra-inferior-ft .barra-inferior-item,
 .barra-inferior-ft .barra-inferior-botao { flex: 1 1 0; min-width: 0; align-self: stretch; justify-content: center; font-size: 0.75rem; text-align: center; }
+
+/* Utilitários do Design System (substituem estilos soltos nas páginas). */
+.perfis-linha-coluna { flex-direction: column; align-items: stretch; }
+.perfis-largura-total { width: 100%; }
+.perfis-em-linha { display: inline; margin: 0; }
+.perfis-rolagem-x { overflow-x: auto; }
+.perfis-codigo-destaque { font-size: 1.2rem; letter-spacing: 0.05em; }
+.perfis-texto-linhas { white-space: pre-line; }
+.perfis-foto { width: 100%; height: auto; border-radius: 8px; }
+.perfis-mapa { border: 0; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); }
+.perfis-amostra-cor { display: inline-block; width: 22px; height: 22px; vertical-align: middle; }
+.perfis-subtitulo-secao { font-size: 1.3rem; color: var(--ds-verde-escuro); }
+.perfis-icone-erro { stroke: var(--ds-erro); }
+.hero-fundo { background-image: url('/marca/hero-represa.webp'); }

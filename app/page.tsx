@@ -15,7 +15,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <AvisoProvisorio />
-      <section className="hero" aria-labelledby="titulo" style={{ backgroundImage: "url('/marca/hero-represa.webp')" }}>
+      <section className="hero hero-fundo"aria-labelledby="titulo">
         <div className="hero-conteudo">
           <h1 id="titulo" className="hero-titulo">Onde a natureza é uma extensão da sua casa.</h1>
         </div>

@@ -28,7 +28,7 @@ export function FormularioImportacao() {
               <input type="file" name="arquivo" accept=".csv,text/csv" />
             </label>
           </p>
-          <p><label>Ou cole o conteúdo aqui<br /><textarea name="texto" rows={6} style={{ width: '100%' }} /></label></p>
+          <p><label>Ou cole o conteúdo aqui<br /><textarea name="texto" rows={6} className="perfis-largura-total" /></label></p>
           {analise.erro && <p role="alert">{analise.erro}</p>}
           <button className="botao" type="submit" disabled={analisando}>Analisar arquivo</button>
         </form>

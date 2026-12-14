@@ -10,7 +10,7 @@ export function FormularioControlePerfis({ matriz }: { matriz: MatrizControle })
       {grupos.map((grupo) => (
         <div key={grupo}>
           <h3>{grupo}</h3>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="perfis-rolagem-x">
             <table>
               <thead>
                 <tr>

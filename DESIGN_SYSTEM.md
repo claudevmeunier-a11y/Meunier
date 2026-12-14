@@ -80,13 +80,18 @@ Organizada em cartões, abas e seções: identificação, dados cadastrais, prop
 ## 13. Preservação
 A parte visual não altera regras de negócio, fluxos de aprovação, estrutura do banco, relações entre cadastros, permissões, integrações, automações, validações, histórico ou segurança. Não criar etapas, campos obrigatórios ou regras de aprovação sem autorização. Preservar a privacidade dos documentos pessoais.
 
-## 14. Fases de implementação (aguardam aprovação)
-1. Tokens de tema e componentes base (cores, botões, status). **Em andamento:** tokens `--gp-*` e lista compacta `gp-rotulo-secao` / `gp-lista` / `gp-item` (ícone em caixa bege, título, descrição e seta), aplicados à navegação de Minha unidade. Aguarda aprovação.
-2. Cabeçalho reutilizável.
-3. Envio de documentos e acompanhamento (telas de referência).
-4. Formulários de cadastro.
-5. Aplicação progressiva aos demais módulos.
-6. Validação de responsividade e acessibilidade, e conferência de funcionalidades.
+## 14. Fases de implementação (padronização)
+Ordem aprovada. Cada fase só começa após aprovação da anterior.
+1. **Documentação:** regras permanentes no `CLAUDE.md` e fases unificadas aqui. *Concluída.*
+2. **Design System:** tokens centralizados (`--gp-*`, `--ds-*`), utilitários `perfis-*` para os estilos que estavam soltos nas páginas, componentes base. Estilos dinâmicos (dados vindos do banco, como altura de barra e cores escolhidas) ficam como estilo inline por necessidade funcional. *Em andamento.*
+3. **Página piloto:** aplicar o padrão numa página e aprovar antes de espalhar.
+4. **Dashboards e subpáginas:** aplicar aos módulos existentes, em blocos pequenos, com testes a cada bloco.
+5. **Fichas, processos, documentos e tabelas:** padronizar formulários, tabelas, filtros e estados (vazio, erro, carregando).
+6. **Responsividade e acessibilidade:** validar em celular, tablet e computador; contraste, foco e leitores de tela.
+7. **Segurança e governança:** conferir permissões, auditoria e isolamento entre organizações.
+8. **Validação final:** testes, regressões e documentação do resultado.
+
+Critério de aceite visual: usa os componentes compartilhados; respeita tipografia, paleta e espaçamentos; sem cabeçalhos repetidos; estados de carregamento e erro; respeita permissões; sem regressão funcional.
 
 ## 15. Padrão de tela logada (regra obrigatória)
 Toda tela depois do login segue o mesmo modelo da página de **Perfis e acessos** (`app/admin/usuarios`):

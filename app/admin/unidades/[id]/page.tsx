@@ -100,7 +100,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         {itens.length === 0 && <p className="perfis-vazio">Nenhum item cadastrado.</p>}
         <ul className="perfis-lista">
           {itens.map((i) => (
-            <li key={i.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={i.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{ROTULOS_CATEGORIA[i.categoria]}</span>
                 <span className="perfis-papel">{Object.entries(i.dados).map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>
@@ -144,7 +144,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         {ciclos.length === 0 && <p className="perfis-vazio">Nenhuma ocupação registrada.</p>}
         <ul className="perfis-lista">
           {ciclos.map((c) => (
-            <li key={c.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={c.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{c.encerradoEm ? 'Encerrado' : 'Em aberto'}</span>
                 <span className="perfis-papel">Entrada em {data(c.abertoEm)}{c.encerradoEm ? ` · saída em ${data(c.encerradoEm)}` : ''}</span>

@@ -70,7 +70,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </button>
                   <details className="perfis-excluir">
                     <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
-                      <svg {...ICONE} width={18} height={18} stroke="#b3261e"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+                      <svg {...ICONE} width={18} height={18} className="perfis-icone-erro"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
                     </summary>
                     <form action={excluirAcao} className="perfis-form">
                       <input type="hidden" name="participacao" value={p.participacao_id} />

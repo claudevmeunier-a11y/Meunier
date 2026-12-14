@@ -26,7 +26,7 @@ export default async function Pagina() {
             {site.galeria.itens.map((f) => (
               <figure className="cartao" key={f.imagemId}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/imagens/${f.imagemId}`} alt={f.legenda || 'Foto do Golden Park'} style={{ width: '100%', height: 'auto', borderRadius: 8 }} />
+                <img src={`/imagens/${f.imagemId}`} alt={f.legenda || 'Foto do Golden Park'} className="perfis-foto" />
                 {f.legenda && <figcaption>{f.legenda}</figcaption>}
               </figure>
             ))}

@@ -42,7 +42,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {pedidos.length === 0 && <p className="perfis-vazio">Nenhum pedido aguardando verificação.</p>}
         <ul className="perfis-lista">
           {pedidos.map((p) => (
-            <li key={p.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }} aria-labelledby={`pedido-${p.id}`}>
+            <li key={p.id} className="perfis-linha perfis-linha-coluna" aria-labelledby={`pedido-${p.id}`}>
               <div className="perfis-dados">
                 <span className="perfis-nome" id={`pedido-${p.id}`}>{p.protocolo}</span>
                 <span className="perfis-papel">Unidade {p.unidade_identificador} · {p.condicao === 'inquilino' ? 'inquilino' : 'proprietário'}</span>
@@ -62,7 +62,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <input type="hidden" name="id" value={p.id} />
                 <p>
                   <label>Observação interna<br />
-                    <input name="observacao" maxLength={500} style={{ width: '100%' }} />
+                    <input name="observacao" maxLength={500} className="perfis-largura-total" />
                   </label>
                 </p>
                 <p>
@@ -71,7 +71,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p>
                   <label>Motivo da reprovação<br />
                     <small>Obrigatório para reprovar. O solicitante recebe este texto por e-mail.</small><br />
-                    <input name="motivo" maxLength={500} style={{ width: '100%' }} />
+                    <input name="motivo" maxLength={500} className="perfis-largura-total" />
                   </label>
                 </p>
                 <p>

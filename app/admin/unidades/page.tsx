@@ -95,7 +95,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {unidades.length === 0 && <p className="perfis-vazio">Nenhuma unidade cadastrada.</p>}
         <ul className="perfis-lista">
           {unidades.map((x) => (
-            <li key={x.unidade.id} className="perfis-linha" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <li key={x.unidade.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">Unidade {x.unidade.identificador} · <a href={`/admin/unidades/${x.unidade.id}`}>Ficha</a></span>
                 <span className="perfis-papel">{x.unidade.tipo}{x.unidade.agrupamento ? ` · ${x.unidade.agrupamento}` : ''}{x.unidade.numero ? ` · nº ${x.unidade.numero}` : ''}</span>
@@ -105,7 +105,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {x.vinculos.map((v) => (
                   <li key={v.vinculoId}>
                     {v.email} ({ROTULO_VINCULO[v.tipo as keyof typeof ROTULO_VINCULO] ?? v.tipo})
-                    <form action={encerrarAcao} style={{ display: 'inline' }}>
+                    <form action={encerrarAcao} className="perfis-em-linha">
                       <input type="hidden" name="vinculoId" value={v.vinculoId} />
                       {' '}<button type="submit">Encerrar vínculo</button>
                     </form>

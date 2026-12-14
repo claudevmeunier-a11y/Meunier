@@ -36,8 +36,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <details className="perfis-recolher perfis-bloco"><summary>Novo comunicado</summary>
         <form action={criarAcao} className="perfis-conteudo">
-          <p><label>Título<br /><input name="titulo" required maxLength={200} style={{ width: '100%' }} /></label></p>
-          <p><label>Texto<br /><textarea name="corpo" required rows={5} maxLength={20000} style={{ width: '100%' }} /></label></p>
+          <p><label>Título<br /><input name="titulo" required maxLength={200} className="perfis-largura-total" /></label></p>
+          <p><label>Texto<br /><textarea name="corpo" required rows={5} maxLength={20000} className="perfis-largura-total" /></label></p>
           <button className="botao" type="submit">Salvar rascunho</button>
         </form>
       </details>
