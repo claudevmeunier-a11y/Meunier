@@ -190,3 +190,19 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
   );
   return r.rows.map((l) => ({ data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha) }));
 }
+
+export type VisitaHistorico = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string };
+
+/** Histórico completo da própria pessoa (passadas e futuras, de qualquer estado). Nunca lista visitas de outras pessoas. */
+export async function historicoVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<VisitaHistorico[]> {
+  const r = await comOrganizacao(pool, organizacaoId, (c) =>
+    c.query(
+      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, estado
+         FROM servicos.agendamentos_food_truck
+        WHERE organizacao_id = $1 AND agendado_por = $2
+        ORDER BY data DESC`,
+      [organizacaoId, usuarioId],
+    ),
+  );
+  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as string }));
+}

@@ -17,11 +17,12 @@ export function proximosDias(quantidade: number): string[] {
   return dias;
 }
 
-export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha' | 'eventos' }) {
+export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha' | 'eventos' | 'historico' }) {
   const itens = [
     { id: 'inicio', href: '/portal/food-truck', rotulo: 'Início' },
     { id: 'agendar', href: '/portal/food-truck/agendar', rotulo: 'Agendar visita' },
     { id: 'ficha', href: '/portal/food-truck/ficha', rotulo: 'Minha ficha' },
+    { id: 'historico', href: '/portal/food-truck/historico', rotulo: 'Histórico' },
     { id: 'eventos', href: '/portal/eventos', rotulo: 'Agenda' },
   ] as const;
   return (

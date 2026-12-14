@@ -719,6 +719,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .cal-cor.cal-lotado { background: #b3261e; }
 .cal-cor.cal-inativo { background: #cfcfcf; }
 @media (max-width: 760px) { .cal-dia { min-height: 52px; padding: 4px; } .cal-vagas-n { font-size: 0.65rem; } }
+a.cal-dia { color: inherit; text-decoration: none; }
+a.cal-dia:hover { filter: brightness(0.97); }
+.cal-dia.cal-selecionado { outline: 2px solid var(--gp-dourado-champanhe, #c7a66b); outline-offset: 1px; }
 
 /* Atalhos do portal do morador (grade após o login). */
 .atalhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }

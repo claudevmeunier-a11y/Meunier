@@ -7,18 +7,20 @@ const CLASSE: Record<string, string> = { livre: 'cal-livre', parcial: 'cal-parci
 const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Algumas categorias lotadas', lotado: 'Lotado', sem_visita: 'Sem visita' };
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje, caminho = '/portal/food-truck',
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null,
 }: {
   ano: number;
   mes: number;
   vagas: Record<string, Record<CategoriaFoodTruck, number>>;
   hoje: string;
   caminho?: string;
+  diaSelecionado?: string | null;
 }) {
   const primeiroDia = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const anterior = mes === 1 ? `${ano - 1}-12` : `${ano}-${String(mes - 1).padStart(2, '0')}`;
   const proximo = mes === 12 ? `${ano + 1}-01` : `${ano}-${String(mes + 1).padStart(2, '0')}`;
+  const mesDoLink = `${ano}-${String(mes).padStart(2, '0')}`;
   const celulas: (number | null)[] = [...Array(primeiroDia).fill(null), ...Array.from({ length: ultimo }, (_, i) => i + 1)];
   while (celulas.length % 7 !== 0) celulas.push(null);
 
@@ -39,22 +41,35 @@ export function CalendarioVagas({
         {DIAS_SEMANA.map((d) => <div className="cal-semana" role="columnheader" key={d}>{d}</div>)}
         {celulas.map((dia, i) => {
           if (dia === null) return <div className="cal-vazio" key={`v${i}`} aria-hidden="true" />;
-          const data = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+          const data = `${mesDoLink}-${String(dia).padStart(2, '0')}`;
           const v = vagas[data];
           const passado = data < hoje;
           const situacao = passado ? 'sem_visita' : situacaoDoDia(data, v);
           const total = v ? v.salgado + v.doce + v.livre : 0;
-          return (
-            <div
-              className={`cal-dia ${CLASSE[situacao]}`}
-              role="gridcell"
-              key={data}
-              aria-label={`${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}`}
-            >
+          const selecionado = diaSelecionado === data;
+          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}`;
+          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}`;
+          const conteudo = (
+            <>
               <span className="cal-numero">{dia}</span>
               {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total} vaga(s)</span>}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Sem visita</span>}
-            </div>
+            </>
+          );
+          if (passado) {
+            return <div className={classes} role="gridcell" key={data} aria-label={rotulo}>{conteudo}</div>;
+          }
+          return (
+            <Link
+              className={classes}
+              role="gridcell"
+              key={data}
+              href={`${caminho}?mes=${mesDoLink}&data=${data}`}
+              aria-current={selecionado ? 'date' : undefined}
+              aria-label={rotulo}
+            >
+              {conteudo}
+            </Link>
           );
         })}
       </div>

@@ -4,11 +4,11 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { vagasDoDia, vagasDoMes } from '@/src/servicos/food_truck';
+import { agendaDoMes, vagasDoMes } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { CalendarioVagas } from '../calendario-vagas';
 import { agendarAcao } from '../acoes';
-import { ICONE, MenuFoodTruck, proximosDias, ROTULO } from '../componentes';
+import { ICONE, MenuFoodTruck, ROTULO } from '../componentes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
@@ -27,16 +27,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   if (!ficha) redirect('/portal/food-truck');
 
-  const dias = proximosDias(14);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const mesPedido = /^\d{4}-\d{2}$/.test(mesParam ?? '') ? mesParam!.split('-').map(Number) : null;
   const ano = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[0] : anoAtual;
   const mes = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[1] : mesAtual;
   const vagasMes = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
-  const vagas = await Promise.all(dias.map((d) => vagasDoDia(pool, sessao.ctx.organizacaoId, d)));
+  const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
   const tipo = ficha.tipoComida;
-  const dataInicial = dataParam && dias.includes(dataParam) ? dataParam : undefined;
+  const dataSelecionada = dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && dataParam >= hoje ? dataParam : null;
+  const trucksDoDia = dataSelecionada ? agenda.filter((a) => a.data === dataSelecionada) : [];
+  const vagasDoDiaSel = dataSelecionada ? vagasMes[dataSelecionada] : undefined;
+  const titulo = dataSelecionada
+    ? new Date(`${dataSelecionada}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
+    : null;
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
@@ -55,36 +59,50 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <h2 id="agenda-food">Agenda de vagas</h2>
         </header>
         <div className="perfis-corpo">
-          <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" />
+          <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} />
         </div>
       </section>
 
-      <section className="perfis-bloco portal-bloco" aria-labelledby="data">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 2" /></svg>
-          <h2 id="data">Escolher a data</h2>
-        </header>
-        <div className="perfis-corpo">
-          <p><small>Visitas das 18h às 22h, todos os dias.</small></p>
-          <ul className="perfis-lista">
-            {dias.map((d, i) => (
-              <li className="perfis-linha" key={d}>
-                <div className="perfis-dados">
-                  <span className="perfis-nome">{new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</span>
-                  <span className="perfis-papel">Vagas para {ROTULO[tipo].toLowerCase()}: {vagas[i][tipo]}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <form action={agendarAcao} className="perfis-form">
-            <label className="perfis-campo">
-              <span className="perfis-campo-rotulo">Data da visita</span>
-              <input type="date" name="data" required min={dias[0]} defaultValue={dataInicial} />
-            </label>
-            <button className="perfis-cadastrar" type="submit">Agendar visita</button>
-          </form>
-        </div>
-      </section>
+      {dataSelecionada && (
+        <section className="perfis-bloco portal-bloco" aria-labelledby="dia-food">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 2" /></svg>
+            <h2 id="dia-food">{titulo}</h2>
+          </header>
+          <div className="perfis-corpo">
+            <p><small>Visitas das 18h às 22h.</small></p>
+            {trucksDoDia.length === 0 ? (
+              <p>Nenhum food truck agendado neste dia.</p>
+            ) : (
+              <ul className="perfis-lista">
+                {trucksDoDia.map((t, i) => (
+                  <li className="perfis-linha" key={i}>
+                    <div className="perfis-dados">
+                      <span className="perfis-nome">{t.nome}</span>
+                      <span className="perfis-papel">{ROTULO[t.categoria]}{t.minha ? ' · sua visita' : ''}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {vagasDoDiaSel && (
+              <p><small>Vagas: salgado {vagasDoDiaSel.salgado} · doce {vagasDoDiaSel.doce} · livre {vagasDoDiaSel.livre}</small></p>
+            )}
+            <form action={agendarAcao} className="perfis-form">
+              <label className="perfis-campo">
+                <span className="perfis-campo-rotulo">Data da visita</span>
+                <input type="date" name="data" required min={hoje} defaultValue={dataSelecionada} />
+              </label>
+              <button className="perfis-cadastrar" type="submit">Agendar visita</button>
+            </form>
+            <p><small>Tipo de comida do seu food truck: {ROTULO[tipo].toLowerCase()}.</small></p>
+          </div>
+        </section>
+      )}
+
+      {!dataSelecionada && (
+        <p><small>Toque em um dia do calendário para ver os agendamentos e marcar sua visita.</small></p>
+      )}
     </div>
   );
 }
