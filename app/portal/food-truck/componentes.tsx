@@ -24,7 +24,6 @@ export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha'
   const itens = [
     { id: 'inicio', href: '/portal/food-truck', rotulo: 'Início', icone: svg(<path d="M3 11l9-7 9 7v9H3z" />) },
     { id: 'agendar', href: '/portal/food-truck/agendar', rotulo: 'Agendar visita', icone: svg(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
-    { id: 'ficha', href: '/portal/food-truck/ficha', rotulo: 'Minha ficha', icone: svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M14 10h4M14 14h3" /></>) },
     { id: 'historico', href: '/portal/food-truck/historico', rotulo: 'Histórico', icone: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>) },
     { id: 'eventos', href: '/portal/eventos', rotulo: 'Agenda', icone: svg(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" /></>) },
   ] as const;

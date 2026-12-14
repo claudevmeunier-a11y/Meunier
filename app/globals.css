@@ -1003,3 +1003,6 @@ a.cal-dia:hover { filter: brightness(0.97); }
 /* Food Truck: textos das abas alinhados no topo e sem quebrar palavras */
 .food-menu .food-menu-item { justify-content: flex-start; padding-top: 14px; }
 .food-menu .food-menu-item span { min-height: 2.3em; display: flex; align-items: flex-start; justify-content: center; word-break: keep-all; overflow-wrap: normal; font-size: 0.74rem; }
+
+/* Food Truck: menu com quatro abas (Minha ficha fica no Meu perfil da barra inferior) */
+.food-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }

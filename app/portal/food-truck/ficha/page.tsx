@@ -64,6 +64,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <MenuFoodTruck ativo="ficha" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      <p><a href="/meu-perfil?pessoal=1">Dados pessoais e troca de senha</a></p>
       {ficha ? (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">

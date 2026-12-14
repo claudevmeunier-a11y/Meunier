@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
+import { redirect } from 'next/navigation';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -15,10 +18,14 @@ function IconeLapis() {
   );
 }
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ erro?: string; ok?: string }> }) {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ erro?: string; ok?: string; pessoal?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) notFound();
-  const { erro, ok } = await searchParams;
+  const { erro, ok, pessoal } = await searchParams;
+  if (!pessoal) {
+    const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
+    if (permissoes.has('food_truck.agendar')) redirect('/portal/food-truck/ficha');
+  }
   const r = await obterPool().query('SELECT nome, email FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
   const conta = r.rows[0] as { nome: string; email: string } | undefined;
 
