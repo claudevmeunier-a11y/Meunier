@@ -970,3 +970,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-pendente-texto p { font-size: 1.05rem; }
 .ft-pendente-selo { font-family: ui-monospace, Menlo, monospace; }
 @media (max-width: 560px) { .ft-pendente { grid-template-columns: 96px 1fr; } .ft-pendente-icone { width: 96px; height: 96px; } .ft-pendente-icone svg { width: 48px; height: 48px; } }
+
+/* Food Truck: subtítulo e complemento da saudação, conforme a referência */
+.ft-subtitulo { margin: -6px 0 16px; font-family: var(--fonte-corpo, Inter), system-ui, sans-serif; font-size: 0.95rem; line-height: 1.4; color: var(--gp-grafite, #292d2a); }
+.inicio-complemento { margin: 2px 0 0; font-family: var(--fonte-corpo, Inter), system-ui, sans-serif; font-size: 0.9rem; color: #f5efe0; }

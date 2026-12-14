@@ -55,7 +55,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <span className="perfis-titulo-linha" aria-hidden="true" />
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
         </div>
-        <Saudacao nome={nome} />
+        <p className="ft-subtitulo">Gerencie seu cadastro e agende visitas ao condomínio.</p>
+        <Saudacao nome={nome}>
+          <p className="inicio-complemento">Acompanhe seu cadastro, agendamentos e histórico.</p>
+        </Saudacao>
         <MenuFoodTruck ativo="inicio" />
         {avisos}
         <section className="ft-pendente" aria-labelledby="cadastro-pendente">
