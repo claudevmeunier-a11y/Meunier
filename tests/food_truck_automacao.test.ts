@@ -158,12 +158,16 @@ describe('automação do Food Truck', () => {
   it('aceitação só vale dentro do prazo e para quem foi convocado', async () => {
     const p = await pessoaComFicha('filaD');
     const f = (await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' })).id;
+    // Libera a vaga de doce ocupada pelo lote antes de criar a visita que será cancelada.
+    await comOrganizacao(app, org.id, async (c) => {
+      await c.query(`UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE organizacao_id = $1 AND data = $2 AND categoria = 'doce' AND nome = 'Lote sintético'`, [org.id, data]);
+    });
     const visita = await criarVisita(truck3.id, 'Doce cancelada', 'doce');
     await cancelarVisita(app, org.id, visita, truck3.id, dia(12), async () => {});
     expect(await estadoFila(f)).toBe('convocada');
     await expect(aceitarConvocacao(app, org.id, f, truck2.id, dia(12, 10))).rejects.toThrow('disponível');
     const ok = await aceitarConvocacao(app, org.id, f, p.id, dia(12, 10));
-    expect(ok).toEqual({ data, categoria: 'doce' });
+    expect(ok).toMatchObject({ data, categoria: 'doce' });
     expect(await estadoFila(f)).toBe('aceita');
   });
 });

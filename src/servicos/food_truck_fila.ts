@@ -11,11 +11,14 @@ export type MinhaInscricao = {
   estado: string;
   /** Posição atual entre quem aguarda (1 = primeiro). Null se já não estiver aguardando. */
   posicao: number | null;
+  /** Horário limite para confirmar a vaga reservada (HH:MM, Brasília). */
+  prazo: string | null;
 };
 
 /** Posições são calculadas por data e categoria, na ordem de ingresso (criado_em, depois id). */
 const SQL_POSICAO = `
   SELECT f.id, to_char(f.data, 'YYYY-MM-DD') AS data, f.categoria, f.protocolo, f.estado,
+         to_char(f.prazo_em AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS prazo,
          CASE WHEN f.estado = 'aguardando' THEN
            (SELECT count(*)::int FROM servicos.fila_espera_food_truck g
              WHERE g.organizacao_id = f.organizacao_id AND g.data = f.data AND g.categoria = f.categoria
@@ -35,7 +38,7 @@ export async function minhasInscricoesFila(pool: pg.Pool, organizacaoId: string,
       [organizacaoId, usuarioId, hoje],
     );
     return r.rows.map((row) => ({
-      id: row.id, data: row.data, categoria: row.categoria, protocolo: row.protocolo ?? '', estado: row.estado, posicao: row.posicao,
+      id: row.id, data: row.data, categoria: row.categoria, protocolo: row.protocolo ?? '', estado: row.estado, posicao: row.posicao, prazo: row.prazo,
     }));
   });
 }
@@ -62,7 +65,7 @@ export async function situacaoFila(
       [organizacaoId, usuarioId, data, categoria],
     )).rows[0];
     const minha = minhaLinha
-      ? { id: minhaLinha.id, data: minhaLinha.data, categoria: minhaLinha.categoria, protocolo: minhaLinha.protocolo ?? '', estado: minhaLinha.estado, posicao: minhaLinha.posicao }
+      ? { id: minhaLinha.id, data: minhaLinha.data, categoria: minhaLinha.categoria, protocolo: minhaLinha.protocolo ?? '', estado: minhaLinha.estado, posicao: minhaLinha.posicao, prazo: minhaLinha.prazo }
       : null;
     return { aguardando: total, minha };
   });

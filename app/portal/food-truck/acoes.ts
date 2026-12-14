@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { cancelarVisita, entrarNaFila } from '@/src/servicos/food_truck_automacao';
+import { aceitarConvocacao, cancelarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
+import { enviarEmail } from '@/src/seguranca/email';
 import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha, montarEndereco } from '@/src/servicos/food_truck_ficha';
 import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
@@ -109,7 +110,7 @@ export async function cancelarVisitaAcao(fd: FormData): Promise<void> {
     if (!visita) throw new ErroValidacao('Esta visita não pode ser cancelada');
     // O banco confere de novo que a visita é da própria pessoa antes de liberar a vaga.
     // O aviso da fila de espera ainda não tem canal de envio; por enquanto não é enviado.
-    await cancelarVisita(pool, organizacaoId, id, usuarioId, new Date(), async () => {});
+    await cancelarVisita(pool, organizacaoId, id, usuarioId, new Date(), enviarAviso);
     if (visita.eventoId) {
       try {
         await excluirEventoAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, eventoId: visita.eventoId });
@@ -136,6 +137,15 @@ function veiculoDoFormulario(fd: FormData): { marcaVeiculo: string; modeloVeicul
     modeloVeiculo: String(fd.get('modeloOutro') ?? ''),
   };
 }
+
+/** Envia um aviso por e-mail. Falha de envio não desfaz a ação já salva. */
+const enviarAviso: Envio = async (aviso) => {
+  try {
+    await enviarEmail({ para: aviso.para, assunto: aviso.assunto, texto: aviso.texto });
+  } catch {
+    // o aviso não é reenviado automaticamente
+  }
+};
 
 /** Volta para a agenda, na data escolhida, com a mensagem de resultado. */
 function voltarAgenda(data: string, tipo: 'ok' | 'erro', msg: string): never {
@@ -178,5 +188,43 @@ export async function sairDaFilaAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     if (erro instanceof Error && 'digest' in erro) throw erro;
     voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível sair da fila.');
+  }
+}
+
+/** A pessoa convocada confirma a vaga reservada: cria a visita com agenda. */
+export async function confirmarVagaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}/agendar`);
+  const pool = obterPool();
+  const data = String(fd.get('data') ?? '');
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+    if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de confirmar a vaga.');
+    const r = await aceitarConvocacao(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId, new Date(), {
+      nome: ficha.nome,
+      criarEvento: ({ data: dataEvento, titulo, descricao }) =>
+        criarEventoComHorario({ calendarId: AGENDA_ASSOCIACAO_ID, titulo, data: dataEvento, descricao }),
+    });
+    voltarAgenda(r.data, 'ok', 'Visita confirmada. Ela já aparece na agenda da associação.');
+  } catch (erro) {
+    if (erro instanceof Error && 'digest' in erro) throw erro;
+    voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível confirmar a vaga.');
+  }
+}
+
+/** A pessoa convocada recusa a vaga. A vaga passa para o próximo da fila. */
+export async function recusarVagaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}/agendar`);
+  const pool = obterPool();
+  const data = String(fd.get('data') ?? '');
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    await recusarConvocacao(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId, new Date(), enviarAviso);
+    voltarAgenda(data, 'ok', 'Você recusou a vaga.');
+  } catch (erro) {
+    if (erro instanceof Error && 'digest' in erro) throw erro;
+    voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível recusar a vaga.');
   }
 }

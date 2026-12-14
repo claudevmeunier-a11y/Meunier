@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
-import { LIMITE_DIARIO, type CategoriaFoodTruck } from './food_truck';
+import { EMOJI_CATEGORIA, LIMITE_DIARIO, type CategoriaFoodTruck } from './food_truck';
 import { exigir } from '../autorizacao/permissoes';
 import { FALTAS_PARA_BLOQUEIO, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
@@ -251,18 +251,63 @@ export async function cancelarVisita(pool: pg.Pool, organizacaoId: string, agend
   for (const aviso of envios) await enviar(aviso);
 }
 
-/** A pessoa convocada aceita a vaga. A visita é criada pelo fluxo normal (com limite e agenda). */
-export async function aceitarConvocacao(pool: pg.Pool, organizacaoId: string, filaId: string, usuarioId: string, agora: Date): Promise<{ data: string; categoria: CategoriaFoodTruck }> {
+/**
+ * A pessoa convocada confirma a vaga reservada. Cria a visita (com agenda) e marca a fila como aceita,
+ * na mesma transação. A reserva da própria pessoa não conta como ocupação.
+ */
+export async function aceitarConvocacao(
+  pool: pg.Pool,
+  organizacaoId: string,
+  filaId: string,
+  usuarioId: string,
+  agora: Date,
+  opcoes: { nome?: string; criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string> } = {},
+): Promise<{ data: string; categoria: CategoriaFoodTruck; agendamentoId: string }> {
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    const f = (await c.query(
+      `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria FROM servicos.fila_espera_food_truck
+        WHERE organizacao_id = $1 AND id = $2 AND usuario_id = $3 AND estado = 'convocada' AND prazo_em > $4
+        FOR UPDATE`,
+      [organizacaoId, filaId, usuarioId, agora],
+    )).rows[0] as { data: string; categoria: CategoriaFoodTruck } | undefined;
+    if (!f) throw new ErroValidacao('Esta convocação não está mais disponível');
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${f.data}`]);
+    const ocupadas = (await c.query(
+      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada'))
+            + (SELECT count(*) FROM servicos.fila_espera_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado = 'convocada' AND prazo_em > $4 AND id <> $5)
+              AS total`,
+      [organizacaoId, f.data, f.categoria, agora, filaId],
+    )).rows[0].total as number;
+    if (ocupadas >= LIMITE_DIARIO[f.categoria]) throw new ErroValidacao('Esta vaga não está mais disponível.');
+    const nome = (opcoes.nome ?? '').trim() || 'Food Truck';
+    const eventoId = opcoes.criarEvento
+      ? await opcoes.criarEvento({ titulo: `${EMOJI_CATEGORIA[f.categoria]} ${nome}`, data: f.data, descricao: `Food Truck · visita das 18h às 22h` })
+      : null;
     const r = await c.query(
-      `UPDATE servicos.fila_espera_food_truck SET estado = 'aceita'
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [organizacaoId, f.data, f.categoria, nome, usuarioId, eventoId],
+    );
+    await c.query(`UPDATE servicos.fila_espera_food_truck SET estado = 'aceita' WHERE organizacao_id = $1 AND id = $2`, [organizacaoId, filaId]);
+    return { data: f.data, categoria: f.categoria, agendamentoId: r.rows[0].id as string };
+  });
+}
+
+/** A pessoa convocada recusa a vaga. A vaga volta a ser oferecida para o próximo da fila. */
+export async function recusarConvocacao(pool: pg.Pool, organizacaoId: string, filaId: string, usuarioId: string, agora: Date, enviar: Envio): Promise<void> {
+  const envios: Aviso[] = [];
+  await comOrganizacao(pool, organizacaoId, async (c) => {
+    const r = await c.query(
+      `UPDATE servicos.fila_espera_food_truck SET estado = 'recusada'
         WHERE organizacao_id = $1 AND id = $2 AND usuario_id = $3 AND estado = 'convocada' AND prazo_em > $4
         RETURNING to_char(data, 'YYYY-MM-DD') AS data, categoria`,
       [organizacaoId, filaId, usuarioId, agora],
     );
     if (r.rowCount !== 1) throw new ErroValidacao('Esta convocação não está mais disponível');
-    return { data: r.rows[0].data, categoria: r.rows[0].categoria };
+    const l = r.rows[0];
+    await convocarProximo(c, organizacaoId, l.data, l.categoria, agora, envios);
   });
+  for (const aviso of envios) await enviar(aviso);
 }
 
 /** Cancelamento feito pela administração (food_truck.gerenciar). Libera a vaga e convoca a fila. */

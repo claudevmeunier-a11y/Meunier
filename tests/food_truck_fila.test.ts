@@ -3,6 +3,8 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { entrarNaFila } from '../src/servicos/food_truck_automacao.js';
 import { desistirDaFila, minhasInscricoesFila, situacaoFila } from '../src/servicos/food_truck_fila.js';
+import { agendarFoodTruck } from '../src/servicos/food_truck.js';
+import { aceitarConvocacao, cancelarVisita, recusarConvocacao } from '../src/servicos/food_truck_automacao.js';
 
 const app = bancos.app;
 const data = '2031-05-20';
@@ -137,6 +139,90 @@ describe('fila de espera do Food Truck: situação e desistência (fase 2)', () 
     const outro = await comFicha('outro');
     const id = await entrarNaFila(app, org.id, { usuarioId: dono.id, data, categoria: 'doce' });
     await expect(desistirDaFila(app, org.id, id.id, outro.id)).rejects.toThrow('Não foi possível sair');
+  });
+});
+
+describe('fila de espera do Food Truck: liberação de vagas (fase 3)', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  // 10h de Brasília = 13h UTC
+  const as10 = (dia: number, minutos = 0) => new Date(Date.UTC(2031, 7, dia, 13, minutos));
+
+  async function comFicha(prefixo: string) {
+    const u = await novoUsuario(prefixo);
+    await comOrganizacao(app, org.id, async (c) => {
+      await c.query(
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp)
+         VALUES ($1, $2, 'Food Truck sintético', 'doce', 'Descrição sintética', '11999990000')`,
+        [org.id, u.id],
+      );
+    });
+    return u;
+  }
+
+  /** Visita confirmada de outra pessoa, que ocupa a vaga. Retorna o id da visita e de quem é. */
+  async function ocupar(data: string, categoria: 'salgado' | 'doce' | 'livre') {
+    const dono = await novoUsuario('ocupa');
+    const id = await comOrganizacao(app, org.id, async (c) => {
+      const r = await c.query(
+        `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado)
+         VALUES ($1, $2, $3, 'Ocupa sintético', $4, 'confirmada') RETURNING id`,
+        [org.id, data, categoria, dono.id],
+      );
+      return r.rows[0].id as string;
+    });
+    return { id, dono };
+  }
+
+  async function estadoFila(id: string) {
+    return comOrganizacao(app, org.id, async (c) => {
+      const r = await c.query(`SELECT estado FROM servicos.fila_espera_food_truck WHERE id = $1`, [id]);
+      return r.rows[0].estado as string;
+    });
+  }
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+  });
+
+  it('vaga reservada para convocado não pode ser agendada por outra pessoa', async () => {
+    const data = '2031-08-01';
+    const ocupacao = await ocupar(data, 'doce');
+    const p = await comFicha('reserva-p');
+    const q = await comFicha('reserva-q');
+    const fila = await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' });
+    await cancelarVisita(app, org.id, ocupacao.id, ocupacao.dono.id, as10(1), async () => {});
+    expect(await estadoFila(fila.id)).toBe('convocada');
+    await expect(agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Food Truck sintético', agendadoPor: q.id })).rejects.toThrow('completa');
+  });
+
+  it('confirmar a vaga cria a visita e marca a fila como aceita', async () => {
+    const data = '2031-08-03';
+    const ocupacao = await ocupar(data, 'doce');
+    const p = await comFicha('aceita-p');
+    const fila = await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' });
+    await cancelarVisita(app, org.id, ocupacao.id, ocupacao.dono.id, as10(1), async () => {});
+    const r = await aceitarConvocacao(app, org.id, fila.id, p.id, as10(1, 10), { nome: 'Food Truck sintético' });
+    expect(r.data).toBe(data);
+    expect(await estadoFila(fila.id)).toBe('aceita');
+    const visitas = await comOrganizacao(app, org.id, async (c) => {
+      const x = await c.query(`SELECT estado FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND agendado_por = $3`, [org.id, data, p.id]);
+      return x.rows;
+    });
+    expect(visitas).toEqual([{ estado: 'agendada' }]);
+  });
+
+  it('recusar a vaga passa a convocação para o próximo da fila', async () => {
+    const data = '2031-08-02';
+    const ocupacao = await ocupar(data, 'doce');
+    const p1 = await comFicha('recusa-1');
+    const p2 = await comFicha('recusa-2');
+    const f1 = await entrarNaFila(app, org.id, { usuarioId: p1.id, data, categoria: 'doce' });
+    const f2 = await entrarNaFila(app, org.id, { usuarioId: p2.id, data, categoria: 'doce' });
+    await cancelarVisita(app, org.id, ocupacao.id, ocupacao.dono.id, as10(1), async () => {});
+    expect(await estadoFila(f1.id)).toBe('convocada');
+    await recusarConvocacao(app, org.id, f1.id, p1.id, as10(1, 5), async () => {});
+    expect(await estadoFila(f1.id)).toBe('recusada');
+    expect(await estadoFila(f2.id)).toBe('convocada');
   });
 });
 

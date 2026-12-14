@@ -7,7 +7,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
-import { agendarAcao, entrarFilaAcao, sairDaFilaAcao } from '../acoes';
+import { agendarAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { CalendarioVagas } from '../calendario-vagas';
 import { ICONE, ROTULO } from '../componentes';
 
@@ -122,13 +122,28 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              {livresCategoria > 0 && (
+              {situacaoDaFila?.minha?.estado === 'convocada' && (
+                <div className="ft-fila">
+                  <p className="ft-fila-faixa"><span>Vaga liberada · aguardando confirmação</span> · confirme até {situacaoDaFila.minha.prazo ?? 'o prazo'}</p>
+                  <form action={confirmarVagaAcao}>
+                    <input type="hidden" name="data" value={dataSelecionada} />
+                    <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                    <button className="ft-agendar-minha" type="submit">Confirmar visita</button>
+                  </form>
+                  <form action={recusarVagaAcao}>
+                    <input type="hidden" name="data" value={dataSelecionada} />
+                    <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                    <button className="ft-agendar-minha ft-agendar-secundario" type="submit">Recusar vaga</button>
+                  </form>
+                </div>
+              )}
+              {situacaoDaFila?.minha?.estado !== 'convocada' && livresCategoria > 0 && (
                 <form action={agendarAcao}>
                   <input type="hidden" name="data" value={dataSelecionada} />
                   <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
                 </form>
               )}
-              {livresCategoria === 0 && situacaoDaFila && (
+              {situacaoDaFila?.minha?.estado !== 'convocada' && livresCategoria === 0 && situacaoDaFila && (
                 <div className="ft-fila">
                   {situacaoDaFila.minha ? (
                     <>

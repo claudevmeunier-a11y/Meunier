@@ -78,9 +78,12 @@ export async function agendarFoodTruck(
     )).rows[0];
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data);
+    // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await c.query(
-      "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada')",
-      [p.data, p.categoria],
+      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $3 AND data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada'))
+            + (SELECT count(*) FROM servicos.fila_espera_food_truck WHERE organizacao_id = $3 AND data = $1 AND categoria = $2 AND estado = 'convocada' AND prazo_em > now())
+              AS total`,
+      [p.data, p.categoria, organizacaoId],
     )).rows[0].total as number;
     if (ocupadas >= LIMITE_DIARIO[p.categoria]) {
       throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
