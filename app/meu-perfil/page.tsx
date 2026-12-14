@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { salvarApelidoAcao, salvarAvisoAniversarioAcao, trocarSenhaAcao } from './acoes';
+import { trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Golden Park Ecolazer Residence' };
@@ -19,9 +19,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const { erro, ok } = await searchParams;
-  const r = await obterPool().query('SELECT nome, email, apelido, avisos_aniversario FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const conta = r.rows[0] as { nome: string; email: string; apelido: string | null; avisos_aniversario: boolean } | undefined;
-  const avisosAtivos = conta?.avisos_aniversario !== false;
+  const r = await obterPool().query('SELECT nome, email FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+  const conta = r.rows[0] as { nome: string; email: string } | undefined;
 
   return (
     <div className="perfis-tela perfil-compacto">
@@ -45,45 +44,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <span className="gp-item-descricao">E-mail</span>
             <span className="gp-item-titulo">{conta?.email ?? '—'}</span>
           </span>
-        </li>
-      </ul>
-
-      <h2 className="gp-rotulo-secao">Preferências</h2>
-      <ul className="gp-lista">
-        <li className="gp-editor">
-          <details>
-            <summary className="gp-item">
-              <span className="gp-item-texto">
-                <span className="gp-item-descricao">Como deseja ser chamado</span>
-                <span className="gp-item-titulo">{conta?.apelido || 'Primeiro nome'}</span>
-              </span>
-              <span className="gp-lapis"><IconeLapis /></span>
-            </summary>
-            <form action={salvarApelidoAcao} className="gp-formulario">
-              <label>
-                Apelido ou nome como prefere
-                <input name="apelido" maxLength={40} defaultValue={conta?.apelido ?? ''} placeholder="Ex.: Zé, Dona Lu" />
-              </label>
-              <small>Esse nome aparece na saudação de boas-vindas. Se ficar vazio, usamos o seu primeiro nome.</small>
-              <button className="botao-verde" type="submit">Salvar</button>
-            </form>
-          </details>
-        </li>
-        <li className="gp-editor">
-          <details>
-            <summary className="gp-item">
-              <span className="gp-item-texto">
-                <span className="gp-item-descricao">Avisos de aniversário</span>
-                <span className="gp-item-titulo">{avisosAtivos ? 'Ativado' : 'Desativado'}</span>
-              </span>
-              <span className="gp-lapis"><IconeLapis /></span>
-            </summary>
-            <form action={salvarAvisoAniversarioAcao} className="gp-formulario">
-              <label><input type="radio" name="avisos" value="sim" defaultChecked={avisosAtivos} /> Quero receber o aviso de aniversário dos moradores da minha unidade</label>
-              <label><input type="radio" name="avisos" value="nao" defaultChecked={!avisosAtivos} /> Não quero receber</label>
-              <button className="botao-verde" type="submit">Salvar</button>
-            </form>
-          </details>
         </li>
       </ul>
 
