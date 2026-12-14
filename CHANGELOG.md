@@ -2,6 +2,15 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 6): agenda completa
+- Migração `0087_agenda_completa.sql`: horário de início e término, local, responsável e registro de quem alterou ou cancelou (colunas opcionais; eventos antigos seguem como "dia todo").
+- Nova página `/admin/agenda` com modos dia (grade de horários), semana, mês e lista; controles Hoje, anterior, próximo, seleção de data e filtro por agenda (Associação, Restaurante, Food Truck).
+- Criar, editar, reagendar e cancelar compromissos, com auditoria e trava da linha durante a alteração. Cancelar só oculta (registro preservado).
+- Eventos do Restaurante e visitas de food truck aparecem só para consulta: continuam geridos nos seus módulos.
+- Notificações novas: compromisso alterado e cancelado. Quem fez a ação não é avisado da própria ação.
+- O painel mostra o horário e o local na agenda do dia; "＋" e "Abrir agenda completa" levam à nova página, e o item Agenda do menu também.
+- Ainda não implementado: filtro por departamento e por colaborador, e eventos privados (dependem de dados que ainda não existem).
+
 ### Painel administrativo (etapa 5): central de notificações
 - Sino no cabeçalho com contador de não lidas, as 6 mais recentes, "Marcar todas como lidas" e histórico em `/admin/notificacoes` (últimos 30 dias).
 - Notificações calculadas a partir dos fatos, como no portal (sem cópia, chave estável, sem duplicidade): nova solicitação, documento recebido, prazo vence hoje ou amanhã, prazo vencido e novo compromisso na agenda.

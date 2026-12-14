@@ -7,7 +7,8 @@
 Acesse por Administração › Painel administrativo (`/admin/painel`).
 - Os quatro cartões mostram as solicitações dos serviços online. Clique para abrir a lista já filtrada (Solicitações, no menu). Na lista, filtre por situação, tipo, protocolo ou unidade.
 - A fila mostra as cinco solicitações prioritárias. "Analisar" abre os Serviços online.
-- A agenda mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
+- A agenda do painel mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
+- Em Agenda (menu), escolha Dia, Semana, Mês ou Lista. Clique num compromisso para ver, editar ou cancelar (com motivo). "Novo compromisso" cria um evento na agenda da Associação; sem horário, ele aparece como "dia todo". Eventos do Restaurante e visitas de food truck são só consulta aqui.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
 - O sino mostra as notificações não lidas. Clique em uma para abrir o registro; ela fica marcada como lida só para você. Use "Ver histórico" para os últimos 30 dias.
 - A busca no topo encontra unidades e protocolos que a sua conta pode ver.

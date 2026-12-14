@@ -92,7 +92,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <header className="painel-faixa">
               <Icone chave="calendario" />
               <h2 id="agenda-titulo">Agenda do dia</h2>
-              {permissoes.has('agenda.criar') && <Link href="/portal/eventos" className="painel-faixa-acao" aria-label="Adicionar compromisso">＋</Link>}
+              {permissoes.has('agenda.criar') && <Link href={`/admin/agenda?modo=dia&data=${dia}&novo=1`} className="painel-faixa-acao" aria-label="Adicionar compromisso">＋</Link>}
             </header>
             <nav className="painel-semana" aria-label="Dias da semana">
               <Link href={`/admin/painel?dia=${somarDias(dia, -7)}`} className="painel-semana-seta" aria-label="Semana anterior">‹</Link>
@@ -108,11 +108,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             {compromissos && compromissos.length > 0 && (
               <ol className="painel-linha">
                 {compromissos.map((c, i) => (
-                  <li key={i}><time>{c.horario ?? 'Dia todo'}</time><span>{c.titulo}<small>{c.categoria}</small></span></li>
+                  <li key={i}><time>{c.horario ?? 'Dia todo'}</time><span>{c.titulo}<small>{c.categoria}{c.local ? ` · ${c.local}` : ''}</small></span></li>
                 ))}
               </ol>
             )}
-            <Link href="/portal/eventos" className="painel-agenda-completa">Abrir agenda completa ›</Link>
+            <Link href={`/admin/agenda?data=${dia}`} className="painel-agenda-completa">Abrir agenda completa ›</Link>
           </section>
         )}
       </div>

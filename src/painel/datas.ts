@@ -37,3 +37,21 @@ export function dataCurta(iso: string): string {
   const [a, m, d] = iso.split('-');
   return `${d}/${m}/${a}`;
 }
+
+/** Grade do mês: 6 semanas (42 dias) de domingo a sábado, cobrindo o mês da data. */
+export function gradeDoMes(iso: string): string[] {
+  const primeiro = `${iso.slice(0, 7)}-01`;
+  return Array.from({ length: 42 }, (_, i) => somarDias(semanaDe(primeiro)[0]!, i));
+}
+
+/** Soma meses mantendo o dia 1 (para navegar entre meses). */
+export function somarMeses(iso: string, meses: number): string {
+  const d = new Date(`${iso.slice(0, 7)}-01T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + meses);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "dezembro de 2026". */
+export function mesPorExtenso(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 7)}-01T12:00:00Z`));
+}

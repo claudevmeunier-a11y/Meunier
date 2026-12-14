@@ -74,14 +74,30 @@ export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, ho
     }
 
     if (p.has('agenda.ver')) {
+      // Só compromissos de outras pessoas: quem criou, alterou ou cancelou não é avisado da própria ação.
       const ev = await c.query(
-        `SELECT id, titulo, to_char(data, 'YYYY-MM-DD') AS data, criado_em FROM servicos.eventos_associacao
-          WHERE organizacao_id = $1 AND criado_em >= $2::date AND data >= $3::date`,
+        `SELECT id, titulo, to_char(data, 'YYYY-MM-DD') AS data, criado_em, criado_por, atualizado_em, atualizado_por, cancelado_em, cancelado_por
+           FROM servicos.eventos_associacao
+          WHERE organizacao_id = $1 AND data >= $3::date AND (criado_em >= $2::date OR atualizado_em >= $2::date OR cancelado_em >= $2::date)`,
         [ctx.organizacaoId, desde, hoje],
       );
       for (const e of ev.rows) {
         const [a, m, d] = String(e.data).split('-');
-        lista.push({ chave: `adm:evento:${e.id}`, quando: iso(e.criado_em), titulo: 'Novo compromisso na agenda', texto: `${e.titulo} · ${d}/${m}/${a}`, href: `/admin/painel?dia=${e.data}` });
+        const texto = `${e.titulo} · ${d}/${m}/${a}`;
+        const href = `/admin/agenda?data=${e.data}&evento=${e.id}`;
+        if (e.cancelado_em) {
+          if (e.cancelado_por !== ctx.usuarioId && iso(e.cancelado_em).slice(0, 10) >= desde) {
+            lista.push({ chave: `adm:evento-cancelado:${e.id}`, quando: iso(e.cancelado_em), titulo: 'Compromisso cancelado', texto, href: `/admin/agenda?data=${e.data}` });
+          }
+          continue;
+        }
+        if (e.criado_por !== ctx.usuarioId && iso(e.criado_em).slice(0, 10) >= desde) {
+          lista.push({ chave: `adm:evento:${e.id}`, quando: iso(e.criado_em), titulo: 'Novo compromisso na agenda', texto, href });
+        }
+        if (e.atualizado_em && e.atualizado_por !== ctx.usuarioId && iso(e.atualizado_em).slice(0, 10) >= desde) {
+          // A chave inclui o momento da alteração: cada nova alteração gera um aviso novo.
+          lista.push({ chave: `adm:evento-alterado:${e.id}:${new Date(e.atualizado_em).getTime()}`, quando: iso(e.atualizado_em), titulo: 'Compromisso alterado', texto, href });
+        }
       }
     }
 

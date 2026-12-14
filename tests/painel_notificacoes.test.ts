@@ -24,9 +24,10 @@ describe('central de notificações da administração', () => {
     const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
     const hoje = hojeSaoPaulo();
     const prot = await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Notif', email: 'notif@teste.invalid', unidade: 'Q7-L1', dataPrevista: '2027-03-01' });
+    const autor = await novoUsuario('autor');
     await bancos.dono.query(
       `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, criado_por) VALUES ($1, 'Assembleia', 'outro', $2, $3)`,
-      [org.id, somarDias(hoje, 5), org.admin.id],
+      [org.id, somarDias(hoje, 5), autor.id],
     );
 
     let lista = await notificacoesAdministracao(bancos.app, ctx, hoje);

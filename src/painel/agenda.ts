@@ -1,0 +1,173 @@
+import type pg from 'pg';
+import { comOrganizacao } from '../nucleo/db';
+import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
+import { registrar } from '../auditoria/registro';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
+import { HORARIO_FOOD_TRUCK } from '../servicos/agenda_google';
+import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
+import { dataValida } from './datas';
+
+/**
+ * Agenda completa da administração. Fonte única: servicos.eventos_associacao e as visitas de food truck.
+ * Eventos do Restaurante são geridos pelo módulo Restaurante; visitas de food truck, pelo módulo Food Truck.
+ * Aqui eles aparecem só para consulta.
+ */
+
+export interface ItemAgenda {
+  id: string;
+  origem: 'evento' | 'food_truck';
+  data: string;
+  horaInicio: string | null;
+  horaFim: string | null;
+  titulo: string;
+  calendario: Calendario;
+  tipo: TipoEvento | null;
+  local: string | null;
+  responsavel: string | null;
+  descricao: string | null;
+  /** A conta pode editar e cancelar este item. */
+  editavel: boolean;
+}
+
+export interface DadosCompromisso {
+  titulo: string;
+  tipo: string;
+  data: string;
+  horaInicio?: string;
+  horaFim?: string;
+  local?: string;
+  responsavel?: string;
+  descricao?: string;
+  calendario?: string;
+}
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Valida e normaliza os campos do compromisso. */
+export function validarCompromisso(d: DadosCompromisso) {
+  const titulo = d.titulo.trim();
+  if (!titulo || titulo.length > 200) throw new ErroValidacao('Informe o título (até 200 caracteres).');
+  if (!Object.hasOwn(TIPOS_EVENTO, d.tipo)) throw new ErroValidacao('Escolha a categoria do compromisso.');
+  const data = dataValida(d.data);
+  if (!data) throw new ErroValidacao('Informe uma data válida.');
+  const horaInicio = d.horaInicio?.trim() || null;
+  const horaFim = d.horaFim?.trim() || null;
+  if (horaInicio && !HORA.test(horaInicio)) throw new ErroValidacao('Horário de início inválido.');
+  if (horaFim && !HORA.test(horaFim)) throw new ErroValidacao('Horário de término inválido.');
+  if (horaFim && !horaInicio) throw new ErroValidacao('Informe o horário de início.');
+  if (horaInicio && horaFim && horaFim <= horaInicio) throw new ErroValidacao('O término deve ser depois do início.');
+  const local = d.local?.trim() || null;
+  const responsavel = d.responsavel?.trim() || null;
+  const descricao = d.descricao?.trim() || null;
+  if (local && local.length > 200) throw new ErroValidacao('O local pode ter até 200 caracteres.');
+  if (responsavel && responsavel.length > 120) throw new ErroValidacao('O responsável pode ter até 120 caracteres.');
+  if (descricao && descricao.length > 1000) throw new ErroValidacao('A descrição pode ter até 1.000 caracteres.');
+  return { titulo, tipo: d.tipo as TipoEvento, data, horaInicio, horaFim, local, responsavel, descricao };
+}
+
+/** Calendários que a conta pode gravar: o Gestor escolhe; a administração grava na agenda da Associação. */
+function calendariosGravaveis(p: ReadonlySet<string>): Calendario[] {
+  if (!p.has('agenda.criar')) return [];
+  if (p.has('agenda.escolher')) return ['associacao', 'food_truck'];
+  return p.has('cadastro.gerenciar') ? ['associacao'] : [];
+}
+
+export async function listarAgenda(
+  pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string,
+): Promise<{ itens: ItemAgenda[]; podeCriar: boolean; calendariosGravaveis: Calendario[] }> {
+  if (!dataValida(de) || !dataValida(ate) || ate < de) throw new ErroValidacao('Período inválido.');
+  const cal = calendario && Object.hasOwn(CALENDARIOS, calendario) ? (calendario as Calendario) : null;
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'agenda.ver');
+    const p = await permissoesEfetivas(c, ctx);
+    const gravaveis = calendariosGravaveis(p);
+    const ev = await c.query(
+      `SELECT id, titulo, tipo, agenda, to_char(data, 'YYYY-MM-DD') AS data, to_char(hora_inicio, 'HH24:MI') AS hi,
+              to_char(hora_fim, 'HH24:MI') AS hf, local, responsavel, descricao
+         FROM servicos.eventos_associacao
+        WHERE organizacao_id = $1 AND cancelado_em IS NULL AND data BETWEEN $2 AND $3 AND ($4::text IS NULL OR agenda = $4)`,
+      [ctx.organizacaoId, de, ate, cal],
+    );
+    const itens: ItemAgenda[] = ev.rows.map((l) => ({
+      id: l.id, origem: 'evento', data: l.data, horaInicio: l.hi ?? null, horaFim: l.hf ?? null, titulo: l.titulo,
+      calendario: l.agenda, tipo: l.tipo, local: l.local ?? null, responsavel: l.responsavel ?? null, descricao: l.descricao ?? null,
+      editavel: gravaveis.includes(l.agenda),
+    }));
+    if (!cal || cal === 'food_truck') {
+      const ft = await c.query(
+        `SELECT id, nome, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck
+          WHERE organizacao_id = $1 AND estado IN ('agendada','confirmada') AND data BETWEEN $2 AND $3`,
+        [ctx.organizacaoId, de, ate],
+      );
+      for (const l of ft.rows) {
+        itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: HORARIO_FOOD_TRUCK.inicio, horaFim: HORARIO_FOOD_TRUCK.fim,
+          titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null, editavel: false });
+      }
+    }
+    itens.sort((a, b) => a.data.localeCompare(b.data) || (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '') || a.titulo.localeCompare(b.titulo));
+    return { itens, podeCriar: gravaveis.length > 0, calendariosGravaveis: gravaveis };
+  });
+}
+
+export async function criarCompromisso(pool: pg.Pool, ctx: Contexto, d: DadosCompromisso): Promise<string> {
+  const v = validarCompromisso(d);
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'agenda.criar');
+    const gravaveis = calendariosGravaveis(await permissoesEfetivas(c, ctx));
+    const calendario = (d.calendario || gravaveis[0]) as Calendario;
+    if (!gravaveis.includes(calendario)) throw new ErroAutorizacao('Sem permissão para gravar nesta agenda.');
+    const r = await c.query(
+      `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, descricao, criado_por, agenda, hora_inicio, hora_fim, local, responsavel)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+      [ctx.organizacaoId, v.titulo, v.tipo, v.data, v.descricao, ctx.usuarioId, calendario, v.horaInicio, v.horaFim, v.local, v.responsavel],
+    );
+    const id = r.rows[0].id as string;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_associacao_criado', alvoTipo: 'evento', alvoId: id, dados: { tipo: v.tipo, data: v.data } });
+    return id;
+  });
+}
+
+/** Carrega o evento para alteração, travando a linha (evita duas pessoas alterarem ao mesmo tempo). */
+async function eventoEditavel(c: pg.PoolClient, ctx: Contexto, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new ErroValidacao('Compromisso não encontrado.');
+  await exigir(c, ctx, 'agenda.criar');
+  const gravaveis = calendariosGravaveis(await permissoesEfetivas(c, ctx));
+  const r = await c.query(
+    `SELECT agenda, to_char(data, 'YYYY-MM-DD') AS data, titulo, cancelado_em FROM servicos.eventos_associacao
+      WHERE organizacao_id = $1 AND id = $2 FOR UPDATE`,
+    [ctx.organizacaoId, id],
+  );
+  const e = r.rows[0];
+  if (!e || e.cancelado_em) throw new ErroValidacao('Compromisso não encontrado ou já cancelado.');
+  if (!gravaveis.includes(e.agenda)) throw new ErroAutorizacao('Este compromisso é gerido por outro módulo.');
+  return e as { agenda: Calendario; data: string; titulo: string };
+}
+
+/** Edita ou reagenda. Auditoria guarda a data anterior e a nova. */
+export async function editarCompromisso(pool: pg.Pool, ctx: Contexto, id: string, d: DadosCompromisso): Promise<void> {
+  const v = validarCompromisso(d);
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const antes = await eventoEditavel(c, ctx, id);
+    await c.query(
+      `UPDATE servicos.eventos_associacao SET titulo = $3, tipo = $4, data = $5, descricao = $6, hora_inicio = $7, hora_fim = $8,
+              local = $9, responsavel = $10, atualizado_em = now(), atualizado_por = $11
+        WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id, v.titulo, v.tipo, v.data, v.descricao, v.horaInicio, v.horaFim, v.local, v.responsavel, ctx.usuarioId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_associacao_alterado', alvoTipo: 'evento', alvoId: id, dados: { dataAnterior: antes.data, dataNova: v.data } });
+  });
+}
+
+export async function cancelarCompromisso(pool: pg.Pool, ctx: Contexto, id: string, motivo: string): Promise<void> {
+  const m = motivo.trim();
+  if (m.length < 3 || m.length > 500) throw new ErroValidacao('Informe o motivo do cancelamento (3 a 500 caracteres).');
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await eventoEditavel(c, ctx, id);
+    await c.query(
+      `UPDATE servicos.eventos_associacao SET cancelado_em = now(), cancelado_por = $3, motivo_cancelamento = $4
+        WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id, ctx.usuarioId, m],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_associacao_cancelado', alvoTipo: 'evento', alvoId: id });
+  });
+}

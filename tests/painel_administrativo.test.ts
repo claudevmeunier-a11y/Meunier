@@ -109,7 +109,7 @@ describe('painel administrativo (banco)', () => {
       `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, criado_por) VALUES ($1, 'Festa de Natal', 'festa_natal', '2026-12-20', $2)`,
       [org.id, org.admin.id],
     );
-    expect(await compromissosDoDia(bancos.app, ctx, '2026-12-20')).toEqual([{ horario: null, titulo: 'Festa de Natal', categoria: 'Associação' }]);
+    expect(await compromissosDoDia(bancos.app, ctx, '2026-12-20')).toEqual([{ horario: null, titulo: 'Festa de Natal', categoria: 'Associação', local: null }]);
     expect(await compromissosDoDia(bancos.app, ctx, '2026-12-21')).toEqual([]);
   });
 
