@@ -2,7 +2,7 @@ import { MFA_ATIVO } from '../src/seguranca/politica.js';
 import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novoUsuario, SENHA } from './apoio.js';
 import { ErroAutenticacao, ErroValidacao } from '../src/nucleo/erros.js';
-import { confirmarMfa, criarUsuario, entrar, iniciarMfa, revogarSessao, validarSessao } from '../src/identidade/servico.js';
+import { confirmarMfa, criarUsuario, entrar, iniciarMfa, INATIVIDADE_MINUTOS, revogarSessao, validarSessao } from '../src/identidade/servico.js';
 import { hashSenha, verificarSenha } from '../src/seguranca/cripto.js';
 import { codigo } from '../src/seguranca/totp.js';
 
@@ -48,6 +48,30 @@ describe('autenticação', () => {
     if (r.status !== 'ok') throw new Error('esperado login');
     await bancos.dono.query("UPDATE identidade.sessoes SET expira_em = now() - interval '1 minute' WHERE id = $1", [r.sessaoId]);
     expect(await validarSessao(app, r.token)).toBeNull();
+  });
+
+  it('sessão sem atividade pelo tempo limite é encerrada; com atividade continua válida', async () => {
+    const u = await novoUsuario('inativa');
+    const r = await entrar(app, { email: u.email, senha: SENHA });
+    if (r.status !== 'ok') throw new Error('esperado login');
+    await bancos.dono.query(
+      "UPDATE identidade.sessoes SET ultimo_acesso_em = now() - make_interval(mins => $2::int) WHERE id = $1",
+      [r.sessaoId, INATIVIDADE_MINUTOS + 1],
+    );
+    expect(await validarSessao(app, r.token)).toBeNull();
+  });
+
+  it('acesso renova o tempo de inatividade', async () => {
+    const u = await novoUsuario('renova');
+    const r = await entrar(app, { email: u.email, senha: SENHA });
+    if (r.status !== 'ok') throw new Error('esperado login');
+    await bancos.dono.query(
+      "UPDATE identidade.sessoes SET ultimo_acesso_em = now() - interval '2 minutes' WHERE id = $1",
+      [r.sessaoId],
+    );
+    expect((await validarSessao(app, r.token))?.usuarioId).toBe(u.id);
+    const { rows } = await bancos.dono.query('SELECT ultimo_acesso_em > now() - interval \'1 minute\' AS fresco FROM identidade.sessoes WHERE id = $1', [r.sessaoId]);
+    expect(rows[0].fresco).toBe(true);
   });
 
   it('senha errada gera erro genérico (sem revelar se a conta existe)', async () => {

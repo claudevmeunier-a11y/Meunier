@@ -9,6 +9,8 @@ import { registrar } from '../auditoria/registro';
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MINUTOS = 15;
 const SESSAO_HORAS = 8;
+/** Sem atividade por este tempo, a sessão é encerrada e a pessoa volta ao login. */
+export const INATIVIDADE_MINUTOS = 30;
 const LIMITE_POR_IP = 30;
 const JANELA_IP_MINUTOS = 15;
 const SESSOES_MAX = 5;
@@ -154,11 +156,19 @@ export async function validarSessao(
   const r = await pool.query(
     `SELECT s.id, s.usuario_id, s.mfa_verificado
        FROM identidade.sessoes s JOIN identidade.usuarios u ON u.id = s.usuario_id
-      WHERE s.token_hash = $1 AND s.revogada_em IS NULL AND s.expira_em > now() AND u.ativo`,
-    [hashToken(token)],
+      WHERE s.token_hash = $1 AND s.revogada_em IS NULL AND s.expira_em > now() AND u.ativo
+        AND s.ultimo_acesso_em > now() - make_interval(mins => $2::int)`,
+    [hashToken(token), INATIVIDADE_MINUTOS],
   );
   const linha = r.rows[0];
-  return linha ? { sessaoId: linha.id, usuarioId: linha.usuario_id, mfaVerificado: linha.mfa_verificado } : null;
+  if (!linha) return null;
+  // Renova o último acesso no máximo a cada minuto, para não gravar a cada clique.
+  await pool.query(
+    `UPDATE identidade.sessoes SET ultimo_acesso_em = now()
+      WHERE id = $1 AND ultimo_acesso_em < now() - interval '1 minute'`,
+    [linha.id],
+  );
+  return { sessaoId: linha.id, usuarioId: linha.usuario_id, mfaVerificado: linha.mfa_verificado };
 }
 
 export async function revogarSessao(pool: pg.Pool, sessaoId: string): Promise<void> {
