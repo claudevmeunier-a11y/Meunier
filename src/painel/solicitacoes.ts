@@ -1,0 +1,109 @@
+import type pg from 'pg';
+import { comOrganizacao } from '../nucleo/db';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { padraoLike } from './busca';
+
+/** Lista administrativa das solicitações (serviços online), com filtros e paginação no banco. */
+
+export const FILTROS = {
+  abertas: 'Todas em aberto',
+  novas: 'Novas',
+  em_analise: 'Em análise',
+  vencidas: 'Prazo vencido',
+  concluidas_hoje: 'Concluídas hoje',
+  decididas: 'Decididas',
+} as const;
+export type Filtro = keyof typeof FILTROS;
+
+export const TIPOS = { mudanca: 'Autorização de mudança', saida: 'Comunicado de saída' } as const;
+export type TipoSolicitacao = keyof typeof TIPOS;
+
+export const POR_PAGINA = 20;
+
+export interface LinhaSolicitacao {
+  id: string;
+  tipo: TipoSolicitacao;
+  protocolo: string;
+  unidade: string;
+  abertaEm: string;
+  prazo: string | null;
+  situacao: 'nova' | 'em_analise' | 'aprovada' | 'recusada';
+}
+
+export interface ConsultaSolicitacoes {
+  filtro?: string;
+  tipo?: string;
+  termo?: string;
+  pagina?: number;
+}
+
+export function filtroValido(v: string | undefined): Filtro {
+  return v && Object.hasOwn(FILTROS, v) ? (v as Filtro) : 'abertas';
+}
+
+export function tipoValido(v: string | undefined): TipoSolicitacao | null {
+  return v && Object.hasOwn(TIPOS, v) ? (v as TipoSolicitacao) : null;
+}
+
+// Linha unificada das duas origens. Situação derivada dos fatos, como no painel.
+const BASE = `
+  SELECT a.id, 'mudanca'::text AS tipo, a.protocolo, a.unidade_identificador AS unidade, a.criado_em, a.decidido_em,
+         CASE WHEN a.estado = 'aprovada' THEN 'aprovada' WHEN a.estado = 'recusada' THEN 'recusada'
+              WHEN a.verificado_em IS NOT NULL OR a.contato_confirmado_em IS NOT NULL OR EXISTS (
+                SELECT 1 FROM servicos.historico_mudanca h WHERE h.organizacao_id = a.organizacao_id AND h.autorizacao_id = a.id
+                   AND h.setor IN ('administradora','administracao','obras')) THEN 'em_analise'
+              ELSE 'nova' END AS situacao,
+         ((a.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias) AS prazo
+    FROM servicos.autorizacoes_mudanca a
+    LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = a.organizacao_id AND p.tipo = 'mudanca'
+   WHERE a.organizacao_id = $1
+  UNION ALL
+  SELECT s.id, 'saida', s.protocolo, u.identificador, s.criado_em, s.decidido_em,
+         CASE s.estado WHEN 'validado' THEN 'aprovada' WHEN 'recusado' THEN 'recusada' ELSE 'nova' END,
+         ((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias)
+    FROM servicos.comunicados_saida s
+    JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
+    JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+    LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = s.organizacao_id AND p.tipo = 'saida'
+   WHERE s.organizacao_id = $1`;
+
+const CONDICAO: Record<Filtro, string> = {
+  abertas: `situacao IN ('nova','em_analise')`,
+  novas: `situacao = 'nova'`,
+  em_analise: `situacao = 'em_analise'`,
+  vencidas: `situacao IN ('nova','em_analise') AND prazo < $2::date`,
+  concluidas_hoje: `situacao IN ('aprovada','recusada') AND (decidido_em AT TIME ZONE 'America/Sao_Paulo')::date = $2::date`,
+  decididas: `situacao IN ('aprovada','recusada')`,
+};
+
+export async function listarSolicitacoes(
+  pool: pg.Pool, ctx: Contexto, q: ConsultaSolicitacoes, hoje: string,
+): Promise<{ itens: LinhaSolicitacao[]; total: number; pagina: number; filtro: Filtro; tipo: TipoSolicitacao | null }> {
+  const filtro = filtroValido(q.filtro);
+  const tipo = tipoValido(q.tipo);
+  const termo = (q.termo ?? '').trim().slice(0, 60);
+  const pagina = Math.max(1, Math.min(1000, Math.trunc(q.pagina ?? 1) || 1));
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const where = ['$2::date IS NOT NULL', CONDICAO[filtro], '($3::text IS NULL OR tipo = $3)', '($4::text IS NULL OR protocolo ILIKE $4::text OR unidade ILIKE $4::text)'].join(' AND ');
+    // Abertas: vencidas primeiro, depois pelo prazo e pela mais antiga. Decididas: mais recentes primeiro.
+    const ordem = filtro === 'decididas' || filtro === 'concluidas_hoje'
+      ? 'decidido_em DESC'
+      : 'CASE WHEN prazo IS NULL THEN 1 ELSE 0 END, prazo, criado_em';
+    const params = [ctx.organizacaoId, hoje, tipo, termo.length >= 2 ? padraoLike(termo) : null];
+    const r = await c.query(
+      `WITH base AS (${BASE})
+       SELECT id, tipo, protocolo, unidade, criado_em, situacao, to_char(prazo, 'YYYY-MM-DD') AS prazo, count(*) OVER ()::int AS total
+         FROM base WHERE ${where} ORDER BY ${ordem} LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}`,
+      params,
+    );
+    let total = r.rows[0]?.total ?? 0;
+    if (!r.rowCount && pagina > 1) {
+      total = (await c.query(`WITH base AS (${BASE}) SELECT count(*)::int AS n FROM base WHERE ${where}`, params)).rows[0].n;
+    }
+    return {
+      itens: r.rows.map((l) => ({ id: l.id, tipo: l.tipo, protocolo: l.protocolo, unidade: l.unidade, abertaEm: new Date(l.criado_em).toISOString(), prazo: l.prazo ?? null, situacao: l.situacao })),
+      total, pagina, filtro, tipo,
+    };
+  });
+}

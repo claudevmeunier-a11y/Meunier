@@ -2,6 +2,11 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 4): lista de solicitações
+- Nova página `/admin/solicitacoes`: filtros por situação (em aberto, novas, em análise, prazo vencido, concluídas hoje, decididas), tipo e protocolo ou unidade, com paginação no banco (20 por página).
+- Os quatro cartões e o "Ver todas" do painel abrem a lista com o filtro aplicado. O item "Solicitações" do menu passa a abrir esta página.
+- Sem migração nova.
+
 ### Painel administrativo (etapa 3): detalhe do processo
 - Nova tela `/admin/servicos/mudanca/[id]` (botão "Analisar" da fila e link "Ver detalhe e histórico" em Serviços online): dados do pedido (CPF mascarado), prazo, etapa atual, documentos, histórico de movimentações, etapas e decisão.
 - Novas ações: registrar observação (interna ou para o solicitante), solicitar complementação ao morador e marcar complementação como resolvida. Usam as tabelas da migração 0085; sem migração nova. Auditoria na mesma transação.

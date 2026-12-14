@@ -41,7 +41,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, children }: {
         <nav>
           <ul className="admin-menu">
             {itens.map((i) => {
-              const ativo = caminho === i.href || (i.href !== '/admin/painel' && caminho.startsWith(i.href));
+              const ativo = caminho === i.href || (i.href !== '/admin/painel' && caminho.startsWith(i.href)) || (i.id === 'solicitacoes' && caminho.startsWith('/admin/servicos'));
               return (
                 <li key={i.id}>
                   <Link href={i.href} className="admin-menu-item" aria-current={ativo ? 'page' : undefined} title={recolhido ? i.rotulo : undefined}>

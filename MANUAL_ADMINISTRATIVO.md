@@ -5,7 +5,7 @@
 ## Painel administrativo
 
 Acesse por Administração › Painel administrativo (`/admin/painel`).
-- Os quatro cartões mostram as solicitações dos serviços online. Clique para abrir a lista.
+- Os quatro cartões mostram as solicitações dos serviços online. Clique para abrir a lista já filtrada (Solicitações, no menu). Na lista, filtre por situação, tipo, protocolo ou unidade.
 - A fila mostra as cinco solicitações prioritárias. "Analisar" abre os Serviços online.
 - A agenda mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.

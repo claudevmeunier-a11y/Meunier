@@ -1436,3 +1436,14 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .processo-etapas li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 10px; }
 .processo-etapas li[aria-current="step"] { border-color: var(--ds-dourado); background: var(--ds-status-andamento-fundo); }
 .processo-etapa-num { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ds-cinza-claro); color: var(--ds-verde-escuro); font-weight: 700; }
+
+/* Lista de solicitações */
+.lista-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.lista-filtros a { padding: 8px 14px; min-height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; border: 1px solid var(--ds-borda); border-radius: 999px; background: #fff; color: var(--ds-texto); text-decoration: none; }
+.lista-filtros a[aria-current="page"] { background: var(--ds-verde-escuro); border-color: var(--ds-verde-escuro); color: #fff; }
+.lista-filtros a:focus-visible { outline: 3px solid var(--ds-dourado); }
+.lista-busca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
+.lista-busca select, .lista-busca input { font: inherit; min-height: 42px; padding: 6px 10px; border: 1px solid var(--ds-borda); border-radius: 8px; background: #fff; }
+.lista-busca .botao { min-height: 42px; }
+.lista-paginas { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px; border-top: 1px solid var(--ds-borda); }
+.lista-paginas a { color: var(--ds-verde-escuro); font-weight: 600; }

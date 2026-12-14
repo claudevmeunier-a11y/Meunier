@@ -48,10 +48,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <section className="painel-indicadores" aria-label="Indicadores">
           {erroFila && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores. Atualize a página para tentar de novo.</p>}
           {ind && <>
-            <Indicador href="/admin/servicos" rotulo="Novas solicitações" valor={ind.novas} icone="doc" tom="verde" />
-            <Indicador href="/admin/servicos" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
-            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/servicos'} rotulo="Prazo vencido" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Prazos ainda não cadastrados" />
-            <Indicador href="/admin/servicos" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
+            <Indicador href="/admin/solicitacoes?filtro=novas" rotulo="Novas solicitações" valor={ind.novas} icone="doc" tom="verde" />
+            <Indicador href="/admin/solicitacoes?filtro=em_analise" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
+            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/solicitacoes?filtro=vencidas'} rotulo="Prazo vencido" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Prazos ainda não cadastrados" />
+            <Indicador href="/admin/solicitacoes?filtro=concluidas_hoje" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
           </>}
         </section>
       )}
@@ -62,7 +62,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <header className="painel-faixa">
               <Icone chave="doc" />
               <h2 id="fila-titulo">Fila de atendimento</h2>
-              <Link href="/admin/servicos" className="painel-faixa-acao">Ver todas ›</Link>
+              <Link href="/admin/solicitacoes" className="painel-faixa-acao">Ver todas ›</Link>
             </header>
             {painel.fila.length === 0 ? (
               <p className="perfis-vazio">Nenhuma solicitação aguardando atendimento.</p>
