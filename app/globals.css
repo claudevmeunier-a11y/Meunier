@@ -602,6 +602,35 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfil-compacto .perfis-conteudo label input[type="radio"] { display: inline-block; width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; }
 .perfil-compacto .perfis-conteudo p:has(input[type="radio"]) { margin: 0 0 4px; }
 
+/* Design System Golden Park — fase 1: tokens e componentes de lista (Natural Elegance) */
+:root {
+  --gp-verde-floresta: #192f28;
+  --gp-verde-botanico: #263d33;
+  --gp-dourado-champanhe: #c7a66b;
+  --gp-branco-perola: #f8f7f3;
+  --gp-grafite: #292d2a;
+  --gp-fundo-icone: #eee9dd;
+  --gp-divisoria: #e4dfd3;
+  --gp-dourado-icone: #96743d;
+  --gp-cartao: #ffffff;
+  --gp-texto-secundario: #6b756e;
+  --gp-raio-cartao: 12px;
+  --gp-raio-campo: 8px;
+}
+.gp-rotulo-secao { margin: 22px 4px 8px; font-family: var(--fonte-corpo, Inter), sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gp-texto-secundario); }
+.gp-lista { background: var(--gp-cartao); border: 1px solid var(--gp-divisoria); border-radius: var(--gp-raio-cartao); overflow: hidden; margin: 0; padding: 0; list-style: none; }
+.gp-item { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; color: var(--gp-grafite); text-decoration: none; font-family: var(--fonte-corpo, Inter), sans-serif; border-top: 1px solid var(--gp-divisoria); }
+.gp-lista > :first-child { border-top: 0; }
+.gp-item:hover, .gp-item:focus-visible { background: rgba(199, 166, 107, 0.12); }
+.gp-item:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: -3px; }
+.gp-item-caixa { display: inline-flex; flex: 0 0 auto; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; background: var(--gp-fundo-icone); color: var(--gp-dourado-icone); }
+.gp-item-caixa svg { width: 22px; height: 22px; }
+.gp-item-texto { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.gp-item-titulo { font-size: 1rem; font-weight: 600; color: var(--gp-verde-floresta); }
+.gp-item-descricao { font-size: 0.875rem; color: var(--gp-texto-secundario); line-height: 1.35; }
+.gp-item-seta { flex: 0 0 auto; color: var(--gp-dourado-icone); }
+.gp-item-seta svg { width: 20px; height: 20px; }
+
 /* Gráfico de barras dos índices de serviços online (cores do padrão). */
 .grafico-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; font-size: 0.9rem; }
 .grafico-cor::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: currentColor; }

@@ -81,7 +81,7 @@ Organizada em cartões, abas e seções: identificação, dados cadastrais, prop
 A parte visual não altera regras de negócio, fluxos de aprovação, estrutura do banco, relações entre cadastros, permissões, integrações, automações, validações, histórico ou segurança. Não criar etapas, campos obrigatórios ou regras de aprovação sem autorização. Preservar a privacidade dos documentos pessoais.
 
 ## 14. Fases de implementação (aguardam aprovação)
-1. Tokens de tema e componentes base (cores, botões, status).
+1. Tokens de tema e componentes base (cores, botões, status). **Em andamento:** tokens `--gp-*` e lista compacta `gp-rotulo-secao` / `gp-lista` / `gp-item` (ícone em caixa bege, título, descrição e seta), aplicados à navegação de Minha unidade. Aguarda aprovação.
 2. Cabeçalho reutilizável.
 3. Envio de documentos e acompanhamento (telas de referência).
 4. Formulários de cadastro.

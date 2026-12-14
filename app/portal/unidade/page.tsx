@@ -14,6 +14,14 @@ export const metadata = { title: 'Minha unidade · Golden Park Ecolazer Residenc
 
 type Item = Awaited<ReturnType<typeof minhaFicha>>[number];
 
+function SetaDireita() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
@@ -91,14 +99,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>
             </section>
 
-            <nav aria-label="Seções da unidade" className="inicio-grade">
-              <a className="inicio-cartao" href="#dependentes"><span className="inicio-cartao-icone"><Icone chave="pessoas" /></span><span className="inicio-cartao-titulo">Dependentes</span></a>
-              <a className="inicio-cartao" href="#veiculos"><span className="inicio-cartao-icone"><Icone chave="pacote" /></span><span className="inicio-cartao-titulo">Veículos</span></a>
-              <a className="inicio-cartao" href="#pets"><span className="inicio-cartao-icone"><Icone chave="casa" /></span><span className="inicio-cartao-titulo">Pets</span></a>
-              <a className="inicio-cartao" href="#obras"><span className="inicio-cartao-icone"><Icone chave="doc" /></span><span className="inicio-cartao-titulo">Documentos de obras</span></a>
-              <a className="inicio-cartao" href="/portal/servicos"><span className="inicio-cartao-icone"><Icone chave="megafone" /></span><span className="inicio-cartao-titulo">Ocorrências</span></a>
-              <a className="inicio-cartao" href="/portal/unidade/notificacoes"><span className="inicio-cartao-icone"><Icone chave="calendario" /></span><span className="inicio-cartao-titulo">Notificações</span></a>
-              <a className="inicio-cartao" href="/portal/unidade/historico"><span className="inicio-cartao-icone"><Icone chave="grafico" /></span><span className="inicio-cartao-titulo">Histórico</span></a>
+            <nav aria-label="Seções da unidade">
+              <h2 className="gp-rotulo-secao">Gestão residencial</h2>
+              <ul className="gp-lista">
+                <li><a className="gp-item" href="#dependentes"><span className="gp-item-caixa"><Icone chave="pessoas" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Dependentes</span><span className="gp-item-descricao">Pessoas da sua família cadastradas na unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+                <li><a className="gp-item" href="#veiculos"><span className="gp-item-caixa"><Icone chave="pacote" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Veículos</span><span className="gp-item-descricao">Veículos vinculados à unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+                <li><a className="gp-item" href="#pets"><span className="gp-item-caixa"><Icone chave="casa" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Pets</span><span className="gp-item-descricao">Animais de estimação cadastrados</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+              </ul>
+              <h2 className="gp-rotulo-secao">Gestão administrativa</h2>
+              <ul className="gp-lista">
+                <li><a className="gp-item" href="#obras"><span className="gp-item-caixa"><Icone chave="doc" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Documentos de obras</span><span className="gp-item-descricao">Documentos do setor de obras da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+                <li><a className="gp-item" href="/portal/servicos"><span className="gp-item-caixa"><Icone chave="megafone" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Ocorrências</span><span className="gp-item-descricao">Reclamações, sugestões e pedidos de serviço</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+                <li><a className="gp-item" href="/portal/unidade/notificacoes"><span className="gp-item-caixa"><Icone chave="calendario" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Notificações</span><span className="gp-item-descricao">Avisos e atualizações da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+                <li><a className="gp-item" href="/portal/unidade/historico"><span className="gp-item-caixa"><Icone chave="grafico" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Histórico</span><span className="gp-item-descricao">Registros e movimentações da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
+              </ul>
             </nav>
 
             <section className="perfis-bloco portal-bloco" id="dependentes" aria-labelledby="sec-dependentes">

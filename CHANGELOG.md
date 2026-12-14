@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Design System Golden Park, fase 1: tokens `--gp-*` e lista compacta (`gp-rotulo-secao`, `gp-lista`, `gp-item`) aplicada à navegação de Minha unidade, agrupada em Gestão residencial e Gestão administrativa.
 - Aviso de aniversário: o e-mail vai para o responsável marcado no cadastro da unidade (antes, para o primeiro vínculo ativo).
 - Reservas: foto de cada área comum (miniatura quadrada à esquerda do cartão, como na referência). A administração anexa a foto no painel de controle. Migração 0078 (não aplicada em produção).
 - Notificações: marcar todas como lidas. Migração 0077 (não aplicada em produção).
