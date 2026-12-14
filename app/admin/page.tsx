@@ -10,6 +10,7 @@ export const metadata = { title: 'Administração · Golden Park Ecolazer Reside
 
 /** Cada área aparece só para quem tem a permissão correspondente. A tela também confere no servidor. */
 const ATALHOS = [
+  { href: '/admin/painel', titulo: 'Painel administrativo', texto: 'Indicadores, fila de atendimento e agenda do dia.', permissao: ['servicos.decidir', 'agenda.ver'] },
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', texto: 'Cadastrar pessoas, definir perfis e excluir acessos.', permissao: 'usuarios.ver' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Autorização de mudança e comunicado de saída.', permissao: 'servicos.decidir' },
   { href: '/admin/posse', titulo: 'Documentação de posse', texto: 'Documentos de posse dos moradores, junto à administradora.', permissao: 'posse.verificar' },

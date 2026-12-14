@@ -1,0 +1,18 @@
+import type { ReactNode } from 'react';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { obterPool } from '@/src/nucleo/pool';
+import { permissoesEfetivas, type Contexto } from '@/src/autorizacao/permissoes';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
+import { EstruturaAdmin } from './estrutura-admin';
+
+/** Monta o layout administrativo do departamento com o menu filtrado pelas permissões da conta. */
+export async function LayoutAdmin({ ctx, departamento = 'administracao', children }: { ctx: Contexto; departamento?: string; children: ReactNode }) {
+  const dep = DEPARTAMENTOS[departamento]!;
+  const [permissoes, nome] = await Promise.all([
+    comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx)),
+    nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId),
+  ]);
+  const itens = navegacaoPermitida(dep, permissoes).map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
+  return <EstruturaAdmin departamento={dep.nome} itens={itens} nomeUsuario={nome}>{children}</EstruturaAdmin>;
+}

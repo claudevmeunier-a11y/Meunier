@@ -2,6 +2,14 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 1)
+- Layout administrativo compartilhado (`src/site/admin/`): menu lateral recolhível com preferência salva no navegador, gaveta no celular, cabeçalho verde com busca e menu da conta.
+- Configuração central dos departamentos (`src/painel/departamentos.ts`); o menu só mostra telas existentes e permitidas.
+- Nova página `/admin/painel`: indicadores reais (novas, em análise, concluídas hoje), fila de atendimento com as 5 prioritárias e agenda do dia com navegação por semana.
+- "Prazo vencido" aparece como "—" porque ainda não há prazos cadastrados pelo gestor; a fila mostra "Sem prazo".
+- Busca `/admin/busca` por unidade e protocolo, respeitando permissões.
+- Sem migração nova. Testes em `tests/painel_administrativo.test.ts`.
+
 ### Autorização de mudança: fase 2
 - Acompanhamento do pedido usa as 6 etapas do processo (regra de `processo_mudanca.ts`).
 

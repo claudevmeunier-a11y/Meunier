@@ -2,6 +2,15 @@
 
 > Ainda não há interface. As operações abaixo são feitas pelo código (serviços). A interface chega na Fase 2.
 
+## Painel administrativo
+
+Acesse por Administração › Painel administrativo (`/admin/painel`).
+- Os quatro cartões mostram as solicitações dos serviços online. Clique para abrir a lista.
+- A fila mostra as cinco solicitações prioritárias. "Analisar" abre os Serviços online.
+- A agenda mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
+- O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
+- A busca no topo encontra unidades e protocolos que a sua conta pode ver.
+
 ## Área administrativa do site
 
 Esta área serve para editar o conteúdo público do site Golden Park Ecolazer Residence.
