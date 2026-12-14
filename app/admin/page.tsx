@@ -2,6 +2,8 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import { Saudacao } from '@/src/site/saudacao';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Administração · Golden Park Ecolazer Residence' };
@@ -19,6 +21,7 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
+  const nome = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   const visiveis = ATALHOS.filter((a) => (Array.isArray(a.permissao) ? a.permissao.some((p) => permissoes.has(p)) : permissoes.has(a.permissao)));
   return (
@@ -28,6 +31,8 @@ export default async function Pagina() {
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
       </div>
+
+      <Saudacao nome={nome} />
 
       <section className="perfis-bloco" aria-label="Áreas da administração">
         <header className="perfis-faixa">

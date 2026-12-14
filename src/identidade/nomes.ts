@@ -1,13 +1,17 @@
 import type pg from 'pg';
 import { ErroValidacao } from '../nucleo/erros';
 
-/** Nome usado na saudação: o apelido escolhido pela pessoa; sem apelido, primeiro e último nome (ex.: "Maria Souza"). */
-export function nomeDeBoasVindas(nome: string | null | undefined, apelido?: string | null): string {
-  const escolhido = (apelido ?? '').trim();
-  if (escolhido) return escolhido;
+/** Nome usado na saudação: primeiro e último nome (ex.: "Maria Souza"). */
+export function nomeDeBoasVindas(nome: string | null | undefined): string {
   const partes = (nome ?? '').trim().split(/\s+/).filter(Boolean);
   if (partes.length <= 1) return partes[0] ?? '';
   return `${partes[0]} ${partes[partes.length - 1]}`;
+}
+
+/** Nome da conta logada para a saudação, igual em todos os perfis. */
+export async function nomeDeBoasVindasDaConta(pool: pg.Pool, usuarioId: string): Promise<string> {
+  const r = await pool.query('SELECT nome FROM identidade.usuarios WHERE id = $1', [usuarioId]);
+  return nomeDeBoasVindas(r.rows[0]?.nome as string | undefined);
 }
 
 /** Grava o apelido de quem está logado. Vazio limpa o campo. Só letras, números, espaço, apóstrofo e hífen. */

@@ -645,6 +645,15 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .gp-formulario label input[type="radio"] { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; }
 .gp-formulario small { display: block; margin-top: 10px; font-size: 0.8rem; color: var(--gp-texto-secundario); line-height: 1.35; }
 .gp-formulario .botao-verde { margin-top: 12px; min-height: 40px; padding: 8px 18px; }
+/* Fase 3: campo universal de envio de arquivo (DESIGN_SYSTEM §4) */
+.gp-envio { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0; padding: 12px 14px; border: 1px dashed var(--gp-dourado-champanhe); border-radius: var(--gp-raio-cartao); background: var(--gp-branco-perola); font-family: var(--fonte-corpo, Inter), sans-serif; }
+.gp-envio-caixa { display: inline-flex; flex: 0 0 auto; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: var(--gp-fundo-icone); color: var(--gp-dourado-icone); }
+.gp-envio-caixa svg { width: 20px; height: 20px; }
+.gp-envio-texto { display: flex; flex: 1 1 180px; flex-direction: column; min-width: 0; }
+.gp-envio-titulo { font-weight: 600; color: var(--gp-verde-floresta); }
+.gp-envio-ajuda { font-size: 0.8rem; color: var(--gp-texto-secundario); line-height: 1.35; }
+.gp-envio-input { flex: 1 1 100%; max-width: 100%; font: inherit; font-size: 0.875rem; color: var(--gp-grafite); }
+.gp-envio-input:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: 2px; }
 
 /* Gráfico de barras dos índices de serviços online (cores do padrão). */
 .grafico-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; font-size: 0.9rem; }

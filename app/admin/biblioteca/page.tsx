@@ -3,6 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
+import { CampoDocumento } from '@/src/site/campo-documento';
 import { enviarAcao, excluirDocumentoAcao, publicarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -77,9 +78,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p><label>Título (para documento novo)<br />
               <input name="titulo" maxLength={200} />
             </label></p>
-            <p><label>Arquivo (PDF, JPEG, PNG ou WebP, até 20 MB)<br />
-              <input name="arquivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
-            </label></p>
+            <CampoDocumento nome="arquivo" titulo="Arquivo" ajuda="PDF, JPEG, PNG ou WebP, até 20 MB" obrigatorio accept="application/pdf,image/jpeg,image/png,image/webp" />
             <button className="botao-verde" type="submit">Enviar</button>
           </form>
         </section>

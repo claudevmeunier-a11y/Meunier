@@ -3,6 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
+import { CampoDocumento } from '@/src/site/campo-documento';
 import { anexarAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -56,9 +57,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <form action={anexarAcao} encType="multipart/form-data" className="perfis-conteudo">
             <input type="hidden" name="unidade" value={id} />
             <input type="hidden" name="setor" value={setor} />
-            <label>Anexar arquivo (PDF, JPEG, PNG ou WebP, até 20 MB)
-              <input name="arquivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
-            </label>{' '}
+            <CampoDocumento nome="arquivo" titulo="Anexar arquivo" ajuda="PDF, JPEG, PNG ou WebP, até 20 MB" obrigatorio accept="application/pdf,image/jpeg,image/png,image/webp" />
             <button className="botao" type="submit">Anexar</button>
           </form>
         </section>

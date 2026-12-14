@@ -1,4 +1,5 @@
-import { nomeDeBoasVindas } from '@/src/identidade/nomes';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import { Saudacao } from '@/src/site/saudacao';
 import { notFound } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -27,9 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
 
-  const pessoa = await pool.query('SELECT nome, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const primeiroNome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined, pessoa.rows[0]?.apelido as string | undefined);
-  const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!';
+  const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
   const bloqueioRow = ficha
@@ -56,7 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <span className="perfis-titulo-linha" aria-hidden="true" />
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
         </div>
-        <p className="inicio-saudacao">{saudacao}</p>
+        <Saudacao nome={nome} />
         {avisos}
         <section className="perfis-bloco portal-bloco" aria-labelledby="cadastro">
           <header className="perfis-faixa">
@@ -90,7 +89,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
       </div>
       {regulamento && <p><a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">Ler o regulamento do Food Truck (PDF)</a></p>}
-      <p className="inicio-saudacao">{saudacao}</p>
+      <Saudacao nome={nome} />
       <MenuFoodTruck ativo="inicio" />
       {avisos}
 

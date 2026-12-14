@@ -1,4 +1,5 @@
-import { nomeDeBoasVindas } from '@/src/identidade/nomes';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import { Saudacao } from '@/src/site/saudacao';
 import { notFound, redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -27,12 +28,10 @@ export default async function Pagina() {
 
   // Dados do portal só para quem tem acesso ao portal do morador.
   let temPortal = permissoes.has('portal.acessar');
-  let nome = '';
+  const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   let unidade: string | null = null;
   if (temPortal) {
     try {
-      const pessoa = await pool.query('SELECT nome, apelido FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-      nome = nomeDeBoasVindas(pessoa.rows[0]?.nome as string | undefined, pessoa.rows[0]?.apelido as string | undefined);
       unidade = (await minhasUnidades(pool, sessao.ctx).catch(() => []))[0]?.unidade.identificador ?? null;
     } catch (erro) {
       if (!(erro instanceof ErroAutorizacao)) throw erro;
@@ -43,13 +42,9 @@ export default async function Pagina() {
   const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   return (
     <div className="portal-tela inicio">
-      <section className="inicio-topo" aria-label="Saudação">
-        <div className="inicio-saudacao-linha">
-          <img className="inicio-olivia" src="/marca/olivia-arvore.png" alt="Olivia" width={64} height={64} />
-          <p className="inicio-saudacao">{nome ? `Olá, ${nome}!` : 'Olá!'}</p>
-        </div>
+      <Saudacao nome={nome}>
         {unidade && <p className="inicio-unidade">Unidade {unidade}</p>}
-      </section>
+      </Saudacao>
 
 
       {atalhos.length > 0 || temPortal ? (

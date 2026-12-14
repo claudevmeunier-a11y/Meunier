@@ -6,12 +6,10 @@ import { ErroValidacao } from '../src/nucleo/erros.js';
 afterAll(fecharBancos);
 
 describe('saudação com apelido', () => {
-  it('usa o apelido quando existe; senão, o primeiro nome', () => {
-    expect(nomeDeBoasVindas('Maria Silva Souza', 'Dona Lu')).toBe('Dona Lu');
-    expect(nomeDeBoasVindas('Maria Silva Souza', '  ')).toBe('Maria Souza');
-    expect(nomeDeBoasVindas('Maria Silva Souza', null)).toBe('Maria Souza');
-    expect(nomeDeBoasVindas('Ana', null)).toBe('Ana');
-    expect(nomeDeBoasVindas(null, null)).toBe('');
+  it('usa primeiro e último nome, sem apelido', () => {
+    expect(nomeDeBoasVindas('Maria Silva Souza')).toBe('Maria Souza');
+    expect(nomeDeBoasVindas('Ana')).toBe('Ana');
+    expect(nomeDeBoasVindas(null)).toBe('');
   });
 
   it('grava, limpa e recusa apelido inválido', async () => {
