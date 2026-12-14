@@ -18,21 +18,20 @@ export function CampoSenha({
       <label>
         {rotulo}
         <br />
-        <span style={{ display: 'block' }}>
-          <input
-            name={name}
-            type={visivel ? 'text' : 'password'}
-            required
-            minLength={minLength}
-            autoComplete={autoComplete}
-            autoCapitalize="none"
-            spellCheck={false}
-            {...(onChange ? { value: valor ?? '', onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value) } : {})}
-          />
-          <button type="button" className="botao-discreto" style={{ marginTop: 8 }} onClick={() => setVisivel((v) => !v)} aria-pressed={visivel}>
-            {visivel ? 'Ocultar' : 'Mostrar'}
-          </button>
-        </span>
+        <input
+          name={name}
+          type={visivel ? 'text' : 'password'}
+          required
+          minLength={minLength}
+          autoComplete={autoComplete}
+          autoCapitalize="none"
+          spellCheck={false}
+          {...(onChange ? { value: valor ?? '', onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value) } : {})}
+        />
+      </label>
+      <label className="campo-mostrar">
+        <input type="checkbox" checked={visivel} onChange={(e) => setVisivel(e.target.checked)} />
+        Mostrar senha
       </label>
     </p>
   );

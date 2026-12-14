@@ -924,3 +924,8 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .ft-campos select { appearance: auto; }
 .ft-campos textarea { min-height: 88px; }
 .ft-campos input:focus-visible, .ft-campos select:focus-visible, .ft-campos textarea:focus-visible { outline: 3px solid var(--gp-dourado-champanhe, #c7a66b); outline-offset: 1px; }
+
+/* Login: caixa "Mostrar senha" e botão Entrar em destaque */
+.campo-mostrar { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.95rem; cursor: pointer; }
+.campo-mostrar input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #c7a66b; }
+.entrar-botao { display: block; width: 100%; box-sizing: border-box; min-height: 52px; padding: 14px 20px; font-size: 1.05rem; text-align: center; }
