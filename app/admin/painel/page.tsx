@@ -77,7 +77,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                         <td data-rotulo="Solicitação"><strong>{s.titulo}</strong><small>{s.protocolo}</small></td>
                         <td data-rotulo="Unidade">{s.unidade}</td>
                         <td data-rotulo="Prazo">{sit === 'futuro' ? dataCurta(s.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{ROTULO_PRAZO[sit]}</span>}</td>
-                        <td><Link href="/admin/servicos" className="painel-analisar">Analisar ›</Link></td>
+                        <td><Link href={s.tipo === 'mudanca' ? `/admin/servicos/mudanca/${s.id}` : '/admin/servicos'} className="painel-analisar">Analisar ›</Link></td>
                       </tr>
                     );
                   })}

@@ -1413,3 +1413,26 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .prazo-form input[type="number"] { width: 90px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--ds-borda); border-radius: var(--gp-raio-campo, 8px); font: inherit; }
 .prazo-form button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: var(--gp-raio-campo, 8px); background: var(--ds-verde-escuro); color: #fff; font: inherit; cursor: pointer; }
 .prazo-form button:focus-visible, .prazo-form input:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1px; }
+
+/* Detalhe do processo (administração) */
+.processo-voltar { margin: 0 0 8px; }
+.processo-voltar a { color: var(--ds-verde-escuro); }
+.processo-coluna { display: grid; gap: 20px; min-width: 0; }
+.processo-dados { margin: 0; padding: 12px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; }
+.processo-dados dt { font-size: 0.82rem; color: #5e6963; }
+.processo-dados dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.processo-lista { list-style: none; margin: 0; padding: 4px 20px 12px; }
+.processo-lista li { padding: 12px 0; border-bottom: 1px solid var(--ds-borda); display: grid; gap: 4px; }
+.processo-lista li:last-child { border-bottom: 0; }
+.processo-lista small { color: #5e6963; }
+.processo-lista p { margin: 2px 0 0; }
+.processo-lista li > .status, .processo-lista li > form { justify-self: start; }
+.processo-interna { color: var(--ds-status-info); }
+.processo-form { display: grid; gap: 8px; }
+.processo-form textarea, .processo-form input { font: inherit; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 8px; width: 100%; box-sizing: border-box; }
+.processo-form .botao { justify-self: start; min-height: 44px; }
+
+.processo-etapas { list-style: none; margin: 0; padding: 8px 20px 16px; display: grid; gap: 8px; }
+.processo-etapas li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 10px; }
+.processo-etapas li[aria-current="step"] { border-color: var(--ds-dourado); background: var(--ds-status-andamento-fundo); }
+.processo-etapa-num { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ds-cinza-claro); color: var(--ds-verde-escuro); font-weight: 700; }

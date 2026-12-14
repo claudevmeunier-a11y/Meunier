@@ -1,0 +1,172 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { exigirAdministracao } from '@/src/site/sessao';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { obterPool } from '@/src/nucleo/pool';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { LayoutAdmin } from '@/src/site/admin/layout-admin';
+import { detalheMudanca, rotuloDocumento } from '@/src/painel/processo';
+import { situacaoPrazo } from '@/src/painel/administrativo';
+import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
+import { decidirMudancaAcao } from '../../acoes';
+import { complementacaoAcao, observacaoAcao, resolverPendenciaAcao } from './acoes';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Detalhe da solicitação · Administração · Golden Park Ecolazer Residence' };
+
+const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+const ESTADO = { aberta: 'Em andamento', aprovada: 'Aprovada', recusada: 'Recusada' } as const;
+const ETAPA = {
+  concluido: { rotulo: 'Concluída', classe: 'status-ok' },
+  em_andamento: { rotulo: 'Em andamento', classe: 'status-andamento' },
+  aguardando: { rotulo: 'Aguardando', classe: 'status-inicio' },
+  pendencia: { rotulo: 'Pendência', classe: 'status-pendencia' },
+} as const;
+const SELO_PRAZO = { vencido: 'Vencido', hoje: 'Vence hoje', amanha: 'Vence amanhã', futuro: '', sem_prazo: 'Sem prazo' } as const;
+
+export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const { ctx } = await exigirAdministracao();
+  const { id } = await params;
+  const { ok, erro } = await searchParams;
+  const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('servicos.decidir')) {
+    return <LayoutAdmin ctx={ctx}><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para analisar solicitações.</p></LayoutAdmin>;
+  }
+  const d = await detalheMudanca(obterPool(), ctx, id);
+  if (!d) notFound();
+  const aberta = d.estado === 'aberta';
+  const sit = situacaoPrazo(d.prazo, hojeSaoPaulo());
+
+  return (
+    <LayoutAdmin ctx={ctx}>
+      <p className="processo-voltar"><Link href="/admin/painel">‹ Voltar ao painel</Link></p>
+      <div className="painel-topo">
+        <div>
+          <h1 className="painel-titulo">Autorização de mudança</h1>
+          <p className="painel-data">Protocolo {d.protocolo} · Unidade {d.unidade}</p>
+        </div>
+        <span className={`status ${d.estado === 'aprovada' ? 'status-ok' : d.estado === 'recusada' ? 'status-pendencia' : 'status-andamento'}`}>{ESTADO[d.estado]}</span>
+      </div>
+      {ok && <p className="perfis-aviso" role="status">{ok}</p>}
+      {erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erro}</p>}
+
+      <div className="painel-conteudo">
+        <div className="processo-coluna">
+          <section className="painel-cartao" aria-labelledby="dados">
+            <header className="painel-faixa"><h2 id="dados">Dados do pedido</h2></header>
+            <dl className="processo-dados">
+              <div><dt>Solicitante</dt><dd>{d.solicitante.nome}</dd></div>
+              <div><dt>E-mail</dt><dd>{d.solicitante.email}</dd></div>
+              {d.solicitante.telefone && <div><dt>Telefone</dt><dd>{d.solicitante.telefone}</dd></div>}
+              {d.solicitante.cpfFinal && <div><dt>CPF</dt><dd>***.***.***-{d.solicitante.cpfFinal}</dd></div>}
+              <div><dt>Unidade</dt><dd>{d.unidade}</dd></div>
+              <div><dt>Mudança prevista</dt><dd>{dataCurta(d.dataPrevista)}</dd></div>
+              <div><dt>Aberto em</dt><dd>{quando(d.abertaEm)}</dd></div>
+              <div><dt>Prazo</dt><dd>{sit === 'futuro' ? dataCurta(d.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{SELO_PRAZO[sit]}{d.prazo && sit !== 'sem_prazo' ? ` (${dataCurta(d.prazo)})` : ''}</span>}</dd></div>
+              <div><dt>Setor responsável</dt><dd>Etapa {d.etapaAtual}: {d.acompanhamento.etapas[d.etapaAtual - 1]?.titulo}</dd></div>
+              {d.motivoRecusa && <div><dt>Motivo da recusa</dt><dd>{d.motivoRecusa}</dd></div>}
+            </dl>
+          </section>
+
+          <section className="painel-cartao" aria-labelledby="docs">
+            <header className="painel-faixa"><h2 id="docs">Documentos enviados</h2></header>
+            {d.documentos.length === 0 ? <p className="perfis-vazio">Nenhum documento enviado.</p> : (
+              <ul className="processo-lista">
+                {d.documentos.map((doc, i) => (
+                  <li key={i}><strong>{rotuloDocumento(doc.tipo)}</strong><small>{doc.nome} · {Math.max(1, Math.round(doc.tamanho / 1024))} KB · {quando(doc.enviadoEm)}</small><span className="status status-andamento">Anexado, aguardando conferência</span></li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="painel-cartao" aria-labelledby="hist">
+            <header className="painel-faixa"><h2 id="hist">Histórico de movimentações</h2></header>
+            <ol className="processo-lista">
+              {d.historico.map((h, i) => (
+                <li key={i}>
+                  <strong>{h.acao}</strong>
+                  <small>{quando(h.em)}{h.responsavel ? ` · ${h.responsavel}` : ''}</small>
+                  {h.observacaoPublica && <p>Para o solicitante: {h.observacaoPublica}</p>}
+                  {h.observacaoInterna && <p className="processo-interna">Interna: {h.observacaoInterna}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <div className="processo-coluna">
+          <section className="painel-cartao" aria-labelledby="etapas">
+            <header className="painel-faixa"><h2 id="etapas">Etapas do processo</h2></header>
+            <ol className="processo-etapas">
+              {d.acompanhamento.etapas.map((e, i) => (
+                <li key={i} aria-current={i + 1 === d.etapaAtual && aberta ? 'step' : undefined}>
+                  <span className="processo-etapa-num">{i + 1}</span>
+                  <span>{e.titulo}</span>
+                  <span className={`status ${ETAPA[e.status].classe}`}>{ETAPA[e.status].rotulo}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="painel-cartao" aria-labelledby="pend">
+            <header className="painel-faixa"><h2 id="pend">Complementações</h2></header>
+            {d.pendencias.length === 0 && <p className="perfis-vazio">Nenhuma complementação solicitada.</p>}
+            <ul className="processo-lista">
+              {d.pendencias.map((p) => (
+                <li key={p.id}>
+                  <strong>{p.descricao}</strong>
+                  <small>Solicitada em {quando(p.criadaEm)}{p.resolvidaEm ? ` · resolvida em ${quando(p.resolvidaEm)}` : ''}</small>
+                  {p.resolvidaEm ? <span className="status status-ok">Resolvida</span> : (
+                    <form action={resolverPendenciaAcao}>
+                      <input type="hidden" name="id" value={d.id} /><input type="hidden" name="pendenciaId" value={p.id} />
+                      {aberta && <button type="submit" className="botao">Marcar como resolvida</button>}
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {aberta && (
+              <form action={complementacaoAcao} className="perfis-conteudo processo-form">
+                <input type="hidden" name="id" value={d.id} />
+                <label htmlFor="descricao">Solicitar complementação ao morador *</label>
+                <textarea id="descricao" name="descricao" required minLength={5} maxLength={1000} rows={3} placeholder="Ex.: enviar o contrato de aluguel assinado." />
+                <button type="submit" className="botao">Solicitar complementação</button>
+              </form>
+            )}
+          </section>
+
+          {aberta && (
+            <section className="painel-cartao" aria-labelledby="obs">
+              <header className="painel-faixa"><h2 id="obs">Registrar observação</h2></header>
+              <form action={observacaoAcao} className="perfis-conteudo processo-form">
+                <input type="hidden" name="id" value={d.id} />
+                <label htmlFor="interna">Observação interna (só a equipe vê)</label>
+                <textarea id="interna" name="interna" maxLength={1000} rows={2} />
+                <label htmlFor="publica">Observação para o solicitante</label>
+                <textarea id="publica" name="publica" maxLength={1000} rows={2} />
+                <button type="submit" className="botao">Registrar observação</button>
+              </form>
+            </section>
+          )}
+
+          {aberta && (
+            <section className="painel-cartao" aria-labelledby="decisao">
+              <header className="painel-faixa"><h2 id="decisao">Decisão</h2></header>
+              <form action={decidirMudancaAcao} className="perfis-conteudo processo-form">
+                <input type="hidden" name="id" value={d.id} />
+                {permissoes.has('mudancas.obras')
+                  ? <button className="botao" type="submit" name="decisao" value="aprovada">Aprovar (Setor de Obras)</button>
+                  : <p><small>A aprovação é do Setor de Obras.</small></p>}
+                <label htmlFor="motivo">Motivo da recusa</label>
+                <input id="motivo" name="motivo" maxLength={500} />
+                <button className="botao botao-perigo" type="submit" name="decisao" value="recusada">Recusar</button>
+                <p><small>Documentos e pré-requisitos são conferidos em <Link href="/admin/servicos">Serviços online</Link>. A aprovação continua exigindo todos eles.</small></p>
+              </form>
+            </section>
+          )}
+          {!aberta && <p><a href={`/admin/servicos/mudanca/${d.id}/decisao/pdf`}>Baixar decisão (PDF)</a></p>}
+        </div>
+      </div>
+    </LayoutAdmin>
+  );
+}

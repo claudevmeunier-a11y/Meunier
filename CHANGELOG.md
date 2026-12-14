@@ -2,6 +2,13 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 3): detalhe do processo
+- Nova tela `/admin/servicos/mudanca/[id]` (botão "Analisar" da fila e link "Ver detalhe e histórico" em Serviços online): dados do pedido (CPF mascarado), prazo, etapa atual, documentos, histórico de movimentações, etapas e decisão.
+- Novas ações: registrar observação (interna ou para o solicitante), solicitar complementação ao morador e marcar complementação como resolvida. Usam as tabelas da migração 0085; sem migração nova. Auditoria na mesma transação.
+- A complementação aberta aparece para o morador como "Pendência" em Minhas solicitações (mesma fonte de dados).
+- Aprovar e recusar continuam com as mesmas regras de Serviços online.
+- Ainda não implementado: assumir atendimento, atribuir responsável, encaminhar ao próximo setor e detalhe do comunicado de saída.
+
 ### Painel administrativo (etapa 2): prazos
 - Migração `0086_prazos_solicitacoes.sql`: prazo em dias corridos por tipo de solicitação (mudança e saída), com RLS `FORCE`.
 - Tela `/admin/prazos` (link em Configurações). Só o Gestor do Sistema (`sistema.configurar`) altera; quem decide serviços apenas consulta. Toda alteração vai para a auditoria.

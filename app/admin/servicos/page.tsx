@@ -103,7 +103,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <li key={m.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{m.protocolo} · {m.nome} · unidade {m.unidade_identificador}</span>
-                <span className="perfis-papel">Mudança em {m.data_prevista}</span>
+                <span className="perfis-papel">Mudança em {m.data_prevista} · <a href={`/admin/servicos/mudanca/${m.id}`}>Ver detalhe e histórico</a></span>
                 <span className="perfis-data">Contato: {m.email}{m.cpf_final ? ` · CPF ***.***.***-${m.cpf_final}` : ''}</span>
               </div>
               <p>
