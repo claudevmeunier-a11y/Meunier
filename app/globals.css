@@ -630,6 +630,21 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .gp-item-descricao { font-size: 0.875rem; color: var(--gp-texto-secundario); line-height: 1.35; }
 .gp-item-seta { flex: 0 0 auto; color: var(--gp-dourado-icone); }
 .gp-item-seta svg { width: 20px; height: 20px; }
+/* Fase 2: linha editável (lápis abre o formulário; fechado por padrão) */
+.gp-editor { border-top: 1px solid var(--gp-divisoria); }
+.gp-editor > details > summary { list-style: none; cursor: pointer; }
+.gp-editor > details > summary::-webkit-details-marker { display: none; }
+.gp-editor > details > summary:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: -3px; }
+.gp-editor > details[open] > summary { background: rgba(199, 166, 107, 0.12); }
+.gp-lista > .gp-editor:first-child { border-top: 0; }
+.gp-lapis { display: inline-flex; flex: 0 0 auto; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 8px; color: var(--gp-dourado-icone); }
+.gp-lapis svg { width: 20px; height: 20px; }
+.gp-formulario { padding: 4px 14px 14px; border-top: 1px solid var(--gp-divisoria); }
+.gp-formulario label { display: block; margin: 10px 0 0; font-size: 0.9rem; color: var(--gp-grafite); }
+.gp-formulario label input[type="text"], .gp-formulario label input[type="password"] { display: block; width: 100%; height: 40px; box-sizing: border-box; margin-top: 4px; padding: 6px 10px; border: 1px solid var(--gp-divisoria); border-radius: var(--gp-raio-campo); font: inherit; background: #fff; }
+.gp-formulario label input[type="radio"] { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; }
+.gp-formulario small { display: block; margin-top: 10px; font-size: 0.8rem; color: var(--gp-texto-secundario); line-height: 1.35; }
+.gp-formulario .botao-verde { margin-top: 12px; min-height: 40px; padding: 8px 18px; }
 
 /* Gráfico de barras dos índices de serviços online (cores do padrão). */
 .grafico-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; font-size: 0.9rem; }
