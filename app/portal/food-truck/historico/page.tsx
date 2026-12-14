@@ -32,11 +32,7 @@ export default async function Pagina() {
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
-      <div className="perfis-titulo">
-        <h1>Histórico de visitas</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 2" /></svg>
-      </div>
+      <h1 className="ft-titulo-compacto">Histórico de visitas</h1>
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="historico">
         <header className="perfis-faixa">

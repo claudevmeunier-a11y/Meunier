@@ -28,10 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
-        <div className="perfis-titulo">
-          <h1>Agendar visita</h1>
-          <span className="perfis-titulo-linha" aria-hidden="true" />
-        </div>
+        <h1 className="ft-titulo-compacto">Agendar visita</h1>
         <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
         <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
       </div>
