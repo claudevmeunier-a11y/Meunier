@@ -1227,3 +1227,59 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .cal-dia.cal-selecionado { background: #063b25; color: #ffffff; border-color: #063b25; outline: none; }
 .cal-dia.cal-selecionado .cal-numero, .cal-dia.cal-selecionado .cal-vagas-n { color: #ffffff; }
 .cal-dia.cal-hoje { box-shadow: inset 0 0 0 2px #c5a059; }
+
+/* ===== Portal do Morador: Minhas solicitações ===== */
+.sol-tela { max-width: 1200px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 18px; }
+.sol-banner { background: var(--gp-verde-floresta); color: #fff; border-radius: 14px; padding: 22px 20px; text-align: center; border-bottom: 4px solid var(--gp-dourado-champanhe); }
+.sol-banner h1 { margin: 0; font-family: var(--fonte-titulos, serif); font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; }
+.sol-banner p { margin: 6px 0 0; font-size: clamp(0.95rem, 2.2vw, 1.1rem); }
+.sol-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sol-nav-item { min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; border-radius: 12px; background: #fdf8ef; color: var(--gp-verde-floresta); font-weight: 600; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.sol-nav-item.ativo { background: var(--gp-verde-floresta); color: #fff; border: 1px solid var(--gp-dourado-champanhe); }
+.sol-card { background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); overflow: hidden; }
+.sol-card-cabecalho { background: var(--gp-verde-floresta); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sol-card-cabecalho h2 { margin: 0; font-size: 1.2rem; font-family: var(--fonte-titulos, serif); }
+.sol-card-cabecalho-com-filtro { justify-content: space-between; }
+.sol-nova { padding: 16px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.sol-nova label { grid-column: 1 / -1; font-weight: 600; }
+.sol-nova select, .sol-filtro select { min-height: 44px; border-radius: 10px; border: 1px solid #cfc7b5; padding: 0 12px; font: inherit; background: #fff; width: 100%; }
+.sol-filtro { display: flex; gap: 8px; align-items: center; }
+.sol-filtro select { width: auto; min-width: 200px; color: var(--gp-verde-floresta); }
+.sol-botao-primario, .sol-botao-secundario { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border-radius: 10px; font-weight: 600; text-decoration: none; cursor: pointer; font: inherit; }
+.sol-botao-primario { background: var(--gp-verde-floresta); color: #fff; border: 1px solid var(--gp-dourado-champanhe); }
+.sol-botao-secundario { background: #fff; color: var(--gp-verde-floresta); border: 1px solid #cfc7b5; }
+.sol-badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.sol-badge-analise { background: #fbf0c9; color: #6b5210; }
+.sol-badge-pendencia { background: #fde0c8; color: #a04a00; }
+.sol-badge-concluida { background: #d9f0dd; color: #1d5b2c; }
+.sol-badge-recusada { background: #f8d7d4; color: #8c1d18; }
+.sol-badge-cancelada { background: #e4e4e4; color: #4a4a4a; }
+.sol-tabela { width: 100%; border-collapse: collapse; margin: 0 0 8px; }
+.sol-tabela th { background: #e8f0e4; text-align: left; padding: 10px 12px; color: var(--gp-verde-floresta); font-size: 0.9rem; }
+.sol-tabela td { padding: 12px; border-bottom: 1px solid #eee; }
+.sol-tabela a { color: var(--gp-verde-floresta); font-weight: 600; }
+.sol-cartoes { display: none; list-style: none; margin: 0; padding: 12px; gap: 10px; }
+.sol-cartao { border: 1px solid #e3e0d6; border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.sol-cartao h3 { margin: 0; font-size: 1rem; color: var(--gp-verde-floresta); }
+.sol-cartao dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.sol-cartao dt { font-size: 0.8rem; color: #6b6b6b; }
+.sol-cartao dd { margin: 0; font-weight: 600; }
+.sol-cartao a { color: var(--gp-verde-floresta); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.sol-paginacao { display: flex; gap: 16px; justify-content: center; align-items: center; padding: 12px; flex-wrap: wrap; }
+.sol-paginacao a { min-height: 44px; display: inline-flex; align-items: center; color: var(--gp-verde-floresta); font-weight: 600; }
+.sol-vazio { padding: 24px 16px; margin: 0; color: #555; }
+.sol-modal-fundo { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.sol-modal { background: #fff; border-radius: 14px; max-width: 760px; width: 100%; max-height: 90dvh; overflow: auto; padding: 16px; }
+.sol-modal header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.sol-modal h2 { margin: 0; font-size: 1.2rem; color: var(--gp-verde-floresta); }
+.sol-ajuda { font-size: 0.9rem; color: #555; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) {
+  .sol-tela { padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); gap: 14px; }
+  .sol-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sol-nova { grid-template-columns: 1fr; }
+  .sol-filtro { width: 100%; }
+  .sol-filtro select { flex: 1; min-width: 0; }
+  .sol-tabela { display: none; }
+  .sol-cartoes { display: grid; }
+}

@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Não publicado] — Fase 2 (em andamento)
+
+### Autorização de mudança: fase 2
+- Acompanhamento do pedido usa as 6 etapas do processo (regra de `processo_mudanca.ts`).
+
+### Portal do Morador: Minhas solicitações
+- Nova página `/portal/solicitacoes` com banner, navegação, nova solicitação, histórico com filtro e paginação, tabela (desktop) e cards (mobile).
+- Acompanhamento em modal a partir do botão "Acompanhar". Só o serviço de autorização de mudança aparece, pois os demais ainda não existem.
+- Situação "Cancelada" aparece no filtro, mas o banco ainda não tem esse estado.
 ### Adicionado
 - Food Truck · Fila de espera, fase 4 (administração): painel com filas por data e categoria, inscrições ativas em ordem, histórico de movimentações, encerramento de fila e cancelamento de inscrição com justificativa (ambos na trilha de auditoria), e parametrização (ativa, máximo por fila, prazo, antecedência, horário limite, e-mail). Parâmetros são provisórios até aprovação administrativa. Migração 0084 (aguarda autorização para produção).
 - Food Truck · Liberação de vagas (fase 3): vaga reservada para convocado conta como ocupada; confirmar a vaga cria a visita com agenda; recusar passa a vaga ao próximo da fila; avisos por e-mail ao convocado (antes, o cancelamento não enviava avisos).
