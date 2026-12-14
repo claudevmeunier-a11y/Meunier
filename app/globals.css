@@ -955,3 +955,18 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-pendente-botao svg:first-child { color: var(--gp-dourado-champanhe, #c7a66b); }
 .ft-pendente-botao svg:last-child { margin-left: 4px; }
 @media (max-width: 560px) { .ft-pendente { grid-template-columns: 72px 1fr; padding: 16px; } .ft-pendente-icone { width: 72px; height: 72px; } .ft-pendente-icone svg { width: 36px; height: 36px; } }
+
+/* Food Truck: abas do menu no padrão da tela de referência */
+.food-menu { gap: 8px; }
+.food-menu .food-menu-item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; background: #fff; color: #292d2a; border: 1px solid #e0d6bd; border-radius: 12px; text-decoration: none; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.food-menu .food-menu-item svg { color: var(--gp-dourado-icone, #96743d); }
+.food-menu .food-menu-item.food-menu-ativo { background: #1f3329; color: #f5efe0; border-color: #1f3329; }
+.food-menu .food-menu-item.food-menu-ativo svg { color: #c7a66b; }
+/* Cartão de cadastro pendente: tipografia e proporções da referência */
+.ft-pendente { grid-template-columns: 120px 1fr; padding: 22px; }
+.ft-pendente-icone { width: 120px; height: 120px; }
+.ft-pendente-icone svg { width: 64px; height: 64px; }
+.ft-pendente-texto h2 { font-family: var(--fonte-corpo, sans-serif); font-weight: 700; font-size: 1.25rem; }
+.ft-pendente-texto p { font-size: 1.05rem; }
+.ft-pendente-selo { font-family: ui-monospace, Menlo, monospace; }
+@media (max-width: 560px) { .ft-pendente { grid-template-columns: 96px 1fr; } .ft-pendente-icone { width: 96px; height: 96px; } .ft-pendente-icone svg { width: 48px; height: 48px; } }
