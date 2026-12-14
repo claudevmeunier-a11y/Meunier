@@ -22,9 +22,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const { erro, ok, pessoal } = await searchParams;
+  const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
+  const doFoodTruck = permissoes.has('food_truck.agendar');
   if (!pessoal) {
-    const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
-    if (permissoes.has('food_truck.agendar')) {
+    if (doFoodTruck) {
       const aviso = erro ? `erro=${encodeURIComponent(erro)}` : ok ? `ok=${encodeURIComponent(ok)}` : '';
       redirect(`/portal/food-truck/ficha${aviso ? `?${aviso}` : ''}`);
     }
@@ -35,11 +36,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela perfil-compacto">
       <div className="perfis-titulo">
-        <h1>Meu perfil</h1>
+        <h1>{pessoal && doFoodTruck ? 'Dados pessoais' : 'Meu perfil'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {pessoal && doFoodTruck && <p><a className="botao" href="/portal/food-truck/ficha">Voltar para Meu cadastro</a></p>}
 
       <h2 className="gp-rotulo-secao">Dados da conta</h2>
       <ul className="gp-lista">
