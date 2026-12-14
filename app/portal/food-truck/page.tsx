@@ -131,10 +131,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <span className="ft-linha-texto">
                   <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h
                 </span>
-                <form action={cancelarVisitaAcao}>
-                  <input type="hidden" name="id" value={v.id} />
-                  <button className="ft-cancelar" type="submit">Cancelar</button>
-                </form>
+                <details className="ft-cancelar-caixa">
+                  <summary className="ft-cancelar">Cancelar</summary>
+                  <div className="ft-cancelar-confirma">
+                    <p>Cancelar esta visita? A vaga ficará disponível para outros food trucks.</p>
+                    <form action={cancelarVisitaAcao}>
+                      <input type="hidden" name="id" value={v.id} />
+                      <button className="ft-cancelar ft-cancelar-sim" type="submit">Confirmar cancelamento</button>
+                    </form>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

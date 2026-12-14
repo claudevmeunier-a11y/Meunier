@@ -49,7 +49,7 @@ export function AgendaMes({
             <Link
               key={data}
               href={`${CAMINHO}?mes=${mesDoLink}&dia=${data}`}
-              className={`ft-dia ${cor}${selecionado ? ' ft-selecionado' : ''}`}
+              className={`ft-dia ${cor}${data === hoje ? ' ft-hoje' : ''}${selecionado ? ' ft-selecionado' : ''}`}
               role="gridcell"
               aria-current={selecionado ? 'date' : undefined}
               aria-label={`${dia} de ${NOMES_MES[mes - 1]}${minha ? ', sua visita' : ''}`}
@@ -65,6 +65,7 @@ export function AgendaMes({
         <li><span className="ft-bolinha ft-com-food" aria-hidden="true" /> Com food truck</li>
         <li><span className="ft-bolinha ft-minha" aria-hidden="true" /> Minha visita</li>
         <li><span className="ft-bolinha ft-indisponivel" aria-hidden="true" /> Indisponível</li>
+        <li><span className="ft-bolinha ft-hoje-bolinha" aria-hidden="true" /> Hoje</li>
       </ul>
 
       {detalhe && (

@@ -1019,3 +1019,15 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-agendar-nova small { flex-basis: 100%; text-align: center; font-size: 0.85rem; font-weight: 400; color: #f5efe0; }
 .ft-agendar-nova[aria-disabled="true"] { background: #d9d4c7; color: #6b756e; }
 .ft-agendar-nova[aria-disabled="true"] small { color: #6b756e; }
+
+/* Calendário: marca de hoje e legenda */
+.ft-dia.ft-hoje { border-color: #c7a66b; }
+.ft-bolinha.ft-hoje-bolinha { background: transparent; border: 2px solid #c7a66b; width: 10px; height: 10px; }
+
+/* Confirmação do cancelamento de visita */
+.ft-cancelar-caixa { position: relative; }
+.ft-cancelar-caixa > summary { list-style: none; cursor: pointer; }
+.ft-cancelar-caixa > summary::-webkit-details-marker { display: none; }
+.ft-cancelar-confirma { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: min(260px, 80vw); background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.ft-cancelar-confirma p { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; color: var(--gp-grafite, #292d2a); }
+.ft-cancelar-sim { width: 100%; background: #b3261e; color: #fff; border-color: #b3261e; }
