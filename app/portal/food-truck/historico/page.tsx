@@ -5,7 +5,7 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { historicoVisitas } from '@/src/servicos/food_truck';
-import { ICONE, MenuFoodTruck, ROTULO } from '../componentes';
+import { ICONE, ROTULO } from '../componentes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Histórico de visitas · Golden Park Ecolazer Residence' };
@@ -37,7 +37,6 @@ export default async function Pagina() {
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 2" /></svg>
       </div>
-      <MenuFoodTruck ativo="historico" />
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="historico">
         <header className="perfis-faixa">

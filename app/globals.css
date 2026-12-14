@@ -1045,3 +1045,5 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-acoes-evento .perfis-cadastrar, .ft-acoes-evento .ft-cancelar { width: 100%; }
 .ft-outro-veiculo { margin: 0 0 12px; }
 .ft-outro-veiculo > summary { cursor: pointer; font-size: 0.9rem; color: var(--gp-texto-secundario, #6b756e); padding: 4px 0; }
+.barra-inferior-ft { gap: 4px; }
+.barra-inferior-ft .barra-inferior-item { flex: 1 1 0; min-width: 0; font-size: 0.72rem; }

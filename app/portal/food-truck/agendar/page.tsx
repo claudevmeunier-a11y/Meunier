@@ -8,7 +8,7 @@ import { agendaDoMes, vagasDoMes } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { CalendarioVagas } from '../calendario-vagas';
 import { agendarAcao } from '../acoes';
-import { ICONE, MenuFoodTruck, ROTULO } from '../componentes';
+import { ICONE, ROTULO } from '../componentes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
@@ -32,7 +32,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <h1>Agendar visita</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
-        <MenuFoodTruck ativo="agendar" />
         <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
         <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
       </div>
@@ -61,7 +60,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
       </div>
-      <MenuFoodTruck ativo="agendar" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 

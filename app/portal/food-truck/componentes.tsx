@@ -18,27 +18,6 @@ export function proximosDias(quantidade: number): string[] {
   return dias;
 }
 
-export function MenuFoodTruck({ ativo }: { ativo: 'inicio' | 'agendar' | 'ficha' | 'eventos' | 'historico' }) {
-  const svg = (d: React.ReactNode) => (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-  );
-  const itens = [
-    { id: 'inicio', href: '/portal/food-truck', rotulo: 'Agenda', icone: svg(<path d="M3 11l9-7 9 7v9H3z" />) },
-    { id: 'agendar', href: '/portal/food-truck/agendar', rotulo: 'Agendar visita', icone: svg(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
-    { id: 'historico', href: '/portal/food-truck/historico', rotulo: 'Histórico', icone: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>) },
-  ] as const;
-  return (
-    <nav aria-label="Menu do Food Truck" className="food-menu">
-      {itens.map((i) => (
-        <a key={i.id} href={i.href} className={i.id === ativo ? 'food-menu-item food-menu-ativo' : 'food-menu-item'} aria-current={i.id === ativo ? 'page' : undefined}>
-          {i.icone}
-          <span>{i.rotulo}</span>
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTruck; temRegulamento: boolean }) {
   const novo = !ficha;
   return (

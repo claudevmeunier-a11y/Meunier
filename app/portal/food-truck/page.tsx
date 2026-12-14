@@ -10,7 +10,7 @@ import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truc
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
-import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from './componentes';
+import { FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
 
 export const dynamic = 'force-dynamic';
@@ -78,7 +78,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <Saudacao nome={nome}>
           <p className="inicio-complemento">Acompanhe seu cadastro, agendamentos e histórico.</p>
         </Saudacao>
-        <MenuFoodTruck ativo="inicio" />
         {avisos}
         <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes-pendente">
           <div className="perfis-corpo">
@@ -106,7 +105,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <Saudacao nome={nome}>
         <p className="inicio-complemento">Agende suas visitas e acompanhe sua programação.</p>
       </Saudacao>
-      <MenuFoodTruck ativo="inicio" />
       {avisos}
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="proximos">
