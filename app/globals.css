@@ -974,3 +974,15 @@ a.cal-dia:hover { filter: brightness(0.97); }
 /* Food Truck: subtítulo e complemento da saudação, conforme a referência */
 .ft-subtitulo { margin: -6px 0 16px; font-family: var(--fonte-corpo, Inter), system-ui, sans-serif; font-size: 0.95rem; line-height: 1.4; color: var(--gp-grafite, #292d2a); }
 .inicio-complemento { margin: 2px 0 0; font-family: var(--fonte-corpo, Inter), system-ui, sans-serif; font-size: 0.9rem; color: #f5efe0; }
+
+/* Minha ficha: dados em linhas compactas e edição sob demanda */
+.ft-ficha-linhas { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; overflow: hidden; }
+.ft-ficha-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; padding: 12px 16px; border-top: 1px solid #efe9d8; align-items: center; }
+.ft-ficha-linha:first-child { border-top: 0; }
+.ft-ficha-rotulo { font-size: 0.85rem; color: var(--gp-texto-secundario, #6b756e); }
+.ft-ficha-valor { font-size: 0.95rem; color: var(--gp-grafite, #292d2a); overflow-wrap: anywhere; }
+.ft-ficha-editar { margin-top: 16px; }
+.ft-ficha-editar > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 10px 16px; background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; cursor: pointer; font-weight: 600; color: var(--gp-verde-floresta, #192f28); }
+.ft-ficha-editar > summary::-webkit-details-marker { display: none; }
+.ft-ficha-editar > summary svg { color: var(--gp-dourado-icone, #96743d); }
+.ft-ficha-editar[open] > summary { margin-bottom: 12px; }

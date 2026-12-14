@@ -6,7 +6,37 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
-import { FormularioFicha, ICONE, MenuFoodTruck } from '../componentes';
+import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from '../componentes';
+import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+
+const LAPIS = (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></svg>
+);
+
+function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
+  const linhas: Array<[string, string]> = [
+    ['Nome do Food Truck', ficha.nome],
+    ['Tipo de comida', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
+    ['O que vende', ficha.descricao],
+    ['WhatsApp', ficha.whatsapp],
+    ['Cardápio', ficha.cardapioUrl || '—'],
+    ['Responsável', ficha.responsavelNome],
+    ['CPF do responsável', `terminado em ${ficha.cpfFinal}`],
+    ['Endereço', ficha.endereco],
+    ['Placa do veículo', ficha.placa],
+    ['Documento', ficha.documentoNome || 'não anexado'],
+  ];
+  return (
+    <ul className="ft-ficha-linhas">
+      {linhas.map(([rotulo, valor]) => (
+        <li className="ft-ficha-linha" key={rotulo}>
+          <span className="ft-ficha-rotulo">{rotulo}</span>
+          <span className="ft-ficha-valor">{valor}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Minha ficha · Golden Park Ecolazer Residence' };
@@ -34,15 +64,34 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <MenuFoodTruck ativo="ficha" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
-      <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-          <h2 id="dados-ficha">{ficha ? 'Dados do Food Truck' : 'Cadastro do Food Truck'}</h2>
-        </header>
-        <div className="perfis-corpo">
-          <FormularioFicha ficha={ficha ?? undefined} temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
-        </div>
-      </section>
+      {ficha ? (
+        <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+            <h2 id="dados-ficha">Dados do Food Truck</h2>
+          </header>
+          <div className="perfis-corpo">
+            <Linhas ficha={ficha} />
+            <details className="ft-ficha-editar">
+              <summary>
+                <span>Editar dados</span>
+                {LAPIS}
+              </summary>
+              <FormularioFicha ficha={ficha} temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
+            </details>
+          </div>
+        </section>
+      ) : (
+        <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+            <h2 id="dados-ficha">Cadastro do Food Truck</h2>
+          </header>
+          <div className="perfis-corpo">
+            <FormularioFicha temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }
