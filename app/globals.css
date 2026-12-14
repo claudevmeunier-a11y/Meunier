@@ -1064,3 +1064,24 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .perfis-subtitulo-secao { font-size: 1.3rem; color: var(--ds-verde-escuro); }
 .perfis-icone-erro { stroke: var(--ds-erro); }
 .hero-fundo { background-image: url('/marca/hero-represa.webp'); }
+
+/* Página inicial do Food Truck (referência aprovada). */
+.ft-status { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e0d6bd; border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.ft-status-icone { color: #2f7d4f; flex: 0 0 auto; display: inline-flex; }
+.ft-status-bloqueado .ft-status-icone { color: #b3261e; }
+.ft-status-texto { display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; color: #292d2a; }
+.ft-status-texto strong { font-size: 1rem; }
+.ft-proxima { background: #fff; border: 1px solid #e0d6bd; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.ft-proxima-faixa { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1f3329; color: #f5efe0; }
+.ft-proxima-faixa h2 { margin: 0; font-size: 1.05rem; font-family: var(--fonte-titulos, serif); font-weight: 600; }
+.ft-proxima-faixa a { color: #e9c46a; font-size: 0.9rem; text-decoration: none; }
+.ft-proxima-corpo { display: flex; gap: 16px; align-items: center; padding: 14px 16px; }
+.ft-proxima-data { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; padding: 10px; border-radius: 12px; background: #f5efe0; color: #1f3329; }
+.ft-proxima-data strong { font-size: 2rem; line-height: 1; }
+.ft-proxima-data span { font-size: 0.8rem; font-weight: 600; }
+.ft-proxima-info { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; color: #292d2a; }
+.ft-proxima-vazio { margin: 0; padding: 16px; font-size: 0.95rem; }
+.ft-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ft-indicador { display: flex; flex-direction: column; background: #fff; border: 1px solid #e0d6bd; border-radius: 14px; padding: 12px 14px; }
+.ft-indicador strong { font-size: 1.6rem; color: #1f3329; line-height: 1.1; }
+.ft-indicador span { font-size: 0.85rem; color: #68716b; }

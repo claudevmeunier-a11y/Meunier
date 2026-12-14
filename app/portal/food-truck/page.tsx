@@ -69,7 +69,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
-        <Saudacao nome={nome}>
+        <Saudacao nome={nome} semOlivia>
           <p className="inicio-complemento">Acompanhe seu cadastro, agendamentos e histórico.</p>
         </Saudacao>
         {avisos}
@@ -86,21 +86,63 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
-
+  const faltas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
+    `SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2`,
+    [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
+  ))).rows[0]?.faltas_pendentes ?? 0;
+  const proxima = visitas[0];
+  const dataProxima = proxima ? new Date(`${proxima.data}T00:00:00Z`) : null;
 
   return (
-    <div className="perfis-tela portal-tela ft-campos">
-      <div className="perfis-titulo">
-        <h1>{ficha.nome}</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
-      </div>
-      <p className="ft-subtitulo">Gestão de visitas e agendamentos</p>
+    <div className="perfis-tela portal-tela ft-campos ft-inicio">
       {regulamento && <p><a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">Ler o regulamento do Food Truck (PDF)</a></p>}
-      <Saudacao nome={nome}>
-        <p className="inicio-complemento">Agende suas visitas e acompanhe sua programação.</p>
+      <Saudacao nome={nome} semOlivia>
+        <p className="inicio-complemento">Gerencie seu cadastro, agenda de visitas e acompanhe seus agendamentos.</p>
       </Saudacao>
       {avisos}
+
+      <section className={`ft-status ${bloqueioRow ? 'ft-status-bloqueado' : 'ft-status-ok'}`} aria-labelledby="status-ft">
+        <span className="ft-status-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d={bloqueioRow ? 'M12 7v6M12 16h.01' : 'M8 12l3 3 5-6'} /></svg>
+        </span>
+        <span className="ft-status-texto">
+          <strong id="status-ft">{bloqueioRow ? 'Bloqueado para novos agendamentos' : 'Cadastro enviado'}</strong>
+          <span>{bloqueioRow ? `Bloqueio até ${String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.` : 'Seu Food Truck está cadastrado para agendar visitas.'}</span>
+        </span>
+      </section>
+
+      <section className="ft-proxima" aria-labelledby="proxima-visita">
+        <header className="ft-proxima-faixa">
+          <h2 id="proxima-visita">Próxima visita</h2>
+          <a href="#agenda-mes">Ver agenda</a>
+        </header>
+        {dataProxima ? (
+          <div className="ft-proxima-corpo">
+            <div className="ft-proxima-data">
+              <span>{dataProxima.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
+              <strong>{dataProxima.getUTCDate()}</strong>
+              <span>{dataProxima.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
+            </div>
+            <ul className="ft-proxima-info">
+              <li>Categoria: {ROTULO[proxima!.categoria as keyof typeof ROTULO] ?? proxima!.categoria}</li>
+              <li>Horário: 18h às 22h</li>
+            </ul>
+          </div>
+        ) : (
+          <p className="ft-proxima-vazio">Você não tem visita agendada. <a href="/portal/food-truck/agendar">Agendar visita</a></p>
+        )}
+      </section>
+
+      <div className="ft-indicadores">
+        <div className="ft-indicador">
+          <strong>{visitas.length}</strong>
+          <span>Visitas agendadas</span>
+        </div>
+        <div className="ft-indicador">
+          <strong>{faltas}</strong>
+          <span>Faltas</span>
+        </div>
+      </div>
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="proximos">
         <header className="perfis-faixa">
