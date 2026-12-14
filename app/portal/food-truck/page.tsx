@@ -49,22 +49,23 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   if (!ficha) {
     return (
-      <div className="perfis-tela ft-campos">
+      <div className="perfis-tela portal-tela ft-campos">
         <div className="perfis-titulo">
           <h1>Food Truck</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
         </div>
         <Saudacao nome={nome} />
+        <MenuFoodTruck ativo="inicio" />
         {avisos}
-        <section className="perfis-bloco portal-bloco" aria-labelledby="cadastro">
+        <section className="perfis-bloco portal-bloco" aria-labelledby="cadastro-pendente">
           <header className="perfis-faixa">
             <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-            <h2 id="cadastro">Cadastro do Food Truck</h2>
+            <h2 id="cadastro-pendente">Cadastro pendente</h2>
           </header>
           <div className="perfis-corpo">
-            <p><small>Preencha uma vez. Depois, você marca as visitas pelo menu.</small></p>
-            <FormularioFicha temRegulamento={Boolean(regulamento)} />
+            <p>Preencha o cadastro do seu Food Truck antes de agendar visitas.</p>
+            <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
           </div>
         </section>
       </div>
