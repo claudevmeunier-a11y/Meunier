@@ -30,11 +30,11 @@ export function SeletorVeiculo({ marcaInicial, modeloInicial }: { marcaInicial: 
           <input type="text" name="marcaOutra" required maxLength={60} placeholder="Ex.: Mercedes-Benz" defaultValue={marcaInicial && marcaPadrao === 'outra' ? marcaInicial : ''} />
         </label>
       )}
-      {marca && !marcaOutra && (
+      {!marcaOutra && (
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Modelo do veículo</span>
-          <select name="modelo" required value={modelo} onChange={(e) => setModelo(e.target.value)}>
-            <option value="" disabled>Escolha o modelo</option>
+          <select name="modelo" required disabled={!marca} value={modelo} onChange={(e) => setModelo(e.target.value)}>
+            <option value="" disabled>{marca ? 'Escolha o modelo' : 'Escolha a marca primeiro'}</option>
             {modelos.map((m) => <option key={m} value={m}>{m}</option>)}
             <option value="outro">Outro modelo (digitar)</option>
           </select>
