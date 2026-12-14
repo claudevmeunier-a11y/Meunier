@@ -12,7 +12,8 @@ type Item = { href: string; rotulo: string; icone: React.ReactNode };
 
 /** Menu do Food Truck, mostrado na barra de baixo enquanto o prestador está na área do Food Truck. */
 const ITENS_FOOD_TRUCK: Item[] = [
-  { href: '/portal/food-truck', rotulo: 'Início', icone: SVG(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
+  { href: '/portal', rotulo: 'Início', icone: SVG(<path d="M3 11l9-7 9 7v9H3z" />) },
+  { href: '/portal/food-truck', rotulo: 'Agenda', icone: SVG(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
 ];
 
 /** Menu do Restaurante, mostrado na barra de baixo enquanto o responsável pelo restaurante está na área do Restaurante. */
