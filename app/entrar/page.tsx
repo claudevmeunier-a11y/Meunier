@@ -1,7 +1,7 @@
 import { FormularioEntrada } from './formulario';
 import { destinoSeguro } from '@/src/site/destino';
 import { sessaoBase } from '@/src/site/sessao';
-import { areaInicial } from '@/src/site/area_inicial';
+import { areaInicialDoContexto } from '@/src/site/area_inicial';
 import { redirect } from 'next/navigation';
 
 export const metadata = { title: 'Entrar · Golden Park Ecolazer Residence' };
@@ -9,7 +9,7 @@ export const metadata = { title: 'Entrar · Golden Park Ecolazer Residence' };
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ destino?: string; redefinida?: string; senha?: string }> }) {
   const { destino, redefinida, senha } = await searchParams;
   const sessao = await sessaoBase();
-  if (sessao) redirect(destino ? destinoSeguro(destino) : await areaInicial());
+  if (sessao) redirect(destino ? destinoSeguro(destino) : await areaInicialDoContexto(sessao.ctx));
   return (
     <>
       <h1>Entrar</h1>

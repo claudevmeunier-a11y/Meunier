@@ -5,7 +5,7 @@ import { entrar } from '@/src/identidade/servico';
 import { ErroAutenticacao, ErroLimite } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { NOME_COOKIE } from '@/src/site/sessao';
-import { areaInicial } from '@/src/site/area_inicial';
+import { areaInicialDoContexto } from '@/src/site/area_inicial';
 import { destinoSeguro } from '@/src/site/destino';
 
 export type EstadoEntrada = { erro?: string; pedirMfa?: boolean };
@@ -40,6 +40,7 @@ export async function entrarAcao(_anterior: EstadoEntrada, dados: FormData): Pro
   });
   if (resultado.trocaObrigatoria) redirect('/entrar/nova-senha');
   const destino = String(dados.get('destino') ?? '');
-  redirect(destino ? destinoSeguro(destino) : await areaInicial());
+  const ctx = { organizacaoId: process.env.MEUNIER_ORG_ID ?? '', usuarioId: resultado.usuarioId };
+  redirect(destino ? destinoSeguro(destino) : await areaInicialDoContexto(ctx));
 }
 
