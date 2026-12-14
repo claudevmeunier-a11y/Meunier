@@ -830,7 +830,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .ft-compacto .perfis-titulo-linha { display: none; }
 .ft-compacto .perfis-bloco { margin-bottom: 10px; }
 .ft-compacto .perfis-faixa { min-height: 0; padding: 7px 12px; }
-.ft-compacto .perfis-faixa span { font-size: 0.95rem; }
+.ft-compacto .perfis-faixa span { font-size: 1.25rem; font-weight: 600; }
 .ft-compacto .perfis-faixa svg { width: 15px; height: 15px; }
 .ft-compacto .ft-linha { padding: 4px 10px; font-size: 0.8rem; }
 .ft-compacto .ft-linha .botao { padding: 3px 8px; font-size: 0.72rem; }
