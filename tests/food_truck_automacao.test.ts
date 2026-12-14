@@ -46,11 +46,41 @@ describe('automação do Food Truck', () => {
     });
   }
 
+  /** Pessoa com cadastro enviado, apta a entrar na fila. */
+  async function pessoaComFicha(prefixo: string) {
+    const u = await novoUsuario(prefixo);
+    await comOrganizacao(app, org.id, async (c) => {
+      await c.query(
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp)
+         VALUES ($1, $2, 'Food Truck sintético', 'salgado', 'Descrição sintética', '11999990000')`,
+        [org.id, u.id],
+      );
+    });
+    return u;
+  }
+
+  /** Lota a categoria com visitas confirmadas de pessoas sem relação com os testes. */
+  async function lotar(categoria: 'salgado' | 'doce' | 'livre', quantidade: number) {
+    for (let i = 0; i < quantidade; i++) {
+      const outra = await novoUsuario('lote');
+      await comOrganizacao(app, org.id, async (c) => {
+        await c.query(
+          `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado)
+           VALUES ($1, $2, $3, 'Lote sintético', $4, 'confirmada')`,
+          [org.id, data, categoria, outra.id],
+        );
+      });
+    }
+  }
+
   beforeAll(async () => {
     org = await novaOrganizacao();
     truck1 = await novoUsuario('auto1');
     truck2 = await novoUsuario('auto2');
     truck3 = await novoUsuario('auto3');
+    await lotar('salgado', 2);
+    await lotar('doce', 1);
+    await lotar('livre', 1);
   });
 
   afterAll(fecharBancos);
@@ -81,7 +111,8 @@ describe('automação do Food Truck', () => {
   it('às 16h libera visita não confirmada e convoca a fila do mesmo tipo', async () => {
     // Visita de outro tipo na mesma data não deve ser afetada.
     const naoConfirmada = await criarVisita(truck1.id, 'Sem confirmar', 'doce');
-    const filaA = await entrarNaFila(app, org.id, { usuarioId: truck3.id, data, categoria: 'doce' });
+    const p3 = await pessoaComFicha('fila3');
+    const filaA = (await entrarNaFila(app, org.id, { usuarioId: p3.id, data, categoria: 'doce' })).id;
     const envios: Aviso[] = [];
     const r = await processarPrazos(app, org.id, dia(16), async (a) => { envios.push(a); });
 
@@ -93,8 +124,10 @@ describe('automação do Food Truck', () => {
 
   it('convocação sem resposta em 1 hora passa para a próxima pessoa', async () => {
     // Fila de salgado: truck2 primeiro, depois truck3.
-    const f1 = await entrarNaFila(app, org.id, { usuarioId: truck2.id, data, categoria: 'salgado' });
-    const f2 = await entrarNaFila(app, org.id, { usuarioId: truck3.id, data, categoria: 'salgado' });
+    const p2 = await pessoaComFicha('fila2');
+    const p3 = await pessoaComFicha('fila3');
+    const f1 = (await entrarNaFila(app, org.id, { usuarioId: p2.id, data, categoria: 'salgado' })).id;
+    const f2 = (await entrarNaFila(app, org.id, { usuarioId: p3.id, data, categoria: 'salgado' })).id;
     await processarPrazos(app, org.id, dia(16, 5), async () => {}); // convoca truck2 (libera nada, mas fila salgado já existe)
     // Garante convocação de f1 mesmo sem visita liberada: convoca via cancelamento.
     const visita = await criarVisita(truck1.id, 'Para cancelar');
@@ -108,7 +141,8 @@ describe('automação do Food Truck', () => {
   });
 
   it('cancelamento pela própria pessoa libera a vaga e convoca o próximo', async () => {
-    const f = await entrarNaFila(app, org.id, { usuarioId: truck3.id, data, categoria: 'livre' });
+    const p = await pessoaComFicha('filaL');
+    const f = (await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'livre' })).id;
     const visita = await criarVisita(truck2.id, 'Livre', 'livre');
     await cancelarVisita(app, org.id, visita, truck2.id, dia(12), async () => {});
     expect((await estadoVisita(visita)).estado).toBe('cancelada');
@@ -122,12 +156,13 @@ describe('automação do Food Truck', () => {
   });
 
   it('aceitação só vale dentro do prazo e para quem foi convocado', async () => {
-    const f = await entrarNaFila(app, org.id, { usuarioId: truck1.id, data, categoria: 'doce' });
+    const p = await pessoaComFicha('filaD');
+    const f = (await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' })).id;
     const visita = await criarVisita(truck3.id, 'Doce cancelada', 'doce');
     await cancelarVisita(app, org.id, visita, truck3.id, dia(12), async () => {});
     expect(await estadoFila(f)).toBe('convocada');
     await expect(aceitarConvocacao(app, org.id, f, truck2.id, dia(12, 10))).rejects.toThrow('disponível');
-    const ok = await aceitarConvocacao(app, org.id, f, truck1.id, dia(12, 10));
+    const ok = await aceitarConvocacao(app, org.id, f, p.id, dia(12, 10));
     expect(ok).toEqual({ data, categoria: 'doce' });
     expect(await estadoFila(f)).toBe('aceita');
   });

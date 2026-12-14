@@ -1,7 +1,8 @@
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
-import type { CategoriaFoodTruck } from './food_truck';
+import { randomBytes } from 'node:crypto';
+import { LIMITE_DIARIO, type CategoriaFoodTruck } from './food_truck';
 import { exigir } from '../autorizacao/permissoes';
 import { FALTAS_PARA_BLOQUEIO, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
@@ -27,16 +28,64 @@ export function horaLocal(agora: Date): { data: string; hora: number } {
 
 const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
 
-/** Pessoa entra na fila de espera de uma data e categoria. */
-export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { usuarioId: string; data: string; categoria: CategoriaFoodTruck }): Promise<string> {
+export type Inscricao = { id: string; protocolo: string; posicao: number };
+
+/** Protocolo individual: FT + data (AAAAMMDD) + 6 caracteres aleatórios. */
+function gerarProtocolo(data: string): string {
+  return `FT${data.replace(/-/g, '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+/**
+ * Pessoa entra na fila de espera de uma data e categoria.
+ * Regras: cadastro enviado e não bloqueado; sem inscrição ativa na mesma data;
+ * sem agendamento próprio na data; só com a categoria lotada.
+ * A ordem é por ingresso (criado_em) e, em empate, por id.
+ */
+export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { usuarioId: string; data: string; categoria: CategoriaFoodTruck }): Promise<Inscricao> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.data)) throw new ErroValidacao('Data inválida');
+  if (!(p.categoria in LIMITE_DIARIO)) throw new ErroValidacao('Categoria inválida');
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
+    const ficha = (await c.query(
+      `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
+        WHERE organizacao_id = $1 AND usuario_id = $2`,
+      [organizacaoId, p.usuarioId],
+    )).rows[0];
+    if (!ficha) throw new ErroValidacao('Envie o cadastro do Food Truck antes de entrar na fila.');
+    if (ficha.ate && ficha.ate >= p.data) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${ficha.ate}, por faltas.`);
+    const jaNaFila = (await c.query(
+      `SELECT 1 FROM servicos.fila_espera_food_truck
+        WHERE organizacao_id = $1 AND usuario_id = $2 AND data = $3 AND estado IN ('aguardando','convocada')`,
+      [organizacaoId, p.usuarioId, p.data],
+    )).rowCount;
+    if (jaNaFila) throw new ErroValidacao('Você já está na fila de espera desta data.');
+    const jaAgendado = (await c.query(
+      `SELECT 1 FROM servicos.agendamentos_food_truck
+        WHERE organizacao_id = $1 AND agendado_por = $2 AND data = $3 AND estado IN ('agendada','confirmada')`,
+      [organizacaoId, p.usuarioId, p.data],
+    )).rowCount;
+    if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
+    const ocupadas = (await c.query(
+      "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada')",
+      [organizacaoId, p.data, p.categoria],
+    )).rows[0].total as number;
+    if (ocupadas < LIMITE_DIARIO[p.categoria]) {
+      throw new ErroValidacao('Ainda há vaga disponível nesta categoria. Agende a visita diretamente.');
+    }
+    const protocolo = gerarProtocolo(p.data);
     const r = await c.query(
-      `INSERT INTO servicos.fila_espera_food_truck (organizacao_id, data, categoria, usuario_id)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
-      [organizacaoId, p.data, p.categoria, p.usuarioId],
+      `INSERT INTO servicos.fila_espera_food_truck (organizacao_id, data, categoria, usuario_id, protocolo)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id, criado_em::text AS criado`,
+      [organizacaoId, p.data, p.categoria, p.usuarioId, protocolo],
     );
-    return r.rows[0].id as string;
+    const { id, criado } = r.rows[0] as { id: string; criado: string };
+    const posicao = (await c.query(
+      `SELECT count(*)::int AS total FROM servicos.fila_espera_food_truck
+        WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado = 'aguardando'
+          AND (criado_em, id) <= ($4, $5)`,
+      [organizacaoId, p.data, p.categoria, criado, id],
+    )).rows[0].total as number;
+    return { id, protocolo, posicao };
   });
 }
 
@@ -45,7 +94,7 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
   const r = await c.query(
     `SELECT f.id, u.email FROM servicos.fila_espera_food_truck f JOIN identidade.usuarios u ON u.id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'aguardando'
-      ORDER BY f.criado_em LIMIT 1 FOR UPDATE OF f`,
+      ORDER BY f.criado_em, f.id LIMIT 1 FOR UPDATE OF f`,
     [organizacaoId, data, categoria],
   );
   const proximo = r.rows[0];
