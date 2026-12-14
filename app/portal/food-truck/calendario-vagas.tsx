@@ -44,7 +44,7 @@ export function CalendarioVagas({
           const situacao = passado ? 'sem_visita' : situacaoDoDia(data, v);
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
-          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}`;
+          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}`;
           const conteudo = (
             <>
