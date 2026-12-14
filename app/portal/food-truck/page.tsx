@@ -81,10 +81,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <MenuFoodTruck ativo="inicio" />
         {avisos}
         <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes-pendente">
-          <header className="perfis-faixa">
-            <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-            <h2 id="agenda-mes-pendente">Agenda do mês</h2>
-          </header>
           <div className="perfis-corpo">
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
@@ -146,10 +142,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </section>
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-          <h2 id="agenda-mes">Agenda do mês</h2>
-        </header>
         <div className="perfis-corpo">
           <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
         </div>
