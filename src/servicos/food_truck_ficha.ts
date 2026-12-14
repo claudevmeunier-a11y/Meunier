@@ -17,13 +17,20 @@ export type FichaFoodTruck = {
   cpfFinal: string;
   endereco: string;
   placa: string;
+  tipoVeiculo: TipoVeiculo | null;
+  marcaVeiculo: string | null;
+  modeloVeiculo: string | null;
   documentoNome: string | null;
 };
 
 export type DadosFicha = {
   nome: string; tipoComida: CategoriaFoodTruck; descricao: string; whatsapp: string; cardapioUrl: string | null;
   responsavelNome: string; cpf: string; endereco: string; placa: string;
+  tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string;
 };
+
+export const TIPOS_VEICULO = { caminhao: 'Caminhão', van: 'Van', utilitario: 'Utilitário', carro: 'Carro', outro: 'Outro' } as const;
+export type TipoVeiculo = keyof typeof TIPOS_VEICULO;
 
 export const MENSAGEM_ACEITE_REGULAMENTO = 'Para concluir o cadastro, leia e aceite o regulamento do Food Truck.';
 
@@ -54,6 +61,9 @@ export function validarFicha(d: {
   cpf: string;
   endereco: string;
   placa: string;
+  tipoVeiculo: string;
+  marcaVeiculo: string;
+  modeloVeiculo: string;
 }): DadosFicha {
   const nome = d.nome.trim();
   const descricao = d.descricao.trim();
@@ -74,16 +84,23 @@ export function validarFicha(d: {
   if (!cpfValido(cpf)) throw new ErroValidacao('CPF inválido');
   if (endereco.length < 5 || endereco.length > 300) throw new ErroValidacao('Informe o endereço completo');
   if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placa)) throw new ErroValidacao('Placa inválida (ex.: ABC1D23 ou ABC1234)');
+  const tipoVeiculo = d.tipoVeiculo?.trim() ?? '';
+  if (!(tipoVeiculo in TIPOS_VEICULO)) throw new ErroValidacao('Escolha o tipo do veículo');
+  const marcaVeiculo = (d.marcaVeiculo ?? '').trim();
+  const modeloVeiculo = (d.modeloVeiculo ?? '').trim();
+  if (marcaVeiculo.length < 1 || marcaVeiculo.length > 60) throw new ErroValidacao('Informe a marca do veículo');
+  if (modeloVeiculo.length < 1 || modeloVeiculo.length > 60) throw new ErroValidacao('Informe o modelo do veículo');
   return {
     nome, tipoComida: d.tipoComida as CategoriaFoodTruck, descricao, whatsapp, cardapioUrl: cardapio || null,
-    responsavelNome, cpf, endereco, placa,
+    responsavelNome, cpf, endereco, placa, tipoVeiculo, marcaVeiculo, modeloVeiculo,
   };
 }
 
 export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<FichaFoodTruck | null> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome
+      `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
+              tipo_veiculo, marca_veiculo, modelo_veiculo
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
     ),
@@ -101,6 +118,9 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     cpfFinal: cpf.slice(-2),
     endereco: l.endereco ?? '',
     placa: l.placa ?? '',
+    tipoVeiculo: (l.tipo_veiculo as TipoVeiculo | null) ?? null,
+    marcaVeiculo: l.marca_veiculo ?? null,
+    modeloVeiculo: l.modelo_veiculo ?? null,
     documentoNome: l.documento_nome,
   };
 }
@@ -112,6 +132,7 @@ export async function salvarFicha(
   dados: {
     nome: string; tipoComida: string; descricao: string; whatsapp: string; cardapioUrl?: string;
     responsavelNome: string; cpf: string; endereco: string; placa: string;
+    tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string;
     /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
     aceiteRegulamento?: boolean;
   },
@@ -136,15 +157,17 @@ export async function salvarFicha(
     if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
     await c.query(
       `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, cardapio_url,
-                                                responsavel_nome, cpf_cifrado, endereco, placa, regulamento_aceito_em)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END)
+                                                responsavel_nome, cpf_cifrado, endereco, placa, regulamento_aceito_em,
+                                                tipo_veiculo, marca_veiculo, modelo_veiculo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END, $13, $14, $15)
        ON CONFLICT (organizacao_id, usuario_id)
        DO UPDATE SET nome = EXCLUDED.nome, tipo_comida = EXCLUDED.tipo_comida, descricao = EXCLUDED.descricao,
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
-                     endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, atualizado_em = now()`,
+                     endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
+                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now()`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
-        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite],
+        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo],
     );
     if (documento && tipoDoc) {
       await c.query(

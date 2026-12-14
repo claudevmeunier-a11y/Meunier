@@ -38,6 +38,9 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       cpf: String(fd.get('cpf') ?? ''),
       endereco: String(fd.get('endereco') ?? ''),
       placa: String(fd.get('placa') ?? ''),
+      tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
+      marcaVeiculo: String(fd.get('marcaVeiculo') ?? ''),
+      modeloVeiculo: String(fd.get('modeloVeiculo') ?? ''),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
     }, documento);
   } catch (erro) {

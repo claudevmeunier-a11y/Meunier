@@ -1,6 +1,6 @@
 import { salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
@@ -81,7 +81,24 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <input type="text" name="endereco" required maxLength={300} defaultValue={ficha?.endereco} />
         </label>
         <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Placa do veículo</span>
+          <span className="perfis-campo-rotulo">Tipo de veículo</span>
+          <select name="tipoVeiculo" required defaultValue={ficha?.tipoVeiculo ?? ''}>
+            <option value="" disabled>Escolha o tipo</option>
+            {(Object.keys(TIPOS_VEICULO) as Array<TipoVeiculo>).map((k) => (
+              <option key={k} value={k}>{TIPOS_VEICULO[k]}</option>
+            ))}
+          </select>
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Marca do veículo</span>
+          <input type="text" name="marcaVeiculo" required maxLength={60} placeholder="Ex.: Mercedes-Benz" defaultValue={ficha?.marcaVeiculo ?? ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Modelo do veículo</span>
+          <input type="text" name="modeloVeiculo" required maxLength={60} placeholder="Ex.: Sprinter 415" defaultValue={ficha?.modeloVeiculo ?? ''} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
           <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
         </label>
         <label className="perfis-campo">

@@ -8,7 +8,7 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
-import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 const LAPIS = (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></svg>
@@ -24,6 +24,8 @@ function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
     ['Responsável', ficha.responsavelNome],
     ['CPF do responsável', `terminado em ${ficha.cpfFinal}`],
     ['Endereço', ficha.endereco],
+    ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
+    ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
     ['Placa do veículo', ficha.placa],
     ['Documento', ficha.documentoNome || 'não anexado'],
   ];
