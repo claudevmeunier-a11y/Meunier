@@ -43,7 +43,7 @@
 ### Decidido
 - Food trucks: a agenda oficial fica no Google Agenda (fonte de verdade, usada nas agendas dos moradores). Agenda própria no portal fica para o futuro.
 - Eventos e cadastros de food truck e restaurante não levam logomarca. Cardápio e demais links externos são campos de link.
-- Cadastro de food truck e restaurante: número de registro, CPF do responsável, CNPJ (opcional no food truck, obrigatório no restaurante). Agendamentos futuros bloqueados a partir de abril de 2027; limite de 90 dias fica para planejamento.
+- Cadastro de food truck e restaurante: número de registro, CPF do responsável, CNPJ (opcional no food truck, obrigatório no restaurante). Sem bloqueio de agendamento por data (a regra de abril de 2027 foi cancelada pelo proprietário); limite de 90 dias fica para planejamento.
 - Detalhes em PROMPT_MESTRE.md, item 15.
 
 ### Adicionado
