@@ -943,3 +943,15 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-aceite-linha input[type="checkbox"]:disabled { cursor: not-allowed; }
 .ft-aceite-linha:has(input:disabled) { color: var(--gp-texto-secundario, #6b756e); cursor: not-allowed; }
 
+
+/* Food Truck: cartão de cadastro pendente na página inicial */
+.ft-pendente { background: #fff; border: 1px solid #e3d3a8; border-radius: 16px; padding: 20px; margin: 24px 0; display: grid; grid-template-columns: 96px 1fr; gap: 16px 20px; align-items: center; }
+.ft-pendente-icone { width: 96px; height: 96px; border-radius: 12px; background: #f6f0e2; display: flex; align-items: center; justify-content: center; color: var(--gp-dourado-icone, #96743d); }
+.ft-pendente-texto { display: flex; flex-direction: column; gap: 6px; }
+.ft-pendente-selo { align-self: flex-start; background: #f8e9c4; color: #a86f14; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 6px; }
+.ft-pendente-texto h2 { margin: 2px 0 0; font-size: 1.35rem; color: var(--gp-grafite, #292d2a); }
+.ft-pendente-texto p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--gp-grafite, #292d2a); }
+.ft-pendente-botao { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; background: var(--gp-verde-floresta, #192f28); color: #fff; border-radius: 10px; text-decoration: none; font-size: 1.1rem; font-weight: 600; }
+.ft-pendente-botao svg:first-child { color: var(--gp-dourado-champanhe, #c7a66b); }
+.ft-pendente-botao svg:last-child { margin-left: 4px; }
+@media (max-width: 560px) { .ft-pendente { grid-template-columns: 72px 1fr; padding: 16px; } .ft-pendente-icone { width: 72px; height: 72px; } .ft-pendente-icone svg { width: 36px; height: 36px; } }

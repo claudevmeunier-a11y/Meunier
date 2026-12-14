@@ -58,15 +58,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <Saudacao nome={nome} />
         <MenuFoodTruck ativo="inicio" />
         {avisos}
-        <section className="perfis-bloco portal-bloco" aria-labelledby="cadastro-pendente">
-          <header className="perfis-faixa">
-            <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-            <h2 id="cadastro-pendente">Cadastro pendente</h2>
-          </header>
-          <div className="perfis-corpo">
-            <p>Preencha o cadastro do seu Food Truck antes de agendar visitas.</p>
-            <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
+        <section className="ft-pendente" aria-labelledby="cadastro-pendente">
+          <div className="ft-pendente-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 3h6v3H9zM9 11h1M13 11h2M9 15l1.5 1.5L14 13M9 19h6" /></svg>
           </div>
+          <div className="ft-pendente-texto">
+            <span className="ft-pendente-selo">Cadastro pendente</span>
+            <h2 id="cadastro-pendente">Finalize seu cadastro</h2>
+            <p>Preencha os dados do seu Food Truck para liberar o agendamento de visitas.</p>
+          </div>
+          <a className="ft-pendente-botao" href="/portal/food-truck/ficha">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></svg>
+            <span>Preencher cadastro</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </a>
         </section>
       </div>
     );
