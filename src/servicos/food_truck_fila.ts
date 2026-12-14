@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import type { CategoriaFoodTruck } from './food_truck';
+import { registrarMovimento } from './food_truck_automacao';
 
 export type MinhaInscricao = {
   id: string;
@@ -76,9 +77,12 @@ export async function desistirDaFila(pool: pg.Pool, organizacaoId: string, filaI
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const r = await c.query(
       `UPDATE servicos.fila_espera_food_truck SET estado = 'desistiu'
-        WHERE organizacao_id = $1 AND id = $2 AND usuario_id = $3 AND estado = 'aguardando'`,
+        WHERE organizacao_id = $1 AND id = $2 AND usuario_id = $3 AND estado = 'aguardando'
+        RETURNING to_char(data, 'YYYY-MM-DD') AS data, categoria`,
       [organizacaoId, filaId, usuarioId],
     );
     if (r.rowCount === 0) throw new ErroValidacao('Não foi possível sair da fila. Ela pode já ter sido atualizada.');
+    const l = r.rows[0];
+    await registrarMovimento(c, organizacaoId, { filaId, data: l.data, categoria: l.categoria, tipo: 'desistiu', usuarioId });
   });
 }

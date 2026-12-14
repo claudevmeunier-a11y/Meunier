@@ -4,6 +4,7 @@ import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
 import { EMOJI_CATEGORIA, LIMITE_DIARIO, type CategoriaFoodTruck } from './food_truck';
 import { exigir } from '../autorizacao/permissoes';
+import { registrar } from '../auditoria/registro';
 import { FALTAS_PARA_BLOQUEIO, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
 export type Aviso = { para: string; assunto: string; texto: string };
@@ -26,6 +27,49 @@ export function horaLocal(agora: Date): { data: string; hora: number } {
   return { data: local.toISOString().slice(0, 10), hora: local.getUTCHours() + local.getUTCMinutes() / 60 };
 }
 
+export type ConfigFila = {
+  ativa: boolean;
+  maxPorFila: number | null;
+  prazoMinutos: number;
+  antecedenciaHoras: number;
+  horarioLimite: string | null;
+  canalEmail: boolean;
+};
+
+/** Valores padrão provisórios, até aprovação administrativa. */
+export const CONFIG_FILA_PADRAO: ConfigFila = { ativa: true, maxPorFila: null, prazoMinutos: MINUTOS_PRAZO_CONVOCACAO, antecedenciaHoras: 0, horarioLimite: null, canalEmail: true };
+
+/** Configuração da fila da organização (padrão quando ainda não foi salva). */
+export async function lerConfigFila(c: pg.PoolClient, organizacaoId: string): Promise<ConfigFila> {
+  const l = (await c.query(
+    `SELECT ativa, max_por_fila, prazo_minutos, antecedencia_horas, to_char(horario_limite, 'HH24:MI') AS horario_limite, canal_email
+       FROM servicos.configuracao_fila_food_truck WHERE organizacao_id = $1`,
+    [organizacaoId],
+  )).rows[0];
+  if (!l) return { ...CONFIG_FILA_PADRAO };
+  return {
+    ativa: l.ativa,
+    maxPorFila: l.max_por_fila,
+    prazoMinutos: l.prazo_minutos,
+    antecedenciaHoras: l.antecedencia_horas,
+    horarioLimite: l.horario_limite,
+    canalEmail: l.canal_email,
+  };
+}
+
+/** Trilha de movimentações da fila (somente inclusão). */
+export async function registrarMovimento(
+  c: pg.PoolClient,
+  organizacaoId: string,
+  p: { filaId?: string | null; data: string; categoria: string; tipo: string; detalhe?: string | null; usuarioId?: string | null },
+): Promise<void> {
+  await c.query(
+    `INSERT INTO servicos.movimentos_fila_food_truck (organizacao_id, fila_id, data, categoria, tipo, detalhe, usuario_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [organizacaoId, p.filaId ?? null, p.data, p.categoria, p.tipo, p.detalhe ?? null, p.usuarioId ?? null],
+  );
+}
+
 const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
 
 export type Inscricao = { id: string; protocolo: string; posicao: number };
@@ -46,6 +90,13 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
   if (!(p.categoria in LIMITE_DIARIO)) throw new ErroValidacao('Categoria inválida');
   return comOrganizacao(pool, organizacaoId, async (c) => {
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
+    const config = await lerConfigFila(c, organizacaoId);
+    if (!config.ativa) throw new ErroValidacao('A fila de espera está desativada no momento.');
+    const agoraLocal = horaLocal(new Date());
+    if (config.horarioLimite && agoraLocal.data === p.data) {
+      const [hh, mm] = config.horarioLimite.split(':').map(Number);
+      if (agoraLocal.hora > hh + mm / 60) throw new ErroValidacao(`O horário limite para entrar na fila hoje era ${config.horarioLimite}.`);
+    }
     const ficha = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
         WHERE organizacao_id = $1 AND usuario_id = $2`,
@@ -72,6 +123,13 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     if (ocupadas < LIMITE_DIARIO[p.categoria]) {
       throw new ErroValidacao('Ainda há vaga disponível nesta categoria. Agende a visita diretamente.');
     }
+    if (config.maxPorFila !== null) {
+      const aguardando = (await c.query(
+        "SELECT count(*)::int AS total FROM servicos.fila_espera_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado = 'aguardando'",
+        [organizacaoId, p.data, p.categoria],
+      )).rows[0].total as number;
+      if (aguardando >= config.maxPorFila) throw new ErroValidacao('Esta fila já atingiu o número máximo de inscritos.');
+    }
     const protocolo = gerarProtocolo(p.data);
     const r = await c.query(
       `INSERT INTO servicos.fila_espera_food_truck (organizacao_id, data, categoria, usuario_id, protocolo)
@@ -79,6 +137,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
       [organizacaoId, p.data, p.categoria, p.usuarioId, protocolo],
     );
     const { id, criado } = r.rows[0] as { id: string; criado: string };
+    await registrarMovimento(c, organizacaoId, { filaId: id, data: p.data, categoria: p.categoria, tipo: 'ingresso', detalhe: protocolo, usuarioId: p.usuarioId });
     const posicao = (await c.query(
       `SELECT count(*)::int AS total FROM servicos.fila_espera_food_truck
         WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado = 'aguardando'
@@ -91,6 +150,10 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
 
 /** Chama a próxima pessoa da fila de uma data e categoria, com 1 hora para confirmar. */
 async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: string, categoria: string, agora: Date, envios: Aviso[]): Promise<void> {
+  const config = await lerConfigFila(c, organizacaoId);
+  // Antecedência limite: a partir de X horas antes da visita (18h), a fila não é mais convocada.
+  const inicioVisita = new Date(`${data}T18:00:00-03:00`);
+  if ((inicioVisita.getTime() - agora.getTime()) / 3600000 < config.antecedenciaHoras) return;
   const r = await c.query(
     `SELECT f.id, u.email FROM servicos.fila_espera_food_truck f JOIN identidade.usuarios u ON u.id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'aguardando'
@@ -99,16 +162,19 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
   );
   const proximo = r.rows[0];
   if (!proximo) return;
-  const prazo = new Date(agora.getTime() + MINUTOS_PRAZO_CONVOCACAO * 60 * 1000);
+  const prazo = new Date(agora.getTime() + config.prazoMinutos * 60 * 1000);
   await c.query(
     `UPDATE servicos.fila_espera_food_truck SET estado = 'convocada', convocada_em = $3, prazo_em = $4 WHERE organizacao_id = $1 AND id = $2`,
     [organizacaoId, proximo.id, agora, prazo],
   );
-  envios.push({
-    para: proximo.email,
-    assunto: `Vaga aberta em ${data}`,
-    texto: `Abriu uma vaga para o seu Food Truck em ${data}. Você tem 1 hora para confirmar no portal: ${linkPortal()}`,
-  });
+  await registrarMovimento(c, organizacaoId, { filaId: proximo.id, data, categoria, tipo: 'convocada', detalhe: `prazo ${config.prazoMinutos} min` });
+  if (config.canalEmail) {
+    envios.push({
+      para: proximo.email,
+      assunto: `Vaga aberta em ${data}`,
+      texto: `Abriu uma vaga para o seu Food Truck em ${data}. Você tem ${config.prazoMinutos} minutos para confirmar no portal: ${linkPortal()}`,
+    });
+  }
 }
 
 /**
@@ -177,11 +243,12 @@ export async function processarPrazos(
     const vencidas = await c.query(
       `UPDATE servicos.fila_espera_food_truck SET estado = 'expirada'
         WHERE organizacao_id = $1 AND estado = 'convocada' AND prazo_em <= $2
-        RETURNING to_char(data, 'YYYY-MM-DD') AS data, categoria`,
+        RETURNING id, to_char(data, 'YYYY-MM-DD') AS data, categoria`,
       [organizacaoId, agora],
     );
     for (const v of vencidas.rows) {
       contagem.expiradas++;
+      await registrarMovimento(c, organizacaoId, { filaId: v.id, data: v.data, categoria: v.categoria, tipo: 'expirada' });
       await convocarProximo(c, organizacaoId, v.data, v.categoria, agora, envios);
     }
   });
@@ -289,6 +356,7 @@ export async function aceitarConvocacao(
       [organizacaoId, f.data, f.categoria, nome, usuarioId, eventoId],
     );
     await c.query(`UPDATE servicos.fila_espera_food_truck SET estado = 'aceita' WHERE organizacao_id = $1 AND id = $2`, [organizacaoId, filaId]);
+    await registrarMovimento(c, organizacaoId, { filaId, data: f.data, categoria: f.categoria, tipo: 'aceita', usuarioId });
     return { data: f.data, categoria: f.categoria, agendamentoId: r.rows[0].id as string };
   });
 }
@@ -305,6 +373,7 @@ export async function recusarConvocacao(pool: pg.Pool, organizacaoId: string, fi
     );
     if (r.rowCount !== 1) throw new ErroValidacao('Esta convocação não está mais disponível');
     const l = r.rows[0];
+    await registrarMovimento(c, organizacaoId, { filaId, data: l.data, categoria: l.categoria, tipo: 'recusada', usuarioId });
     await convocarProximo(c, organizacaoId, l.data, l.categoria, agora, envios);
   });
   for (const aviso of envios) await enviar(aviso);
@@ -357,6 +426,77 @@ export async function marcarFaltaDaAdministracao(
       texto: bloqueio
         ? `Sua visita de ${l.data} foi marcada como falta, pois você confirmou e não compareceu. Você ficou bloqueado para novas visitas até ${bloqueio}.`
         : `Sua visita de ${l.data} foi marcada como falta, pois você confirmou e não compareceu.`,
+    });
+  });
+  for (const aviso of envios) await enviar(aviso);
+}
+
+function validarJustificativa(texto: string): string {
+  const t = (texto ?? '').trim();
+  if (t.length < 10 || t.length > 500) throw new ErroValidacao('Informe a justificativa (de 10 a 500 caracteres).');
+  return t;
+}
+
+/** Encerramento administrativo de uma fila (data e categoria), com justificativa. Registra na trilha. */
+export async function encerrarFilaAdmin(
+  pool: pg.Pool,
+  ctx: { organizacaoId: string; usuarioId: string },
+  p: { data: string; categoria: CategoriaFoodTruck; justificativa: string },
+): Promise<number> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.data)) throw new ErroValidacao('Data inválida');
+  if (!(p.categoria in LIMITE_DIARIO)) throw new ErroValidacao('Categoria inválida');
+  const justificativa = validarJustificativa(p.justificativa);
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${ctx.organizacaoId}:${p.data}`]);
+    const r = await c.query(
+      `UPDATE servicos.fila_espera_food_truck SET estado = 'encerrada'
+        WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('aguardando','convocada')
+        RETURNING id`,
+      [ctx.organizacaoId, p.data, p.categoria],
+    );
+    for (const linha of r.rows) {
+      await registrarMovimento(c, ctx.organizacaoId, { filaId: linha.id, data: p.data, categoria: p.categoria, tipo: 'encerrada', detalhe: justificativa, usuarioId: ctx.usuarioId });
+    }
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId,
+      usuarioId: ctx.usuarioId,
+      acao: 'fila_food_truck_encerrada',
+      alvoTipo: 'fila_food_truck',
+      dados: { data: p.data, categoria: p.categoria, quantidade: r.rowCount ?? 0, justificativa },
+    });
+    return r.rowCount ?? 0;
+  });
+}
+
+/** Cancelamento administrativo de uma inscrição. Se estava convocada, a vaga vai para o próximo da fila. */
+export async function cancelarInscricaoAdmin(
+  pool: pg.Pool,
+  ctx: { organizacaoId: string; usuarioId: string },
+  p: { filaId: string; justificativa: string },
+  enviar: Envio,
+  agora: Date = new Date(),
+): Promise<void> {
+  const justificativa = validarJustificativa(p.justificativa);
+  const envios: Aviso[] = [];
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const atual = (await c.query(
+      `SELECT estado, to_char(data, 'YYYY-MM-DD') AS data, categoria FROM servicos.fila_espera_food_truck
+        WHERE organizacao_id = $1 AND id = $2 FOR UPDATE`,
+      [ctx.organizacaoId, p.filaId],
+    )).rows[0] as { estado: string; data: string; categoria: CategoriaFoodTruck } | undefined;
+    if (!atual || !['aguardando', 'convocada'].includes(atual.estado)) throw new ErroValidacao('Esta inscrição não está mais ativa.');
+    await c.query(`UPDATE servicos.fila_espera_food_truck SET estado = 'cancelada_admin' WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, p.filaId]);
+    await registrarMovimento(c, ctx.organizacaoId, { filaId: p.filaId, data: atual.data, categoria: atual.categoria, tipo: 'cancelada_admin', detalhe: justificativa, usuarioId: ctx.usuarioId });
+    if (atual.estado === 'convocada') await convocarProximo(c, ctx.organizacaoId, atual.data, atual.categoria, agora, envios);
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId,
+      usuarioId: ctx.usuarioId,
+      acao: 'fila_food_truck_inscricao_cancelada',
+      alvoTipo: 'fila_food_truck',
+      alvoId: p.filaId,
+      dados: { data: atual.data, categoria: atual.categoria, estadoAnterior: atual.estado, justificativa },
     });
   });
   for (const aviso of envios) await enviar(aviso);

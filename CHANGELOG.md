@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Food Truck · Fila de espera, fase 4 (administração): painel com filas por data e categoria, inscrições ativas em ordem, histórico de movimentações, encerramento de fila e cancelamento de inscrição com justificativa (ambos na trilha de auditoria), e parametrização (ativa, máximo por fila, prazo, antecedência, horário limite, e-mail). Parâmetros são provisórios até aprovação administrativa. Migração 0084 (aguarda autorização para produção).
 - Food Truck · Liberação de vagas (fase 3): vaga reservada para convocado conta como ocupada; confirmar a vaga cria a visita com agenda; recusar passa a vaga ao próximo da fila; avisos por e-mail ao convocado (antes, o cancelamento não enviava avisos).
 - Food Truck · Fila de espera (fase 2): na agenda, com categoria lotada, faixa com a quantidade aguardando e botão "Entrar na fila de espera"; com inscrição ativa, faixa com a posição e "Sair da fila de espera". Indicador "Em espera" no início do Food Truck.
 - Food Truck · Agendar visita: layout em uma única tela (cabeçalho compacto, calendário compacto com vagas x/4, cartão único da data com barra segmentada e lista de 4 vagas, botão de ação fixo acima da barra inferior). Em telas largas, duas colunas.
