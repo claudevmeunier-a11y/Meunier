@@ -84,6 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
             <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
+            <p><a className="botao" href="/portal/food-truck/agendar">Agendar visita</a></p>
           </div>
         </section>
       </div>
