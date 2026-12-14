@@ -84,7 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
             <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
-            <p><a className="botao" href="/portal/food-truck/agendar">Agendar visita</a></p>
+            <p><a className="botao" href="/portal/food-truck/agendar">Agendar visita</a> <a className="botao" href="/portal/food-truck/historico">Histórico</a></p>
           </div>
         </section>
       </div>
@@ -154,6 +154,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </a>
       )}
+      <p><a className="botao" href="/portal/food-truck/historico">Histórico</a></p>
     </div>
   );
 }
