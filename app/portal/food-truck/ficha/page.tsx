@@ -25,7 +25,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
 
   return (
-    <div className="perfis-tela portal-tela">
+    <div className="perfis-tela portal-tela ft-campos">
       <div className="perfis-titulo">
         <h1>Minha ficha</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />

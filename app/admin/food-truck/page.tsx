@@ -24,7 +24,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   return (
-    <div className="perfis-tela ft-compacto">
+    <div className="perfis-tela ft-compacto ft-campos">
       <div className="perfis-titulo">
         <h1>Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />

@@ -825,7 +825,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 
 /* Administração do Food Truck: telas compactas, para caber mais informação. */
 .ft-compacto .perfis-titulo { margin-bottom: 6px; }
-.ft-compacto .perfis-titulo h1 { font-size: 1.15rem; margin: 0; }
+.ft-compacto .perfis-titulo h1 { font-size: 1.6rem; margin: 0; }
 .ft-compacto .perfis-titulo svg { display: none; }
 .ft-compacto .perfis-titulo-linha { display: none; }
 .ft-compacto .perfis-bloco { margin-bottom: 10px; }
@@ -912,3 +912,15 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .barra-inferior-item, .barra-inferior-botao { color: #f8f7f3; }
 .barra-inferior-icone { background: transparent; color: #c7a66b; width: 30px; height: 30px; }
 .barra-inferior-item:hover { background: rgba(199, 166, 107, 0.12); }
+
+/* Food Truck: todos os campos de resposta no mesmo tamanho (inclui lista suspensa) */
+.ft-campos input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ft-campos select,
+.ft-campos textarea {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; margin-top: 4px;
+  font: inherit; font-size: 1rem; line-height: 1.3; color: var(--gp-grafite, #292d2a);
+  border: 1px solid #b9b2a0; border-radius: 8px; background: #fff;
+}
+.ft-campos select { appearance: auto; }
+.ft-campos textarea { min-height: 88px; }
+.ft-campos input:focus-visible, .ft-campos select:focus-visible, .ft-campos textarea:focus-visible { outline: 3px solid var(--gp-dourado-champanhe, #c7a66b); outline-offset: 1px; }

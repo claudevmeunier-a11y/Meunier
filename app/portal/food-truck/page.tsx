@@ -49,7 +49,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   if (!ficha) {
     return (
-      <div className="perfis-tela">
+      <div className="perfis-tela ft-campos">
         <div className="perfis-titulo">
           <h1>Food Truck</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
@@ -82,7 +82,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
 
   return (
-    <div className="perfis-tela portal-tela">
+    <div className="perfis-tela portal-tela ft-campos">
       <div className="perfis-titulo">
         <h1>{ficha.nome}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />

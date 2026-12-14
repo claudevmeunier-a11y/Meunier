@@ -39,7 +39,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const dataInicial = dataParam && dias.includes(dataParam) ? dataParam : undefined;
 
   return (
-    <div className="perfis-tela portal-tela">
+    <div className="perfis-tela portal-tela ft-campos">
       <div className="perfis-titulo">
         <h1>Agendar visita</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
