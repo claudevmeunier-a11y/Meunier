@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Food Truck · Agendar visita: layout em uma única tela (cabeçalho compacto, calendário compacto com vagas x/4, cartão único da data com barra segmentada e lista de 4 vagas, botão de ação fixo acima da barra inferior). Em telas largas, duas colunas.
 - Food Truck (fila de espera, fase 1 — backend): protocolo individual por ingresso, ordem por ingresso com desempate por id, uma inscrição ativa por data, bloqueio para cadastro não enviado, Food Truck bloqueado ou visita já agendada na data, ingresso só com a categoria lotada. Estados completos da fila (migração 0083, aguardando aprovação para produção).
 - Documentação: arquitetura do módulo Gestor do Sistema (Dashboard do Gestor do Sistema) e hierarquia recomendada, em CLAUDE.md, ARQUITETURA.md e ROADMAP.md. Funcionalidades ainda não implementadas.
 - Food Truck (ficha): botão "Excluir arquivo escolhido" para desfazer a escolha antes de salvar, e "Excluir documento anexado" para remover o documento já salvo (com auditoria).

@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { LIMITE_DIARIO, situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+
+const CAPACIDADE_DIARIA = Object.values(LIMITE_DIARIO).reduce((t, n) => t + n, 0);
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -32,10 +34,10 @@ export function CalendarioVagas({
         <Link className="botao" href={`${caminho}?mes=${proximo}`}>Próximo mês ›</Link>
       </div>
       <ul className="cal-legenda" aria-label="Legenda">
-        <li><span className="cal-cor cal-livre" aria-hidden="true" /> Vagas disponíveis</li>
-        <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Algumas categorias lotadas</li>
+        <li><span className="cal-cor cal-livre" aria-hidden="true" /> Disponível</li>
+        <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Parcial</li>
         <li><span className="cal-cor cal-lotado" aria-hidden="true" /> Lotado</li>
-        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita ou data passada</li>
+        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita</li>
       </ul>
       <div className="cal-grade" role="grid" aria-label={`Vagas de ${NOMES_MES[mes - 1]} de ${ano}`}>
         {DIAS_SEMANA.map((d) => <div className="cal-semana" role="columnheader" key={d}>{d}</div>)}
@@ -52,7 +54,7 @@ export function CalendarioVagas({
           const conteudo = (
             <>
               <span className="cal-numero">{dia}</span>
-              {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total} vaga(s)</span>}
+              {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{CAPACIDADE_DIARIA}</span>}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Sem visita</span>}
             </>
           );

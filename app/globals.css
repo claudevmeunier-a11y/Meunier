@@ -1132,3 +1132,72 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo {
 }
 body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo::before { inset: 0; }
 body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .hero-conteudo { padding: clamp(16px, 4dvh, 48px) 6vw; }
+
+/* Agendar visita em uma única tela (Single Screen Layout). Altura = 100dvh menos a barra inferior fixa. */
+.com-barra-inferior:has(.ft-agenda-unica) { padding-bottom: 0; }
+.ft-agenda-unica {
+  --ft-barra-altura: 64px;
+  box-sizing: border-box; max-width: 1000px; margin: 0 auto; width: 100%;
+  height: calc(100vh - var(--ft-barra-altura) - env(safe-area-inset-bottom));
+  height: calc(100dvh - var(--ft-barra-altura) - env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 8px;
+}
+.ft-agenda-topo { display: flex; align-items: center; gap: 10px; }
+.ft-agenda-topo > div { min-width: 0; flex: 1; }
+.ft-agenda-unica .ft-titulo-compacto { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.ft-agenda-unica .ft-categoria { margin: 2px 0 0; padding: 0; background: none; border: 0; font-size: 0.85rem; }
+.ft-voltar { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e0d6bd; background: #fbf8ee; color: #c5a059; text-decoration: none; }
+.ft-voltar svg { width: 20px; height: 20px; }
+.ft-aviso { margin: 0; padding: 6px 10px; font-size: 0.85rem; }
+.ft-agenda-unica .cal-vagas { font-size: 0.85rem; }
+.ft-agenda-unica .cal-cabecalho { margin-bottom: 6px; gap: 6px; }
+.ft-agenda-unica .cal-cabecalho h3 { font-size: 1rem; }
+.ft-agenda-unica .cal-cabecalho .botao { padding: 4px 10px; font-size: 0.8rem; }
+.ft-agenda-unica .cal-legenda { margin: 0 0 6px; gap: 4px 10px; font-size: 0.72rem; flex-wrap: nowrap; white-space: nowrap; }
+.ft-agenda-unica .cal-grade { gap: 3px; }
+.ft-agenda-unica .cal-semana { font-size: 0.7rem; padding: 0; }
+.ft-agenda-unica .cal-vazio { min-height: 0; }
+.ft-agenda-unica .cal-dia { min-height: 44px; padding: 3px 4px; border-radius: 6px; }
+.ft-agenda-unica .cal-numero { font-size: 0.85rem; }
+.ft-agenda-unica .cal-vagas-n { font-size: 0.68rem; }
+.ft-agenda-esquerda { flex: 0 1 auto; min-height: 0; }
+.ft-agenda-direita { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ft-agenda-unica .ft-dia { margin: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.ft-agenda-unica .ft-dia-faixa { padding: 7px 12px; }
+.ft-agenda-unica .ft-dia-faixa h2 { font-size: 0.95rem; }
+.ft-agenda-unica .ft-dia-corpo { gap: 8px; padding: 10px 12px; flex: 1 1 auto; min-height: 0; }
+.ft-agenda-unica .ft-dia-resumo { margin: 0; font-size: 0.85rem; color: #68716b; }
+.ft-agenda-unica .ft-dia-resumo strong { font-size: 0.9rem; }
+.ft-barra { display: flex; gap: 8px; }
+.ft-barra-grupo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ft-barra-grupo-salgado { flex: 2 1 0; }
+.ft-barra-grupo-doce, .ft-barra-grupo-livre { flex: 1 1 0; }
+.ft-barra-rotulo, .ft-barra-livres { font-size: 0.75rem; color: #68716b; text-align: center; white-space: nowrap; }
+.ft-barra-rotulo { color: #202520; font-weight: 600; }
+.ft-barra-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 10px; }
+.ft-barra-grupo-salgado .ft-barra-segmentos { grid-template-columns: 1fr 1fr; }
+.ft-agenda-unica .ft-segmento { border-radius: 4px; height: 10px; }
+.ft-agenda-unica .ft-segmento-livre { background: #9fd0b0; }
+.ft-agenda-unica .ft-segmento-ocupado { background: #c5a059; }
+.ft-agenda-unica .ft-vagas { gap: 0; }
+.ft-agenda-unica .ft-vaga { display: grid; grid-template-columns: 5.5rem 1fr auto; padding: 0 2px; min-height: 30px; font-size: 0.85rem; }
+.ft-vaga-categoria { color: #68716b; font-size: 0.78rem; }
+.ft-vaga-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-agenda-unica .ft-vaga-situacao { font-size: 0.72rem; padding: 1px 8px; }
+.ft-agenda-unica .ft-vaga-livre .ft-vaga-nome { color: #2f7d4f; }
+.ft-agenda-unica .ft-agendar-minha { min-height: 46px; margin-top: auto; }
+.ft-dica { margin: 0; padding: 12px; font-size: 0.85rem; color: #68716b; text-align: center; background: #fff; border: 1px dashed #e0d6bd; border-radius: 12px; }
+@media (min-width: 768px) {
+  .ft-agenda-unica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px 16px; }
+  .ft-agenda-topo { grid-column: 1 / -1; }
+  .ft-aviso { grid-column: 1 / -1; }
+  .ft-agenda-esquerda { grid-column: 1; grid-row: 2 / span 1; align-self: start; }
+  .ft-agenda-direita { grid-column: 2; grid-row: 2; min-height: 0; }
+  .ft-agenda-unica .cal-dia { min-height: 52px; }
+}
+@media (max-height: 700px) {
+  .ft-agenda-unica { gap: 6px; padding-top: 6px; }
+  .ft-agenda-unica .cal-dia { min-height: 36px; }
+  .ft-agenda-unica .ft-titulo-compacto { font-size: 1.3rem; }
+  .ft-agenda-unica .ft-vaga { min-height: 26px; }
+}
