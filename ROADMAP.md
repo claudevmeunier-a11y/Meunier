@@ -62,3 +62,19 @@
 - [x] Criação de papéis customizados pela organização
 - [x] Backup cifrado com retenção e verificação
 - [ ] Armazenamento externo (depende de escolha de local e aprovação de custo)
+
+## Requisitos futuros: Gestor do Sistema
+Módulo de governança tecnológica, com página principal Dashboard do Gestor do Sistema. Ainda não implementado. Ver [ARQUITETURA.md](ARQUITETURA.md).
+
+- [ ] Gestão de usuários, perfis e permissões.
+- [ ] Gestão de módulos e funcionalidades.
+- [ ] Configurações gerais, institucionais e identidade visual.
+- [ ] Gestão de integrações, APIs e notificações.
+- [ ] Parâmetros operacionais.
+- [ ] Monitoramento de disponibilidade, erros e armazenamento.
+- [ ] Logs de atividades e auditoria.
+- [ ] Backups e restauração.
+- [ ] Controle de versões e atualizações.
+- [ ] Segurança e sessões de acesso.
+- [ ] Ambientes de desenvolvimento, homologação e produção.
+- [ ] Preparação para multi-tenant (isolamento de dados e identidades por condomínio ou associação).

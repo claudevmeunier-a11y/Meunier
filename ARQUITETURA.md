@@ -29,6 +29,17 @@ tests/             testes de isolamento, autorização, módulos, autenticação
 ## Módulos e licenças
 Um módulo só está ativo se a organização estiver ativa, o módulo e suas dependências estiverem habilitados, e cada um estiver coberto por licença vigente (plano ou lista explícita). A função `plataforma.modulo_ativo` implementa essa regra no banco.
 
+### Gestor do Sistema (módulo de governança)
+Módulo separado dos módulos da Associação, com página principal **Dashboard do Gestor do Sistema** (System Admin Dashboard). Cuida da administração tecnológica, configuração, segurança e governança da plataforma.
+
+Hierarquia recomendada:
+1. Dashboard do Gestor do Sistema, governança tecnológica da plataforma.
+2. Plataforma de Gestão Integrada, com os módulos Diretoria, Administrativo, Obras, Jurídico, Manutenção, Segurança, Food Truck, Restaurante e Morador.
+
+Funcionalidades previstas (requisitos futuros): gestão de usuários, perfis e permissões; módulos e funcionalidades; configurações gerais e institucionais; identidade visual; integrações e APIs; notificações; parâmetros operacionais; monitoramento de disponibilidade, erros e armazenamento; logs e auditoria; backups e restauração; controle de versões e atualizações; segurança e sessões; ambientes de desenvolvimento, homologação e produção.
+
+Diretrizes: usar o Design System do projeto; não dar acesso automático a dados financeiros, jurídicos, pessoais ou administrativos; preparar o isolamento multi-tenant (condomínios e associações distintos, com dados, configurações e identidades separados).
+
 ## Integrações
 | Sistema | Situação | Fonte de verdade | Observação |
 |---|---|---|---|

@@ -20,6 +20,15 @@ Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a e
 ## Design
 - Toda nova interface deve respeitar o [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Usar os componentes e tokens centralizados, nunca cores ou estilos soltos por página.
 
+## Arquitetura de módulos
+Hierarquia recomendada (ver [ARQUITETURA.md](ARQUITETURA.md)):
+- **Dashboard do Gestor do Sistema** (System Admin Dashboard): módulo Gestor do Sistema, de governança tecnológica da plataforma.
+- **Plataforma de Gestão Integrada**, com os módulos da Associação: Diretoria, Administrativo, Obras, Jurídico, Manutenção, Segurança, Food Truck, Restaurante e Morador.
+- O Gestor do Sistema é independente dos módulos administrativos e operacionais da Associação.
+- Não dar acesso automático do Gestor do Sistema a informações financeiras, jurídicas, pessoais ou administrativas. Esse acesso exige permissão específica e fica registrado em auditoria.
+- Preparar a arquitetura para multi-tenant: condomínios e associações diferentes na mesma plataforma, com isolamento de dados, configurações e identidades institucionais.
+- Os recursos do Gestor do Sistema ainda não implementados são requisitos de desenvolvimento futuro (ver [ROADMAP.md](ROADMAP.md)). Não implementar sem aprovação de fase.
+
 ## Comandos
 - `npm test` antes de qualquer commit.
 - `npm run typecheck` antes de qualquer commit.

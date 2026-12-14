@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Documentação: arquitetura do módulo Gestor do Sistema (Dashboard do Gestor do Sistema) e hierarquia recomendada, em CLAUDE.md, ARQUITETURA.md e ROADMAP.md. Funcionalidades ainda não implementadas.
 - Food Truck (ficha): botão "Excluir arquivo escolhido" para desfazer a escolha antes de salvar, e "Excluir documento anexado" para remover o documento já salvo (com auditoria).
 - Portal · Biblioteca: grade de pastas (duas colunas, com a contagem de arquivos por categoria), nas cores da marca.
 - Biblioteca (administração): lista de documentos publicados no topo, janela "Inserir documento (PDF)" recolhida por padrão e campo "Nome do documento" para documentos novos. Documentos aguardando publicação ficam em lista separada.
