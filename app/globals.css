@@ -654,6 +654,15 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .gp-envio-ajuda { font-size: 0.8rem; color: var(--gp-texto-secundario); line-height: 1.35; }
 .gp-envio-input { flex: 1 1 100%; max-width: 100%; font: inherit; font-size: 0.875rem; color: var(--gp-grafite); }
 .gp-envio-input:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: 2px; }
+/* Portal · Documentos: grade de pastas (referência do layout de pastas, cores da marca) */
+.gp-pastas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 16px; }
+.gp-pasta { display: flex; flex-direction: column; gap: 4px; padding: 14px; min-height: 130px; background: var(--gp-cartao); border: 1px solid var(--gp-divisoria); border-radius: var(--gp-raio-cartao); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04); text-decoration: none; color: var(--gp-grafite); font-family: var(--fonte-corpo, Inter), sans-serif; }
+.gp-pasta:hover, .gp-pasta:focus-visible { background: rgba(199, 166, 107, 0.08); }
+.gp-pasta:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: 2px; }
+.gp-pasta-icone { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; background: var(--gp-fundo-icone); color: var(--gp-dourado-icone); margin-bottom: 10px; }
+.gp-pasta-icone svg { width: 22px; height: 22px; }
+.gp-pasta-titulo { font-weight: 600; font-size: 0.95rem; line-height: 1.25; color: var(--gp-verde-floresta); }
+.gp-pasta-contagem { font-size: 0.8rem; color: var(--gp-texto-secundario); }
 /* Biblioteca: janela de inserção (recolhida por padrão) e campo de nome do documento */
 .gp-janela { margin-bottom: 14px; }
 .gp-janela > summary { list-style: none; cursor: pointer; min-height: 52px; font-family: var(--fonte-corpo, Inter), sans-serif; font-weight: 600; }

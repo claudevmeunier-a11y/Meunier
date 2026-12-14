@@ -2,6 +2,7 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 ### Adicionado
+- Portal · Biblioteca: grade de pastas (duas colunas, com a contagem de arquivos por categoria), nas cores da marca.
 - Biblioteca (administração): lista de documentos publicados no topo, janela "Inserir documento (PDF)" recolhida por padrão e campo "Nome do documento" para documentos novos. Documentos aguardando publicação ficam em lista separada.
 - Segurança (MFA) saiu da página inicial e do menu da administração e passou para o painel do gestor (Configurações, seção Sistema).
 - Design System Golden Park, fase 1: tokens `--gp-*` e lista compacta (`gp-rotulo-secao`, `gp-lista`, `gp-item`) aplicada à navegação de Minha unidade, agrupada em Gestão residencial e Gestão administrativa.

@@ -28,6 +28,9 @@ export default async function Pagina() {
   const areas = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'areas_comuns');
   const categoriasComDocumento = new Set(documentos.map((d) => d.categoria as CategoriaBiblioteca));
   const tipos = ORDEM_CATEGORIAS.filter((c) => categoriasComDocumento.has(c));
+  const quantidadePorCategoria = new Map<string, number>();
+  for (const d of documentos) quantidadePorCategoria.set(d.categoria, (quantidadePorCategoria.get(d.categoria) ?? 0) + 1);
+  const rotuloArquivos = (n: number) => (n === 1 ? '1 arquivo' : `${n} arquivos`);
 
   return (
     <div className="perfis-tela portal-tela">
@@ -35,19 +38,19 @@ export default async function Pagina() {
         <h1>Biblioteca</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <nav aria-label="Tipos de documento" className="inicio-grade">
+      <nav aria-label="Pastas de documentos" className="gp-pastas">
         {areas && (
-          <a className="inicio-cartao" href="/portal/regulamento/areas_comuns" target="_blank" rel="noopener">
-            <span className="inicio-cartao-icone"><Icone chave="predio" /></span>
-            <span className="inicio-cartao-titulo">Regulamento das áreas comuns</span>
-            <span className="inicio-cartao-descricao">PDF · atualizado em {areas.atualizadoEm}</span>
+          <a className="gp-pasta" href="/portal/regulamento/areas_comuns" target="_blank" rel="noopener">
+            <span className="gp-pasta-icone"><Icone chave="predio" /></span>
+            <span className="gp-pasta-titulo">Regulamento das áreas comuns</span>
+            <span className="gp-pasta-contagem">PDF · atualizado em {areas.atualizadoEm}</span>
           </a>
         )}
         {tipos.map((c) => (
-          <a className="inicio-cartao" href={`/portal/documentos/tipo/${c}`} key={c}>
-            <span className="inicio-cartao-icone"><Icone chave={APRESENTACAO_CATEGORIA[c].icone} /></span>
-            <span className="inicio-cartao-titulo">{APRESENTACAO_CATEGORIA[c].rotulo}</span>
-            <span className="inicio-cartao-descricao">{APRESENTACAO_CATEGORIA[c].descricao}</span>
+          <a className="gp-pasta" href={`/portal/documentos/tipo/${c}`} key={c}>
+            <span className="gp-pasta-icone"><Icone chave={APRESENTACAO_CATEGORIA[c].icone} /></span>
+            <span className="gp-pasta-titulo">{APRESENTACAO_CATEGORIA[c].rotulo}</span>
+            <span className="gp-pasta-contagem">{rotuloArquivos(quantidadePorCategoria.get(c) ?? 0)}</span>
           </a>
         ))}
       </nav>
