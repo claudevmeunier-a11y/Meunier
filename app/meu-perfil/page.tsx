@@ -24,7 +24,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { erro, ok, pessoal } = await searchParams;
   if (!pessoal) {
     const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
-    if (permissoes.has('food_truck.agendar')) redirect('/portal/food-truck/ficha');
+    if (permissoes.has('food_truck.agendar')) {
+      const aviso = erro ? `erro=${encodeURIComponent(erro)}` : ok ? `ok=${encodeURIComponent(ok)}` : '';
+      redirect(`/portal/food-truck/ficha${aviso ? `?${aviso}` : ''}`);
+    }
   }
   const r = await obterPool().query('SELECT nome, email FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
   const conta = r.rows[0] as { nome: string; email: string } | undefined;

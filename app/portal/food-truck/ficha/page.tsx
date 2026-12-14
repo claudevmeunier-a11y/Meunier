@@ -7,6 +7,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { FormularioFicha, ICONE, MenuFoodTruck, ROTULO } from '../componentes';
+import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 const LAPIS = (
@@ -64,7 +65,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <MenuFoodTruck ativo="ficha" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
-      <p><a href="/meu-perfil?pessoal=1">Dados pessoais e troca de senha</a></p>
       {ficha ? (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">
@@ -93,6 +93,21 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </div>
         </section>
       )}
+      <section className="perfis-bloco portal-bloco" aria-labelledby="seguranca-ficha">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+          <h2 id="seguranca-ficha">Alterar senha</h2>
+        </header>
+        <div className="perfis-corpo">
+          <form action={trocarSenhaAcao} className="gp-formulario">
+            <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
+            <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
+            <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
+            <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
+            <button className="perfis-cadastrar" type="submit">Trocar senha</button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }
