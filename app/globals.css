@@ -1006,3 +1006,16 @@ a.cal-dia:hover { filter: brightness(0.97); }
 
 /* Food Truck: menu com quatro abas (Minha ficha fica no Meu perfil da barra inferior) */
 .food-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Food Truck (painel): alerta de bloqueio, cancelar discreto e botão Agendar nova visita */
+.ft-alerta { display: flex; align-items: center; gap: 12px; background: #fbe8e6; border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; color: var(--gp-grafite, #292d2a); }
+.ft-alerta-icone { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #f7d3cf; color: #b3261e; display: flex; align-items: center; justify-content: center; }
+.ft-alerta-texto { display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; line-height: 1.4; }
+.ft-alerta-texto strong { color: #b3261e; font-size: 1rem; font-weight: 600; }
+.ft-cancelar { min-height: 40px; padding: 6px 14px; background: transparent; color: #b3261e; border: 1px solid #b3261e; border-radius: 8px; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.ft-agendar-nova { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 52px; margin: 8px 0 0; padding: 12px 16px; background: var(--gp-verde-floresta, #192f28); color: #f8f7f3; border-radius: 8px; text-decoration: none; font-size: 1.05rem; font-weight: 600; }
+.ft-agendar-nova svg:first-child { color: #c7a66b; }
+.ft-agendar-nova svg:last-child { margin-left: 4px; }
+.ft-agendar-nova small { flex-basis: 100%; text-align: center; font-size: 0.85rem; font-weight: 400; color: #f5efe0; }
+.ft-agendar-nova[aria-disabled="true"] { background: #d9d4c7; color: #6b756e; }
+.ft-agendar-nova[aria-disabled="true"] small { color: #6b756e; }

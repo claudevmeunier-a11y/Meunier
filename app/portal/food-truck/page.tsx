@@ -43,7 +43,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
-      {bloqueioRow && <p role="alert" className="perfis-aviso perfis-aviso-erro">Seu Food Truck está bloqueado para novas visitas até {String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.</p>}
+      {bloqueioRow && (
+        <div role="alert" className="ft-alerta">
+          <span className="ft-alerta-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17h.01" /></svg>
+          </span>
+          <span className="ft-alerta-texto">
+            <strong>Agendamentos temporariamente bloqueados</strong>
+            <span>Seu Food Truck está bloqueado para novas visitas até {String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.</span>
+          </span>
+        </div>
+      )}
     </>
   );
 
@@ -97,8 +107,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.5" /><circle cx="17" cy="17.5" r="1.5" /></svg>
       </div>
+      <p className="ft-subtitulo">Gestão de visitas e agendamentos</p>
       {regulamento && <p><a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">Ler o regulamento do Food Truck (PDF)</a></p>}
-      <Saudacao nome={nome} />
+      <Saudacao nome={nome}>
+        <p className="inicio-complemento">Agende suas visitas e acompanhe sua programação.</p>
+      </Saudacao>
       <MenuFoodTruck ativo="inicio" />
       {avisos}
 
@@ -120,7 +133,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </span>
                 <form action={cancelarVisitaAcao}>
                   <input type="hidden" name="id" value={v.id} />
-                  <button className="botao botao-perigo" type="submit">Cancelar</button>
+                  <button className="ft-cancelar" type="submit">Cancelar</button>
                 </form>
               </li>
             ))}
@@ -137,6 +150,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
         </div>
       </section>
+      {bloqueioRow ? (
+        <p className="ft-agendar-nova" aria-disabled="true"><span>Agendar nova visita</span><small>Indisponível enquanto o Food Truck estiver bloqueado.</small></p>
+      ) : (
+        <a className="ft-agendar-nova" href="/portal/food-truck/agendar">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M12 12v5M9.5 14.5h5" /></svg>
+          <span>Agendar nova visita</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
+      )}
     </div>
   );
 }
