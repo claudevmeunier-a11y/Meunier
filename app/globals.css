@@ -802,10 +802,10 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-vazio { min-height: 28px; }
 .ft-dia { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 8px; text-decoration: none; font-size: 0.8rem; font-weight: 600; color: #1f3329; border: 2px solid transparent; }
 .ft-livre { background: #e6f7ee; color: #2e7d57; }
-.ft-com-food { background: #e5ecff; color: #2c4fb3; }
+.ft-com-food { background: #f5ecd9; color: #7a5a1f; }
 .ft-minha { background: #fff1c2; color: #8a5a00; }
 .ft-indisponivel { background: #f1f1f1; color: #b5b5b5; }
-.ft-selecionado { border-color: #7b5cd6; background: #efeaff; color: #4b2fa6; }
+.ft-selecionado { border-color: #063b25; background: #063b25; color: #ffffff; }
 .ft-legenda { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.7rem; color: #555; }
 .ft-legenda li { display: flex; align-items: center; gap: 4px; }
 .ft-bolinha { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
