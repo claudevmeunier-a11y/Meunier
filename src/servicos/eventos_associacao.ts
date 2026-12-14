@@ -63,7 +63,7 @@ export async function listarEventos(pool: pg.Pool, ctx: Contexto, ano: number): 
     const r = await c.query(
       `SELECT id, titulo, tipo, to_char(data, 'YYYY-MM-DD') AS data, descricao, agenda
          FROM servicos.eventos_associacao
-        WHERE data BETWEEN $1 AND $2
+        WHERE data BETWEEN $1 AND $2 AND cancelado_em IS NULL
         ORDER BY data, titulo`,
       [`${ano}-01-01`, `${ano}-12-31`],
     );

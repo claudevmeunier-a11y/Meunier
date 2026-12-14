@@ -34,3 +34,40 @@ export async function salvarEventoAcao(fd: FormData): Promise<void> {
   }
   redirect(`${CAMINHO}?ok=${encodeURIComponent('Rascunho salvo. Ele ainda não está publicado.')}`);
 }
+
+import { cancelarEventoRestaurante, duplicarEventoRestaurante, publicarEventoRestaurante } from '@/src/servicos/restaurante';
+
+async function executarEvento(fd: FormData, acao: (pool: ReturnType<typeof obterPool>, ctx: NonNullable<Awaited<ReturnType<typeof sessaoBase>>>['ctx'], id: string) => Promise<unknown>, destinoOk: string, mensagemOk: string, destinoEvento: string): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const id = String(fd.get('id') ?? '');
+  try {
+    await acao(obterPool(), sessao.ctx, id);
+  } catch (e) {
+    redirect(`${destinoEvento}?erro=${encodeURIComponent(mensagemDeErro(e))}`);
+  }
+  redirect(`${destinoOk}?ok=${encodeURIComponent(mensagemOk)}`);
+}
+
+export async function publicarEventoAcao(fd: FormData): Promise<void> {
+  const id = String(fd.get('id') ?? '');
+  await executarEvento(fd, publicarEventoRestaurante, CAMINHO, 'Evento publicado na agenda.', `${CAMINHO}/evento/${id}`);
+}
+
+export async function cancelarEventoAcao(fd: FormData): Promise<void> {
+  const id = String(fd.get('id') ?? '');
+  await executarEvento(fd, cancelarEventoRestaurante, CAMINHO, 'Evento cancelado.', `${CAMINHO}/evento/${id}`);
+}
+
+export async function duplicarEventoAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const id = String(fd.get('id') ?? '');
+  let novo: string;
+  try {
+    novo = await duplicarEventoRestaurante(obterPool(), sessao.ctx, id);
+  } catch (e) {
+    redirect(`${CAMINHO}?erro=${encodeURIComponent(mensagemDeErro(e))}`);
+  }
+  redirect(`${CAMINHO}/evento/${novo}?ok=${encodeURIComponent('Cópia criada como rascunho. Nada foi publicado.')}`);
+}

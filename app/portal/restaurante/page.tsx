@@ -25,7 +25,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
   const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFichaRestaurante(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  const eventos = ficha ? await listarEventosRestaurante(pool, sessao.ctx.organizacaoId) : [];
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const eventos = ficha ? (await listarEventosRestaurante(pool, sessao.ctx.organizacaoId)).filter((e) => e.estado !== 'cancelado' && e.data >= hoje) : [];
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
@@ -80,7 +81,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               {eventos.map((e) => (
                 <li className="ft-ficha-linha" key={e.id}>
                   <span className="ft-ficha-rotulo">{new Date(`${e.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: 'short' })} · {e.horaInicio} às {e.horaFim}</span>
-                  <span className="ft-ficha-valor">{e.titulo} · {CATEGORIAS_RESTAURANTE[e.categoria]} · Rascunho</span>
+                  <span className="ft-ficha-valor"><a href={`/portal/restaurante/evento/${e.id}`}>{e.titulo}</a> · {CATEGORIAS_RESTAURANTE[e.categoria]} · {e.estado === 'publicado' ? 'Publicado' : 'Rascunho'}</span>
                 </li>
               ))}
             </ul>

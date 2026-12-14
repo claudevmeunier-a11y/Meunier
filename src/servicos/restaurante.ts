@@ -41,7 +41,7 @@ export type EventoRestaurante = {
   precisaReserva: boolean;
   contatoReserva: string | null;
   observacoes: string | null;
-  estado: 'rascunho';
+  estado: 'rascunho' | 'publicado' | 'cancelado';
 };
 
 const texto = (v: FormDataEntryValue | null) => String(v ?? '').trim();
@@ -154,4 +154,102 @@ export async function listarEventosRestaurante(pool: pg.Pool, organizacaoId: str
     localEvento: l.local_evento, atracao: l.atracao, cardapio: l.cardapio, valorPessoa: l.valor_pessoa === null ? null : Number(l.valor_pessoa),
     precisaReserva: l.precisa_reserva, contatoReserva: l.contato_reserva, observacoes: l.observacoes, estado: l.estado,
   }));
+}
+
+/** Ficha de um evento do restaurante (para visualizar a divulgação). */
+export async function lerEventoRestaurante(pool: pg.Pool, organizacaoId: string, id: string): Promise<EventoRestaurante | null> {
+  const lista = await listarEventosRestaurante(pool, organizacaoId);
+  return lista.find((e) => e.id === id) ?? null;
+}
+
+/** Texto da divulgação na agenda central: horário, local, atração, cardápio, valor e reserva. */
+export function textoDivulgacao(e: DadosEvento): string {
+  const linhas: string[] = [];
+  if (e.descricao) linhas.push(e.descricao);
+  linhas.push(`Horário: ${e.horaInicio} às ${e.horaFim}`);
+  if (e.localEvento) linhas.push(`Local: ${e.localEvento}`);
+  if (e.atracao) linhas.push(`Atração: ${e.atracao}`);
+  if (e.cardapio) linhas.push(`Cardápio especial: ${e.cardapio}`);
+  if (e.valorPessoa !== null) linhas.push(`Valor por pessoa: R$ ${e.valorPessoa.toFixed(2).replace('.', ',')}`);
+  if (e.precisaReserva) linhas.push(`Necessária reserva${e.contatoReserva ? `: ${e.contatoReserva}` : ''}`);
+  linhas.push(`Restaurante · ${CATEGORIAS_RESTAURANTE[e.categoria]}`);
+  return linhas.join('\n').slice(0, 1000);
+}
+
+/** Publica um rascunho na agenda central, no calendário Restaurante. Nenhuma aprovação administrativa. */
+export async function publicarEventoRestaurante(pool: pg.Pool, ctx: Contexto, id: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'restaurante.gerenciar');
+    const r = await c.query(
+      `SELECT titulo, categoria, descricao, to_char(data,'YYYY-MM-DD') AS data, to_char(hora_inicio,'HH24:MI') AS hora_inicio,
+              to_char(hora_fim,'HH24:MI') AS hora_fim, local_evento, atracao, cardapio, valor_pessoa, precisa_reserva, contato_reserva, estado
+         FROM servicos.eventos_restaurante WHERE organizacao_id = $1 AND id = $2 FOR UPDATE`,
+      [ctx.organizacaoId, id],
+    );
+    const l = r.rows[0];
+    if (!l) throw new ErroValidacao('Evento não encontrado.');
+    if (l.estado !== 'rascunho') throw new ErroValidacao('Só é possível publicar um rascunho.');
+    const d: DadosEvento = {
+      titulo: l.titulo, categoria: l.categoria, descricao: l.descricao, data: l.data, horaInicio: l.hora_inicio, horaFim: l.hora_fim,
+      localEvento: l.local_evento, atracao: l.atracao, cardapio: l.cardapio, valorPessoa: l.valor_pessoa === null ? null : Number(l.valor_pessoa),
+      precisaReserva: l.precisa_reserva, contatoReserva: l.contato_reserva, observacoes: null,
+    };
+    const ins = await c.query(
+      `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, descricao, criado_por, agenda)
+       VALUES ($1, $2, 'outro', $3, $4, $5, 'restaurante') RETURNING id`,
+      [ctx.organizacaoId, d.titulo, d.data, textoDivulgacao(d), ctx.usuarioId],
+    );
+    const agendaId = ins.rows[0].id as string;
+    await c.query(
+      `UPDATE servicos.eventos_restaurante SET estado = 'publicado', evento_associacao_id = $3, publicado_em = now(), atualizado_em = now()
+        WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id, agendaId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_restaurante_publicado', alvoTipo: 'evento_restaurante', alvoId: id, dados: { agenda: agendaId } });
+  });
+}
+
+/** Cancela um evento. Se estava publicado, some da agenda (o registro é mantido). */
+export async function cancelarEventoRestaurante(pool: pg.Pool, ctx: Contexto, id: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'restaurante.gerenciar');
+    const r = await c.query(
+      `SELECT estado, evento_associacao_id FROM servicos.eventos_restaurante WHERE organizacao_id = $1 AND id = $2 FOR UPDATE`,
+      [ctx.organizacaoId, id],
+    );
+    const l = r.rows[0];
+    if (!l) throw new ErroValidacao('Evento não encontrado.');
+    if (l.estado === 'cancelado') throw new ErroValidacao('Este evento já foi cancelado.');
+    if (l.estado === 'publicado' && l.evento_associacao_id) {
+      await c.query(
+        `UPDATE servicos.eventos_associacao SET cancelado_em = now() WHERE organizacao_id = $1 AND id = $2 AND agenda = 'restaurante'`,
+        [ctx.organizacaoId, l.evento_associacao_id],
+      );
+    }
+    await c.query(
+      `UPDATE servicos.eventos_restaurante SET estado = 'cancelado', cancelado_em = now(), atualizado_em = now() WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_restaurante_cancelado', alvoTipo: 'evento_restaurante', alvoId: id, dados: { estadoAnterior: l.estado } });
+  });
+}
+
+/** Copia um evento anterior como novo rascunho. Não publica nada. */
+export async function duplicarEventoRestaurante(pool: pg.Pool, ctx: Contexto, id: string): Promise<string> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'restaurante.gerenciar');
+    const r = await c.query(
+      `INSERT INTO servicos.eventos_restaurante (organizacao_id, usuario_id, titulo, categoria, descricao, data, hora_inicio, hora_fim,
+         local_evento, atracao, cardapio, valor_pessoa, precisa_reserva, contato_reserva, observacoes)
+       SELECT organizacao_id, $3, titulo, categoria, descricao, data, hora_inicio, hora_fim,
+              local_evento, atracao, cardapio, valor_pessoa, precisa_reserva, contato_reserva, observacoes
+         FROM servicos.eventos_restaurante WHERE organizacao_id = $1 AND id = $2
+       RETURNING id`,
+      [ctx.organizacaoId, id, ctx.usuarioId],
+    );
+    if (!r.rows[0]) throw new ErroValidacao('Evento não encontrado.');
+    const novo = r.rows[0].id as string;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_restaurante_duplicado', alvoTipo: 'evento_restaurante', alvoId: novo, dados: { origem: id } });
+    return novo;
+  });
 }

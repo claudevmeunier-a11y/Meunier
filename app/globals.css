@@ -1032,7 +1032,14 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-cancelar-confirma p { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; color: var(--gp-grafite, #292d2a); }
 .ft-cancelar-sim { width: 100%; background: #b3261e; color: #fff; border-color: #b3261e; }
 
-/* Restaurante (fase 1): menu com três abas */
-.food-menu.food-menu-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ft-vazio-bloco { text-align: center; padding: 16px 8px; color: var(--gp-grafite, #292d2a); }
 .ft-vazio-bloco p { margin: 4px 0; }
+
+/* Restaurante (fase 2): prévia da divulgação e ações do evento */
+.ft-previa { background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; padding: 14px 16px; margin: 8px 0 16px; }
+.ft-previa-titulo { margin: 0; font-family: var(--fonte-titulos, serif); font-size: 1.3rem; color: var(--gp-verde-floresta, #192f28); }
+.ft-previa-data { margin: 4px 0 8px; font-size: 0.9rem; color: var(--gp-texto-secundario, #6b756e); }
+.ft-previa-texto { margin: 0; white-space: pre-line; font-size: 0.95rem; line-height: 1.5; color: var(--gp-grafite, #292d2a); }
+.ft-acoes-evento { display: flex; flex-direction: column; gap: 10px; }
+.ft-acoes-evento > form, .ft-acoes-evento > .ft-cancelar-caixa { width: 100%; }
+.ft-acoes-evento .perfis-cadastrar, .ft-acoes-evento .ft-cancelar { width: 100%; }
