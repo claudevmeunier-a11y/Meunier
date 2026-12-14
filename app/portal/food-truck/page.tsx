@@ -57,6 +57,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     </>
   );
 
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
+  const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
+  const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
+  const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
+  const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
+  const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
+  const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
+
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
@@ -86,19 +95,21 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </a>
         </section>
+        <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes-pendente">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+            <h2 id="agenda-mes-pendente">Agenda do mês</h2>
+          </header>
+          <div className="perfis-corpo">
+            <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
+          </div>
+        </section>
       </div>
     );
   }
 
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
-  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
-  const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
-  const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
-  const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
-  const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
-  const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
-  const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
+
 
   return (
     <div className="perfis-tela portal-tela ft-campos">

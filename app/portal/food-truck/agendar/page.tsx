@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
@@ -25,7 +25,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  if (!ficha) redirect('/portal/food-truck');
+  if (!ficha) {
+    return (
+      <div className="perfis-tela portal-tela ft-campos">
+        <div className="perfis-titulo">
+          <h1>Agendar visita</h1>
+          <span className="perfis-titulo-linha" aria-hidden="true" />
+        </div>
+        <MenuFoodTruck ativo="agendar" />
+        <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
+        <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
+      </div>
+    );
+  }
 
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
