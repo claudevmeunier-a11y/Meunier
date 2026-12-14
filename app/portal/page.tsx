@@ -1,6 +1,6 @@
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { Saudacao } from '@/src/site/saudacao';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -21,8 +21,7 @@ export default async function Pagina() {
   const pool = obterPool();
 
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
-  // Food truck é terceirizado, não é morador: a conta só enxerga a área dele.
-  if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) redirect('/portal/food-truck');
+  // Food truck é terceirizado, não é morador: sem portal do morador, a página mostra só os cartões das áreas dele.
   // Cartões: só as áreas que este perfil pode usar (o servidor confere de novo em cada tela).
   const atalhos = (await funcionalidadesDaConta(pool, permissoes)).filter((i) => i.href !== '/portal');
 
