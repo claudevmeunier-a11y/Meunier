@@ -78,3 +78,6 @@ Módulo de governança tecnológica, com página principal Dashboard do Gestor d
 - [ ] Segurança e sessões de acesso.
 - [ ] Ambientes de desenvolvimento, homologação e produção.
 - [ ] Preparação para multi-tenant (isolamento de dados e identidades por condomínio ou associação).
+
+## Pendências: Food Truck
+- [ ] Fila de espera na página Agendar visita, quando a vaga do dia estiver ocupada. O serviço de fila já existe (`entrarNaFila`, `aceitarConvocacao`); falta a tela. Não implementar sem aprovação da parte 2 (confirmação).
