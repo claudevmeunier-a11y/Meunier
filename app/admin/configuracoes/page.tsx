@@ -28,7 +28,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!permissoes.has('usuarios.gerenciar') && !permissoes.has('unidades.dados') && !permissoes.has('conteudo.ver') && !permissoes.has('regulamentos.gerenciar')) {
     return <p role="alert">Sua conta não tem permissão para as configurações.</p>;
   }
-  const podeSeguranca = permissoes.has('usuarios.gerenciar');
   const regFoodTruck = permissoes.has('regulamentos.gerenciar') ? await infoRegulamento(obterPool(), ctx.organizacaoId, 'food_truck') : null;
   const podeUnidades = permissoes.has('unidades.dados');
   const podeSite = permissoes.has('conteudo.ver');
@@ -50,17 +49,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </header>
           <div className="perfis-conteudo">
             <p><a href="/admin/unidades">Base de dados das unidades</a>: cadastro, vínculos e importação.</p>
-          </div>
-        </section>
-      )}
-      {podeSeguranca && (
-        <section className="perfis-bloco" aria-labelledby="cfg-seguranca">
-          <header className="perfis-faixa">
-            <svg {...ICONE}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            <span id="cfg-seguranca">Segurança</span>
-          </header>
-          <div className="perfis-conteudo">
-            <p><a href="/admin/mfa">Autenticação em dois fatores (MFA)</a>: código do aplicativo autenticador para acessar a administração.</p>
           </div>
         </section>
       )}
@@ -88,6 +76,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <span id="cfg-sistema">Sistema (gestor)</span>
           </header>
           <div className="perfis-conteudo">
+          <section className="perfis-bloco" aria-labelledby="cfg-seguranca">
+            <header className="perfis-faixa">
+              <svg {...ICONE}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              <span id="cfg-seguranca">Segurança</span>
+            </header>
+            <div className="perfis-conteudo">
+              <p><a href="/admin/mfa">Autenticação em dois fatores (MFA)</a>: código do aplicativo autenticador para acessar a administração.</p>
+            </div>
+          </section>
             {podeSite && (
               <section className="perfis-bloco" aria-labelledby="cfg-site">
                 <header className="perfis-faixa"><span id="cfg-site">Conteúdo do site</span></header>
