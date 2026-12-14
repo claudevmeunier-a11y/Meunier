@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LIMITE_DIARIO, situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 
+const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const CAPACIDADE_DIARIA = Object.values(LIMITE_DIARIO).reduce((t, n) => t + n, 0);
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -40,7 +41,7 @@ export function CalendarioVagas({
         <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita</li>
       </ul>
       <div className="cal-grade" role="grid" aria-label={`Vagas de ${NOMES_MES[mes - 1]} de ${ano}`}>
-        {DIAS_SEMANA.map((d) => <div className="cal-semana" role="columnheader" key={d}>{d}</div>)}
+        {DIAS_SEMANA.map((d, i) => <div className="cal-semana" role="columnheader" key={d}><span className="cal-semana-curta">{d}</span><span className="cal-semana-longa">{NOMES_DIA[i]}</span></div>)}
         {celulas.map((dia, i) => {
           if (dia === null) return <div className="cal-vazio" key={`v${i}`} aria-hidden="true" />;
           const data = `${mesDoLink}-${String(dia).padStart(2, '0')}`;

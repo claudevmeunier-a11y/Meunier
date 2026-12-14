@@ -70,11 +70,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
 
-      <div className="ft-agenda-esquerda">
+      <div className="ft-agenda-calendario">
         <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} />
       </div>
 
-      <div className="ft-agenda-direita">
+      <div className="ft-agenda-detalhes">
         {dataSelecionada && (
           <section className="ft-dia" aria-labelledby="dia-food">
             <header className="ft-dia-faixa">
@@ -95,23 +95,30 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </div>
                 ))}
               </div>
-              <ul className="ft-vagas">
-                {CATEGORIAS.flatMap((c) => {
+              <div className="ft-vagas-grupos">
+                {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
                   const livresCat = vagasDoDiaSel?.[c] ?? 0;
                   const linhas = [
                     ...ocupadas.map((t) => ({ nome: t.nome, situacao: t.minha ? 'Minha visita' : 'Agendado', livre: false, chave: `o-${t.nome}` })),
                     ...Array.from({ length: livresCat }, (_, i) => ({ nome: 'Vaga disponível', situacao: 'Livre', livre: true, chave: `l-${i}` })),
                   ];
-                  return linhas.map((l, i) => (
-                    <li key={`${c}-${l.chave}`} className={l.livre ? 'ft-vaga ft-vaga-livre' : 'ft-vaga'}>
-                      <span className="ft-vaga-categoria">{NOME_GRUPO[c]}{LIMITE_DIARIO[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
-                      <span className="ft-vaga-nome">{l.nome}</span>
-                      <span className="ft-vaga-situacao">{l.situacao}</span>
-                    </li>
-                  ));
+                  return (
+                    <section className={`ft-vagas-grupo ft-vagas-grupo-${c}`} key={c} aria-label={NOME_GRUPO[c]}>
+                      <h3 className="ft-vagas-grupo-titulo">{NOME_GRUPO[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                      <ul className="ft-vagas">
+                        {linhas.map((l, i) => (
+                          <li key={l.chave} className={l.livre ? 'ft-vaga ft-vaga-livre' : 'ft-vaga'}>
+                            <span className="ft-vaga-categoria">{NOME_GRUPO[c]}{LIMITE_DIARIO[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
+                            <span className="ft-vaga-nome">{l.nome}</span>
+                            <span className="ft-vaga-situacao">{l.situacao}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
                 })}
-              </ul>
+              </div>
               <form action={agendarAcao}>
                 <input type="hidden" name="data" value={dataSelecionada} />
                 <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
