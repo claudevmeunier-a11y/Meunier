@@ -7,6 +7,7 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
+import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
@@ -86,6 +87,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
+  const emEspera = (await minhasInscricoesFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje)).length;
   const faltas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
     `SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2`,
     [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
@@ -141,6 +143,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <div className="ft-indicador">
           <strong>{faltas}</strong>
           <span>Faltas</span>
+        </div>
+        <div className="ft-indicador">
+          <strong>{emEspera}</strong>
+          <span>Em espera</span>
         </div>
       </div>
 

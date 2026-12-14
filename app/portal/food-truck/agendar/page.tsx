@@ -6,8 +6,9 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { situacaoFila } from '@/src/servicos/food_truck_fila';
+import { agendarAcao, entrarFilaAcao, sairDaFilaAcao } from '../acoes';
 import { CalendarioVagas } from '../calendario-vagas';
-import { agendarAcao } from '../acoes';
 import { ICONE, ROTULO } from '../componentes';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
@@ -53,6 +54,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     ? new Date(`${dataSelecionada}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
     : null;
 
+  const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
+  const situacaoDaFila = dataSelecionada ? await situacaoFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, tipo) : null;
   const livres = CATEGORIAS.reduce((t, c) => t + (vagasDoDiaSel?.[c] ?? 0), 0);
   const capacidade = CATEGORIAS.reduce((t, c) => t + LIMITE_DIARIO[c], 0);
 
@@ -119,10 +122,34 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              <form action={agendarAcao}>
-                <input type="hidden" name="data" value={dataSelecionada} />
-                <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
-              </form>
+              {livresCategoria > 0 && (
+                <form action={agendarAcao}>
+                  <input type="hidden" name="data" value={dataSelecionada} />
+                  <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
+                </form>
+              )}
+              {livresCategoria === 0 && situacaoDaFila && (
+                <div className="ft-fila">
+                  {situacaoDaFila.minha ? (
+                    <>
+                      <p className="ft-fila-faixa"><span>Fila de espera</span> · Você está na {situacaoDaFila.minha.posicao}ª posição</p>
+                      <form action={sairDaFilaAcao}>
+                        <input type="hidden" name="data" value={dataSelecionada} />
+                        <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                        <button className="ft-agendar-minha ft-agendar-secundario" type="submit">Sair da fila de espera</button>
+                      </form>
+                    </>
+                  ) : (
+                    <>
+                      <p className="ft-fila-faixa"><span>Categoria lotada</span> · {situacaoDaFila.aguardando} {situacaoDaFila.aguardando === 1 ? 'food truck aguardando' : 'food trucks aguardando'}</p>
+                      <form action={entrarFilaAcao}>
+                        <input type="hidden" name="data" value={dataSelecionada} />
+                        <button className="ft-agendar-minha" type="submit">Entrar na fila de espera</button>
+                      </form>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </section>
         )}

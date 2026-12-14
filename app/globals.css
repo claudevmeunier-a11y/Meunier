@@ -1081,7 +1081,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-proxima-data span { font-size: 0.8rem; font-weight: 600; }
 .ft-proxima-info { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; color: #292d2a; }
 .ft-proxima-vazio { margin: 0; padding: 16px; font-size: 0.95rem; }
-.ft-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ft-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .ft-indicador { display: flex; flex-direction: column; background: #fff; border: 1px solid #e0d6bd; border-radius: 14px; padding: 12px 14px; }
 .ft-indicador strong { font-size: 1.6rem; color: #1f3329; line-height: 1.1; }
 .ft-indicador span { font-size: 0.85rem; color: #68716b; }
@@ -1203,3 +1203,9 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
   .ft-agenda-unica .cal-semana { font-size: 0.85rem; padding: 4px 0; }
   .ft-agenda-unica .ft-dia-corpo { padding: 16px 20px; }
 }
+
+/* Fila de espera do Food Truck (fase 2): faixa informativa e botão secundário. */
+.ft-fila { display: flex; flex-direction: column; gap: 8px; }
+.ft-fila-faixa { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5efe0; border: 1px solid #e0d6bd; font-size: 0.88rem; color: #292d2a; }
+.ft-fila-faixa span { font-weight: 600; color: #7a5a1f; }
+.ft-agendar-secundario { background: #fbf8ee; color: #063b25; border: 1px solid #c5a059; }

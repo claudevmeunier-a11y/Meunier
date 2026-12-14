@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { cancelarVisita } from '@/src/servicos/food_truck_automacao';
+import { cancelarVisita, entrarNaFila } from '@/src/servicos/food_truck_automacao';
+import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha, montarEndereco } from '@/src/servicos/food_truck_ficha';
 import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
 import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
@@ -134,4 +135,48 @@ function veiculoDoFormulario(fd: FormData): { marcaVeiculo: string; modeloVeicul
     marcaVeiculo: marca === 'outra' ? String(fd.get('marcaOutra') ?? '') : marca,
     modeloVeiculo: String(fd.get('modeloOutro') ?? ''),
   };
+}
+
+/** Volta para a agenda, na data escolhida, com a mensagem de resultado. */
+function voltarAgenda(data: string, tipo: 'ok' | 'erro', msg: string): never {
+  const dataOk = /^\d{4}-\d{2}-\d{2}$/.test(data) ? data : '';
+  redirect(`${CAMINHO}/agendar?data=${dataOk}&${tipo}=${encodeURIComponent(msg)}`);
+}
+
+/** Entra na fila de espera da categoria cadastrada, na data escolhida. */
+export async function entrarFilaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}/agendar`);
+  const pool = obterPool();
+  const data = String(fd.get('data') ?? '');
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+    if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de entrar na fila.');
+    const inscricao = await entrarNaFila(pool, sessao.ctx.organizacaoId, {
+      usuarioId: sessao.ctx.usuarioId,
+      data,
+      categoria: ficha.tipoComida as CategoriaFoodTruck,
+    });
+    voltarAgenda(data, 'ok', `Você entrou na fila de espera. Posição: ${inscricao.posicao}. Protocolo: ${inscricao.protocolo}.`);
+  } catch (erro) {
+    if (erro instanceof Error && 'digest' in erro) throw erro;
+    voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível entrar na fila.');
+  }
+}
+
+/** Sai da fila de espera. Só a própria pessoa, e só enquanto aguarda. */
+export async function sairDaFilaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}/agendar`);
+  const pool = obterPool();
+  const data = String(fd.get('data') ?? '');
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    await desistirDaFila(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId);
+    voltarAgenda(data, 'ok', 'Você saiu da fila de espera.');
+  } catch (erro) {
+    if (erro instanceof Error && 'digest' in erro) throw erro;
+    voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível sair da fila.');
+  }
 }
