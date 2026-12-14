@@ -59,11 +59,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
-      <div className="perfis-titulo">
-        <h1>Minha ficha</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-      </div>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <p><a className="botao" href="/meu-perfil?pessoal=1">Dados da conta</a></p>
