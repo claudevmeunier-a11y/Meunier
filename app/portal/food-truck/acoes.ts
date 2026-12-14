@@ -10,6 +10,7 @@ import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
+import { marcaEModeloDoValor } from './veiculos';
 
 const CAMINHO = '/portal/food-truck';
 
@@ -39,8 +40,12 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       endereco: String(fd.get('endereco') ?? ''),
       placa: String(fd.get('placa') ?? ''),
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
-      marcaVeiculo: String(fd.get('marcaVeiculo') ?? ''),
-      modeloVeiculo: String(fd.get('modeloVeiculo') ?? ''),
+      ...(() => {
+        const escolha = marcaEModeloDoValor(String(fd.get('veiculo') ?? ''));
+        return escolha
+          ? { marcaVeiculo: escolha.marca, modeloVeiculo: escolha.modelo }
+          : { marcaVeiculo: String(fd.get('marcaOutra') ?? ''), modeloVeiculo: String(fd.get('modeloOutro') ?? '') };
+      })(),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
     }, documento);
   } catch (erro) {
