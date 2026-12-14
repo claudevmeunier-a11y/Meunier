@@ -9,6 +9,7 @@ describe('saudação com apelido', () => {
   it('usa primeiro e último nome, sem apelido', () => {
     expect(nomeDeBoasVindas('Maria Silva Souza')).toBe('Maria Souza');
     expect(nomeDeBoasVindas('Ana')).toBe('Ana');
+    expect(nomeDeBoasVindas('Fornecedor Food Truck (teste sintético)')).toBe('Fornecedor sintético');
     expect(nomeDeBoasVindas(null)).toBe('');
   });
 

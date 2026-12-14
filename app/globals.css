@@ -1045,5 +1045,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-acoes-evento .perfis-cadastrar, .ft-acoes-evento .ft-cancelar { width: 100%; }
 .ft-outro-veiculo { margin: 0 0 12px; }
 .ft-outro-veiculo > summary { cursor: pointer; font-size: 0.9rem; color: var(--gp-texto-secundario, #6b756e); padding: 4px 0; }
-.barra-inferior-ft { gap: 4px; }
-.barra-inferior-ft .barra-inferior-item { flex: 1 1 0; min-width: 0; font-size: 0.72rem; }
+.barra-inferior-ft { gap: 0; justify-content: space-around; }
+.barra-inferior-ft form { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+.barra-inferior-ft .barra-inferior-item,
+.barra-inferior-ft .barra-inferior-botao { flex: 1 1 0; min-width: 0; align-self: stretch; justify-content: center; font-size: 0.75rem; text-align: center; }
