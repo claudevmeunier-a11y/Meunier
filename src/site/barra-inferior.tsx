@@ -15,7 +15,7 @@ const ITENS_FOOD_TRUCK: Item[] = [
   { href: '/portal/food-truck', rotulo: 'Início', icone: SVG(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></>) },
 ];
 
-/** Menu do Restaurante, mostrado na barra de baixo enquanto a pessoa está na área do Restaurante. */
+/** Menu do Restaurante, mostrado na barra de baixo enquanto o responsável pelo restaurante está na área do Restaurante. */
 const ITENS_RESTAURANTE: Item[] = [
   { href: '/portal/restaurante', rotulo: 'Início', icone: SVG(<path d="M3 11l9-7 9 7v9H3z" />) },
   { href: '/portal/restaurante/novo', rotulo: 'Novo evento', icone: SVG(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M12 12v5M9.5 14.5h5" /></>) },
