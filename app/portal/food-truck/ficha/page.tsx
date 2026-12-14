@@ -30,11 +30,11 @@ function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
     ['Documento', ficha.documentoNome || 'não anexado'],
   ];
   return (
-    <ul className="ft-ficha-linhas">
+    <ul className="perfis-lista">
       {linhas.map(([rotulo, valor]) => (
-        <li className="ft-ficha-linha" key={rotulo}>
-          <span className="ft-ficha-rotulo">{rotulo}</span>
-          <span className="ft-ficha-valor">{valor}</span>
+        <li className="perfis-linha" key={rotulo}>
+          <span className="perfis-papel">{rotulo}</span>
+          <span className="perfis-nome">{valor}</span>
         </li>
       ))}
     </ul>
