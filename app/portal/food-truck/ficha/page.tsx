@@ -66,6 +66,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </div>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      <p><a className="botao" href="/meu-perfil?pessoal=1">Dados pessoais</a></p>
       {ficha ? (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">
