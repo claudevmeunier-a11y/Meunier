@@ -187,3 +187,16 @@ export function descricaoEvento(f: FichaFoodTruck): string {
   linhas.push('Horário: 18h às 22h');
   return linhas.join('\n');
 }
+
+/** Remove o documento de identificação anexado à ficha. Só a própria conta; grava auditoria na mesma transação. */
+export async function removerDocumentoFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<void> {
+  await comOrganizacao(pool, organizacaoId, async (c) => {
+    const r = await c.query(
+      `UPDATE servicos.fichas_food_truck SET documento = NULL, documento_nome = NULL, documento_tipo = NULL, documento_tamanho = NULL
+        WHERE organizacao_id = $1 AND usuario_id = $2 AND documento IS NOT NULL`,
+      [organizacaoId, usuarioId],
+    );
+    if (r.rowCount === 0) throw new ErroValidacao('Não há documento anexado para excluir.');
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_documento_removido', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
+  });
+}

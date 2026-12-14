@@ -4,7 +4,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { cancelarVisita } from '@/src/servicos/food_truck_automacao';
-import { lerFicha, salvarFicha, descricaoEvento } from '@/src/servicos/food_truck_ficha';
+import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha } from '@/src/servicos/food_truck_ficha';
 import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
 import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { ErroValidacao } from '@/src/nucleo/erros';
@@ -44,6 +44,18 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
   }
   voltar('ok', 'Ficha salva. Agora escolha a data da visita.');
+}
+
+export async function removerDocumentoFichaAcao(): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  try {
+    await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    await removerDocumentoFicha(obterPool(), sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível excluir o documento.');
+  }
+  voltar('ok', 'Documento excluído da ficha. Anexe outro para salvar.');
 }
 
 export async function agendarAcao(fd: FormData): Promise<void> {

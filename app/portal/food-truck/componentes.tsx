@@ -1,4 +1,5 @@
-import { salvarFichaAcao } from './acoes';
+import { salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
+import { CampoArquivo } from './campo-arquivo';
 import type { FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
@@ -81,8 +82,11 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         </label>
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</span>
-          <input type="file" name="documento" accept="application/pdf,image/jpeg,image/png" required={!ficha?.documentoNome} />
+          <CampoArquivo anexado={ficha?.documentoNome ?? undefined} />
         </label>
+        {ficha?.documentoNome && (
+          <button className="botao-discreto" type="submit" formAction={removerDocumentoFichaAcao} formNoValidate>Excluir documento anexado</button>
+        )}
       </div>
       {novo && (
         <div className="perfis-campo">
