@@ -1116,3 +1116,19 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-vaga-livre .ft-vaga-nome { color: #2f7d4f; }
 .ft-agendar-minha { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: #063b25; color: #f8f6f1; font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; }
 .ft-agendar-minha:focus-visible { outline: 3px solid #c5a059; outline-offset: 2px; }
+
+/* Página inicial em uma única tela: o banner ocupa o espaço restante entre cabeçalho e rodapé.
+   Escopo: somente quando a página inicial pública está aberta (main com hero na primeira posição). */
+body:has(main#conteudo > .hero:first-child) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body:has(main#conteudo > .hero:first-child) > .cabecalho,
+body:has(main#conteudo > .hero:first-child) > .rodape { flex: 0 0 auto; }
+body:has(main#conteudo > .hero:first-child) main#conteudo { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; }
+body:has(main#conteudo > .hero:first-child) main#conteudo > .aviso { flex: 0 0 auto; margin: 0; }
+body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo {
+  flex: 1 1 auto; min-height: 0; width: 100%; height: auto; margin: 0; border-radius: 0;
+  overflow: visible; display: flex; align-items: center;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+}
+body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo::before { inset: 0; }
+body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .hero-conteudo { padding: clamp(16px, 4dvh, 48px) 6vw; }
