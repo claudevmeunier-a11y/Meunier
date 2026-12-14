@@ -52,8 +52,8 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
         </label>
         <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">CPF do responsável (só números)</span>
-          <input type="text" name="cpf" required inputMode="numeric" maxLength={14} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : ''} />
+          <span className="perfis-campo-rotulo">CPF do responsável (11 números)</span>
+          <input type="text" name="cpf" required inputMode="text" maxLength={14} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : ''} />
         </label>
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Endereço completo</span>
