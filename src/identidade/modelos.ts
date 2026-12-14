@@ -50,7 +50,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'restaurante',
     nome: 'Restaurante',
-    permissoes: ['agenda.criar', 'agenda.ver'],
+    permissoes: ['agenda.criar', 'agenda.ver', 'restaurante.gerenciar'],
   },
   {
     codigo: 'diretoria',

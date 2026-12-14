@@ -20,6 +20,6 @@ describe('perfil do restaurante', () => {
 
   it('existe com o nome certo; cria e vê eventos na agenda', () => {
     expect(perfil?.nome).toBe('Restaurante');
-    expect([...(perfil?.permissoes ?? [])]).toEqual(['agenda.criar', 'agenda.ver']);
+    expect([...(perfil?.permissoes ?? [])]).toEqual(['agenda.criar', 'agenda.ver', 'restaurante.gerenciar']);
   });
 });
