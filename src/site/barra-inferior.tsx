@@ -48,7 +48,7 @@ export function BarraInferior() {
       )}
       <Link href="/meu-perfil" className="barra-inferior-item">
         <span className="barra-inferior-icone"><Icone chave="ajustes" /></span>
-        <span>Meu perfil</span>
+        <span>{itensArea === ITENS_FOOD_TRUCK ? 'Meu cadastro' : 'Meu perfil'}</span>
       </Link>
       <form action={sairAcao}>
         <button type="submit" className="barra-inferior-item barra-inferior-botao">
