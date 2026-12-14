@@ -929,3 +929,14 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .campo-mostrar { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.95rem; cursor: pointer; }
 .campo-mostrar input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #c7a66b; }
 .entrar-botao { display: block; width: 100%; box-sizing: border-box; min-height: 52px; padding: 14px 20px; font-size: 1.05rem; text-align: center; }
+
+/* Food Truck: bloco de aceite do regulamento, organizado em caixa */
+.ft-aceite { display: grid; gap: 12px; margin: 14px 0 16px; padding: 14px; border: 1px solid var(--gp-divisoria, #e4dfd3); border-radius: var(--gp-raio-cartao, 12px); background: #fff; font-family: var(--fonte-corpo, Inter), sans-serif; }
+.ft-aceite-aviso { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--gp-grafite, #292d2a); }
+.ft-aceite-aviso a { color: var(--gp-verde-botanico, #263d33); font-weight: 600; }
+.ft-aceite-pendente { padding: 10px 12px; border-radius: var(--gp-raio-campo, 8px); background: #fdf6e3; border: 1px solid #e6cf9a; color: #6b4e12; }
+.ft-aceite-linha { display: flex; align-items: flex-start; gap: 10px; font-size: 0.95rem; line-height: 1.45; font-weight: 400; cursor: pointer; }
+.ft-aceite-linha input[type="checkbox"] { flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--gp-dourado-champanhe, #c7a66b); }
+.ft-aceite-linha input[type="checkbox"]:disabled { cursor: not-allowed; }
+.ft-aceite-linha:has(input:disabled) { color: var(--gp-texto-secundario, #6b756e); cursor: not-allowed; }
+

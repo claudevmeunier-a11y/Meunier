@@ -89,15 +89,19 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         )}
       </div>
       {novo && (
-        <div className="perfis-campo">
+        <div className="ft-aceite">
           {temRegulamento ? (
-            <p>Antes de salvar, <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">leia o regulamento do Food Truck (PDF)</a>.</p>
+            <p className="ft-aceite-aviso">
+              Antes de salvar, <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">leia o regulamento do Food Truck (PDF)</a>.
+            </p>
           ) : (
-            <p>O regulamento do Food Truck ainda não foi publicado pela Administração.</p>
+            <p className="ft-aceite-aviso ft-aceite-pendente">
+              O regulamento ainda não foi publicado pela Administração.
+            </p>
           )}
-          <label className="perfis-campo-rotulo">
+          <label className="ft-aceite-linha">
             <input type="checkbox" name="aceiteRegulamento" required disabled={!temRegulamento} />
-            Li o regulamento do Food Truck e concordo com as regras de agendamento, cancelamento e falta.
+            <span>Li o regulamento e concordo com as regras de agendamento, cancelamento e falta.</span>
           </label>
         </div>
       )}
