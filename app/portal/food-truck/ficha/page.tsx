@@ -23,7 +23,7 @@ function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
     ['Cardápio', ficha.cardapioUrl || '—'],
     ['Responsável', ficha.responsavelNome],
     ['CPF do responsável', `terminado em ${ficha.cpfFinal}`],
-    ['Endereço', ficha.endereco],
+    ['Endereço', ficha.endereco.split(' | ').join(', ')],
     ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
     ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
     ['Placa do veículo', ficha.placa],

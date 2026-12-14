@@ -1,7 +1,8 @@
 import { salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import { TIPOS_VEICULO, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
+import { CampoCpf } from './campo-cpf';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
@@ -20,6 +21,7 @@ export function proximosDias(quantidade: number): string[] {
 
 export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTruck; temRegulamento: boolean }) {
   const novo = !ficha;
+  const end0 = partesEndereco(ficha?.endereco);
   return (
     <form action={salvarFichaAcao} className="perfis-form">
       <div className="perfis-novo-campos">
@@ -52,13 +54,26 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
         </label>
         <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">CPF do responsável (11 números)</span>
-          <input type="text" name="cpf" required inputMode="text" maxLength={14} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : ''} />
+          <span className="perfis-campo-rotulo">CPF do responsável</span>
+          <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
         </label>
         <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Endereço completo</span>
-          <input type="text" name="endereco" required maxLength={300} defaultValue={ficha?.endereco} />
+          <span className="perfis-campo-rotulo">Rua</span>
+          <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
         </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Número</span>
+          <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Bairro</span>
+          <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
+        </label>
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Cidade</span>
+          <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
+        </label>
+        
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Tipo de veículo</span>
           <select name="tipoVeiculo" required defaultValue={ficha?.tipoVeiculo ?? ''}>

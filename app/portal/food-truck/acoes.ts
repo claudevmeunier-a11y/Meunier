@@ -4,7 +4,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { cancelarVisita } from '@/src/servicos/food_truck_automacao';
-import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha } from '@/src/servicos/food_truck_ficha';
+import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha, montarEndereco } from '@/src/servicos/food_truck_ficha';
 import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
 import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { ErroValidacao } from '@/src/nucleo/erros';
@@ -37,7 +37,12 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       cardapioUrl: String(fd.get('cardapioUrl') ?? ''),
       responsavelNome: String(fd.get('responsavelNome') ?? ''),
       cpf: String(fd.get('cpf') ?? ''),
-      endereco: String(fd.get('endereco') ?? ''),
+      endereco: montarEndereco({
+        rua: String(fd.get('rua') ?? ''),
+        numero: String(fd.get('numero') ?? ''),
+        bairro: String(fd.get('bairro') ?? ''),
+        cidade: String(fd.get('cidade') ?? ''),
+      }),
       placa: String(fd.get('placa') ?? ''),
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
       ...veiculoDoFormulario(fd),

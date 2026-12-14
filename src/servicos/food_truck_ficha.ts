@@ -223,3 +223,18 @@ export async function removerDocumentoFicha(pool: pg.Pool, organizacaoId: string
     await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_documento_removido', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
   });
 }
+
+/** Endereço guardado em um campo só, com as partes separadas por " | ". */
+export const SEPARADOR_ENDERECO = ' | ';
+
+export function montarEndereco(partes: { rua: string; numero: string; bairro: string; cidade: string }): string {
+  return [partes.rua, partes.numero, partes.bairro, partes.cidade].map((p) => p.trim()).join(SEPARADOR_ENDERECO);
+}
+
+/** Separa o endereço guardado. Cadastros antigos (texto livre) ficam todos em "rua". */
+export function partesEndereco(endereco: string | undefined): { rua: string; numero: string; bairro: string; cidade: string } {
+  const texto = endereco ?? '';
+  const p = texto.split(SEPARADOR_ENDERECO);
+  if (p.length !== 4) return { rua: texto, numero: '', bairro: '', cidade: '' };
+  return { rua: p[0], numero: p[1], bairro: p[2], cidade: p[3] };
+}
