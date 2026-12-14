@@ -6,9 +6,11 @@ import { carregarSite } from '@/src/site/fonte';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Inicio() {
+export default async function Inicio({ searchParams }: { searchParams: Promise<{ publica?: string }> }) {
   // Quem está logado vai para a sua área inicial, sem a página pública.
-  if (await sessaoBase()) redirect(await areaInicial());
+  // "?publica=1" abre a página pública mesmo logado (botão Início da barra de baixo).
+  const { publica } = await searchParams;
+  if (publica !== '1' && (await sessaoBase())) redirect(await areaInicial());
   const site = await carregarSite();
   return (
     <>
