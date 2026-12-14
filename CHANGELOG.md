@@ -2,6 +2,12 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Layout administrativo em todas as telas de /admin
+- Novo `app/admin/layout.tsx`: todas as telas da administração usam o menu lateral, o cabeçalho, a busca e as notificações. As páginas não foram duplicadas nem tiveram regras alteradas; cada uma continua conferindo a permissão no servidor.
+- Menu ampliado com as telas existentes, exibidas conforme a permissão: Perfis e acessos, Contratos, Biblioteca, Documentação de posse, Ocorrências, Controle de veículos, Estoque e Conteúdo do site.
+- Ajuste compartilhado: no celular, títulos longos de página (`perfis-titulo`) quebram linha em vez de ultrapassar a tela. Afeta também o portal, só em telas estreitas.
+- Validado em 18 telas de /admin, no computador (1440 px) e no celular (390 px), sem rolagem horizontal.
+
 ### Painel administrativo (etapa 6): agenda completa
 - Migração `0087_agenda_completa.sql`: horário de início e término, local, responsável e registro de quem alterou ou cancelou (colunas opcionais; eventos antigos seguem como "dia todo").
 - Nova página `/admin/agenda` com modos dia (grade de horários), semana, mês e lista; controles Hoje, anterior, próximo, seleção de data e filtro por agenda (Associação, Restaurante, Food Truck).

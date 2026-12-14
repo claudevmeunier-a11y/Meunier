@@ -3,7 +3,6 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { Icone } from '@/src/site/icones';
 import { painelAdministrativo, situacaoPrazo, type PainelAdministrativo, type SituacaoPrazo } from '@/src/painel/administrativo';
 import { compromissosDoDia, type Compromisso } from '@/src/painel/agenda_dia';
@@ -34,7 +33,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const semana = semanaDe(dia);
 
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <div className="painel-topo">
         <div>
           <h1 className="painel-titulo">Painel administrativo</h1>
@@ -116,7 +115,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </section>
         )}
       </div>
-    </LayoutAdmin>
+    </>
   );
 }
 

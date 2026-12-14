@@ -4,7 +4,6 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { detalheMudanca, rotuloDocumento } from '@/src/painel/processo';
 import { situacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
@@ -30,7 +29,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const { ok, erro } = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('servicos.decidir')) {
-    return <LayoutAdmin ctx={ctx}><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para analisar solicitações.</p></LayoutAdmin>;
+    return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para analisar solicitações.</p></>;
   }
   const d = await detalheMudanca(obterPool(), ctx, id);
   if (!d) notFound();
@@ -38,7 +37,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const sit = situacaoPrazo(d.prazo, hojeSaoPaulo());
 
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <p className="processo-voltar"><Link href="/admin/painel">‹ Voltar ao painel</Link></p>
       <div className="painel-topo">
         <div>
@@ -167,6 +166,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           {!aberta && <p><a href={`/admin/servicos/mudanca/${d.id}/decisao/pdf`}>Baixar decisão (PDF)</a></p>}
         </div>
       </div>
-    </LayoutAdmin>
+    </>
   );
 }

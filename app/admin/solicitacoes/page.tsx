@@ -3,7 +3,6 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { FILTROS, POR_PAGINA, TIPOS, listarSolicitacoes, type Filtro, type LinhaSolicitacao } from '@/src/painel/solicitacoes';
 import { situacaoPrazo, type SituacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
@@ -32,7 +31,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const busca = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('servicos.decidir')) {
-    return <LayoutAdmin ctx={ctx}><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver as solicitações.</p></LayoutAdmin>;
+    return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver as solicitações.</p></>;
   }
   const hoje = hojeSaoPaulo();
   let dados: Awaited<ReturnType<typeof listarSolicitacoes>> | null = null;
@@ -44,7 +43,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const base = { filtro, tipo: dados?.tipo ?? undefined, q: busca.q };
 
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <h1 className="painel-titulo">Solicitações</h1>
       <p className="painel-data">Serviços online abertos pelo portal e pelo site.</p>
 
@@ -102,6 +101,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           </nav>
         )}
       </section>
-    </LayoutAdmin>
+    </>
   );
 }

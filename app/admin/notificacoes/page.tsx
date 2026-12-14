@@ -1,6 +1,5 @@
 import { exigirAdministracao } from '@/src/site/sessao';
 import { obterPool } from '@/src/nucleo/pool';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { notificacoesAdministracao, JANELA_DIAS } from '@/src/painel/notificacoes';
 import { hojeSaoPaulo } from '@/src/painel/datas';
 import { abrirNotificacaoAcao, marcarTodasLidasAcao } from './acoes';
@@ -16,7 +15,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const lista = await notificacoesAdministracao(obterPool(), ctx, hojeSaoPaulo());
   const naoLidas = lista.filter((n) => !n.lida).length;
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <div className="painel-topo">
         <div>
           <h1 className="painel-titulo">Notificações</h1>
@@ -42,6 +41,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           ))}
         </ul>
       </section>
-    </LayoutAdmin>
+    </>
   );
 }

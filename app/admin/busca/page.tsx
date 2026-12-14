@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { obterPool } from '@/src/nucleo/pool';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { buscarAdministracao, type ResultadoBusca } from '@/src/painel/busca';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +13,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const grupos = new Map<string, ResultadoBusca[]>();
   for (const r of resultados) grupos.set(r.grupo, [...(grupos.get(r.grupo) ?? []), r]);
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <h1 className="painel-titulo">Busca</h1>
       {termo.length < 2 && <p className="perfis-aviso" role="status">Digite pelo menos dois caracteres no campo de busca.</p>}
       {termo.length >= 2 && resultados.length === 0 && <p className="perfis-vazio">Nenhum resultado para “{termo}”.</p>}
@@ -32,6 +31,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </ul>
         </section>
       ))}
-    </LayoutAdmin>
+    </>
   );
 }

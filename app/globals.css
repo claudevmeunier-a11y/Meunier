@@ -1521,3 +1521,9 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
   .agenda-mes-dia .agenda-item span { display: none; }
   .agenda-mes-dia .agenda-item { padding: 2px 4px; }
 }
+
+/* Títulos longos quebram linha no celular (antes ultrapassavam a largura da tela). */
+@media (max-width: 767px) {
+  .perfis-titulo h1 { white-space: normal; min-width: 0; overflow-wrap: break-word; }
+  .perfis-titulo-linha { min-width: 16px; }
+}

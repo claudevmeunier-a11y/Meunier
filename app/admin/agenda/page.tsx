@@ -3,7 +3,6 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { listarAgenda, type ItemAgenda } from '@/src/painel/agenda';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario } from '@/src/servicos/eventos_associacao';
 import { dataCurta, dataPorExtenso, dataValida, gradeDoMes, hojeSaoPaulo, mesPorExtenso, semanaDe, somarDias, somarMeses } from '@/src/painel/datas';
@@ -36,7 +35,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const b = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('agenda.ver')) {
-    return <LayoutAdmin ctx={ctx}><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver a agenda.</p></LayoutAdmin>;
+    return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver a agenda.</p></>;
   }
   const hoje = hojeSaoPaulo();
   const modo: Modo = b.modo && Object.hasOwn(MODOS, b.modo) ? (b.modo as Modo) : 'semana';
@@ -60,7 +59,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   );
 
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <div className="painel-topo">
         <div>
           <h1 className="painel-titulo">Agenda</h1>
@@ -224,6 +223,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           </aside>
         )}
       </div>
-    </LayoutAdmin>
+    </>
   );
 }

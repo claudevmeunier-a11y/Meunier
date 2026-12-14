@@ -2,7 +2,6 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { listarPrazos, TIPOS_PRAZO, type TipoPrazo } from '@/src/painel/prazos';
 import { salvarPrazoAcao } from './acoes';
 
@@ -17,7 +16,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const podeVer = podeEditar || permissoes.has('servicos.decidir');
   const prazos = podeVer ? await listarPrazos(obterPool(), ctx) : null;
   return (
-    <LayoutAdmin ctx={ctx}>
+    <>
       <h1 className="painel-titulo">Prazos das solicitações</h1>
       <p className="painel-data">Dias corridos a partir da abertura. Sem prazo, a solicitação aparece como “Sem prazo” na fila.</p>
       {ok && <p className="perfis-aviso" role="status">{ok}</p>}
@@ -48,6 +47,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {podeEditar && <p className="perfis-conteudo"><small>Deixe o campo vazio e salve para remover o prazo. Toda alteração fica registrada na auditoria.</small></p>}
         </section>
       )}
-    </LayoutAdmin>
+    </>
   );
 }
