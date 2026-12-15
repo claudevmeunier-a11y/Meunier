@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { agendarFoodTruck, reservasDaFilaNoDia, vagasDoMes } from '../src/servicos/food_truck.js';
+import { agendaDoMes, agendarFoodTruck, reservasDaFilaNoDia, vagasDoMes } from '../src/servicos/food_truck.js';
 
 afterAll(fecharBancos);
 
@@ -22,6 +22,11 @@ describe('agendamento do Food Truck: dados da tela', () => {
       `INSERT INTO servicos.fila_espera_food_truck (organizacao_id, data, categoria, usuario_id, estado, convocada_em, prazo_em) VALUES ($1, $2, 'salgado', $3, 'convocada', now(), now() + interval '1 hour')`,
       [org.id, data, outro.id],
     );
+    // Agenda do mês: a própria visita traz id e situação (para cancelar); a dos outros não expõe o id.
+    const deOutro = await agendaDoMes(bancos.app, org.id, outro.id, 2030, 5);
+    expect(deOutro[0]).toMatchObject({ nome: 'Truck A', minha: false, estado: 'agendada', id: null });
+    const minha = await agendaDoMes(bancos.app, org.id, ft.id, 2030, 5);
+    expect(minha[0]!.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(await reservasDaFilaNoDia(bancos.app, org.id, data)).toEqual({ salgado: 1, doce: 0, livre: 0 });
     expect((await vagasDoMes(bancos.app, org.id, 2030, 5))[data]).toEqual({ salgado: 0, doce: 1, livre: 1 });
     // Prazo vencido: a reserva deixa de contar.

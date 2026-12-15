@@ -7,13 +7,18 @@ import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
-import { agendarAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
+import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
+import { AcaoConfirmada } from '../acao-confirmada';
+import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
 import { CalendarioVagas } from '../calendario-vagas';
 import { ICONE, ROTULO } from '../componentes';
 import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
 const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Livre' };
+const ROTULO_CURTO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const h = (x: string) => (x.endsWith(':00') ? `${Number(x.slice(0, 2))}h` : x.replace(':', 'h'));
+const HORARIO_TEXTO = `${h(HORARIO_FOOD_TRUCK.inicio)} às ${h(HORARIO_FOOD_TRUCK.fim)}`;
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
@@ -56,7 +61,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     : null;
   const titulo = tituloBruto ? tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1) : null;
   const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
-  const minhaVisitaNoDia = trucksDoDia.some((t) => t.minha);
+  const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
+  const minhasDatas = agenda.filter((a) => a.minha).map((a) => a.data);
+  const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';
 
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
   const situacaoDaFila = dataSelecionada ? await situacaoFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, tipo) : null;
@@ -65,20 +72,21 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="ft-agenda-unica ft-campos">
-      <header className="ft-agenda-topo">
-        <a className="ft-voltar" href="/portal/food-truck" aria-label="Voltar para o Food Truck">
+      <header className="ft-agenda-cabecalho">
+        <a className="ft-agenda-cabecalho-voltar" href="/portal/food-truck" aria-label="Voltar para o início do Food Truck">
           <svg {...ICONE}><path d="M15 18l-6-6 6-6" /></svg>
         </a>
-        <div>
-          <h1 className="ft-titulo-compacto">Agendar visita</h1>
-          <p className="ft-categoria"><svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg><span>Categoria: <strong>{ROTULO[tipo]}</strong></span></p>
-        </div>
+        <h1>Agendar visita</h1>
       </header>
+      <p className="ft-categoria ft-categoria-cadastrada">
+        <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
+        <span>Categoria cadastrada: <strong>{ROTULO_CURTO[tipo]}</strong></span>
+      </p>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
 
       <div className="ft-agenda-calendario">
-        <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} />
+        <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasDatas={minhasDatas} />
       </div>
 
       <div className="ft-agenda-detalhes">
@@ -86,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <section className="ft-data-card" aria-labelledby="dia-food">
             <header className="ft-data-faixa">
               <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-              <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">18h às 22h</span></h2>
+              <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">Atendimento das {HORARIO_TEXTO}</span></h2>
             </header>
             <div className="ft-data-corpo">
               <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
@@ -98,12 +106,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <div className="ft-vagas-grupos">
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
-                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean };
+                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; situacao: string | null };
                   const linhas: Linha[] = [
-                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha })),
-                    ...Array.from({ length: reservas[c] }, (): Linha => ({ nome: 'Reservada pela fila de espera', estado: 'reservada', minha: false })),
+                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, situacao: t.minha ? 'Minha visita' : t.estado === 'confirmada' ? 'Confirmado' : 'Agendado' })),
+                    ...Array.from({ length: reservas[c] }, (): Linha => ({ nome: 'Reservada pela fila de espera', estado: 'reservada', minha: false, situacao: null })),
                   ];
-                  while (linhas.length < LIMITE_DIARIO[c]) linhas.push({ nome: 'Disponível', estado: 'livre', minha: false });
+                  while (linhas.length < LIMITE_DIARIO[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, situacao: null });
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
                       <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
@@ -111,9 +119,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                         {linhas.slice(0, LIMITE_DIARIO[c]).map((l, i) => (
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
                             <svg {...ICONE} className="ft-vaga-icone">{l.estado === 'livre' ? <><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></> : <><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></>}</svg>
-                            {LIMITE_DIARIO[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
+                            <span className="ft-vaga-numero">{ROTULO_CURTO[c]}{LIMITE_DIARIO[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
                             <span className="ft-vaga-nome">{l.nome}</span>
-                            {l.minha && <span className="ft-vaga-situacao">Minha visita</span>}
+                            {l.situacao && <span className={`ft-vaga-situacao${l.minha ? ' ft-vaga-minha' : ''}`}>{l.situacao}</span>}
                           </li>
                         ))}
                       </ul>
@@ -121,10 +129,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              {minhaVisitaNoDia ? (
+              {minhaVisita ? (
                 <div className="ft-acao-dia">
-                  <p className="perfis-aviso" role="status">Você já possui uma visita agendada nesta data.</p>
-                  <a className="ft-agendar-minha" href="/portal/food-truck">Consultar meu agendamento</a>
+                  <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
+                  {minhaVisita.id && (
+                    <AcaoConfirmada rotulo="Cancelar visita" secundario perigo titulo="Cancelar visita" confirmar="Confirmar cancelamento"
+                      linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}
+                      nota="A vaga ficará disponível para outros food trucks."
+                      campos={{ id: minhaVisita.id }} acao={cancelarVisitaAcao} />
+                  )}
                 </div>
               ) : situacaoDaFila?.minha?.estado === 'convocada' ? (
                 <div className="ft-fila">
@@ -141,15 +154,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </form>
                 </div>
               ) : livresCategoria > 0 ? (
-                <form action={agendarAcao}>
-                  <input type="hidden" name="data" value={dataSelecionada} />
-                  <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
-                </form>
+                <AcaoConfirmada rotulo="Agendar minha visita" icone={<svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4" /></svg>}
+                  titulo="Confirmar agendamento" confirmar="Confirmar agendamento"
+                  linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}
+                  campos={{ data: dataSelecionada }} acao={agendarAcao} />
               ) : situacaoDaFila ? (
                 <div className="ft-fila">
                   {situacaoDaFila.minha ? (
                     <>
-                      <p className="ft-fila-faixa"><span>Acompanhar fila de espera</span> · Você está na {situacaoDaFila.minha.posicao}ª posição para {NOME_GRUPO[tipo].toLowerCase()}</p>
+                      <p className="ft-fila-faixa"><span>Você está na fila de espera</span> · {situacaoDaFila.minha.posicao}ª posição para {NOME_GRUPO[tipo].toLowerCase()}</p>
                       <form action={sairDaFilaAcao}>
                         <input type="hidden" name="data" value={dataSelecionada} />
                         <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
@@ -159,14 +172,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   ) : (
                     <>
                       <p className="ft-fila-faixa"><span>Categoria lotada</span> · {situacaoDaFila.aguardando} {situacaoDaFila.aguardando === 1 ? 'food truck aguardando' : 'food trucks aguardando'}</p>
-                      <form action={entrarFilaAcao}>
-                        <input type="hidden" name="data" value={dataSelecionada} />
-                        <button className="ft-agendar-minha" type="submit">Entrar na fila de espera</button>
-                      </form>
+                      <AcaoConfirmada rotulo="Entrar na fila de espera" titulo="Entrar na fila de espera" confirmar="Entrar na fila"
+                        linhas={[['Data pretendida', dataBr], ['Categoria', ROTULO_CURTO[tipo]]]}
+                        nota="Se uma vaga da sua categoria for liberada, você será chamado pela ordem de chegada e terá um prazo para confirmar. Enquanto estiver só na fila, sua visita não aparece na agenda."
+                        campos={{ data: dataSelecionada }} acao={entrarFilaAcao} />
                     </>
                   )}
                 </div>
-              ) : null}
+              ) : (
+                <button type="button" className="ft-agendar-minha" disabled>Agendamento indisponível</button>
+              )}
             </div>
           </section>
         )}

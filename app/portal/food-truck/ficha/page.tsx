@@ -6,6 +6,7 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
@@ -56,6 +57,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
@@ -69,12 +71,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </header>
           <div className="perfis-corpo">
             <Linhas ficha={ficha} />
+            {regulamento && (
+              <p className="ft-ficha-regulamento">
+                <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Consultar o Regulamento do Food Truck</BotaoVisualizarDocumento>
+              </p>
+            )}
             <details className="ft-ficha-editar">
               <summary>
                 <span>Editar dados</span>
                 {LAPIS}
               </summary>
-              <FormularioFicha ficha={ficha} temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
+              <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
             </details>
           </div>
         </section>
