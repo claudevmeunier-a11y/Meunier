@@ -40,6 +40,7 @@ export interface DetalheMudanca {
   historico: Movimentacao[];
   acompanhamento: Acompanhamento;
   etapaAtual: number;
+  responsavel: { id: string; nome: string; desde: string } | null;
 }
 
 const TIPO_DOCUMENTO: Record<string, string> = {
@@ -61,12 +62,13 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
     const r = await c.query(
-      `SELECT a.*, a.data_prevista::text AS data_prevista_txt, ud.nome AS decidido_por_nome, uc.nome AS contato_por_nome,
+      `SELECT a.*, a.data_prevista::text AS data_prevista_txt, ud.nome AS decidido_por_nome, uc.nome AS contato_por_nome, coalesce(nullif(ur.nome, ''), ur.email) AS responsavel_nome,
               to_char(((a.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo
          FROM servicos.autorizacoes_mudanca a
          LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = a.organizacao_id AND p.tipo = 'mudanca'
          LEFT JOIN identidade.usuarios ud ON ud.id = a.decidido_por
          LEFT JOIN identidade.usuarios uc ON uc.id = a.contato_confirmado_por
+         LEFT JOIN identidade.usuarios ur ON ur.id = a.responsavel_id
         WHERE a.organizacao_id = $1 AND a.id = $2`,
       [ctx.organizacaoId, id],
     );
@@ -117,6 +119,7 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
       historico,
       acompanhamento,
       etapaAtual,
+      responsavel: a.responsavel_id ? { id: a.responsavel_id, nome: a.responsavel_nome, desde: iso(a.responsavel_em) } : null,
     };
   });
 }
@@ -194,3 +197,58 @@ export async function resolverPendencia(pool: pg.Pool, ctx: Contexto, autorizaca
   });
 }
 
+
+export interface Colaborador { id: string; nome: string }
+
+/** Pessoas ativas da organização que podem atender solicitações (servicos.decidir). */
+async function colaboradoresNo(c: pg.PoolClient, organizacaoId: string): Promise<Colaborador[]> {
+  const r = await c.query(
+    `SELECT DISTINCT u.id, coalesce(nullif(u.nome, ''), u.email) AS nome
+       FROM identidade.participacoes pa
+       JOIN identidade.usuarios u ON u.id = pa.usuario_id
+       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.papel_permissoes pp ON pp.organizacao_id = pr.organizacao_id AND pp.papel_id = pr.papel_id
+      WHERE pa.organizacao_id = $1 AND pa.ativo AND pp.permissao = 'servicos.decidir'
+      ORDER BY 2`,
+    [organizacaoId],
+  );
+  return r.rows.map((l) => ({ id: l.id, nome: l.nome }));
+}
+
+export async function colaboradoresAtendimento(pool: pg.Pool, ctx: Contexto): Promise<Colaborador[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    return colaboradoresNo(c, ctx.organizacaoId);
+  });
+}
+
+/**
+ * Define o responsável pelo atendimento.
+ * Assumir (para si) só vale se o pedido estiver sem responsável, para não tomar o atendimento de um colega sem querer.
+ * Atribuir (escolhendo a pessoa) troca o responsável e fica registrado no histórico e na auditoria.
+ */
+export async function definirResponsavel(
+  pool: pg.Pool, ctx: Contexto, id: string, modo: 'assumir' | 'atribuir', usuarioId?: string,
+): Promise<void> {
+  const alvo = modo === 'assumir' ? ctx.usuarioId : usuarioId;
+  if (!alvo || !/^[0-9a-f-]{36}$/i.test(alvo)) throw new ErroValidacao('Escolha o responsável.');
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const etapa = await etapaDoPedido(c, ctx.organizacaoId, id); // trava a linha e confere se está aberta
+    const atual = (await c.query(`SELECT responsavel_id FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, id])).rows[0].responsavel_id as string | null;
+    if (atual === alvo) throw new ErroValidacao(modo === 'assumir' ? 'Você já é o responsável por este atendimento.' : 'Esta pessoa já é a responsável.');
+    if (modo === 'assumir' && atual) throw new ErroValidacao('Este atendimento já tem responsável. Use "Atribuir" para trocar.');
+    const pessoa = (await colaboradoresNo(c, ctx.organizacaoId)).find((p) => p.id === alvo);
+    if (!pessoa) throw new ErroValidacao('A pessoa escolhida não pode atender solicitações.');
+    await c.query(
+      `UPDATE servicos.autorizacoes_mudanca SET responsavel_id = $3, responsavel_em = now(), responsavel_por = $4 WHERE organizacao_id = $1 AND id = $2`,
+      [ctx.organizacaoId, id, alvo, ctx.usuarioId],
+    );
+    await c.query(
+      `INSERT INTO servicos.historico_mudanca (organizacao_id, autorizacao_id, etapa, setor, acao, usuario_id)
+       VALUES ($1, $2, $3, 'administracao', $4, $5)`,
+      [ctx.organizacaoId, id, etapa, modo === 'assumir' ? 'Atendimento assumido' : `Atendimento atribuído a ${pessoa.nome}`, ctx.usuarioId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `autorizacao_mudanca_${modo === 'assumir' ? 'assumida' : 'atribuida'}`, alvoTipo: 'autorizacao_mudanca', alvoId: id, dados: { anterior: atual, novo: alvo } });
+  });
+}

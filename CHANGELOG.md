@@ -2,6 +2,13 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 7): assumir e atribuir responsável
+- Migração `0088_responsavel_solicitacao.sql`: responsável pelo atendimento da autorização de mudança (quem, desde quando e quem atribuiu).
+- No detalhe do pedido, novo bloco Atendimento: "Assumir atendimento" (só se ninguém assumiu, para não tomar o atendimento de um colega sem querer) e "Atribuir a" (lista só pessoas com `servicos.decidir`). Pedido decidido não aceita troca.
+- Registro no histórico do processo e na auditoria (responsável anterior e novo), com trava da linha.
+- Lista de solicitações ganha o filtro "Minhas". Nova notificação: "Solicitação atribuída a você" (não avisa quem atribuiu a si mesmo).
+- Ainda não implementado: responsável no comunicado de saída e encaminhamento ao próximo setor.
+
 ### Layout administrativo em todas as telas de /admin
 - Novo `app/admin/layout.tsx`: todas as telas da administração usam o menu lateral, o cabeçalho, a busca e as notificações. As páginas não foram duplicadas nem tiveram regras alteradas; cada uma continua conferindo a permissão no servidor.
 - Menu ampliado com as telas existentes, exibidas conforme a permissão: Perfis e acessos, Contratos, Biblioteca, Documentação de posse, Ocorrências, Controle de veículos, Estoque e Conteúdo do site.

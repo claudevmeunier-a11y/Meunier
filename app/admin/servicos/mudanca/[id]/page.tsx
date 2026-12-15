@@ -4,11 +4,11 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { detalheMudanca, rotuloDocumento } from '@/src/painel/processo';
+import { colaboradoresAtendimento, detalheMudanca, rotuloDocumento } from '@/src/painel/processo';
 import { situacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
 import { decidirMudancaAcao } from '../../acoes';
-import { complementacaoAcao, observacaoAcao, resolverPendenciaAcao } from './acoes';
+import { complementacaoAcao, observacaoAcao, resolverPendenciaAcao, responsavelAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Detalhe da solicitação · Administração · Golden Park Ecolazer Residence' };
@@ -34,6 +34,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const d = await detalheMudanca(obterPool(), ctx, id);
   if (!d) notFound();
   const aberta = d.estado === 'aberta';
+  const colaboradores = aberta ? await colaboradoresAtendimento(obterPool(), ctx) : [];
   const sit = situacaoPrazo(d.prazo, hojeSaoPaulo());
 
   return (
@@ -62,6 +63,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               <div><dt>Mudança prevista</dt><dd>{dataCurta(d.dataPrevista)}</dd></div>
               <div><dt>Aberto em</dt><dd>{quando(d.abertaEm)}</dd></div>
               <div><dt>Prazo</dt><dd>{sit === 'futuro' ? dataCurta(d.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{SELO_PRAZO[sit]}{d.prazo && sit !== 'sem_prazo' ? ` (${dataCurta(d.prazo)})` : ''}</span>}</dd></div>
+              <div><dt>Colaborador responsável</dt><dd>{d.responsavel ? `${d.responsavel.nome} (desde ${quando(d.responsavel.desde)})` : 'Sem responsável'}</dd></div>
               <div><dt>Setor responsável</dt><dd>Etapa {d.etapaAtual}: {d.acompanhamento.etapas[d.etapaAtual - 1]?.titulo}</dd></div>
               {d.motivoRecusa && <div><dt>Motivo da recusa</dt><dd>{d.motivoRecusa}</dd></div>}
             </dl>
@@ -106,6 +108,30 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               ))}
             </ol>
           </section>
+
+          {aberta && (
+            <section className="painel-cartao" aria-labelledby="atend">
+              <header className="painel-faixa"><h2 id="atend">Atendimento</h2></header>
+              <div className="perfis-conteudo processo-form">
+                <p>{d.responsavel ? <>Responsável: <strong>{d.responsavel.id === ctx.usuarioId ? 'você' : d.responsavel.nome}</strong></> : 'Ninguém assumiu este atendimento ainda.'}</p>
+                {!d.responsavel && (
+                  <form action={responsavelAcao}>
+                    <input type="hidden" name="id" value={d.id} /><input type="hidden" name="modo" value="assumir" />
+                    <button type="submit" className="botao">Assumir atendimento</button>
+                  </form>
+                )}
+                <form action={responsavelAcao} className="processo-form">
+                  <input type="hidden" name="id" value={d.id} /><input type="hidden" name="modo" value="atribuir" />
+                  <label htmlFor="usuarioId">Atribuir a</label>
+                  <select id="usuarioId" name="usuarioId" required defaultValue="">
+                    <option value="" disabled>Escolha a pessoa</option>
+                    {colaboradores.filter((c) => c.id !== d.responsavel?.id).map((c) => <option key={c.id} value={c.id}>{c.nome}{c.id === ctx.usuarioId ? ' (você)' : ''}</option>)}
+                  </select>
+                  <button type="submit" className="botao botao-secundario-contorno">Atribuir responsável</button>
+                </form>
+              </div>
+            </section>
+          )}
 
           <section className="painel-cartao" aria-labelledby="pend">
             <header className="painel-faixa"><h2 id="pend">Complementações</h2></header>

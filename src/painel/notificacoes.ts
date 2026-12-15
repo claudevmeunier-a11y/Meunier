@@ -61,6 +61,14 @@ export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, ho
           lista.push({ chave: `adm:prazo-proximo:${s.tipo}:${s.id}:${s.prazo}`, quando: `${hoje}T03:00:00.000Z`, titulo: s.prazo === hoje ? 'Prazo vence hoje' : 'Prazo vence amanhã', texto, href: s.href });
         }
       }
+      const atrib = await c.query(
+        `SELECT id, protocolo, responsavel_em FROM servicos.autorizacoes_mudanca
+          WHERE organizacao_id = $1 AND estado = 'aberta' AND responsavel_id = $2 AND responsavel_por IS DISTINCT FROM $2 AND responsavel_em >= $3::date`,
+        [ctx.organizacaoId, ctx.usuarioId, desde],
+      );
+      for (const a of atrib.rows) {
+        lista.push({ chave: `adm:atribuida:${a.id}:${new Date(a.responsavel_em).getTime()}`, quando: iso(a.responsavel_em), titulo: 'Solicitação atribuída a você', texto: `Autorização de mudança · ${a.protocolo}`, href: `/admin/servicos/mudanca/${a.id}` });
+      }
       const docs = await c.query(
         `SELECT d.id, d.criado_em, a.id AS autorizacao_id, a.protocolo
            FROM servicos.documentos_mudanca d

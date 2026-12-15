@@ -13,6 +13,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - O sino mostra as notificações não lidas. Clique em uma para abrir o registro; ela fica marcada como lida só para você. Use "Ver histórico" para os últimos 30 dias.
 - A busca no topo encontra unidades e protocolos que a sua conta pode ver.
 - Em "Analisar", a tela do pedido mostra dados, documentos, histórico e etapas. Ali você registra observações (internas ou para o solicitante) e pede complementação ao morador; quando ele resolver, marque como resolvida.
+- No bloco Atendimento do pedido, use "Assumir atendimento" para ficar responsável ou "Atribuir a" para passar a um colega. Ele recebe uma notificação. Na lista, o filtro "Minhas" mostra os pedidos sob sua responsabilidade.
 - Os prazos ficam em Configurações › Prazos das solicitações (`/admin/prazos`). Só o Gestor do Sistema altera. O prazo conta em dias corridos desde a abertura; campo vazio remove o prazo.
 
 ## Área administrativa do site
