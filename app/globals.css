@@ -1662,3 +1662,44 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .dv-link { display: inline; padding: 0; border: 0; background: none; color: var(--gp-verde-floresta); font: inherit; text-decoration: underline; cursor: pointer; }
 .dv-link:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); }
 .dv-pasta { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+
+/* Food Truck · Agendar visita: cabeçalho da data, barra de vagas em três linhas e lista por categoria.
+   A barra antiga (.ft-barra) tinha altura fixa de 12px, o que fazia nomes e contagens vazarem sobre a lista. */
+.ft-agenda-unica .ft-data-faixa { background: #063b25; color: #fff; align-items: center; gap: 10px; padding: 12px 16px; }
+.ft-agenda-unica .ft-data-faixa h2 { color: #fff; margin: 0; font-size: 1.15rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.ft-data-icone { color: #c5a059; flex: 0 0 auto; }
+.ft-data-hora { color: #e9d9b0; font-family: var(--fonte-corpo), sans-serif; font-size: 0.92rem; font-weight: 500; }
+.ft-agenda-unica .ft-data-corpo { display: flex; flex-direction: column; gap: 14px; }
+.ft-agenda-unica .ft-data-resumo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ft-barra-vagas { display: grid; grid-template-columns: 2fr 1fr 1fr; column-gap: 8px; row-gap: 6px; align-items: center; }
+.ft-bv-rotulo { font-size: 0.85rem; font-weight: 600; color: #202520; text-align: center; }
+.ft-bv-livres { font-size: 0.8rem; color: #68716b; text-align: center; }
+.ft-bv-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.ft-agenda-unica .ft-bv-segmentos .ft-segmento, .ft-bv-legenda .ft-segmento { display: block; height: 12px; border-radius: 4px; }
+.ft-agenda-unica .ft-segmento-livre { background: #9fd0b0; }
+.ft-agenda-unica .ft-segmento-ocupado { background: #c5a059; }
+.ft-agenda-unica .ft-segmento-reservado { background: repeating-linear-gradient(135deg, #e9d9b0 0 4px, #c5a059 4px 6px); }
+.ft-bv-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 0.78rem; color: #68716b; }
+.ft-bv-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.ft-bv-legenda .ft-segmento { width: 18px; height: 8px; }
+.ft-agenda-unica .ft-vagas-grupos { margin-top: 4px; display: grid; gap: 14px; }
+.ft-agenda-unica .ft-vagas-grupo-titulo { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid #e2d9c8; font-family: var(--fonte-corpo), sans-serif; font-size: 0.95rem; }
+.ft-agenda-unica .ft-vagas { list-style: none; margin: 0; padding: 0; }
+.ft-agenda-unica .ft-vaga { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 2px; border-bottom: 1px solid #f0eadb; grid-template-columns: none; }
+.ft-agenda-unica .ft-vaga:last-child { border-bottom: 0; }
+.ft-vaga-icone { flex: 0 0 auto; width: 20px; height: 20px; color: #c5a059; }
+.ft-vaga-livre .ft-vaga-icone { color: #2f7d4f; }
+.ft-vaga-numero { flex: 0 0 auto; color: #68716b; font-size: 0.8rem; min-width: 4.2rem; }
+.ft-agenda-unica .ft-vaga-nome { flex: 1; min-width: 0; color: #202520; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-agenda-unica .ft-vaga-livre .ft-vaga-nome { color: #2f7d4f; font-weight: 400; }
+.ft-agenda-unica .ft-vaga-reservada .ft-vaga-nome { color: #7a5a1f; font-weight: 400; font-style: italic; }
+.ft-agenda-unica .ft-vaga-situacao { flex: 0 0 auto; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: #f5efe0; color: #7a5a1f; }
+.ft-acao-dia { display: grid; gap: 10px; }
+.ft-acao-dia .perfis-aviso { margin: 0; }
+a.ft-agendar-minha { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (max-width: 599px) {
+  .ft-agenda-unica .ft-data-faixa h2 { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 900px) {
+  .ft-agenda-unica .ft-vagas-grupos { grid-template-columns: 2fr 1fr 1fr; gap: 20px; }
+}

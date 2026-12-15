@@ -4,7 +4,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { agendaDoMes, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
@@ -34,7 +34,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <div className="perfis-tela portal-tela ft-campos">
         <h1 className="ft-titulo-compacto">Agendar visita</h1>
         <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
-        <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
+        <p><a className="ft-agendar-minha" href="/portal/food-truck/ficha">Completar cadastro</a></p>
       </div>
     );
   }
@@ -50,9 +50,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const dataSelecionada = dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && dataParam >= hoje ? dataParam : null;
   const trucksDoDia = dataSelecionada ? agenda.filter((a) => a.data === dataSelecionada) : [];
   const vagasDoDiaSel = dataSelecionada ? vagasMes[dataSelecionada] : undefined;
-  const titulo = dataSelecionada
+  const tituloBruto = dataSelecionada
     ? new Date(`${dataSelecionada}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
     : null;
+  const titulo = tituloBruto ? tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1) : null;
+  const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
+  const minhaVisitaNoDia = trucksDoDia.some((t) => t.minha);
 
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
   const situacaoDaFila = dataSelecionada ? await situacaoFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, tipo) : null;
@@ -81,40 +84,49 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         {dataSelecionada && (
           <section className="ft-data-card" aria-labelledby="dia-food">
             <header className="ft-data-faixa">
-              <h2 id="dia-food">{titulo} | 18h às 22h</h2>
+              <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+              <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">18h às 22h</span></h2>
             </header>
             <div className="ft-data-corpo">
-              <p className="ft-data-resumo">Disponibilidade — <strong>{livres} de {capacidade} vagas livres</strong></p>
-              <div className="ft-barra" role="img" aria-label="Vagas livres e ocupadas por categoria">
-                {CATEGORIAS.map((c) => (
-                  <div className={`ft-barra-grupo ft-barra-grupo-${c}`} key={c}>
-                    <span className="ft-barra-rotulo">{NOME_GRUPO[c]}</span>
-                    <div className="ft-barra-segmentos">
-                      {Array.from({ length: LIMITE_DIARIO[c] }, (_, i) => (
-                        <span key={i} className={i < (vagasDoDiaSel?.[c] ?? 0) ? 'ft-segmento ft-segmento-livre' : 'ft-segmento ft-segmento-ocupado'} />
-                      ))}
-                    </div>
-                    <span className="ft-barra-livres">{vagasDoDiaSel?.[c] ?? 0} de {LIMITE_DIARIO[c]} livres</span>
-                  </div>
-                ))}
+              <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
+              <div className="ft-barra-vagas" role="img" aria-label={`Vagas: ${CATEGORIAS.map((c) => `${NOME_GRUPO[c]} ${vagasDoDiaSel?.[c] ?? 0} de ${LIMITE_DIARIO[c]} livres`).join(', ')}`}>
+                {CATEGORIAS.map((c) => <span key={`r-${c}`} className={`ft-bv-rotulo ft-bv-${c}`}>{NOME_GRUPO[c]}</span>)}
+                {CATEGORIAS.map((c) => {
+                  const ocupadas = trucksDoDia.filter((t) => t.categoria === c).length;
+                  // Ordem de cada vaga: ocupadas, reservadas pela fila e livres (mesma conta do servidor).
+                  const estados = Array.from({ length: LIMITE_DIARIO[c] }, (_, i) => (i < ocupadas ? 'ocupado' : i < ocupadas + reservas[c] ? 'reservado' : 'livre'));
+                  return (
+                    <span key={`s-${c}`} className={`ft-bv-segmentos ft-bv-${c}`}>
+                      {estados.map((e, i) => <span key={i} className={`ft-segmento ft-segmento-${e === 'ocupado' ? 'ocupado' : e === 'reservado' ? 'reservado' : 'livre'}`} />)}
+                    </span>
+                  );
+                })}
+                {CATEGORIAS.map((c) => <span key={`l-${c}`} className={`ft-bv-livres ft-bv-${c}`}>{vagasDoDiaSel?.[c] ?? 0} de {LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'livres' : 'livre'}</span>)}
               </div>
+              <p className="ft-bv-legenda">
+                <span><i className="ft-segmento ft-segmento-livre" />Disponível</span>
+                <span><i className="ft-segmento ft-segmento-ocupado" />Ocupada</span>
+                {CATEGORIAS.some((c) => reservas[c] > 0) && <span><i className="ft-segmento ft-segmento-reservado" />Reservada pela fila</span>}
+              </p>
               <div className="ft-vagas-grupos">
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
-                  const livresCat = vagasDoDiaSel?.[c] ?? 0;
-                  const linhas = [
-                    ...ocupadas.map((t) => ({ nome: t.nome, situacao: t.minha ? 'Minha visita' : 'Agendado', livre: false, chave: `o-${t.nome}` })),
-                    ...Array.from({ length: livresCat }, (_, i) => ({ nome: 'Vaga disponível', situacao: 'Livre', livre: true, chave: `l-${i}` })),
+                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean };
+                  const linhas: Linha[] = [
+                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha })),
+                    ...Array.from({ length: reservas[c] }, (): Linha => ({ nome: 'Reservada pela fila de espera', estado: 'reservada', minha: false })),
                   ];
+                  while (linhas.length < LIMITE_DIARIO[c]) linhas.push({ nome: 'Disponível', estado: 'livre', minha: false });
                   return (
-                    <section className={`ft-vagas-grupo ft-vagas-grupo-${c}`} key={c} aria-label={NOME_GRUPO[c]}>
-                      <h3 className="ft-vagas-grupo-titulo">{NOME_GRUPO[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                    <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
+                      <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
                       <ul className="ft-vagas">
-                        {linhas.map((l, i) => (
-                          <li key={l.chave} className={l.livre ? 'ft-vaga ft-vaga-livre' : 'ft-vaga'}>
-                            <span className="ft-vaga-categoria">{NOME_GRUPO[c]}{LIMITE_DIARIO[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
+                        {linhas.slice(0, LIMITE_DIARIO[c]).map((l, i) => (
+                          <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
+                            <svg {...ICONE} className="ft-vaga-icone">{l.estado === 'livre' ? <><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></> : <><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></>}</svg>
+                            {LIMITE_DIARIO[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
                             <span className="ft-vaga-nome">{l.nome}</span>
-                            <span className="ft-vaga-situacao">{l.situacao}</span>
+                            {l.minha && <span className="ft-vaga-situacao">Minha visita</span>}
                           </li>
                         ))}
                       </ul>
@@ -122,13 +134,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              {situacaoDaFila?.minha?.estado === 'convocada' && (
+              {minhaVisitaNoDia ? (
+                <div className="ft-acao-dia">
+                  <p className="perfis-aviso" role="status">Você já possui uma visita agendada nesta data.</p>
+                  <a className="ft-agendar-minha" href="/portal/food-truck">Consultar meu agendamento</a>
+                </div>
+              ) : situacaoDaFila?.minha?.estado === 'convocada' ? (
                 <div className="ft-fila">
                   <p className="ft-fila-faixa"><span>Vaga liberada · aguardando confirmação</span> · confirme até {situacaoDaFila.minha.prazo ?? 'o prazo'}</p>
                   <form action={confirmarVagaAcao}>
                     <input type="hidden" name="data" value={dataSelecionada} />
                     <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
-                    <button className="ft-agendar-minha" type="submit">Confirmar visita</button>
+                    <button className="ft-agendar-minha" type="submit">Confirmar vaga liberada</button>
                   </form>
                   <form action={recusarVagaAcao}>
                     <input type="hidden" name="data" value={dataSelecionada} />
@@ -136,18 +153,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <button className="ft-agendar-minha ft-agendar-secundario" type="submit">Recusar vaga</button>
                   </form>
                 </div>
-              )}
-              {situacaoDaFila?.minha?.estado !== 'convocada' && livresCategoria > 0 && (
+              ) : livresCategoria > 0 ? (
                 <form action={agendarAcao}>
                   <input type="hidden" name="data" value={dataSelecionada} />
                   <button className="ft-agendar-minha" type="submit">Agendar minha visita</button>
                 </form>
-              )}
-              {situacaoDaFila?.minha?.estado !== 'convocada' && livresCategoria === 0 && situacaoDaFila && (
+              ) : situacaoDaFila ? (
                 <div className="ft-fila">
                   {situacaoDaFila.minha ? (
                     <>
-                      <p className="ft-fila-faixa"><span>Fila de espera</span> · Você está na {situacaoDaFila.minha.posicao}ª posição</p>
+                      <p className="ft-fila-faixa"><span>Acompanhar fila de espera</span> · Você está na {situacaoDaFila.minha.posicao}ª posição para {NOME_GRUPO[tipo].toLowerCase()}</p>
                       <form action={sairDaFilaAcao}>
                         <input type="hidden" name="data" value={dataSelecionada} />
                         <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
@@ -164,7 +179,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     </>
                   )}
                 </div>
-              )}
+              ) : null}
             </div>
           </section>
         )}

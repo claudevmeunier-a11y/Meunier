@@ -93,3 +93,12 @@ describe('cancelamento de visita do Food Truck', () => {
     expect(situacaoDoDia('2030-03-12', { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
   });
 });
+
+import { describe as descrever, it as caso, expect as esperar } from 'vitest';
+import { situacaoDoDia as situacao } from '../src/servicos/food_truck.js';
+descrever('cor do calendário do Food Truck', () => {
+  caso('qualquer vaga ocupada, com vagas restantes, é "parcial", como diz a legenda', () => {
+    esperar(situacao('2030-03-12', { salgado: 1, doce: 1, livre: 1 })).toBe('parcial');
+    esperar(situacao('2030-03-12', { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
+  });
+});

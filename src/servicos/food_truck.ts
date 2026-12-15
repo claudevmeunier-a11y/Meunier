@@ -33,6 +33,12 @@ export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim
 }
 
 async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<void> {
+  const mesmoDia = (await c.query(
+    `SELECT 1 FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data = $3 AND estado IN ('agendada','confirmada')`,
+    [organizacaoId, usuarioId, data],
+  )).rowCount;
+  if (mesmoDia) throw new ErroValidacao('Você já possui uma visita agendada nesta data.');
   const i = intervalosDoLimite(data);
   const semana = (await c.query(
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
@@ -145,6 +151,11 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
       `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
          FROM servicos.agendamentos_food_truck
         WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
+        GROUP BY 1, 2
+       UNION ALL
+       SELECT to_char(data, 'YYYY-MM-DD'), categoria, count(*)::int
+         FROM servicos.fila_espera_food_truck
+        WHERE data BETWEEN $1 AND $2 AND estado = 'convocada' AND prazo_em > now()
         GROUP BY 1, 2`,
       [inicio, fim],
     ),
@@ -152,7 +163,7 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
   const usadas: Record<string, Record<string, number>> = {};
   for (const linha of r.rows) {
     usadas[linha.data] ??= {};
-    usadas[linha.data][linha.categoria] = linha.total;
+    usadas[linha.data][linha.categoria] = (usadas[linha.data][linha.categoria] ?? 0) + linha.total;
   }
   const dias: Record<string, Record<CategoriaFoodTruck, number>> = {};
   for (let d = 1; d <= ultimo; d++) {
@@ -171,7 +182,7 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
 export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, number>): SituacaoDia {
   const total = vagas.salgado + vagas.doce + vagas.livre;
   if (total <= 0) return 'lotado';
-  if (vagas.salgado <= 0 || vagas.doce <= 0 || vagas.livre <= 0) return 'parcial';
+  if (total < LIMITE_DIARIO.salgado + LIMITE_DIARIO.doce + LIMITE_DIARIO.livre) return 'parcial';
   return 'livre';
 }
 
@@ -208,4 +219,16 @@ export async function historicoVisitas(pool: pg.Pool, organizacaoId: string, usu
     ),
   );
   return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as string }));
+}
+
+/** Vagas reservadas temporariamente para convocados da fila (prazo aberto), por categoria, num dia. */
+export async function reservasDaFilaNoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
+  const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
+    `SELECT categoria, count(*)::int AS total FROM servicos.fila_espera_food_truck
+      WHERE organizacao_id = $1 AND data = $2 AND estado = 'convocada' AND prazo_em > now() GROUP BY categoria`,
+    [organizacaoId, data],
+  ));
+  const res: Record<CategoriaFoodTruck, number> = { salgado: 0, doce: 0, livre: 0 };
+  for (const l of r.rows) res[l.categoria as CategoriaFoodTruck] = l.total;
+  return res;
 }
