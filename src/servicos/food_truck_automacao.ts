@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { exigirCadastroAprovado } from './food_truck_aprovacao';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
@@ -103,6 +104,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
       [organizacaoId, p.usuarioId],
     )).rows[0];
     if (!ficha) throw new ErroValidacao('Envie o cadastro do Food Truck antes de entrar na fila.');
+    await exigirCadastroAprovado(c, organizacaoId, p.usuarioId);
     if (ficha.ate && ficha.ate >= p.data) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${ficha.ate}, por faltas.`);
     const jaNaFila = (await c.query(
       `SELECT 1 FROM servicos.fila_espera_food_truck
@@ -188,10 +190,12 @@ export async function processarPrazos(
   organizacaoId: string,
   agora: Date,
   enviar: Envio,
-): Promise<{ lembretes: number; liberadas: number; expiradas: number }> {
+): Promise<{ lembretes: number; liberadas: number; expiradas: number; eventosParaRemover: string[] }> {
   const { data, hora } = horaLocal(agora);
   const envios: Aviso[] = [];
   const contagem = { lembretes: 0, liberadas: 0, expiradas: 0 };
+  // Visitas que viraram falta saem da Agenda Oficial: quem chama remove estes eventos.
+  const eventosParaRemover: string[] = [];
 
   await comOrganizacao(pool, organizacaoId, async (c) => {
     if (hora >= HORA_LEMBRETE) {
@@ -223,11 +227,12 @@ export async function processarPrazos(
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck SET estado = 'falta', estado_em = $3
           WHERE organizacao_id = $1 AND data = $2 AND estado = 'agendada'
-          RETURNING categoria, agendado_por, (SELECT email FROM identidade.usuarios u WHERE u.id = agendado_por) AS email`,
+          RETURNING categoria, agendado_por, evento_id, (SELECT email FROM identidade.usuarios u WHERE u.id = agendado_por) AS email`,
         [organizacaoId, data, agora],
       );
       for (const l of r.rows) {
         contagem.liberadas++;
+        if (l.evento_id) eventosParaRemover.push(l.evento_id as string);
         const bloqueio = await registrarFalta(c, organizacaoId, l.agendado_por as string, data);
         envios.push({
           para: l.email,
@@ -254,7 +259,7 @@ export async function processarPrazos(
   });
 
   for (const aviso of envios) await enviar(aviso);
-  return contagem;
+  return { ...contagem, eventosParaRemover };
 }
 
 /** Registra falta: a cada 2 faltas, aplica bloqueio (1, 3 e 6 meses). Retorna a data do bloqueio, se houve. */
@@ -338,6 +343,7 @@ export async function aceitarConvocacao(
       [organizacaoId, filaId, usuarioId, agora],
     )).rows[0] as { data: string; categoria: CategoriaFoodTruck } | undefined;
     if (!f) throw new ErroValidacao('Esta convocação não está mais disponível');
+    await exigirCadastroAprovado(c, organizacaoId, usuarioId);
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${f.data}`]);
     const ocupadas = (await c.query(
       `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada'))

@@ -6,15 +6,27 @@ import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servi
 import { aceitarConvocacao, cancelarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
 import { enviarEmail } from '@/src/seguranca/email';
 import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
-import { lerFicha, salvarFicha, descricaoEvento, removerDocumentoFicha, montarEndereco } from '@/src/servicos/food_truck_ficha';
-import { emojiDoFoodTruck } from '@/src/servicos/food_truck_emoji';
-import { criarEventoComHorario, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { lerFicha, salvarFicha, removerDocumentoFicha, montarEndereco, validarComercial, dadosPublicacaoDaFicha, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { publicarEventoAgenda, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { publicacaoFoodTruck } from '@/src/servicos/publicacao_agenda/food_truck';
+import { contextoFoodTruck } from '@/src/servicos/publicacao_agenda/contexto';
+import { lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
 import { MODELOS_VEICULO } from './veiculos';
 
 const CAMINHO = '/portal/food-truck';
+
+/** Publica a visita na Agenda Oficial com o modelo padronizado do Food Truck (mesmo modelo em todos os fluxos). */
+async function publicarVisita(ficha: FichaFoodTruck, data: string, usuarioId: string, organizacaoId: string): Promise<string> {
+  const cores = await lerCoresAgenda(obterPool(), organizacaoId);
+  return publicarEventoAgenda({
+    calendarId: AGENDA_ASSOCIACAO_ID,
+    publicacao: publicacaoFoodTruck(dadosPublicacaoDaFicha(ficha, data), contextoFoodTruck(cores)),
+    marcador: { tipo: 'food_truck', referencia: `${usuarioId}:${data}` },
+  });
+}
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
   redirect(`${CAMINHO}?${tipo}=${encodeURIComponent(msg)}`);
@@ -49,6 +61,15 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
       ...veiculoDoFormulario(fd),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
+      comercial: validarComercial({
+        especialidade: String(fd.get('especialidade') ?? ''),
+        instagram: String(fd.get('instagram') ?? ''),
+        formasPagamento: fd.getAll('formasPagamento').map(String),
+        aceitaEncomendas: String(fd.get('aceitaEncomendas') ?? ''),
+        fazEntrega: String(fd.get('fazEntrega') ?? ''),
+        observacaoComercial: String(fd.get('observacaoComercial') ?? ''),
+        whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
+      }),
     }, documento);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
@@ -81,13 +102,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
       categoria: ficha.tipoComida as CategoriaFoodTruck,
       nome: ficha.nome,
       agendadoPor: sessao.ctx.usuarioId,
-      criarEvento: ({ data }) =>
-        criarEventoComHorario({
-          calendarId: AGENDA_ASSOCIACAO_ID,
-          titulo: `${emojiDoFoodTruck(ficha.descricao, ficha.tipoComida)} ${ficha.nome}`,
-          data,
-          descricao: descricaoEvento(ficha),
-        }),
+      criarEvento: ({ data }) => publicarVisita(ficha, data, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
@@ -203,8 +218,7 @@ export async function confirmarVagaAcao(fd: FormData): Promise<void> {
     if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de confirmar a vaga.');
     const r = await aceitarConvocacao(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId, new Date(), {
       nome: ficha.nome,
-      criarEvento: ({ data: dataEvento, titulo, descricao }) =>
-        criarEventoComHorario({ calendarId: AGENDA_ASSOCIACAO_ID, titulo, data: dataEvento, descricao }),
+      criarEvento: ({ data: dataEvento }) => publicarVisita(ficha, dataEvento, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
     voltarAgenda(r.data, 'ok', 'Visita confirmada. Ela já aparece na agenda da associação.');
   } catch (erro) {

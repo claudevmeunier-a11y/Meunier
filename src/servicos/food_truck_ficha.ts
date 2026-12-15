@@ -5,6 +5,7 @@ import { cifrar, decifrar, cifrarBytes, decifrarBytes } from '../seguranca/cript
 import { tipoDocumentoReal } from './servico';
 import { registrar } from '../auditoria/registro';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
+import type { DadosPublicacaoFoodTruck } from './publicacao_agenda/food_truck';
 import type { CategoriaFoodTruck } from './food_truck';
 
 export type FichaFoodTruck = {
@@ -21,7 +22,53 @@ export type FichaFoodTruck = {
   marcaVeiculo: string | null;
   modeloVeiculo: string | null;
   documentoNome: string | null;
+  comercial: DadosComerciais;
+  situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
+  motivoCorrecao: string | null;
 };
+
+/** Dados comerciais opcionais, usados na publicação da Agenda Oficial (somente os autorizados). */
+export type DadosComerciais = {
+  especialidade: string | null;
+  instagram: string | null;
+  formasPagamento: string[];
+  aceitaEncomendas: boolean | null;
+  fazEntrega: boolean | null;
+  observacaoComercial: string | null;
+  /** O fornecedor autoriza divulgar o WhatsApp na Agenda Oficial. */
+  whatsappDivulgacao: boolean;
+};
+
+export const FORMAS_PAGAMENTO = { pix: 'Pix', dinheiro: 'Dinheiro', debito: 'Cartão de débito', credito: 'Cartão de crédito', vale_refeicao: 'Vale-refeição' } as const;
+
+export const COMERCIAL_VAZIO: DadosComerciais = {
+  especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false,
+};
+
+/** Valida os dados comerciais opcionais. Campo vazio vira null. */
+export function validarComercial(d: {
+  especialidade?: string; instagram?: string; formasPagamento?: string[]; aceitaEncomendas?: string; fazEntrega?: string;
+  observacaoComercial?: string; whatsappDivulgacao?: boolean;
+}): DadosComerciais {
+  const especialidade = (d.especialidade ?? '').trim();
+  if (especialidade.length > 60) throw new ErroValidacao('Especialidade: até 60 caracteres');
+  const instagram = (d.instagram ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new ErroValidacao('Instagram inválido (use o @ do perfil, ex.: @meufoodtruck)');
+  const formas = [...new Set(d.formasPagamento ?? [])];
+  if (formas.some((f) => !(f in FORMAS_PAGAMENTO))) throw new ErroValidacao('Forma de pagamento inválida');
+  const simNao = (v?: string) => (v === 'sim' ? true : v === 'nao' ? false : null);
+  const observacao = (d.observacaoComercial ?? '').trim();
+  if (observacao.length > 200) throw new ErroValidacao('Observação sobre encomendas e entrega: até 200 caracteres');
+  return {
+    especialidade: especialidade || null,
+    instagram: instagram || null,
+    formasPagamento: formas,
+    aceitaEncomendas: simNao(d.aceitaEncomendas),
+    fazEntrega: simNao(d.fazEntrega),
+    observacaoComercial: observacao || null,
+    whatsappDivulgacao: d.whatsappDivulgacao === true,
+  };
+}
 
 export type DadosFicha = {
   nome: string; tipoComida: CategoriaFoodTruck; descricao: string; whatsapp: string; cardapioUrl: string | null;
@@ -100,7 +147,8 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
-              tipo_veiculo, marca_veiculo, modelo_veiculo
+              tipo_veiculo, marca_veiculo, modelo_veiculo, especialidade, instagram, formas_pagamento,
+              aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
     ),
@@ -122,6 +170,17 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     marcaVeiculo: l.marca_veiculo ?? null,
     modeloVeiculo: l.modelo_veiculo ?? null,
     documentoNome: l.documento_nome,
+    comercial: {
+      especialidade: l.especialidade ?? null,
+      instagram: l.instagram ?? null,
+      formasPagamento: (l.formas_pagamento as string[] | null) ?? [],
+      aceitaEncomendas: l.aceita_encomendas ?? null,
+      fazEntrega: l.faz_entrega ?? null,
+      observacaoComercial: l.observacao_comercial ?? null,
+      whatsappDivulgacao: Boolean(l.whatsapp_divulgacao),
+    },
+    situacaoCadastro: l.situacao_cadastro,
+    motivoCorrecao: l.motivo_correcao ?? null,
   };
 }
 
@@ -135,6 +194,8 @@ export async function salvarFicha(
     tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string;
     /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
     aceiteRegulamento?: boolean;
+    /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
+    comercial?: DadosComerciais;
   },
   documento?: { nome: string; dados: Buffer },
 ): Promise<void> {
@@ -165,10 +226,21 @@ export async function salvarFicha(
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
-                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now()`,
+                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now(),
+                     -- Correção enviada pelo fornecedor volta para análise da Administração.
+                     situacao_cadastro = CASE WHEN fichas_food_truck.situacao_cadastro = 'correcao' THEN 'em_analise' ELSE fichas_food_truck.situacao_cadastro END`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
         f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo],
     );
+    if (dados.comercial) {
+      const m = dados.comercial;
+      await c.query(
+        `UPDATE servicos.fichas_food_truck SET especialidade = $3, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
+                faz_entrega = $7, observacao_comercial = $8, whatsapp_divulgacao = $9
+          WHERE organizacao_id = $1 AND usuario_id = $2`,
+        [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao],
+      );
+    }
     if (documento && tipoDoc) {
       await c.query(
         `UPDATE servicos.fichas_food_truck SET documento = $3, documento_nome = $4, documento_tipo = $5, documento_tamanho = $6
@@ -176,7 +248,7 @@ export async function salvarFicha(
         [organizacaoId, usuarioId, cifrarBytes(documento.dados), documento.nome.trim().slice(0, 200) || 'documento', tipoDoc, documento.dados.length],
       );
     }
-    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite } });
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite, comercial: Boolean(dados.comercial) } });
   });
 }
 
@@ -200,16 +272,23 @@ export async function baixarDocumentoFicha(
   });
 }
 
-/** Texto da descrição do evento, montado a partir da ficha. */
-export function descricaoEvento(f: FichaFoodTruck): string {
-  const linhas = [
-    `Tipo: ${f.tipoComida}`,
-    `O que vende: ${f.descricao}`,
-    `WhatsApp: https://wa.me/55${f.whatsapp}`,
-  ];
-  if (f.cardapioUrl) linhas.push(`Cardápio: ${f.cardapioUrl}`);
-  linhas.push('Horário: 18h às 22h');
-  return linhas.join('\n');
+/** Dados autorizados da ficha para a publicação do Food Truck na Agenda Oficial (sem CPF, endereço ou documentos). */
+export function dadosPublicacaoDaFicha(f: FichaFoodTruck, data: string): DadosPublicacaoFoodTruck {
+  return {
+    data,
+    nome: f.nome,
+    categoria: f.tipoComida,
+    descricao: f.descricao,
+    especialidade: f.comercial.especialidade,
+    cardapioUrl: f.cardapioUrl,
+    whatsapp: f.whatsapp,
+    whatsappDivulgacao: f.comercial.whatsappDivulgacao,
+    instagram: f.comercial.instagram,
+    formasPagamento: f.comercial.formasPagamento,
+    aceitaEncomendas: f.comercial.aceitaEncomendas,
+    fazEntrega: f.comercial.fazEntrega,
+    observacaoComercial: f.comercial.observacaoComercial,
+  };
 }
 
 /** Remove o documento de identificação anexado à ficha. Só a própria conta; grava auditoria na mesma transação. */

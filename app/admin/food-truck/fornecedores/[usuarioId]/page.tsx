@@ -8,6 +8,9 @@ import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { TIPOS_VEICULO } from '@/src/servicos/food_truck_ficha';
 import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
 import { ICONES_DOC } from '@/src/site/icones_documento';
+import { BotaoConfirmar } from '@/src/site/botao-confirmar';
+import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
+import { decidirCadastroAcao } from '../acoes';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CATEGORIA_FT, OPERACIONAL_FT, SITUACAO_VISITA_FT, dataBrFt, dataHoraBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
 
@@ -17,12 +20,13 @@ export const metadata = { title: 'Ficha do fornecedor · Food Truck · Administr
 const UUID = /^[0-9a-f-]{36}$/i;
 const SITUACAO_FILA: Record<string, string> = { aguardando: 'Aguardando vaga', convocada: 'Convocada · aguardando confirmação' };
 
-export default async function Pagina({ params }: { params: Promise<{ usuarioId: string }> }) {
+export default async function Pagina({ params, searchParams }: { params: Promise<{ usuarioId: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
   const { usuarioId } = await params;
+  const { ok, erro } = await searchParams;
   if (!UUID.test(usuarioId)) notFound();
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const f = await fichaFornecedorAdmin(pool, ctx, usuarioId, hoje);
@@ -41,11 +45,45 @@ export default async function Pagina({ params }: { params: Promise<{ usuarioId: 
       <NavegacaoFoodTruck atual="fornecedores" />
       <p><Link className="ft-voltar-texto" href="/admin/food-truck/fornecedores">‹ Todos os fornecedores</Link></p>
 
+      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
+      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <div className="ft-ficha-selos">
+        <span className={`status ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
         <span className="status status-info">{CATEGORIA_FT[f.categoria]}</span>
         <span className={`status ${f.cadastroCompleto ? 'status-ok' : 'status-andamento'}`}>Cadastro {f.cadastroCompleto ? 'completo' : 'incompleto'}</span>
         <span className={`status ${op.classe}`}>{op.rotulo}{f.operacional === 'bloqueado' && f.bloqueadoAte ? ` até ${dataBrFt(f.bloqueadoAte)}` : ''}</span>
       </div>
+
+      <section className="painel-cartao" id="ficha-analise" aria-labelledby="ficha-analise-t">
+        <header className="painel-faixa"><h2 id="ficha-analise-t">Análise do cadastro</h2></header>
+        <div className="ft-central-corpo">
+          <dl className="ft-central-dados">
+            <div><dt>Situação</dt><dd>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</dd></div>
+            {f.analisadoEm && <div><dt>Última análise</dt><dd>{dataHoraBrFt(f.analisadoEm)}</dd></div>}
+            {f.situacaoCadastro === 'correcao' && f.motivoCorrecao && <div className="ft-dado-largo"><dt>Correção solicitada</dt><dd>{f.motivoCorrecao}</dd></div>}
+          </dl>
+          {f.situacaoCadastro !== 'aprovado' && !f.cadastroCompleto && <p className="ft-param-nota">O cadastro está incompleto. Para aprovar, o fornecedor precisa enviar responsável, CPF, endereço, placa e documento.</p>}
+          <div className="ft-central-acoes">
+            {f.situacaoCadastro !== 'aprovado' && f.cadastroCompleto && (
+              <form action={decidirCadastroAcao}>
+                <input type="hidden" name="usuarioId" value={f.usuarioId} />
+                <input type="hidden" name="decisao" value="aprovar" />
+                <BotaoConfirmar className="botao" mensagem={`Aprovar o cadastro de ${f.nome}? O fornecedor poderá agendar visitas.`}>Aprovar cadastro</BotaoConfirmar>
+              </form>
+            )}
+            <details className="ft-fila-cancelar ft-solicitar-correcao">
+              <summary>Solicitar correções</summary>
+              <form action={decidirCadastroAcao}>
+                <input type="hidden" name="usuarioId" value={f.usuarioId} />
+                <input type="hidden" name="decisao" value="correcao" />
+                <label>O que precisa ser corrigido<textarea name="motivo" required minLength={10} maxLength={500} rows={3} /></label>
+                <button className="botao botao-perigo" type="submit">Enviar solicitação</button>
+              </form>
+            </details>
+          </div>
+          {f.situacaoCadastro === 'aprovado' && <p className="ft-param-nota">Ao solicitar correções, o fornecedor deixa de poder agendar até enviar o cadastro corrigido e ele ser aprovado. Visitas já marcadas não são canceladas.</p>}
+        </div>
+      </section>
 
       <section className="painel-cartao" aria-labelledby="ficha-dados">
         <header className="painel-faixa"><h2 id="ficha-dados">Cadastro</h2></header>

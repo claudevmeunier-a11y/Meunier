@@ -51,8 +51,8 @@ describe('automação do Food Truck', () => {
     const u = await novoUsuario(prefixo);
     await comOrganizacao(app, org.id, async (c) => {
       await c.query(
-        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp)
-         VALUES ($1, $2, 'Food Truck sintético', 'salgado', 'Descrição sintética', '11999990000')`,
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, situacao_cadastro, nome, tipo_comida, descricao, whatsapp)
+         VALUES ($1, $2, 'aprovado', 'Food Truck sintético', 'salgado', 'Descrição sintética', '11999990000')`,
         [org.id, u.id],
       );
     });

@@ -46,6 +46,7 @@ describe('faltas e bloqueios do Food Truck', () => {
     const gestor = { organizacaoId: org.id, usuarioId: org.admin.id };
     await adicionarParticipante(app, gestor, { email: ft.email, papeis: ['food_truck'] });
     await salvarFicha(app, org.id, ft.id, { ...base, aceiteRegulamento: true });
+    await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [ft.id]);
   });
   afterAll(fecharBancos);
 

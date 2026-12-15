@@ -1801,6 +1801,14 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-agendamentos-historico span { flex: 1; }
 .ft-agendamentos-historico:hover span, .ft-agendamentos-historico:focus-visible span { text-decoration: underline; }
 
+/* Food Truck (portal): dados de divulgação na Agenda Oficial, no cadastro */
+.ft-divulgacao { grid-column: 1 / -1; border: 1px solid #e0d6bd; border-radius: 12px; padding: 12px 16px 16px; margin: 4px 0; display: grid; gap: 12px; }
+.ft-divulgacao legend { padding: 0 6px; font-weight: 600; color: var(--gp-verde-floresta, #063b25); }
+.ft-divulgacao-nota { margin: 0; font-size: 0.85rem; color: #5e6963; }
+.ft-divulgacao-opcoes { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.ft-divulgacao-opcoes label, .ft-divulgacao-check { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+.ft-divulgacao-check { align-items: flex-start; }
+.ft-divulgacao-check input { margin-top: 3px; }
 /* Food Truck (portal): reformulação do Agendar visita */
 .ft-agenda-cabecalho { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--gp-verde-floresta, #063b25); color: #fff; border-radius: 12px; padding: 6px 52px; }
 .ft-agenda-cabecalho h1 { margin: 0; font-family: var(--fonte-titulos, serif); font-size: 1.45rem; font-weight: 600; color: #fff; text-align: center; }
@@ -1831,3 +1839,22 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-agenda-cabecalho h1::after, .ft-agenda-cabecalho h1::before { content: none; display: none; }
 .ft-agenda-cabecalho h1 { border: 0; text-decoration: none; padding: 0; }
 .ft-vaga-situacao.ft-vaga-minha { background: #c5a059; color: #fff; }
+
+/* Agenda Oficial: identidade visual dos eventos */
+.cores-agenda { padding: 16px 20px; display: grid; gap: 14px; }
+.cores-agenda-nota { margin: 0; color: #5e6963; font-size: 0.9rem; }
+.cores-agenda-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cores-agenda-item { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--ds-borda); }
+.cores-agenda-origem { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cores-agenda-origem span { color: #5e6963; font-size: 0.9rem; }
+.cores-agenda-origem small { color: #8a6d2f; font-size: 0.8rem; }
+.cores-agenda-previa { display: flex; flex-direction: column; gap: 2px; border-left: 5px solid; border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; color: #202520; min-width: 0; overflow-wrap: anywhere; }
+.cores-agenda-hora { font-size: 0.78rem; color: #5e6963; }
+.cores-agenda-escolha { display: flex; align-items: center; gap: 8px; }
+.cores-agenda-escolha select { font: inherit; min-height: 40px; padding: 4px 8px; border: 1px solid var(--ds-borda); border-radius: 8px; background: #fff; }
+.cores-agenda-amostra { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+.cores-agenda-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+@media (max-width: 700px) { .cores-agenda-item { grid-template-columns: 1fr; } }
+.ft-solicitar-correcao summary { color: var(--ds-status-pendencia); }
+.ft-solicitar-correcao form { min-width: min(420px, 80vw); }
+.ft-solicitar-correcao textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 8px; }
