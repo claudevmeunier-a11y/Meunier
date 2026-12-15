@@ -13,6 +13,7 @@ import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
 import { FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
+import { AgendamentoCancelavel } from './agendamento-cancelavel';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
@@ -174,26 +175,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {visitas.length === 0 && (
             <p className="perfis-vazio">Você não tem visitas marcadas. Use <a href="/portal/food-truck/agendar">Agendar visita</a> para escolher uma data.</p>
           )}
-          <p><a href="/portal/food-truck/historico">Ver todas as minhas visitas (histórico)</a></p>
-          <ul className="perfis-lista">
-            {visitas.map((v) => (
-              <li className="ft-linha" key={v.id}>
-                <span className="ft-linha-texto">
-                  <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h
-                </span>
-                <details className="ft-cancelar-caixa">
-                  <summary className="ft-cancelar">Cancelar</summary>
-                  <div className="ft-cancelar-confirma">
-                    <p>Cancelar esta visita? A vaga ficará disponível para outros food trucks.</p>
-                    <form action={cancelarVisitaAcao}>
-                      <input type="hidden" name="id" value={v.id} />
-                      <button className="ft-cancelar ft-cancelar-sim" type="submit">Confirmar cancelamento</button>
-                    </form>
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ul>
+          {visitas.length > 0 && (
+            <ul className="ft-agendamentos">
+              {visitas.map((v) => (
+                <AgendamentoCancelavel
+                  key={v.id}
+                  id={v.id}
+                  data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h`}
+                  acao={cancelarVisitaAcao}
+                />
+              ))}
+            </ul>
+          )}
+          <a className="ft-agendamentos-historico" href="/portal/food-truck/historico">
+            <svg {...ICONE}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
+            <span>Ver histórico de visitas</span>
+            <svg {...ICONE} className="ft-agendamentos-seta"><path d="M9 6l6 6-6 6" /></svg>
+          </a>
         </div>
       </section>
 
