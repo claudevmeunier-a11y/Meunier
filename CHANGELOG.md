@@ -1,5 +1,10 @@
 # Changelog
 
+## Food Truck (portal) — cartão "Próximos agendamentos"
+- Cada agendamento em dois blocos: data (negrito), categoria e horário à esquerda; "Cancelar" à direita, centralizado, na mesma linha, no celular e no computador.
+- A confirmação abre logo abaixo do agendamento, sem mover o botão, com "Voltar" e "Confirmar cancelamento". Regra de cancelamento e fila inalteradas.
+- "Ver histórico de visitas" no rodapé do cartão, com linha divisória, ícone de histórico e seta.
+
 ## Food Truck — remarcar na mesma semana depois de cancelar (regra alterada a pedido da diretoria)
 - Visita cancelada (pelo fornecedor ou pela Administração) deixa de contar nos limites de 1 visita por semana e 4 por mês; o fornecedor pode remarcar na mesma semana.
 - Visita liberada por falta de confirmação até as 16h e visita com falta continuam contando.
