@@ -86,7 +86,7 @@ export default async function Pagina({ searchParams }: {
           icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
         <IndicadorGerencial href={comVisao('fila')} ativo={visao === 'fila'} rotulo="Na fila de espera" valor={ind.naFila} periodo="Datas de hoje em diante" tom="dourado"
           icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
-        <IndicadorGerencial href={comVisao('faltas')} ativo={visao === 'faltas'} rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
+        <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
           icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
       </section>
 

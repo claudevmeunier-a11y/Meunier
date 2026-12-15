@@ -1,5 +1,9 @@
 # Changelog
 
+## Central de Gestão de Food Trucks — fase 4 (comparecimento e histórico)
+- Nova área Comparecimento (`/admin/food-truck/comparecimento`): grupos com contagem (aguardando tratamento, confirmada, agendada, falta registrada, realizada sem falta, cancelada) e lista do grupo selecionado; registrar falta com confirmação nas visitas aguardando tratamento. Substitui o antigo cartão "Confirmadas que não compareceram"; o indicador de faltas leva a essa área.
+- Novo Histórico de visitas (`/admin/food-truck/historico`): filtros por período, fornecedor, categoria e situação. O histórico é preservado mesmo sem ficha ativa.
+- Situações derivadas dos estados existentes; nenhuma visita vira falta automaticamente. Novo serviço somente leitura `src/servicos/food_truck_visitas.ts`; tabela compartilhada `TabelaVisitasFoodTruck`.
 ## Food Truck (portal) — confirmação de cancelamento visível
 - A caixa "Confirmar cancelamento" dos próximos agendamentos abria flutuando abaixo do botão e era cortada pelo cartão no celular, impedindo a confirmação. Agora abre dentro do cartão, logo abaixo da visita. Somente CSS; regra de cancelamento inalterada.
 
