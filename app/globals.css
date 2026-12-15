@@ -1557,3 +1557,46 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .nsa-pessoas { border: 1px solid var(--ds-borda); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
 .nsa-pessoas label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
 .nsa-pessoas input { width: auto !important; min-height: 0 !important; }
+
+/* Páginas públicas Localização e Fale conosco: componentes compartilhados (tokens globais --gp-*). */
+body:has(.pub-pagina) { display: flex; flex-direction: column; min-height: 100dvh; }
+body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing: border-box; max-width: 1200px; padding: 32px clamp(16px, 4vw, 32px) 48px; }
+.pub-titulo { text-align: center; margin: 0 0 28px; }
+.pub-titulo h1 { margin: 0; padding: 0; border: 0; font-family: var(--fonte-titulos), serif; font-weight: 600; font-size: clamp(2rem, 4vw, 2.6rem); color: var(--gp-verde-floresta); }
+.pub-titulo-linha { display: block; width: 56px; height: 2px; margin: 10px auto 0; background: var(--gp-dourado-champanhe); }
+.pub-titulo p { max-width: none; text-align: center; margin: 12px auto 0; color: var(--gp-texto-secundario); font-family: var(--fonte-corpo), sans-serif; }
+.pub-cartao { display: flex; flex-direction: column; min-width: 0; background: var(--gp-cartao); border: 1px solid rgba(199, 166, 107, 0.55); border-radius: var(--gp-raio-cartao); box-shadow: 0 2px 10px rgba(25, 47, 40, 0.06); padding: clamp(20px, 3vw, 32px); font-family: var(--fonte-corpo), sans-serif; color: var(--gp-grafite); line-height: 1.55; }
+.pub-cartao-titulo { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--fonte-titulos), serif; font-size: 1.45rem; font-weight: 600; color: var(--gp-verde-floresta); }
+.pub-cartao-titulo svg { color: var(--gp-dourado-champanhe); flex: 0 0 auto; }
+.pub-texto { margin: 0; }
+.pub-email { overflow-wrap: anywhere; font-weight: 500; color: var(--gp-verde-floresta); }
+.pub-endereco { font-style: normal; display: grid; gap: 2px; }
+.pub-divisoria { border: 0; border-top: 1px solid var(--gp-divisoria); margin: 20px 0; }
+.pub-horarios { margin: 0; display: grid; gap: 14px; }
+.pub-horarios dt { color: var(--gp-texto-secundario); font-size: 0.95rem; }
+.pub-horarios dd { margin: 2px 0 0; }
+.pub-horarios-divisao { border-top: 1px solid var(--gp-divisoria); padding-top: 14px; }
+.pub-aberto { color: var(--gp-verde-floresta); font-weight: 600; font-size: 1.1rem; }
+.pub-fechado { font-weight: 500; }
+.pub-nota { color: var(--gp-texto-secundario); font-size: 0.88rem; }
+.pub-acao { margin-top: auto; padding-top: 24px; }
+.pub-botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; box-sizing: border-box; border-radius: var(--gp-raio-campo); background: var(--gp-verde-floresta); color: #fff; font-family: var(--fonte-corpo), sans-serif; font-weight: 600; text-decoration: none; transition: background 0.2s ease; }
+.pub-botao svg { color: var(--gp-dourado-champanhe); flex: 0 0 auto; }
+.pub-botao:hover { background: var(--gp-verde-botanico); color: #fff; }
+.pub-botao:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); outline-offset: 2px; }
+.local-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: stretch; }
+.local-mapa { border: 1px solid rgba(199, 166, 107, 0.55); border-radius: var(--gp-raio-cartao); overflow: hidden; box-shadow: 0 2px 10px rgba(25, 47, 40, 0.06); background: var(--gp-cartao); min-height: 420px; }
+.local-mapa iframe { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; }
+.contato-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.contato-grade .pub-botao { width: 100%; }
+@media (max-width: 1023px) { .contato-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contato-grade > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 899px) {
+  .local-grade { grid-template-columns: minmax(0, 1fr); }
+  .local-mapa, .local-mapa iframe { min-height: clamp(260px, 70vw, 320px); height: clamp(260px, 70vw, 320px); }
+  .pub-acao .pub-botao { width: 100%; }
+}
+@media (max-width: 639px) { .contato-grade { grid-template-columns: minmax(0, 1fr); } }
+/* Página ativa no menu público (todas as páginas públicas). */
+.cabecalho .menu a[aria-current="page"] { color: var(--gp-dourado-champanhe); }
+.cabecalho .menu a[aria-current="page"]:not(.login-botao) { box-shadow: inset 0 -2px 0 var(--gp-dourado-champanhe); }
+

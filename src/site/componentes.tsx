@@ -7,6 +7,7 @@ import { emailDoUsuario } from '../identidade/servico';
 import { sessaoBase } from './sessao';
 import { sairAcao } from './acoes-sessao';
 import { marcaDoSite } from './marca';
+import { LinkMenu } from './link-menu';
 
 export function AvisoProvisorio() {
   if (!CONTEUDO.provisorio) return null;
@@ -56,17 +57,17 @@ export async function Cabecalho() {
         <nav aria-label="Principal">
           <ul className="menu">
             <li>
-              <Link href="/">
+              <LinkMenu href="/">
                 <span className="icone" aria-hidden="true">{ICONES['/']}</span>
                 Início
-              </Link>
+              </LinkMenu>
             </li>
             {MENU_VISIVEL.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>
+                <LinkMenu href={item.href}>
                   <span className="icone" aria-hidden="true">{ICONES[item.href]}</span>
                   {item.rotulo}
-                </Link>
+                </LinkMenu>
               </li>
             ))}
             <li className="menu-acesso">

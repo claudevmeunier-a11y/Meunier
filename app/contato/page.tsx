@@ -1,48 +1,34 @@
 import { carregarSite } from '@/src/site/fonte';
+import { BotaoPublico, HorarioAtendimento, TituloCartao, TituloPublico } from '@/src/site/publico';
 
 export const metadata = { title: 'Contato · Golden Park Ecolazer Residence' };
 
 export const dynamic = 'force-dynamic';
 
-const ICONE_TELEFONE = (
-  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>
-);
-const ICONE_EMAIL = (
-  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></svg>
-);
-const ICONE_HORARIO = (
-  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-);
-
 export default async function Pagina() {
   const site = await carregarSite();
+  // Mesmo número e direcionamento de antes: telefone institucional no wa.me.
   const digitos = site.contato.telefone.replace(/\D/g, '');
   const whatsapp = digitos.length >= 10 ? `https://wa.me/55${digitos}` : null;
   return (
-    <>
-      <div className="contato-topo">
-        <h1>Fale conosco</h1>
-        <p>Estamos à disposição para atendê-lo.</p>
-      </div>
-      <div className="contato-blocos">
-        <section className="contato-bloco">
-          <span className="contato-icone">{ICONE_TELEFONE}</span>
-          <h2>WhatsApp</h2>
-          {whatsapp && (
-            <a className="botao botao-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a>
-          )}
+    <div className="pub-pagina">
+      <TituloPublico titulo="Fale conosco" subtitulo="Estamos à disposição para atendê-lo." />
+      <div className="contato-grade">
+        <section className="pub-cartao" aria-labelledby="ct-whatsapp">
+          <TituloCartao icone="whatsapp"><span id="ct-whatsapp">WhatsApp</span></TituloCartao>
+          <p className="pub-texto">Entre em contato com nossa administração.</p>
+          {whatsapp && <div className="pub-acao"><BotaoPublico href={whatsapp} icone="whatsapp" externo>Iniciar conversa</BotaoPublico></div>}
         </section>
-        <section className="contato-bloco">
-          <span className="contato-icone">{ICONE_EMAIL}</span>
-          <h2>E-mail</h2>
-          <p><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></p>
+        <section className="pub-cartao" aria-labelledby="ct-email">
+          <TituloCartao icone="email"><span id="ct-email">E-mail</span></TituloCartao>
+          <p className="pub-texto pub-email">{site.contato.email}</p>
+          <div className="pub-acao"><BotaoPublico href={`mailto:${site.contato.email}`} icone="enviar">Enviar e-mail</BotaoPublico></div>
         </section>
-        <section className="contato-bloco">
-          <span className="contato-icone">{ICONE_HORARIO}</span>
-          <h2>Horário de atendimento</h2>
-          <p>{site.contato.horario}</p>
+        <section className="pub-cartao" aria-labelledby="ct-horario">
+          <TituloCartao icone="relogio"><span id="ct-horario">Horário de atendimento</span></TituloCartao>
+          <HorarioAtendimento texto={site.contato.horario} />
         </section>
       </div>
-    </>
+    </div>
   );
 }
