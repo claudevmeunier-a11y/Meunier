@@ -5,6 +5,13 @@
 - Modelo do Food Truck: título "emoji Nome | Especialidade" (🚚 sem especialidade), descrição em seções (cardápio, pedidos, pagamento, facilidades, horário, portal), seções vazias omitidas, cor pela categoria real (salgado laranja, doce rosa), local institucional oficial. Mesmo modelo ao agendar e ao aceitar vaga da fila.
 - Migração 0093: dados comerciais opcionais no cadastro (especialidade, Instagram, formas de pagamento, encomendas, entrega, observação, autorização para divulgar o WhatsApp). O WhatsApp só é publicado com autorização expressa.
 - `processarPrazos` passa a devolver os eventos das visitas que viraram falta, para retirada da agenda.
+## Food Truck (portal) — reformulação do Agendar visita
+- Cabeçalho compacto verde com seta e título centralizado; "Categoria cadastrada" logo abaixo.
+- Calendário: indicador dourado de "Minha visita", legenda completa (Disponível, Parcial, Lotado, Indisponível, Minha visita, Hoje), texto de capacidade e horário vindos dos parâmetros do sistema.
+- Programação do dia: "Atendimento das 18h às 22h", vagas identificadas (Salgado 01, Salgado 02, Doce, Livre) com situação (Agendado, Confirmado, Minha visita) e "Vaga disponível" em verde.
+- Ação única por data com confirmação compacta (Voltar / Confirmar) para agendar, entrar na fila e cancelar a própria visita; envio bloqueado durante o processamento; "Agendamento indisponível" quando não há ação possível.
+- Botão permanente do regulamento sai da página inicial; o regulamento fica em "Meu cadastro", com visualização interna.
+- Regras de negócio, fila e banco de dados inalterados.
 
 ## Food Truck (portal) — cartão "Próximos agendamentos"
 - Cada agendamento em dois blocos: data (negrito), categoria e horário à esquerda; "Cancelar" à direita, centralizado, na mesma linha, no celular e no computador.

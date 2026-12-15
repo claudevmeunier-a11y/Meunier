@@ -188,7 +188,13 @@ export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, nu
   return 'livre';
 }
 
-export type AgendaDoDia = { data: string; nome: string; categoria: CategoriaFoodTruck; minha: boolean };
+export type AgendaDoDia = {
+  data: string; nome: string; categoria: CategoriaFoodTruck; minha: boolean;
+  /** agendada ou confirmada. */
+  estado: string;
+  /** Só para a visita da própria pessoa (permite cancelar); null nas dos outros. */
+  id: string | null;
+};
 
 /** Visitas marcadas no mês: nome do Food Truck e categoria. Não expõe quem marcou. `minha` indica a visita da própria pessoa. */
 export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioId: string, ano: number, mes: number): Promise<AgendaDoDia[]> {
@@ -197,14 +203,17 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, (agendado_por = $3) AS minha
+      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, estado, (agendado_por = $3) AS minha
          FROM servicos.agendamentos_food_truck
         WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
         ORDER BY data, criado_em`,
       [inicio, fim, usuarioId],
     ),
   );
-  return r.rows.map((l) => ({ data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha) }));
+  return r.rows.map((l) => ({
+    data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha),
+    estado: l.estado as string, id: l.minha ? (l.id as string) : null,
+  }));
 }
 
 export type VisitaHistorico = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string };

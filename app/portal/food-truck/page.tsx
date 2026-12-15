@@ -9,12 +9,10 @@ import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
 import { FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
-import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
@@ -33,7 +31,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
   const bloqueioRow = ficha
     ? (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
         `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
@@ -107,7 +104,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
-      {regulamento && <p><BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Ler o regulamento do Food Truck (PDF)</BotaoVisualizarDocumento></p>}
       <Saudacao nome={nome} semOlivia>
         <p className="inicio-complemento">Gerencie seu cadastro, agenda de visitas e acompanhe seus agendamentos.</p>
       </Saudacao>
