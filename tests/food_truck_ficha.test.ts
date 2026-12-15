@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { lerFicha, salvarFicha, descricaoEvento, validarFicha } from '../src/servicos/food_truck_ficha.js';
+import { lerFicha, salvarFicha, validarFicha, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
+import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
+import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
 
 const app = bancos.app;
+const descricaoEvento = (f: Parameters<typeof dadosPublicacaoDaFicha>[0]) => descricaoFoodTruck(dadosPublicacaoDaFicha(f, '2030-01-01'), contextoFoodTruck());
 
 describe('ficha do Food Truck', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;
@@ -31,8 +34,11 @@ describe('ficha do Food Truck', () => {
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
       responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', documentoNome: null,
+      comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
-    expect(descricaoEvento(f!)).toContain('https://wa.me/5519999990000');
+    // WhatsApp só é publicado com autorização expressa do fornecedor.
+    expect(descricaoEvento(f!)).not.toContain('wa.me');
+    expect(descricaoEvento({ ...f!, comercial: { ...f!.comercial, whatsappDivulgacao: true } })).toContain('https://wa.me/5519999990000?text=');
   });
 
   it('não cria ficha sem aceitar o regulamento; atualizar não exige o aceite de novo', async () => {

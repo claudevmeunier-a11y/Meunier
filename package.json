@@ -16,7 +16,8 @@
     "test": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run",
     "typecheck": "tsc --noEmit",
     "demo": "node --env-file-if-exists=.env --import tsx scripts/demo_sintetico.ts",
-    "postinstall": "node scripts/copiar_pdfjs.mjs"
+    "postinstall": "node scripts/copiar_pdfjs.mjs",
+    "corrigir-cores-agenda": "node --env-file-if-exists=.env --import tsx scripts/corrigir_cores_agenda.ts"
   },
   "dependencies": {
     "next": "^16.5.1",

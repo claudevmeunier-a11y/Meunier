@@ -1,5 +1,6 @@
 import { createSign } from 'node:crypto';
 import { ErroValidacao } from '../nucleo/erros';
+import type { Publicacao } from './publicacao_agenda/tipos';
 
 /**
  * Cria eventos com horário na agenda da associação pela API do Google Agenda.
@@ -60,6 +61,86 @@ export async function criarEventoComHorario(
   });
   if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
   return ((await r.json()) as { id: string }).id;
+}
+
+/**
+ * Publica (cria ou atualiza) um evento a partir de uma Publicação. Com eventoId, atualiza o mesmo evento (idempotente);
+ * sem eventoId, cria. Marca o evento como da integração (extendedProperties.private) para que a reconciliação nunca toque
+ * em eventos manuais ou de outros módulos. Devolve o id do evento.
+ */
+export async function publicarEventoAgenda(
+  p: { calendarId: string; publicacao: Publicacao; eventoId?: string | null; marcador: { tipo: string; referencia: string } },
+  opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<string> {
+  const pub = p.publicacao;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pub.data) || !/^\d{2}:\d{2}$/.test(pub.inicio) || !/^\d{2}:\d{2}$/.test(pub.fim)) throw new ErroValidacao('Data ou horário inválido');
+  const buscar = opcoes.buscar ?? fetch;
+  const credenciais = opcoes.credenciais ?? lerCredenciais();
+  const token = await obterToken(credenciais, buscar);
+  const corpo: Record<string, unknown> = {
+    summary: pub.titulo,
+    description: pub.descricao,
+    start: { dateTime: `${pub.data}T${pub.inicio}:00-03:00`, timeZone: 'America/Sao_Paulo' },
+    end: { dateTime: `${pub.data}T${pub.fim}:00-03:00`, timeZone: 'America/Sao_Paulo' },
+    extendedProperties: { private: { origem: 'meunier', tipo: p.marcador.tipo, referencia: p.marcador.referencia } },
+  };
+  if (pub.local) corpo.location = pub.local;
+  if (pub.colorId) corpo.colorId = pub.colorId;
+  const base = `${API}/calendars/${encodeURIComponent(p.calendarId)}/events`;
+  if (p.eventoId) {
+    const r = await buscar(`${base}/${encodeURIComponent(p.eventoId)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    if (r.ok) return p.eventoId;
+    if (r.status !== 404 && r.status !== 410) throw new Error(`Falha ao atualizar evento na agenda (${r.status})`);
+    // Evento removido manualmente: cria de novo.
+  }
+  const r = await buscar(base, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
+  return ((await r.json()) as { id: string }).id;
+}
+
+/** Paleta de cores de eventos da conta (colors.get, campo "event"), para validar os colorId configurados. */
+export async function obterPaletaGoogle(opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {}): Promise<Record<string, { background: string }>> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/colors`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`Falha ao consultar as cores da agenda (${r.status})`);
+  return ((await r.json()) as { event: Record<string, { background: string }> }).event ?? {};
+}
+
+/** Lê um evento (só id, status e cor). Null quando não existe ou foi cancelado. */
+export async function obterCorEventoAgenda(
+  p: { calendarId: string; eventoId: string }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<{ colorId: string | null } | null> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events/${encodeURIComponent(p.eventoId)}?fields=id,status,colorId`, { headers: { Authorization: `Bearer ${token}` } });
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) throw Object.assign(new Error(`Falha ao ler evento (${r.status})`), { status: r.status });
+  const e = (await r.json()) as { status?: string; colorId?: string };
+  if (e.status === 'cancelled') return null;
+  return { colorId: e.colorId ?? null };
+}
+
+/** Altera somente a cor do evento (events.patch, sem notificar participantes). colorId null volta à cor da agenda. */
+export async function alterarCorEventoAgenda(
+  p: { calendarId: string; eventoId: string; colorId: string | null }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<void> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events/${encodeURIComponent(p.eventoId)}?sendUpdates=none`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ colorId: p.colorId }),
+  });
+  if (!r.ok) throw Object.assign(new Error(`Falha ao alterar a cor do evento (${r.status})`), { status: r.status });
 }
 
 /** Agenda pública oficial da associação (ID não é segredo). */
