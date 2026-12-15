@@ -9,6 +9,12 @@ const PALAVRAS: Array<{ palavras: string[]; emoji: string }> = [
   { palavras: ['pastel', 'esfirra', 'coxinha', 'kibe', 'empada', 'salgado'], emoji: '🥟' },
   { palavras: ['pao', 'paes'], emoji: '🥖' },
   { palavras: ['pamonha', 'milho', 'curau'], emoji: '🌽' },
+  { palavras: ['sobremesa', 'torta', 'cheesecake'], emoji: '🍰' },
+  { palavras: ['crepe', 'panqueca', 'waffle'], emoji: '🥞' },
+  { palavras: ['tapioca'], emoji: '🫓' },
+  { palavras: ['cafe', 'cafeteria'], emoji: '☕' },
+  { palavras: ['batata', 'fritas'], emoji: '🍟' },
+  { palavras: ['taco', 'mexicana', 'burrito', 'nachos'], emoji: '🌮' },
   { palavras: ['bolo', 'brigadeiro', 'doce', 'churros', 'donut', 'pudim'], emoji: '🍩' },
   { palavras: ['sushi', 'japones', 'japonesa'], emoji: '🍣' },
   { palavras: ['massa', 'macarrao', 'lasanha', 'espaguete'], emoji: '🍝' },
@@ -17,11 +23,11 @@ const PALAVRAS: Array<{ palavras: string[]; emoji: string }> = [
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Escolhe o emoji pelo que a pessoa vende. Sem palavra conhecida, usa o emoji da categoria. */
-export function emojiDoFoodTruck(descricao: string, categoria: CategoriaFoodTruck): string {
+/** Escolhe o emoji pelo que a pessoa vende (mapeamento reutilizável). Sem palavra conhecida, usa o reserva (padrão: emoji da categoria). */
+export function emojiDoFoodTruck(descricao: string, categoria: CategoriaFoodTruck, reserva?: string): string {
   const texto = ` ${semAcento(descricao).replace(/[^a-z0-9 ]+/g, ' ')} `;
   for (const grupo of PALAVRAS) {
     if (grupo.palavras.some((p) => texto.includes(` ${p} `) || texto.includes(` ${p}s `))) return grupo.emoji;
   }
-  return EMOJI_CATEGORIA[categoria];
+  return reserva ?? EMOJI_CATEGORIA[categoria];
 }

@@ -1,5 +1,6 @@
 import { createSign } from 'node:crypto';
 import { ErroValidacao } from '../nucleo/erros';
+import type { Publicacao } from './publicacao_agenda/tipos';
 
 /**
  * Cria eventos com horário na agenda da associação pela API do Google Agenda.
@@ -57,6 +58,49 @@ export async function criarEventoComHorario(
       start: { dateTime: `${p.data}T${HORARIO_FOOD_TRUCK.inicio}:00-03:00`, timeZone: 'America/Sao_Paulo' },
       end: { dateTime: `${p.data}T${HORARIO_FOOD_TRUCK.fim}:00-03:00`, timeZone: 'America/Sao_Paulo' },
     }),
+  });
+  if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
+  return ((await r.json()) as { id: string }).id;
+}
+
+/**
+ * Publica (cria ou atualiza) um evento a partir de uma Publicação. Com eventoId, atualiza o mesmo evento (idempotente);
+ * sem eventoId, cria. Marca o evento como da integração (extendedProperties.private) para que a reconciliação nunca toque
+ * em eventos manuais ou de outros módulos. Devolve o id do evento.
+ */
+export async function publicarEventoAgenda(
+  p: { calendarId: string; publicacao: Publicacao; eventoId?: string | null; marcador: { tipo: string; referencia: string } },
+  opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<string> {
+  const pub = p.publicacao;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pub.data) || !/^\d{2}:\d{2}$/.test(pub.inicio) || !/^\d{2}:\d{2}$/.test(pub.fim)) throw new ErroValidacao('Data ou horário inválido');
+  const buscar = opcoes.buscar ?? fetch;
+  const credenciais = opcoes.credenciais ?? lerCredenciais();
+  const token = await obterToken(credenciais, buscar);
+  const corpo: Record<string, unknown> = {
+    summary: pub.titulo,
+    description: pub.descricao,
+    start: { dateTime: `${pub.data}T${pub.inicio}:00-03:00`, timeZone: 'America/Sao_Paulo' },
+    end: { dateTime: `${pub.data}T${pub.fim}:00-03:00`, timeZone: 'America/Sao_Paulo' },
+    extendedProperties: { private: { origem: 'meunier', tipo: p.marcador.tipo, referencia: p.marcador.referencia } },
+  };
+  if (pub.local) corpo.location = pub.local;
+  if (pub.colorId) corpo.colorId = pub.colorId;
+  const base = `${API}/calendars/${encodeURIComponent(p.calendarId)}/events`;
+  if (p.eventoId) {
+    const r = await buscar(`${base}/${encodeURIComponent(p.eventoId)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    if (r.ok) return p.eventoId;
+    if (r.status !== 404 && r.status !== 410) throw new Error(`Falha ao atualizar evento na agenda (${r.status})`);
+    // Evento removido manualmente: cria de novo.
+  }
+  const r = await buscar(base, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
   });
   if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
   return ((await r.json()) as { id: string }).id;
