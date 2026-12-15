@@ -1,5 +1,11 @@
 # Changelog
 
+## Agenda Oficial — publicação padronizada do Food Truck (fase A)
+- Serviço central `publicarEventoAgenda` (cria ou atualiza o mesmo evento, com local, cor e marcação `extendedProperties.private.origem = meunier`) e modelos de publicação separados das regras (`src/servicos/publicacao_agenda/`).
+- Modelo do Food Truck: título "emoji Nome | Especialidade" (🚚 sem especialidade), descrição em seções (cardápio, pedidos, pagamento, facilidades, horário, portal), seções vazias omitidas, cor pela categoria real (salgado laranja, doce rosa), local institucional oficial. Mesmo modelo ao agendar e ao aceitar vaga da fila.
+- Migração 0093: dados comerciais opcionais no cadastro (especialidade, Instagram, formas de pagamento, encomendas, entrega, observação, autorização para divulgar o WhatsApp). O WhatsApp só é publicado com autorização expressa.
+- `processarPrazos` passa a devolver os eventos das visitas que viraram falta, para retirada da agenda.
+
 ## Food Truck (portal) — cartão "Próximos agendamentos"
 - Cada agendamento em dois blocos: data (negrito), categoria e horário à esquerda; "Cancelar" à direita, centralizado, na mesma linha, no celular e no computador.
 - A confirmação abre logo abaixo do agendamento, sem mover o botão, com "Voltar" e "Confirmar cancelamento". Regra de cancelamento e fila inalteradas.

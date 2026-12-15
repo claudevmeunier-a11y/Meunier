@@ -44,7 +44,9 @@ const hora = (hhmm: string) => {
 
 export function tituloFoodTruck(d: Pick<DadosPublicacaoFoodTruck, 'nome' | 'especialidade' | 'descricao' | 'categoria'>): string {
   const especialidade = d.especialidade?.trim() || null;
-  const emoji = emojiDoFoodTruck(`${especialidade ?? ''} ${d.descricao}`, d.categoria, '🚚');
+  // A especialidade tem prioridade; sem palavra conhecida nela, tenta o "o que vende"; por fim, 🚚.
+  const pelaDescricao = emojiDoFoodTruck(d.descricao, d.categoria, '🚚');
+  const emoji = especialidade ? emojiDoFoodTruck(especialidade, d.categoria, pelaDescricao) : pelaDescricao;
   const nome = d.nome.trim();
   let titulo = especialidade ? `${emoji} ${nome} | ${especialidade}` : `${emoji} ${nome}`;
   if (titulo.length > LIMITE_TITULO) titulo = `${titulo.slice(0, LIMITE_TITULO - 1).trimEnd()}…`;

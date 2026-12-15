@@ -1800,3 +1800,12 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-agendamentos-historico svg { color: var(--gp-dourado-champanhe, #c5a059); flex-shrink: 0; }
 .ft-agendamentos-historico span { flex: 1; }
 .ft-agendamentos-historico:hover span, .ft-agendamentos-historico:focus-visible span { text-decoration: underline; }
+
+/* Food Truck (portal): dados de divulgação na Agenda Oficial, no cadastro */
+.ft-divulgacao { grid-column: 1 / -1; border: 1px solid #e0d6bd; border-radius: 12px; padding: 12px 16px 16px; margin: 4px 0; display: grid; gap: 12px; }
+.ft-divulgacao legend { padding: 0 6px; font-weight: 600; color: var(--gp-verde-floresta, #063b25); }
+.ft-divulgacao-nota { margin: 0; font-size: 0.85rem; color: #5e6963; }
+.ft-divulgacao-opcoes { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.ft-divulgacao-opcoes label, .ft-divulgacao-check { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+.ft-divulgacao-check { align-items: flex-start; }
+.ft-divulgacao-check input { margin-top: 3px; }

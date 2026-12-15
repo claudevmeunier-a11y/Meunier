@@ -1,6 +1,6 @@
 import { salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import { TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
+import { FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoCpf } from './campo-cpf';
 import { CampoCep } from './campo-cep';
@@ -20,6 +20,8 @@ export function proximosDias(quantidade: number): string[] {
   }
   return dias;
 }
+
+const simNao = (v: boolean | null | undefined) => (v === true ? 'sim' : v === false ? 'nao' : '');
 
 export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTruck; temRegulamento: boolean }) {
   const novo = !ficha;
@@ -51,6 +53,46 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
           <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
         </label>
+        <fieldset className="ft-divulgacao">
+          <legend>Divulgação na Agenda Oficial (opcional)</legend>
+          <p className="ft-divulgacao-nota">Essas informações aparecem no evento da sua visita na agenda dos moradores. Deixe em branco o que não quiser divulgar.</p>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Especialidade</span>
+            <input type="text" name="especialidade" maxLength={60} placeholder="Ex.: Hambúrguer artesanal" defaultValue={ficha?.comercial.especialidade ?? ''} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Instagram</span>
+            <input type="text" name="instagram" maxLength={60} placeholder="@meufoodtruck" defaultValue={ficha?.comercial.instagram ? `@${ficha.comercial.instagram}` : ''} />
+          </label>
+          <div className="perfis-campo">
+            <span className="perfis-campo-rotulo">Formas de pagamento</span>
+            <div className="ft-divulgacao-opcoes">
+              {(Object.keys(FORMAS_PAGAMENTO) as Array<keyof typeof FORMAS_PAGAMENTO>).map((k) => (
+                <label key={k}><input type="checkbox" name="formasPagamento" value={k} defaultChecked={ficha?.comercial.formasPagamento.includes(k)} /> {FORMAS_PAGAMENTO[k]}</label>
+              ))}
+            </div>
+          </div>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Aceita encomendas antecipadas?</span>
+            <select name="aceitaEncomendas" defaultValue={simNao(ficha?.comercial.aceitaEncomendas)}>
+              <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
+            </select>
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Faz entrega nas residências?</span>
+            <select name="fazEntrega" defaultValue={simNao(ficha?.comercial.fazEntrega)}>
+              <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
+            </select>
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Observação sobre encomendas e entrega</span>
+            <input type="text" name="observacaoComercial" maxLength={200} defaultValue={ficha?.comercial.observacaoComercial ?? ''} />
+          </label>
+          <label className="ft-divulgacao-check">
+            <input type="checkbox" name="whatsappDivulgacao" defaultChecked={ficha?.comercial.whatsappDivulgacao} />
+            <span>Autorizo divulgar meu WhatsApp na Agenda Oficial, com um link para os moradores fazerem pedidos.</span>
+          </label>
+        </fieldset>
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Nome do responsável</span>
           <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
