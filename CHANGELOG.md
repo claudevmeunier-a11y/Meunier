@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck (portal) — confirmação de cancelamento visível
+- A caixa "Confirmar cancelamento" dos próximos agendamentos abria flutuando abaixo do botão e era cortada pelo cartão no celular, impedindo a confirmação. Agora abre dentro do cartão, logo abaixo da visita. Somente CSS; regra de cancelamento inalterada.
+
 ## Central de Gestão de Food Trucks — fase 3 (fila de espera e parametrização)
 - Fila de espera e parametrização separadas em subpáginas (`/admin/food-truck/fila` e `/admin/food-truck/parametrizacao`), no menu do módulo.
 - Fila: tabelas do Design System com data pretendida, nome fantasia, posição, situação, prazo de confirmação, data e hora de ingresso, convocações realizadas e protocolo; resumo por data; histórico de movimentações; cancelamento com justificativa e encerramento com confirmação. Sem alteração manual da ordem.
