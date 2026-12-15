@@ -1780,3 +1780,10 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-limite { padding: 0 16px 12px; }
 @media (max-width: 900px) { .ft-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .ft-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Food Truck (portal): a confirmação de cancelamento abre dentro do cartão, abaixo da visita,
+   em vez de flutuar e ser cortada pelo cartão (overflow) no celular. */
+.ft-linha { flex-wrap: wrap; }
+.ft-cancelar-caixa[open] { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ft-cancelar-caixa[open] > summary { order: 0; }
+.ft-cancelar-caixa .ft-cancelar-confirma { position: static; width: 100%; box-shadow: none; }
