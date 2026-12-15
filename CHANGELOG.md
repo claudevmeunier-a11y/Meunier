@@ -1,5 +1,11 @@
 # Changelog
 
+## Central de Gestão de Food Trucks — fase 1 (visão geral e agenda)
+- `/admin/food-truck` passa a ser a central "Gestão de Food Trucks": navegação do módulo, quatro indicadores com período de referência (fornecedores, visitas a partir de hoje, fila ativa, faltas pendentes dos últimos 14 dias) que abrem os registros filtrados.
+- Calendário reaproveitado do portal do fornecedor e programação do dia com barra de vagas (componente compartilhado `BarraVagasFoodTruck`), fornecedores por vaga, reservas da fila, cancelamentos e faltas da data e fila de espera da data.
+- Ficha do agendamento com dados, situação e as operações já existentes (documentação, cancelar, registrar falta), agora com confirmação.
+- Novo serviço somente leitura `src/servicos/food_truck_central.ts` (exige `food_truck.gerenciar`). Nenhuma regra de negócio alterada.
+
 ## [Não publicado] — Fase 2 (em andamento)
 
 ### Food Truck · Agendar visita: correções

@@ -10,6 +10,7 @@ import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { CalendarioVagas } from '../calendario-vagas';
 import { ICONE, ROTULO } from '../componentes';
+import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
 const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Livre' };
@@ -89,25 +90,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </header>
             <div className="ft-data-corpo">
               <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
-              <div className="ft-barra-vagas" role="img" aria-label={`Vagas: ${CATEGORIAS.map((c) => `${NOME_GRUPO[c]} ${vagasDoDiaSel?.[c] ?? 0} de ${LIMITE_DIARIO[c]} livres`).join(', ')}`}>
-                {CATEGORIAS.map((c) => <span key={`r-${c}`} className={`ft-bv-rotulo ft-bv-${c}`}>{NOME_GRUPO[c]}</span>)}
-                {CATEGORIAS.map((c) => {
-                  const ocupadas = trucksDoDia.filter((t) => t.categoria === c).length;
-                  // Ordem de cada vaga: ocupadas, reservadas pela fila e livres (mesma conta do servidor).
-                  const estados = Array.from({ length: LIMITE_DIARIO[c] }, (_, i) => (i < ocupadas ? 'ocupado' : i < ocupadas + reservas[c] ? 'reservado' : 'livre'));
-                  return (
-                    <span key={`s-${c}`} className={`ft-bv-segmentos ft-bv-${c}`}>
-                      {estados.map((e, i) => <span key={i} className={`ft-segmento ft-segmento-${e === 'ocupado' ? 'ocupado' : e === 'reservado' ? 'reservado' : 'livre'}`} />)}
-                    </span>
-                  );
-                })}
-                {CATEGORIAS.map((c) => <span key={`l-${c}`} className={`ft-bv-livres ft-bv-${c}`}>{vagasDoDiaSel?.[c] ?? 0} de {LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'livres' : 'livre'}</span>)}
-              </div>
-              <p className="ft-bv-legenda">
-                <span><i className="ft-segmento ft-segmento-livre" />Disponível</span>
-                <span><i className="ft-segmento ft-segmento-ocupado" />Ocupada</span>
-                {CATEGORIAS.some((c) => reservas[c] > 0) && <span><i className="ft-segmento ft-segmento-reservado" />Reservada pela fila</span>}
-              </p>
+              <BarraVagasFoodTruck
+                livres={vagasDoDiaSel}
+                ocupadas={{ salgado: trucksDoDia.filter((t) => t.categoria === 'salgado').length, doce: trucksDoDia.filter((t) => t.categoria === 'doce').length, livre: trucksDoDia.filter((t) => t.categoria === 'livre').length }}
+                reservas={reservas}
+              />
               <div className="ft-vagas-grupos">
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);

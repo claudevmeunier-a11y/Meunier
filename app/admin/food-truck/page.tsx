@@ -3,96 +3,279 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
+import { indicadoresFoodTruck, programacaoDoDia, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
+import { LIMITE_DIARIO, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { BotaoConfirmar } from '@/src/site/botao-confirmar';
+import { BarraVagasFoodTruck, CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
+import { IndicadorGerencial } from '@/src/site/admin/indicador';
+import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
 import { cancelarVisitaAdminAcao, marcarFaltaAdminAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Food Truck · Administração' };
+export const metadata = { title: 'Gestão de Food Trucks · Administração' };
 
+const CAMINHO = '/admin/food-truck';
 const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const SITUACAO_VISITA: Record<string, string> = {
+  agendada: 'Agendada', confirmada: 'Confirmada', cancelada: 'Cancelada', liberada: 'Vaga liberada', falta: 'Falta registrada',
+};
+const SITUACAO_FILA: Record<string, string> = { aguardando: 'Aguardando vaga', convocada: 'Convocada · aguardando confirmação' };
+const VISOES = ['fornecedores', 'visitas', 'fila', 'faltas'] as const;
+type Visao = (typeof VISOES)[number];
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+const IC = { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+const dataBr = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+const dataHoraBr = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+
+export default async function Pagina({ searchParams }: {
+  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string }>;
+}) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
-  const { ok, erro } = await searchParams;
+  const sp = await searchParams;
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  const visitas = await visitasMarcadasAdmin(pool, ctx, hoje);
-  const confirmadasPassadas = await visitasParaFaltaAdmin(pool, ctx, hoje);
-  const fichas = await listarFichasAdmin(pool, ctx);
+  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
+  const mesPedido = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes ?? '') ? sp.mes!.split('-').map(Number) : null;
+  const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(sp.data ?? '') ? sp.data! : null;
+  const ano = mesPedido?.[0] ?? (dataValida ? Number(dataValida.slice(0, 4)) : anoAtual);
+  const mes = mesPedido?.[1] ?? (dataValida ? Number(dataValida.slice(5, 7)) : mesAtual);
+  const dataSel = dataValida ?? (ano === anoAtual && mes === mesAtual ? hoje : null);
+  const visao: Visao | null = (VISOES as readonly string[]).includes(sp.ver ?? '') ? (sp.ver as Visao) : null;
   const podeDocumento = permissoes.has('food_truck.documentos');
 
-  return (
-    <div className="perfis-tela ft-compacto ft-campos">
-      <div className="perfis-titulo">
-        <h1>Food Truck</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-      </div>
-      <p><a href="/admin/food-truck/fila">Fila de espera e parametrização</a></p>
-      {ok && <p role="status" className="perfis-aviso">{ok}</p>}
-      {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+  const [ind, vagasMes, fichas] = await Promise.all([
+    indicadoresFoodTruck(pool, ctx, hoje),
+    vagasDoMes(pool, ctx.organizacaoId, ano, mes),
+    listarFichasAdmin(pool, ctx),
+  ]);
+  const comDocumento = new Set(fichas.filter((f) => f.temDocumento).map((f) => f.usuarioId));
+  const prog = dataSel ? await programacaoDoDia(pool, ctx, dataSel) : null;
+  const reservas = dataSel ? await reservasDaFilaNoDia(pool, ctx.organizacaoId, dataSel) : { salgado: 0, doce: 0, livre: 0 };
+  const ativos = prog?.agendamentos.filter((a) => a.estado === 'agendada' || a.estado === 'confirmada') ?? [];
+  const inativos = prog?.agendamentos.filter((a) => !ativos.includes(a)) ?? [];
+  const ocupadas = Object.fromEntries(CATEGORIAS_FT.map((c) => [c, ativos.filter((a) => a.categoria === c).length])) as Record<CategoriaFoodTruck, number>;
+  const capacidade = CATEGORIAS_FT.reduce((t, c) => t + LIMITE_DIARIO[c], 0);
+  const livres = dataSel ? CATEGORIAS_FT.reduce((t, c) => t + (vagasMes[dataSel]?.[c] ?? Math.max(0, LIMITE_DIARIO[c] - ocupadas[c] - reservas[c])), 0) : 0;
+  const selecionada = prog?.agendamentos.find((a) => a.id === sp.visita) ?? null;
+  const tituloBruto = dataSel ? new Date(`${dataSel}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const titulo = tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1);
+  const mesLink = `${ano}-${String(mes).padStart(2, '0')}`;
+  const base = `${CAMINHO}?mes=${mesLink}${dataSel ? `&data=${dataSel}` : ''}`;
+  const comVisao = (v: Visao) => `${base}&ver=${v}#registros`;
+  const retornoDia = `${base}${visao ? `&ver=${visao}` : ''}`;
 
-      <section className="perfis-bloco" aria-labelledby="faltas-adm">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>
-          <span id="faltas-adm">Confirmadas que não compareceram</span>
+  return (
+    <div className="perfis-tela ft-central ft-campos">
+      <div className="perfis-titulo">
+        <h1>Gestão de Food Trucks</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+      </div>
+      <NavegacaoFoodTruck atual="visao" />
+      {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
+      {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
+
+      <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
+        <IndicadorGerencial href={comVisao('fornecedores')} ativo={visao === 'fornecedores'} rotulo="Fornecedores cadastrados" valor={ind.fornecedores} periodo="Total atual" tom="verde"
+          icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
+        <IndicadorGerencial href={comVisao('visitas')} ativo={visao === 'visitas'} rotulo="Visitas agendadas" valor={ind.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
+          icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
+        <IndicadorGerencial href={comVisao('fila')} ativo={visao === 'fila'} rotulo="Na fila de espera" valor={ind.naFila} periodo="Datas de hoje em diante" tom="dourado"
+          icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
+        <IndicadorGerencial href={comVisao('faltas')} ativo={visao === 'faltas'} rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
+          icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
+      </section>
+
+      <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
+        <header className="painel-faixa">
+          <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+          <h2 id="agenda-ft">Agenda</h2>
         </header>
-        {confirmadasPassadas.length === 0 && <p className="perfis-vazio">Nenhuma visita confirmada pendente de falta.</p>}
-        <ul className="perfis-lista">
-          {confirmadasPassadas.map((v) => (
-            <li key={v.id} className="ft-linha">
-              <span className="ft-linha-texto">{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })} · {v.nome} · {ROTULO[v.categoria]}</span>
+        <div className="ft-central-corpo">
+          <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho={CAMINHO} diaSelecionado={dataSel} />
+        </div>
+      </section>
+
+      {dataSel && prog && (
+        <div className="ft-agenda-unica ft-central-dia">
+        <section className="ft-data-card" aria-labelledby="dia-ft">
+          <header className="ft-data-faixa">
+            <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
+            <h2 id="dia-ft"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">18h às 22h</span></h2>
+          </header>
+          <div className="ft-data-corpo">
+            <p className="ft-data-resumo"><span>Ocupação</span><strong>{capacidade - livres} ocupadas · {livres} de {capacidade} livres</strong></p>
+            <BarraVagasFoodTruck livres={vagasMes[dataSel]} ocupadas={ocupadas} reservas={reservas} />
+
+            <div className="ft-vagas-grupos">
+              {CATEGORIAS_FT.map((c) => {
+                const doGrupo = ativos.filter((a) => a.categoria === c);
+                return (
+                  <section className="ft-vagas-grupo" key={c} aria-labelledby={`adm-grupo-${c}`}>
+                    <h3 className="ft-vagas-grupo-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                    <ul className="ft-vagas">
+                      {Array.from({ length: LIMITE_DIARIO[c] }, (_, i) => {
+                        const a = doGrupo[i];
+                        const reservada = !a && i < doGrupo.length + reservas[c];
+                        return (
+                          <li key={i} className={`ft-vaga ft-vaga-${a ? 'ocupada' : reservada ? 'reservada' : 'livre'}${a && a.id === selecionada?.id ? ' ft-vaga-selecionada' : ''}`}>
+                            {LIMITE_DIARIO[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
+                            {a ? (
+                              <a className="ft-vaga-nome ft-vaga-link" href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                            ) : (
+                              <span className="ft-vaga-nome">{reservada ? 'Reservada pela fila de espera' : 'Disponível'}</span>
+                            )}
+                            {a && <span className="ft-vaga-situacao">{SITUACAO_VISITA[a.estado]}</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+
+            {inativos.length > 0 && (
+              <details className="ft-central-extra">
+                <summary>Cancelamentos e faltas da data ({inativos.length})</summary>
+                <ul className="ft-central-lista">
+                  {inativos.map((a) => (
+                    <li key={a.id}>
+                      <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                      <span>{ROTULO[a.categoria]}</span>
+                      <span className="ft-vaga-situacao">{SITUACAO_VISITA[a.estado] ?? a.estado}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            <section className="ft-central-fila" aria-labelledby="fila-dia">
+              <h3 id="fila-dia">Fila de espera da data</h3>
+              {prog.fila.length === 0 ? <p className="perfis-vazio">Ninguém na fila para esta data.</p> : (
+                <ul className="ft-central-lista">
+                  {prog.fila.map((q) => (
+                    <li key={q.id}>
+                      <strong>{q.posicao ? `${q.posicao}º · ` : ''}{q.nome}</strong>
+                      <span>{ROTULO[q.categoria]} · entrou em {dataHoraBr(q.ingressoEm)}</span>
+                      <span className="ft-vaga-situacao">{SITUACAO_FILA[q.estado]}{q.protocolo ? ` · ${q.protocolo}` : ''}{q.prazoEm ? ` até ${dataHoraBr(q.prazoEm)}` : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </section>
+        </div>
+      )}
+
+      {selecionada && dataSel && (
+        <section className="painel-cartao ft-central-detalhe" id="detalhe" aria-labelledby="detalhe-ft">
+          <header className="painel-faixa">
+            <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
+            <h2 id="detalhe-ft">Agendamento</h2>
+            <a className="painel-faixa-acao" href={`${retornoDia}#dia-ft`}>Fechar</a>
+          </header>
+          <div className="ft-central-corpo">
+            <dl className="ft-central-dados">
+              <div><dt>Nome fantasia</dt><dd>{selecionada.nome}</dd></div>
+              <div><dt>Categoria</dt><dd>{ROTULO[selecionada.categoria]}</dd></div>
+              <div><dt>Responsável</dt><dd>{selecionada.responsavel ?? 'Não informado'}</dd></div>
+              <div><dt>Contato</dt><dd>{selecionada.whatsapp ?? 'Não informado'}</dd></div>
+              <div><dt>Data e horário</dt><dd>{dataBr(dataSel)} · 18h às 22h</dd></div>
+              <div><dt>Solicitado em</dt><dd>{dataHoraBr(selecionada.solicitadoEm)}</dd></div>
+              <div><dt>Situação</dt><dd>{SITUACAO_VISITA[selecionada.estado] ?? selecionada.estado}</dd></div>
+              {selecionada.estadoEm && <div><dt>Última alteração</dt><dd>{dataHoraBr(selecionada.estadoEm)}</dd></div>}
+            </dl>
+            <div className="ft-central-acoes">
+              {podeDocumento && comDocumento.has(selecionada.usuarioId) && (
+                <a className="botao" href={`/admin/food-truck/documento/${selecionada.usuarioId}`}>Consultar documentação</a>
+              )}
+              {(selecionada.estado === 'agendada' || selecionada.estado === 'confirmada') && dataSel >= hoje && (
+                <form action={cancelarVisitaAdminAcao}>
+                  <input type="hidden" name="id" value={selecionada.id} />
+                  <input type="hidden" name="retorno" value={retornoDia} />
+                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Cancelar a visita de ${selecionada.nome} em ${dataBr(dataSel)}? A vaga será liberada para a fila de espera.`}>Cancelar agendamento</BotaoConfirmar>
+                </form>
+              )}
+              {selecionada.estado === 'confirmada' && dataSel <= hoje && (
+                <form action={marcarFaltaAdminAcao}>
+                  <input type="hidden" name="id" value={selecionada.id} />
+                  <input type="hidden" name="retorno" value={retornoDia} />
+                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${selecionada.nome} em ${dataBr(dataSel)}? A regra de bloqueios será aplicada.`}>Registrar falta</BotaoConfirmar>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {visao && <Registros visao={visao} hoje={hoje} podeDocumento={podeDocumento} retorno={`${base}&ver=${visao}`} />}
+    </div>
+  );
+}
+
+/** Registros filtrados pelo indicador selecionado (preserva as listas da página anterior). */
+async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao; hoje: string; podeDocumento: boolean; retorno: string }) {
+  const { ctx } = await exigirAdministracao();
+  const pool = obterPool();
+  const titulo = { fornecedores: 'Fornecedores cadastrados', visitas: 'Visitas agendadas', fila: 'Fila de espera', faltas: 'Faltas pendentes de tratamento' }[visao];
+  let corpo: React.ReactNode;
+  if (visao === 'fornecedores') {
+    const fichas = await listarFichasAdmin(pool, ctx);
+    corpo = fichas.length === 0 ? <p className="perfis-vazio">Nenhum Food Truck cadastrado.</p> : (
+      <ul className="ft-central-lista">
+        {fichas.map((f) => (
+          <li key={f.usuarioId}>
+            <strong>{f.nome}</strong>
+            <span>{ROTULO[f.tipoComida]} · {f.responsavelNome}</span>
+            <span>{f.whatsapp} · placa {f.placa}</span>
+            {podeDocumento && f.temDocumento && <a className="botao" href={`/admin/food-truck/documento/${f.usuarioId}`}>Documento</a>}
+          </li>
+        ))}
+      </ul>
+    );
+  } else if (visao === 'visitas' || visao === 'faltas') {
+    const lista = visao === 'visitas' ? await visitasMarcadasAdmin(pool, ctx, hoje) : await visitasParaFaltaAdmin(pool, ctx, hoje);
+    corpo = lista.length === 0 ? <p className="perfis-vazio">{visao === 'visitas' ? 'Nenhuma visita marcada a partir de hoje.' : 'Nenhuma visita confirmada pendente de falta.'}</p> : (
+      <ul className="ft-central-lista">
+        {lista.map((v) => (
+          <li key={v.id}>
+            <a href={`${CAMINHO}?mes=${v.data.slice(0, 7)}&data=${v.data}&ver=${visao}&visita=${v.id}#detalhe`}><strong>{v.nome}</strong></a>
+            <span>{dataBr(v.data)} · {ROTULO[v.categoria]}</span>
+            {visao === 'faltas' && (
               <form action={marcarFaltaAdminAcao}>
                 <input type="hidden" name="id" value={v.id} />
-                <button className="botao botao-perigo" type="submit">Marcar falta</button>
+                <input type="hidden" name="retorno" value={retorno} />
+                <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBr(v.data)}?`}>Registrar falta</BotaoConfirmar>
               </form>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="visitas-adm">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18" /></svg>
-          <span id="visitas-adm">Visitas marcadas</span>
-        </header>
-        {visitas.length === 0 && <p className="perfis-vazio">Nenhuma visita marcada a partir de hoje.</p>}
-        <ul className="perfis-lista">
-          {visitas.map((v) => (
-            <li key={v.id} className="ft-linha">
-              <span className="ft-linha-texto">
-                <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {v.nome} · {ROTULO[v.categoria]}
-              </span>
-              <form action={cancelarVisitaAdminAcao}>
-                <input type="hidden" name="id" value={v.id} />
-                <button className="botao botao-perigo" type="submit">Cancelar</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="fichas-adm">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-          <span id="fichas-adm">Food trucks cadastrados</span>
-        </header>
-        {fichas.length === 0 && <p className="perfis-vazio">Nenhum Food Truck cadastrado.</p>}
-        <ul className="perfis-lista">
-          {fichas.map((f) => (
-            <li key={f.usuarioId} className="ft-linha">
-              <span className="ft-linha-texto">
-                <strong>{f.nome}</strong> · {ROTULO[f.tipoComida]} · {f.responsavelNome} · {f.whatsapp} · placa {f.placa}
-              </span>
-              {podeDocumento && f.temDocumento && (
-                <a className="botao" href={`/admin/food-truck/documento/${f.usuarioId}`}>Documento</a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  } else {
+    const { inscricoes } = await painelFilaAdmin(pool, ctx, hoje);
+    corpo = inscricoes.length === 0 ? <p className="perfis-vazio">Ninguém na fila de espera.</p> : (
+      <ul className="ft-central-lista">
+        {inscricoes.map((q) => (
+          <li key={q.id}>
+            <a href={`${CAMINHO}?mes=${q.data.slice(0, 7)}&data=${q.data}&ver=fila#dia-ft`}><strong>{dataBr(q.data)} · {ROTULO[q.categoria]}</strong></a>
+            <span>{q.protocolo ? `Protocolo ${q.protocolo}` : 'Sem protocolo'}{q.posicao ? ` · ${q.posicao}º na fila` : ''}</span>
+            <span className="ft-vaga-situacao">{SITUACAO_FILA[q.estado] ?? q.estado}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <section className="painel-cartao" id="registros" aria-labelledby="registros-ft">
+      <header className="painel-faixa"><h2 id="registros-ft">{titulo}</h2><a className="painel-faixa-acao" href={retorno.replace(/&ver=\w+/, '')}>Fechar</a></header>
+      <div className="ft-central-corpo">{corpo}</div>
+    </section>
   );
 }

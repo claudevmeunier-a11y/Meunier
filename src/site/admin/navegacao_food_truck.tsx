@@ -1,0 +1,19 @@
+import Link from 'next/link';
+
+/** Áreas da Central de Food Trucks já disponíveis. Novas áreas entram aqui quando forem implementadas. */
+const AREAS = [
+  { chave: 'visao', rotulo: 'Visão geral e agenda', href: '/admin/food-truck' },
+  { chave: 'fila', rotulo: 'Fila de espera e parametrização', href: '/admin/food-truck/fila' },
+] as const;
+
+export function NavegacaoFoodTruck({ atual }: { atual: (typeof AREAS)[number]['chave'] }) {
+  return (
+    <nav className="ft-adm-nav" aria-label="Áreas do Food Truck">
+      {AREAS.map((a) => (
+        <Link key={a.chave} href={a.href} className="ft-adm-nav-item" aria-current={a.chave === atual ? 'page' : undefined}>
+          {a.rotulo}
+        </Link>
+      ))}
+    </nav>
+  );
+}
