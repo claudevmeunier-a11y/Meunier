@@ -72,9 +72,9 @@ export async function listarContratosVigentes(pool: pg.Pool, ctx: Contexto): Pro
     const r = await c.query(
       `SELECT id, parte, objeto, setor, to_char(inicio, 'YYYY-MM-DD') AS inicio,
               to_char(vencimento, 'YYYY-MM-DD') AS vencimento,
-              (vencimento - current_date) AS dias
+              (vencimento - (now() AT TIME ZONE 'America/Sao_Paulo')::date) AS dias
          FROM servicos.contratos
-        WHERE organizacao_id = $1 AND NOT encerrado AND vencimento >= current_date
+        WHERE organizacao_id = $1 AND NOT encerrado AND vencimento >= (now() AT TIME ZONE 'America/Sao_Paulo')::date
         ORDER BY vencimento, parte`,
       [ctx.organizacaoId],
     );

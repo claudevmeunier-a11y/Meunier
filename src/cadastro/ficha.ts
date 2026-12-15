@@ -136,7 +136,7 @@ export type ItemFicha = ReturnType<typeof linha>;
 
 async function exigirVinculoAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: string): Promise<Date> {
   const r = await c.query(
-    `SELECT min(inicio)::timestamptz AS desde FROM cadastro.vinculos
+    `SELECT (min(inicio)::timestamp AT TIME ZONE 'America/Sao_Paulo') AS desde FROM cadastro.vinculos
       WHERE organizacao_id = $1 AND unidade_id = $2 AND usuario_id = $3 AND fim IS NULL`,
     [ctx.organizacaoId, unidadeId, ctx.usuarioId],
   );

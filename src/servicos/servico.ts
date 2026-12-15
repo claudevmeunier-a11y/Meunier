@@ -1,4 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
+import { hojeEmSaoPaulo } from '../cadastro/aniversarios';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
@@ -14,7 +15,7 @@ export const novoProtocolo = (prefixo: string) => {
   return `${prefixo}-${ano}-${randomBytes(3).toString('hex').toUpperCase()}`;
 };
 
-const hoje = () => new Date().toISOString().slice(0, 10);
+const hoje = () => hojeEmSaoPaulo();
 
 /** Morador registra comunicado de saída de um vínculo próprio ativo. Exige portal.acessar. */
 export async function registrarComunicadoSaida(

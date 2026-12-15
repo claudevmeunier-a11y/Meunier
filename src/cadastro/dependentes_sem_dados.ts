@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { hojeEmSaoPaulo } from './aniversarios';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
@@ -26,7 +27,7 @@ export async function listarDependentesSemDados(pool: pg.Pool, ctx: Contexto): P
 
 /** Informa data de nascimento e sexo de um dependente que ainda não tem. Exige cadastro.gerenciar. */
 export async function informarDadosDependente(pool: pg.Pool, ctx: Contexto, itemId: string, nascimento: string, sexo: string): Promise<void> {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeEmSaoPaulo();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(nascimento) || Number.isNaN(Date.parse(nascimento)) || nascimento < '1900-01-01' || nascimento > hoje) {
     throw new ErroValidacao('Data de nascimento inválida');
   }

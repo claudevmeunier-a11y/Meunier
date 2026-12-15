@@ -123,7 +123,7 @@ export async function encerrarVinculo(pool: pg.Pool, ctx: Contexto, vinculoId: s
       )
     ).rows[0];
     if (!v) throw new ErroValidacao('Vínculo não encontrado ou já encerrado');
-    await c.query('UPDATE cadastro.vinculos SET fim = current_date WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, vinculoId]);
+    await c.query("UPDATE cadastro.vinculos SET fim = (now() AT TIME ZONE 'America/Sao_Paulo')::date WHERE organizacao_id = $1 AND id = $2", [ctx.organizacaoId, vinculoId]);
     if (v.tipo === 'morador' && v.participacao_id) {
       await ajustarPapelMorador(c, ctx, v.participacao_id, v.usuario_id, false);
     }

@@ -63,7 +63,8 @@ describe('comunicado de saída: atendimento', () => {
     const vinculos = await vinculosAtivosDaUnidade(bancos.app, ctx, 'q20-l01');
     expect(vinculos).toHaveLength(1);
     await expect(registrarSaidaPelaAdministracao(bancos.app, ctx, { vinculoId: vinculos[0]!.id, dataSaida: somarDias(hoje, -1) })).rejects.toThrow('passado');
-    const r = await registrarSaidaPelaAdministracao(bancos.app, ctx, { vinculoId: vinculos[0]!.id, dataSaida: somarDias(hoje, 1) });
+    // Saída no mesmo dia do vínculo criado: depende do fuso de São Paulo (antes falhava depois das 21h).
+    const r = await registrarSaidaPelaAdministracao(bancos.app, ctx, { vinculoId: vinculos[0]!.id, dataSaida: hoje });
     await expect(registrarSaidaPelaAdministracao(bancos.app, ctx, { vinculoId: vinculos[0]!.id, dataSaida: somarDias(hoje, 2) })).rejects.toThrow('Já existe');
     const linha = (await bancos.dono.query('SELECT usuario_id, origem, aberto_por FROM servicos.comunicados_saida WHERE id = $1', [r.id])).rows[0];
     expect(linha).toEqual({ usuario_id: morador.id, origem: 'administracao', aberto_por: org.admin.id });

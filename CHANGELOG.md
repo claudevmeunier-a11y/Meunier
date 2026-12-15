@@ -2,6 +2,12 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Correção: datas no fuso de São Paulo
+- O banco roda em UTC: depois das 21h de Brasília, "hoje" já era o dia seguinte. Um vínculo criado à noite ficava com início no dia seguinte, e a validação de uma saída no mesmo dia era recusada.
+- Migração `0091_data_sao_paulo.sql`: início padrão do vínculo pela data de Brasília.
+- Também passam a usar a data de Brasília: encerramento de vínculo, a regra "a data de saída não pode ser no passado", a validação da data de nascimento de dependentes, os contratos vigentes (dias para o vencimento) e o início do acesso à ficha cadastral (meia-noite de Brasília).
+- Fora desta correção: a vigência de licenças da plataforma (`plataforma.modulo_ativo`) continua em UTC.
+
 ### Painel administrativo (etapa 10): comunicado de saída
 - Migração `0090_comunicado_saida_atendimento.sql`: responsável, origem (portal ou administração) e histórico de movimentações do comunicado de saída (somente inclusão, RLS `FORCE`).
 - Nova tela `/admin/servicos/saida/[id]`: dados, origem, prazo, histórico, Assumir e Atribuir responsável, observação (interna ou para o morador) e decisão.
