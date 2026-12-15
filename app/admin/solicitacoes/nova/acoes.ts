@@ -6,6 +6,7 @@ import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { ErroAutorizacao, ErroValidacao } from '@/src/nucleo/erros';
+import { registrarSaidaPelaAdministracao } from '@/src/painel/saida';
 
 /** Registra uma autorização de mudança em nome do solicitante. O solicitante confirma o e-mail e envia os documentos como no site. */
 export async function novaSolicitacaoAcao(fd: FormData): Promise<void> {
@@ -32,4 +33,19 @@ export async function novaSolicitacaoAcao(fd: FormData): Promise<void> {
   }
   revalidatePath('/admin', 'layout');
   redirect(`/admin/solicitacoes?filtro=novas&q=${encodeURIComponent(protocolo)}&ok=${encodeURIComponent(`Solicitação ${protocolo} registrada. O código de confirmação foi enviado ao e-mail do solicitante.`)}`);
+}
+
+/** Comunicado de saída em nome da pessoa do vínculo escolhido. */
+export async function novaSaidaAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const unidade = String(fd.get('unidade') ?? '');
+  let r: { id: string; protocolo: string };
+  try {
+    r = await registrarSaidaPelaAdministracao(obterPool(), ctx, { vinculoId: String(fd.get('vinculoId') ?? ''), dataSaida: String(fd.get('dataSaida') ?? '') });
+  } catch (erro) {
+    if (erro instanceof ErroValidacao || erro instanceof ErroAutorizacao) redirect(`/admin/solicitacoes/nova?tipo=saida&unidade=${encodeURIComponent(unidade)}&erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  revalidatePath('/admin', 'layout');
+  redirect(`/admin/servicos/saida/${r.id}?ok=${encodeURIComponent(`Comunicado ${r.protocolo} registrado em nome do morador. Ele aguarda validação.`)}`);
 }

@@ -92,7 +92,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                     <td data-rotulo="Aberta em">{dataCurta(s.abertaEm.slice(0, 10))}</td>
                     <td data-rotulo="Prazo">{!aberta ? '—' : sit === 'futuro' ? dataCurta(s.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{ROTULO_PRAZO[sit]}</span>}</td>
                     <td data-rotulo="Situação"><span className={`status ${SITUACAO[s.situacao].classe}`}>{SITUACAO[s.situacao].rotulo}</span></td>
-                    <td><Link className="painel-analisar" href={s.tipo === 'mudanca' ? `/admin/servicos/mudanca/${s.id}` : '/admin/servicos'}>{aberta ? 'Analisar ›' : 'Ver ›'}</Link></td>
+                    <td><Link className="painel-analisar" href={`/admin/servicos/${s.tipo}/${s.id}`}>{aberta ? 'Analisar ›' : 'Ver ›'}</Link></td>
                   </tr>
                 );
               })}

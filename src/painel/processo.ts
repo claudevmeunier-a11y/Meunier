@@ -204,7 +204,7 @@ export async function resolverPendencia(pool: pg.Pool, ctx: Contexto, autorizaca
 export interface Colaborador { id: string; nome: string }
 
 /** Pessoas ativas da organização que podem atender solicitações (servicos.decidir). */
-async function colaboradoresNo(c: pg.PoolClient, organizacaoId: string): Promise<Colaborador[]> {
+export async function colaboradoresNo(c: pg.PoolClient, organizacaoId: string): Promise<Colaborador[]> {
   const r = await c.query(
     `SELECT DISTINCT u.id, coalesce(nullif(u.nome, ''), u.email) AS nome
        FROM identidade.participacoes pa

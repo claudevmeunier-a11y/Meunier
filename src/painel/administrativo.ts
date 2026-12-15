@@ -72,7 +72,9 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
       [ctx.organizacaoId],
     );
     const saidas = await c.query(
-      `SELECT s.id, s.protocolo, u.identificador AS unidade, s.criado_em AS "criadaEm", to_char(((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo
+      `SELECT s.id, s.protocolo, u.identificador AS unidade, s.criado_em AS "criadaEm",
+              (s.responsavel_id IS NOT NULL OR EXISTS (SELECT 1 FROM servicos.historico_saida h
+                 WHERE h.organizacao_id = s.organizacao_id AND h.comunicado_id = s.id)) AS "emAnalise", to_char(((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo
          FROM servicos.comunicados_saida s
          JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
          JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
@@ -93,7 +95,7 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
       ...mudancas.rows.map((l) => ({ id: l.id, tipo: 'mudanca' as const, titulo: 'Autorização de mudança', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
       ...saidas.rows.map((l) => ({ id: l.id, tipo: 'saida' as const, titulo: 'Comunicado de saída', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
     ];
-    const emAnalise = mudancas.rows.filter((l) => l.emAnalise).length;
+    const emAnalise = mudancas.rows.filter((l) => l.emAnalise).length + saidas.rows.filter((l) => l.emAnalise).length;
     return {
       indicadores: {
         novas: itens.length - emAnalise,

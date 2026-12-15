@@ -9,7 +9,7 @@ import { validarCpf } from '../cadastro/ficha';
 import { gerarPdfTexto } from './pdf';
 import { pendenciasPreRequisitos } from './pre_requisitos';
 
-const novoProtocolo = (prefixo: string) => {
+export const novoProtocolo = (prefixo: string) => {
   const ano = new Date().getFullYear();
   return `${prefixo}-${ano}-${randomBytes(3).toString('hex').toUpperCase()}`;
 };

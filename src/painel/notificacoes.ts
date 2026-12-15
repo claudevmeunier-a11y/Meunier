@@ -48,7 +48,7 @@ export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, ho
       );
       const abertas = [
         ...mud.rows.map((l) => ({ ...l, tipo: 'mudanca', nome: 'Autorização de mudança', href: `/admin/servicos/mudanca/${l.id}` })),
-        ...sai.rows.map((l) => ({ ...l, tipo: 'saida', nome: 'Comunicado de saída', href: '/admin/servicos' })),
+        ...sai.rows.map((l) => ({ ...l, tipo: 'saida', nome: 'Comunicado de saída', href: `/admin/servicos/saida/${l.id}` })),
       ];
       for (const s of abertas) {
         const texto = `${s.nome} · ${s.protocolo} · unidade ${s.unidade}`;
@@ -62,12 +62,15 @@ export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, ho
         }
       }
       const atrib = await c.query(
-        `SELECT id, protocolo, responsavel_em FROM servicos.autorizacoes_mudanca
-          WHERE organizacao_id = $1 AND estado = 'aberta' AND responsavel_id = $2 AND responsavel_por IS DISTINCT FROM $2 AND responsavel_em >= $3::date`,
+        `SELECT id, protocolo, responsavel_em, 'mudanca' AS tipo FROM servicos.autorizacoes_mudanca
+          WHERE organizacao_id = $1 AND estado = 'aberta' AND responsavel_id = $2 AND responsavel_por IS DISTINCT FROM $2 AND responsavel_em >= $3::date
+         UNION ALL
+         SELECT id, protocolo, responsavel_em, 'saida' FROM servicos.comunicados_saida
+          WHERE organizacao_id = $1 AND estado = 'aguardando_validacao' AND responsavel_id = $2 AND responsavel_por IS DISTINCT FROM $2 AND responsavel_em >= $3::date`,
         [ctx.organizacaoId, ctx.usuarioId, desde],
       );
       for (const a of atrib.rows) {
-        lista.push({ chave: `adm:atribuida:${a.id}:${new Date(a.responsavel_em).getTime()}`, quando: iso(a.responsavel_em), titulo: 'Solicitação atribuída a você', texto: `Autorização de mudança · ${a.protocolo}`, href: `/admin/servicos/mudanca/${a.id}` });
+        lista.push({ chave: `adm:atribuida:${a.id}:${new Date(a.responsavel_em).getTime()}`, quando: iso(a.responsavel_em), titulo: 'Solicitação atribuída a você', texto: `${a.tipo === 'mudanca' ? 'Autorização de mudança' : 'Comunicado de saída'} · ${a.protocolo}`, href: `/admin/servicos/${a.tipo}/${a.id}` });
       }
       const docs = await c.query(
         `SELECT d.id, d.criado_em, a.id AS autorizacao_id, a.protocolo

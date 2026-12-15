@@ -58,7 +58,7 @@ export async function buscarAdministracao(pool: pg.Pool, ctx: Contexto, termo: s
         `(SELECT protocolo, 'Autorização de mudança' AS tipo, unidade_identificador AS unidade, '/admin/servicos/mudanca/' || id AS href FROM servicos.autorizacoes_mudanca
            WHERE organizacao_id = $1 AND protocolo ILIKE $2)
          UNION ALL
-         (SELECT s.protocolo, 'Comunicado de saída', u.identificador, '/admin/servicos' FROM servicos.comunicados_saida s
+         (SELECT s.protocolo, 'Comunicado de saída', u.identificador, '/admin/servicos/saida/' || s.id FROM servicos.comunicados_saida s
             JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
             JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
            WHERE s.organizacao_id = $1 AND s.protocolo ILIKE $2)

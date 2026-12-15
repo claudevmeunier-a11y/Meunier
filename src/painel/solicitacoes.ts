@@ -59,8 +59,11 @@ const BASE = `
     LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = a.organizacao_id AND p.tipo = 'mudanca'
    WHERE a.organizacao_id = $1
   UNION ALL
-  SELECT s.id, 'saida', s.protocolo, u.identificador, s.criado_em, s.decidido_em, NULL::uuid,
-         CASE s.estado WHEN 'validado' THEN 'aprovada' WHEN 'recusado' THEN 'recusada' ELSE 'nova' END,
+  SELECT s.id, 'saida', s.protocolo, u.identificador, s.criado_em, s.decidido_em, s.responsavel_id,
+         CASE WHEN s.estado = 'validado' THEN 'aprovada' WHEN s.estado = 'recusado' THEN 'recusada'
+              WHEN s.responsavel_id IS NOT NULL OR EXISTS (SELECT 1 FROM servicos.historico_saida h
+                WHERE h.organizacao_id = s.organizacao_id AND h.comunicado_id = s.id) THEN 'em_analise'
+              ELSE 'nova' END,
          ((s.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias)
     FROM servicos.comunicados_saida s
     JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id

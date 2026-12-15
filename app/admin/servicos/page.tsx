@@ -58,7 +58,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <li key={s.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
                 <span className="perfis-nome">{s.protocolo}</span>
-                <span className="perfis-papel">Unidade {s.identificador} ({s.vinculo_tipo}) · saída em {s.data_saida}</span>
+                <span className="perfis-papel">Unidade {s.identificador} ({s.vinculo_tipo}) · saída em {s.data_saida} · <a href={`/admin/servicos/saida/${s.id}`}>Ver detalhe e histórico</a></span>
               </div>
               <form className="perfis-conteudo" action={decidirSaidaAcao}>
                 <input type="hidden" name="id" value={s.id} />

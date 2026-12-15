@@ -1554,3 +1554,6 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .mensagens-adm li > .status { justify-self: start; }
 .mensagens-adm li p { margin: 0; }
 .mensagens-adm li small { color: #5e6963; }
+.nsa-pessoas { border: 1px solid var(--ds-borda); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.nsa-pessoas label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.nsa-pessoas input { width: auto !important; min-height: 0 !important; }

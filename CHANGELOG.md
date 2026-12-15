@@ -2,6 +2,13 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 10): comunicado de saída
+- Migração `0090_comunicado_saida_atendimento.sql`: responsável, origem (portal ou administração) e histórico de movimentações do comunicado de saída (somente inclusão, RLS `FORCE`).
+- Nova tela `/admin/servicos/saida/[id]`: dados, origem, prazo, histórico, Assumir e Atribuir responsável, observação (interna ou para o morador) e decisão.
+- A decisão usa a mesma regra de Serviços online: validar encerra o vínculo de morador ou inquilino na data de saída; o de proprietário é mantido.
+- Nova solicitação ganha a opção Comunicado de saída: busca a unidade, lista as pessoas com vínculo ativo e registra em nome da escolhida. Não deixa duplicar um comunicado já aguardando validação.
+- Comunicado assumido ou com observação conta como "Em análise". Fila, lista, busca e notificações abrem o detalhe; "Minhas" e "atribuída a você" valem também para a saída.
+
 ### Portal do Morador: mensagens da administração
 - O acompanhamento do pedido (Minhas solicitações e /acompanhamento) mostra as mensagens da administração: complementações pedidas (pendente ou resolvida) e observações deixadas para o solicitante, com aviso quando há complementação pendente.
 - A observação interna nunca é lida para o morador (só a coluna pública). Mesma fonte de dados da administração. Sem migração nova.
