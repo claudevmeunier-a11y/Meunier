@@ -5,6 +5,7 @@ import { emailDoUsuario } from '@/src/identidade/servico';
 import { meuPedidoMudanca } from '@/src/servicos/acompanhamento_pedido';
 import { montarAcompanhamento } from '@/src/servicos/acompanhamento';
 import { LinhaDoTempo } from '@/src/site/linha_do_tempo';
+import { MensagensAdministracao } from '@/src/site/mensagens_administracao';
 import { minhasSolicitacoes, POR_PAGINA, type SituacaoSolicitacao } from '@/src/servicos/minhas_solicitacoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
@@ -54,6 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
                 <Link href={filtro ? `/portal/solicitacoes?situacao=${filtro}&pagina=${pagina}` : `/portal/solicitacoes?pagina=${pagina}`} className="sol-botao-secundario">Fechar</Link>
               </header>
               <LinhaDoTempo acompanhamento={montarAcompanhamento(pedido)} />
+              <MensagensAdministracao mensagens={pedido.mensagens} />
               <p className="sol-ajuda">Precisa de ajuda? Fale com a administração do Golden Park.</p>
             </section>
           </div>

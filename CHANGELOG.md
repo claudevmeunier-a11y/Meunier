@@ -2,6 +2,10 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Portal do Morador: mensagens da administração
+- O acompanhamento do pedido (Minhas solicitações e /acompanhamento) mostra as mensagens da administração: complementações pedidas (pendente ou resolvida) e observações deixadas para o solicitante, com aviso quando há complementação pendente.
+- A observação interna nunca é lida para o morador (só a coluna pública). Mesma fonte de dados da administração. Sem migração nova.
+
 ### Painel administrativo (etapa 9): busca com sugestões
 - O campo do cabeçalho mostra sugestões enquanto você digita: espera 300 ms, agrupa por categoria (Unidades, Pessoas, Protocolos), tem indicador de carregamento, mensagem de "nenhum resultado" e navegação por teclado (setas, Enter, Esc).
 - Nova categoria Pessoas: moradores, inquilinos e proprietários com vínculo ativo e o proprietário registrado na unidade. Só para quem tem `cadastro.gerenciar` ou `unidades.dados`.

@@ -1,5 +1,6 @@
 import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 import { LinhaDoTempo } from '@/src/site/linha_do_tempo';
+import { MensagensAdministracao } from '@/src/site/mensagens_administracao';
 import { montarAcompanhamento } from '@/src/servicos/acompanhamento';
 import { meuPedidoMudanca } from '@/src/servicos/acompanhamento_pedido';
 import { emailDoUsuario } from '@/src/identidade/servico';
@@ -35,6 +36,7 @@ export default async function Pagina() {
           <p>Protocolo: <strong>{pedido.protocolo}</strong></p>
         </section>
         <LinhaDoTempo acompanhamento={montarAcompanhamento(pedido)} />
+        <MensagensAdministracao mensagens={pedido.mensagens} />
       </>
     ) : (
       <p>Você ainda não tem um pedido de mudança.</p>

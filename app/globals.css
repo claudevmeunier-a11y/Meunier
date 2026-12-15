@@ -1543,3 +1543,14 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .admin-busca-op.is-ativo { background: var(--ds-status-ok-fundo); box-shadow: inset 3px 0 0 var(--ds-dourado); }
 .admin-busca-msg { margin: 0; padding: 12px 14px; color: #5e6963; }
 .admin-busca-todos { display: block; width: 100%; padding: 10px; border: 0; border-top: 1px solid var(--ds-borda); background: none; color: var(--ds-verde-escuro); font: inherit; font-size: 0.88rem; text-decoration: underline; cursor: pointer; }
+
+/* Mensagens da administração ao solicitante (portal e acompanhamento) */
+.mensagens-adm { margin: 20px 0 0; padding: 16px; background: #fff; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio); }
+.mensagens-adm h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--ds-verde-escuro); }
+.mensagens-adm-alerta { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--ds-status-pendencia-fundo); color: var(--ds-status-pendencia); }
+.mensagens-adm ul { list-style: none; margin: 0; padding: 0; }
+.mensagens-adm li { padding: 10px 0; border-top: 1px solid var(--ds-borda); display: grid; gap: 4px; }
+.mensagens-adm li:first-child { border-top: 0; }
+.mensagens-adm li > .status { justify-self: start; }
+.mensagens-adm li p { margin: 0; }
+.mensagens-adm li small { color: #5e6963; }
