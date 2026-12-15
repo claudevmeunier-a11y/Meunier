@@ -5,6 +5,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { CampoDocumento } from '@/src/site/campo-documento';
 import { enviarAcao, excluirDocumentoAcao, publicarAcao } from './acoes';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ICONES_DOC } from '@/src/site/icones_documento';
+import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Biblioteca de documentos · Administração' };
@@ -69,15 +72,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   Publicado em {v.publicado_em ? new Date(v.publicado_em).toLocaleDateString('pt-BR') : '—'} · enviado por {v.enviado_por_email}
                 </span>
               </div>
-              <p>
-                <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
+              <div className="doc-acoes">
+                <BotaoVisualizarDocumento doc={{
+                  url: `/admin/biblioteca/versoes/${v.versao_id}?modo=visualizar`, urlDownload: `/admin/biblioteca/versoes/${v.versao_id}`,
+                  nome: v.titulo, categoria: ROTULO_CATEGORIA[v.categoria], versao: String(v.numero), situacao: ROTULO_ESTADO[v.estado], vigente: true, permitirImpressao: true,
+                }} />
+                <a className="doc-acao" href={`/admin/biblioteca/versoes/${v.versao_id}`}>{ICONES_DOC.baixar}Baixar</a>
+                <a className="doc-acao" href="#versoes">{ICONES_DOC.historico}Histórico de versões</a>
                 {podeEnviar && (
                   <form action={excluirDocumentoAcao} className="perfis-em-linha">
-                    {' '}<input type="hidden" name="documento" value={v.documento_id} />
-                    <button className="botao-perigo" type="submit">Excluir documento</button>
+                    <input type="hidden" name="documento" value={v.documento_id} />
+                    <BotaoConfirmar className="doc-acao doc-acao-perigo" mensagem={`Excluir "${v.titulo}"? O documento sai da área do morador; o arquivo e o histórico continuam guardados.`}>{ICONES_DOC.excluir}Excluir documento</BotaoConfirmar>
                   </form>
                 )}
-              </p>
+              </div>
             </li>
           ))}
         </ul>
@@ -130,21 +138,25 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   Enviado por {v.enviado_por_email} em {new Date(v.enviado_em).toLocaleDateString('pt-BR')}
                 </span>
               </div>
-              <p>
-                <a href={`/admin/biblioteca/versoes/${v.versao_id}`}>Baixar {v.nome_arquivo}</a>
+              <div className="doc-acoes">
+                <BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{
+                  url: `/admin/biblioteca/versoes/${v.versao_id}?modo=visualizar`, urlDownload: `/admin/biblioteca/versoes/${v.versao_id}`,
+                  nome: v.titulo, categoria: ROTULO_CATEGORIA[v.categoria], versao: String(v.numero), situacao: ROTULO_ESTADO[v.estado], vigente: false, permitirImpressao: true,
+                }} />
+                <a className="doc-acao" href={`/admin/biblioteca/versoes/${v.versao_id}`}>{ICONES_DOC.baixar}Baixar</a>
                 {podePublicar && v.estado === 'rascunho' && (
                   <form action={publicarAcao} className="perfis-em-linha">
                     {' '}<input type="hidden" name="versao" value={v.versao_id} />
                     <button className="botao" type="submit">Publicar esta versão</button>
                   </form>
                 )}
-                {podeEnviar && (
+                {podeEnviar && v.estado !== 'arquivada' && (
                   <form action={excluirDocumentoAcao} className="perfis-em-linha">
-                    {' '}<input type="hidden" name="documento" value={v.documento_id} />
-                    <button className="botao-perigo" type="submit">Excluir documento</button>
+                    <input type="hidden" name="documento" value={v.documento_id} />
+                    <BotaoConfirmar className="doc-acao doc-acao-perigo" mensagem={`Excluir "${v.titulo}"? O arquivo e o histórico continuam guardados.`}>{ICONES_DOC.excluir}Excluir documento</BotaoConfirmar>
                   </form>
                 )}
-              </p>
+              </div>
             </li>
           ))}
         </ul>

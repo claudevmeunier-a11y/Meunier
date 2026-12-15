@@ -2,6 +2,15 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Visualizador interno de PDF (DocumentViewer)
+- Componente global `src/site/document-viewer.tsx`, com PDF.js (`pdfjs-dist`, versão legacy, compatível com Safari antigo do iPhone). Abre por cima da página de origem: ao fechar, filtros, rolagem e estado ficam como estavam.
+- Nome, categoria, versão, situação e aviso de versão não vigente; navegação entre páginas, página atual e total; ampliar, reduzir, ajustar à largura; tela cheia; busca no texto (quando o PDF tem texto); miniaturas no computador; teclado (setas, Home, End, +, -, Esc); download e impressão opcionais.
+- Páginas desenhadas só perto da tela e liberadas ao se afastarem (documentos extensos). Estados de carregamento, erro, indisponível e acesso não autorizado.
+- Rotas autenticadas existentes passam a aceitar `?modo=visualizar` (inline, sem download automático); sem ele, o arquivo é baixado. Resposta padrão em `src/site/resposta_arquivo.ts` (sem cache, `nosniff`).
+- Auditoria separa visualização de download: Biblioteca (portal e administração), Contratos e Projetos de obras (estes dois não registravam o acesso antes).
+- Aplicado na Biblioteca (portal e administração), Contratos e Projetos de obras. "Visualizar documento" é a ação principal (verde, ícone dourado); Baixar, Histórico de versões e Excluir são ações discretas; Excluir (que arquiva, sem apagar) pede confirmação.
+- Worker do PDF.js copiado para `public/pdfjs/` na instalação (`postinstall`), sempre na versão do pacote.
+
 ### Site público: Localização e Fale conosco reformuladas
 - Componentes públicos compartilhados (`src/site/publico.tsx`): título com linha dourada, cartão, título de cartão com ícone dourado, botão verde (48 px, cantos 8 px) e horário de atendimento. As duas páginas usam os mesmos componentes e tokens `--gp-*`; nenhuma cor nova.
 - Endereço e horário continuam vindo do conteúdo do site (fonte única), divididos em linhas por `src/site/localizacao.ts`; se o texto mudar de formato, a página mostra o original.

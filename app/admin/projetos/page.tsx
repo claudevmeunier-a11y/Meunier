@@ -5,6 +5,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { cadastrarAcao, confirmarExclusaoAcao, pedirExclusaoAcao } from './acoes';
 
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ICONES_DOC } from '@/src/site/icones_documento';
+
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Projetos · Setor de Obras' };
 
@@ -74,7 +77,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <td>{p.data.split('-').reverse().join('/')}</td>
                   <td>{p.responsavel}</td>
                   <td>{p.estado === 'exclusao_pedida' ? `Exclusão pedida: ${p.motivoExclusao}` : 'Ativo'}</td>
-                  <td><a href={`/admin/projetos/${p.id}/arquivo`}>Baixar PDF</a></td>
+                  <td><div className="doc-acoes">
+                    <BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{ url: `/admin/projetos/${p.id}/arquivo?modo=visualizar`, urlDownload: `/admin/projetos/${p.id}/arquivo`, nome: p.nome, categoria: ROTULO_TIPO[p.tipo], situacao: p.estado === 'exclusao_pedida' ? 'Exclusão pedida' : 'Ativo', permitirImpressao: true }} />
+                    <a className="doc-acao" href={`/admin/projetos/${p.id}/arquivo`}>{ICONES_DOC.baixar}Baixar</a>
+                  </div></td>
                   <td>
                     {p.estado === 'ativo' && permissoes.has('projetos.pedir_exclusao') && (
                       <form action={pedirExclusaoAcao}>

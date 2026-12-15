@@ -117,7 +117,7 @@ export async function confirmarExclusaoProjeto(pool: pg.Pool, ctx: Contexto, id:
 }
 
 /** PDF de um projeto ainda na lista. Exige projetos.ver. */
-export async function baixarProjeto(pool: pg.Pool, ctx: Contexto, id: string): Promise<{ nome: string; dados: Buffer } | null> {
+export async function baixarProjeto(pool: pg.Pool, ctx: Contexto, id: string, modo: 'visualizar' | 'baixar' = 'baixar'): Promise<{ nome: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'projetos.ver');
     const r = await c.query(
@@ -125,6 +125,7 @@ export async function baixarProjeto(pool: pg.Pool, ctx: Contexto, id: string): P
       [ctx.organizacaoId, id],
     );
     if (!r.rowCount) return null;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: modo === 'visualizar' ? 'projeto_arquivo_visualizado' : 'projeto_arquivo_baixado', alvoTipo: 'projeto', alvoId: id });
     return { nome: r.rows[0].nome_arquivo as string, dados: decifrarBytes(r.rows[0].dados as Buffer) };
   });
 }

@@ -15,10 +15,12 @@
     "criar-segundo-administrador": "node --env-file-if-exists=.env --import tsx scripts/criar_organizacao.ts --segundo-administrador",
     "test": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run",
     "typecheck": "tsc --noEmit",
-    "demo": "node --env-file-if-exists=.env --import tsx scripts/demo_sintetico.ts"
+    "demo": "node --env-file-if-exists=.env --import tsx scripts/demo_sintetico.ts",
+    "postinstall": "node scripts/copiar_pdfjs.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",
+    "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
