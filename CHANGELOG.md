@@ -1,5 +1,9 @@
 # Changelog
 
+## Food Truck — remarcar na mesma semana depois de cancelar (regra alterada a pedido da diretoria)
+- Visita cancelada (pelo fornecedor ou pela Administração) deixa de contar nos limites de 1 visita por semana e 4 por mês; o fornecedor pode remarcar na mesma semana.
+- Visita liberada por falta de confirmação até as 16h e visita com falta continuam contando.
+
 ## Central de Gestão de Food Trucks — fase 4 (comparecimento e histórico)
 - Nova área Comparecimento (`/admin/food-truck/comparecimento`): grupos com contagem (aguardando tratamento, confirmada, agendada, falta registrada, realizada sem falta, cancelada) e lista do grupo selecionado; registrar falta com confirmação nas visitas aguardando tratamento. Substitui o antigo cartão "Confirmadas que não compareceram"; o indicador de faltas leva a essa área.
 - Novo Histórico de visitas (`/admin/food-truck/historico`): filtros por período, fornecedor, categoria e situação. O histórico é preservado mesmo sem ficha ativa.

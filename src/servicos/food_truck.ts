@@ -39,16 +39,18 @@ async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, 
     [organizacaoId, usuarioId, data],
   )).rowCount;
   if (mesmoDia) throw new ErroValidacao('Você já possui uma visita agendada nesta data.');
+  // Visita cancelada (pelo fornecedor ou pela Administração) não conta nos limites: dá para remarcar na mesma semana.
+  // Visita liberada por falta de confirmação e falta continuam contando.
   const i = intervalosDoLimite(data);
   const semana = (await c.query(
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
-      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4`,
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.semanaIni, i.semanaFim],
   )).rows[0].total as number;
   if (semana >= 1) throw new ErroValidacao('Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.');
   const mes = (await c.query(
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
-      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4`,
+      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.mesIni, i.mesFim],
   )).rows[0].total as number;
   if (mes >= LIMITE_VISITAS_MES) throw new ErroValidacao(`Você já atingiu o limite de ${LIMITE_VISITAS_MES} visitas neste mês.`);

@@ -42,7 +42,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <div><dt>Capacidade diária</dt><dd>{plural(total, 'vaga', 'vagas')} por dia</dd></div>
             <div><dt>Categorias</dt><dd>{plural(LIMITE_DIARIO.salgado, 'salgado', 'salgados')}, {plural(LIMITE_DIARIO.doce, 'doce', 'doces')} e {LIMITE_DIARIO.livre} livre</dd></div>
             <div><dt>Horário de funcionamento</dt><dd>18h às 22h</dd></div>
-            <div><dt>Limites por fornecedor</dt><dd>1 visita por semana (domingo a sábado) e até {LIMITE_VISITAS_MES} por mês</dd></div>
+            <div><dt>Limites por fornecedor</dt><dd>1 visita por semana (domingo a sábado) e até {LIMITE_VISITAS_MES} por mês; visitas canceladas não contam</dd></div>
             <div><dt>Confirmação e cancelamento</dt><dd>Até as {HORA_LIMITE_CONFIRMACAO}h do dia da visita</dd></div>
             <div><dt>Faltas e penalidades</dt><dd>A cada {FALTAS_PARA_BLOQUEIO} faltas, bloqueio de {MESES_DE_BLOQUEIO.join(', ')} meses (progressivo)</dd></div>
           </dl>
