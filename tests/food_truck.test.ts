@@ -35,14 +35,14 @@ describe('agendamento de Food Truck', () => {
     await agendarFoodTruck(app, org.id, { data: '2030-03-12', categoria: 'doce', nome: 'Doce', agendadoPor: e.id });
   });
 
-  it('visita cancelada também conta no limite da semana', async () => {
+  it('visita cancelada não conta no limite da semana (pode remarcar)', async () => {
     const o = await novaOrganizacao();
     const pessoa = await novoUsuario('ft_cancelada');
     await agendarFoodTruck(app, o.id, { data: '2030-03-12', categoria: 'livre', nome: 'Canc', agendadoPor: pessoa.id });
     await bancos.dono.query("UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE nome = 'Canc'");
     await expect(
       agendarFoodTruck(app, o.id, { data: '2030-03-14', categoria: 'livre', nome: 'Outra', agendadoPor: pessoa.id }),
-    ).rejects.toThrow('nesta semana');
+    ).resolves.toBeTruthy();
   });
 
   it('limita a 1 visita por semana (domingo a sábado) por pessoa, e a 4 por mês', async () => {
