@@ -96,6 +96,10 @@ describe('fila de espera do Food Truck: administração (fase 4)', () => {
     expect(await estadoFila(f2.id)).toBe('convocada');
     const painel = await painelFilaAdmin(app, { organizacaoId: org.id, usuarioId: admin.id }, '2031-01-01');
     expect(painel.historico.some((h) => h.tipo === 'cancelada_admin' && h.detalhe === 'Fornecedor pediu para sair')).toBe(true);
+    // Central (fase 3): nome fantasia, ingresso e convocações da inscrição ativa.
+    const ativa = painel.inscricoes.find((i) => i.id === f2.id);
+    expect(ativa).toMatchObject({ nome: 'Food Truck sintético', estado: 'convocada', convocacoes: 1 });
+    expect(ativa?.ingresso).toMatch(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
   });
 
   it('encerramento de fila exige justificativa e registra a quantidade encerrada', async () => {

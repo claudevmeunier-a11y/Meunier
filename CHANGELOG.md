@@ -1,5 +1,11 @@
 # Changelog
 
+## Central de Gestão de Food Trucks — fase 3 (fila de espera e parametrização)
+- Fila de espera e parametrização separadas em subpáginas (`/admin/food-truck/fila` e `/admin/food-truck/parametrizacao`), no menu do módulo.
+- Fila: tabelas do Design System com data pretendida, nome fantasia, posição, situação, prazo de confirmação, data e hora de ingresso, convocações realizadas e protocolo; resumo por data; histórico de movimentações; cancelamento com justificativa e encerramento com confirmação. Sem alteração manual da ordem.
+- Parametrização: regras vigentes do sistema exibidas por assunto (somente leitura) e parâmetros da fila agrupados em fila, prazos e notificações; alterações continuam auditadas.
+- `painelFilaAdmin` passa a trazer nome fantasia, ingresso e número de convocações. Nenhuma regra de negócio alterada.
+
 ## Central de Gestão de Food Trucks — fase 2 (fornecedores)
 - Nova subpágina `/admin/food-truck/fornecedores`: busca por nome fantasia ou responsável e filtros por categoria, situação cadastral, documentação e situação operacional, em tabela responsiva (sem a linha única truncada).
 - Ficha do fornecedor `/admin/food-truck/fornecedores/[id]`: cadastro, documentação no visualizador interno (download como opção, com `food_truck.documentos`), faltas e restrições, fila ativa e histórico de visitas. Endereço só com `food_truck.documentos`.
