@@ -1662,3 +1662,4 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .dv-link { display: inline; padding: 0; border: 0; background: none; color: var(--gp-verde-floresta); font: inherit; text-decoration: underline; cursor: pointer; }
 .dv-link:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); }
 .dv-pasta { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.dv-real { font: inherit; font-size: 0.85rem; font-weight: 700; }

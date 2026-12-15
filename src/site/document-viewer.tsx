@@ -58,6 +58,9 @@ export function DocumentViewer({ doc, aoFechar }: { doc: DadosDocumento; aoFecha
   const [tamanhoBase, setTamanhoBase] = useState<{ largura: number; altura: number }[]>([]);
   const [escala, setEscala] = useState(1);
   const [ajustarLargura, setAjustarLargura] = useState(true);
+  const inicial = useRef(true);
+  const ajusteAtivo = useRef(true);
+  ajusteAtivo.current = ajustarLargura;
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [visiveis, setVisiveis] = useState<Set<number>>(new Set([1]));
   const [miniaturas, setMiniaturas] = useState(false);
@@ -81,7 +84,14 @@ export function DocumentViewer({ doc, aoFechar }: { doc: DadosDocumento; aoFecha
     (async () => {
       try {
         const pdfjs = await carregarPdfjs();
-        const t = pdfjs.getDocument({ url: doc.url, withCredentials: true, disableAutoFetch: true });
+        const t = pdfjs.getDocument({
+          url: doc.url, withCredentials: true, disableAutoFetch: true,
+          // Fidelidade ao original: codificações de texto, fontes padrão do PDF (iguais em todos os aparelhos,
+          // sem trocar por fontes parecidas do sistema), imagens JPEG 2000/JBIG2 e perfis de cor.
+          cMapUrl: '/pdfjs/cmaps/', cMapPacked: true,
+          standardFontDataUrl: '/pdfjs/standard_fonts/', useSystemFonts: false,
+          wasmUrl: '/pdfjs/wasm/', iccUrl: '/pdfjs/iccs/',
+        });
         tarefa = t;
         carregado = await t.promise;
         if (cancelado) { void t.destroy(); return; }
@@ -115,12 +125,19 @@ export function DocumentViewer({ doc, aoFechar }: { doc: DadosDocumento; aoFecha
   useEffect(() => {
     if (!ajustarLargura || !tamanhoBase.length) return;
     const calcular = () => {
+      if (!ajusteAtivo.current) return; // o ResizeObserver pode disparar depois de sair do ajuste
       const largura = (rolagem.current?.clientWidth ?? 800) - 32;
       // Largura mais comum entre as páginas: uma página em paisagem não deixa as demais pequenas demais.
       const contagem = new Map<number, number>();
       for (const t of tamanhoBase) contagem.set(Math.round(t.largura), (contagem.get(Math.round(t.largura)) ?? 0) + 1);
       const tipica = [...contagem].sort((a, b) => b[1] - a[1])[0]![0];
-      setEscala(Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, largura / tipica)));
+      const naLargura = Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, largura / tipica));
+      // Ao abrir: tamanho real (100%) se couber na tela; senão, ajusta à largura.
+      if (inicial.current) {
+        inicial.current = false;
+        if (naLargura >= 1) { ajusteAtivo.current = false; setAjustarLargura(false); setEscala(1); return; }
+      }
+      setEscala(naLargura);
     };
     calcular();
     const obs = new ResizeObserver(calcular);
@@ -251,6 +268,7 @@ export function DocumentViewer({ doc, aoFechar }: { doc: DadosDocumento; aoFecha
             <span className="dv-zoom" aria-live="polite">{Math.round(escala * 100)}%</span>
             <button type="button" className="dv-icone" onClick={() => zoom(1.2)} aria-label="Ampliar">{ICONES_DOC.mais}</button>
             <button type="button" className="dv-icone" aria-pressed={ajustarLargura} onClick={() => setAjustarLargura(true)} aria-label="Ajustar à largura" title="Ajustar à largura">{ICONES_DOC.largura}</button>
+            <button type="button" className="dv-icone dv-real" aria-pressed={!ajustarLargura && escala === 1} onClick={() => { setAjustarLargura(false); setEscala(1); }} aria-label="Tamanho real (100%)" title="Tamanho real (100%)">1:1</button>
             <button type="button" className="dv-icone dv-so-desktop" onClick={telaCheia} aria-label="Tela cheia" title="Tela cheia">{ICONES_DOC.telaCheia}</button>
           </div>
           <form className="dv-busca" role="search" onSubmit={(e) => { e.preventDefault(); void buscar(); }}>
@@ -318,15 +336,15 @@ function PaginaPdf({ pdf, numero, escala, base, desenhar }: { pdf: PDFDocumentPr
       pagina = await pdf.getPage(numero);
       if (cancelado) return;
       // Nitidez em telas de alta densidade, com limite para não estourar a memória no celular.
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const limite = 4096 / Math.max(base.largura, base.altura);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const limite = Math.sqrt(16_000_000 / (base.largura * base.altura));
       const fator = Math.min(escala * dpr, limite);
       const v = pagina.getViewport({ scale: fator });
       el.width = Math.floor(v.width);
       el.height = Math.floor(v.height);
       const ctx2d = el.getContext('2d');
       if (!ctx2d) return;
-      tarefa = pagina.render({ canvasContext: ctx2d, canvas: el, viewport: v }) as unknown as { cancel: () => void; promise: Promise<void> };
+      tarefa = pagina.render({ canvasContext: ctx2d, canvas: el, viewport: v, annotationMode: 1 /* AnnotationMode.ENABLE: aparências do próprio arquivo */ }) as unknown as { cancel: () => void; promise: Promise<void> };
       await tarefa.promise.catch(() => undefined);
     })();
     return () => { cancelado = true; tarefa?.cancel(); pagina?.cleanup(); };
