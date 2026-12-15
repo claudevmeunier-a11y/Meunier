@@ -1,16 +1,20 @@
 import Link from 'next/link';
 import { LIMITE_DIARIO, situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const h = (x: string) => (x.endsWith(':00') ? `${Number(x.slice(0, 2))}h` : x.replace(':', 'h'));
+const HORARIO = `${h(HORARIO_FOOD_TRUCK.inicio)} às ${h(HORARIO_FOOD_TRUCK.fim)}`;
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const CAPACIDADE_DIARIA = Object.values(LIMITE_DIARIO).reduce((t, n) => t + n, 0);
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const CLASSE: Record<string, string> = { livre: 'cal-livre', parcial: 'cal-parcial', lotado: 'cal-lotado', sem_visita: 'cal-inativo' };
-const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Algumas categorias lotadas', lotado: 'Lotado', sem_visita: 'Sem visita' };
+const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Parcialmente ocupado', lotado: 'Lotado', sem_visita: 'Indisponível' };
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null,
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas,
 }: {
   ano: number;
   mes: number;
@@ -18,7 +22,10 @@ export function CalendarioVagas({
   hoje: string;
   caminho?: string;
   diaSelecionado?: string | null;
+  /** Datas com visita do próprio fornecedor (indicador dourado). Omitido na Administração. */
+  minhasDatas?: string[];
 }) {
+  const minhas = new Set(minhasDatas ?? []);
   const primeiroDia = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const anterior = mes === 1 ? `${ano - 1}-12` : `${ano}-${String(mes - 1).padStart(2, '0')}`;
@@ -44,13 +51,14 @@ export function CalendarioVagas({
           const situacao = passado ? 'sem_visita' : situacaoDoDia(data, v);
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
-          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}`;
-          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}`;
+          const minha = minhas.has(data);
+          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}`;
+          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
           const conteudo = (
             <>
-              <span className="cal-numero">{dia}</span>
+              <span className="cal-numero">{dia}{minha && <span className="cal-minha-marca" aria-hidden="true" />}</span>
               {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{CAPACIDADE_DIARIA}</span>}
-              {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Sem visita</span>}
+              {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
             </>
           );
           if (passado) {
@@ -74,9 +82,11 @@ export function CalendarioVagas({
         <li><span className="cal-cor cal-livre" aria-hidden="true" /> Disponível</li>
         <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Parcial</li>
         <li><span className="cal-cor cal-lotado" aria-hidden="true" /> Lotado</li>
-        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Sem visita</li>
+        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Indisponível</li>
+        {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
+        <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
-      <p className="cal-info">Visitas das 18h às 22h · 2 salgados, 1 doce e 1 livre por dia</p>
+      <p className="cal-info">Visitas das {HORARIO} · {plural(LIMITE_DIARIO.salgado, 'salgado', 'salgados')}, {plural(LIMITE_DIARIO.doce, 'doce', 'doces')} e {plural(LIMITE_DIARIO.livre, 'livre', 'livres')} por dia</p>
     </div>
   );
 }
