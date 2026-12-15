@@ -41,6 +41,7 @@ export interface DetalheMudanca {
   acompanhamento: Acompanhamento;
   etapaAtual: number;
   responsavel: { id: string; nome: string; desde: string } | null;
+  origem: { tipo: 'portal' | 'administracao'; abertoPor: string | null };
 }
 
 const TIPO_DOCUMENTO: Record<string, string> = {
@@ -62,13 +63,14 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'servicos.decidir');
     const r = await c.query(
-      `SELECT a.*, a.data_prevista::text AS data_prevista_txt, ud.nome AS decidido_por_nome, uc.nome AS contato_por_nome, coalesce(nullif(ur.nome, ''), ur.email) AS responsavel_nome,
+      `SELECT a.*, a.data_prevista::text AS data_prevista_txt, ud.nome AS decidido_por_nome, uc.nome AS contato_por_nome, coalesce(nullif(ur.nome, ''), ur.email) AS responsavel_nome, coalesce(nullif(ua.nome, ''), ua.email) AS aberto_por_nome,
               to_char(((a.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + p.dias), 'YYYY-MM-DD') AS prazo
          FROM servicos.autorizacoes_mudanca a
          LEFT JOIN servicos.prazos_solicitacao p ON p.organizacao_id = a.organizacao_id AND p.tipo = 'mudanca'
          LEFT JOIN identidade.usuarios ud ON ud.id = a.decidido_por
          LEFT JOIN identidade.usuarios uc ON uc.id = a.contato_confirmado_por
          LEFT JOIN identidade.usuarios ur ON ur.id = a.responsavel_id
+         LEFT JOIN identidade.usuarios ua ON ua.id = a.aberto_por
         WHERE a.organizacao_id = $1 AND a.id = $2`,
       [ctx.organizacaoId, id],
     );
@@ -93,7 +95,7 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
       ({ em: iso(em), acao, responsavel, observacaoPublica: null, observacaoInterna: null });
     // Movimentações derivadas dos fatos já registrados, somadas ao histórico do processo.
     const historico: Movimentacao[] = [
-      mov(a.criado_em, 'Pedido aberto pelo solicitante'),
+      a.origem === 'administracao' ? mov(a.criado_em, 'Pedido registrado pela administração em nome do solicitante', a.aberto_por_nome) : mov(a.criado_em, 'Pedido aberto pelo solicitante'),
       ...(a.email_verificado_em ? [mov(a.email_verificado_em, 'E-mail confirmado pelo solicitante')] : []),
       ...(a.contato_confirmado_em ? [mov(a.contato_confirmado_em, 'Contato confirmado pela administração', a.contato_por_nome)] : []),
       ...docs.rows.map((d) => mov(d.criado_em, `Documento enviado: ${rotuloDocumento(d.tipo)}`)),
@@ -119,6 +121,7 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
       historico,
       acompanhamento,
       etapaAtual,
+      origem: { tipo: a.origem, abertoPor: a.aberto_por_nome ?? null },
       responsavel: a.responsavel_id ? { id: a.responsavel_id, nome: a.responsavel_nome, desde: iso(a.responsavel_em) } : null,
     };
   });

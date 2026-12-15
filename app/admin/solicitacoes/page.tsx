@@ -18,7 +18,7 @@ const SITUACAO: Record<LinhaSolicitacao['situacao'], { rotulo: string; classe: s
 };
 const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 'Hoje', amanha: 'Amanhã', futuro: '', sem_prazo: 'Sem prazo' };
 
-type Busca = { filtro?: string; tipo?: string; q?: string; pagina?: string };
+type Busca = { filtro?: string; tipo?: string; q?: string; pagina?: string; ok?: string };
 
 function url(b: Busca): string {
   const p = new URLSearchParams(Object.entries(b).filter(([, v]) => v) as [string, string][]);
@@ -40,12 +40,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   } catch { /* mostrado abaixo */ }
   const filtro: Filtro = dados?.filtro ?? 'abertas';
   const paginas = dados ? Math.max(1, Math.ceil(dados.total / POR_PAGINA)) : 1;
-  const base = { filtro, tipo: dados?.tipo ?? undefined, q: busca.q };
+  const base: Busca = { filtro, tipo: dados?.tipo ?? undefined, q: busca.q };
 
   return (
     <>
-      <h1 className="painel-titulo">Solicitações</h1>
-      <p className="painel-data">Serviços online abertos pelo portal e pelo site.</p>
+      <div className="painel-topo">
+        <div>
+          <h1 className="painel-titulo">Solicitações</h1>
+          <p className="painel-data">Serviços online abertos pelo portal, pelo site e pela administração.</p>
+        </div>
+        <Link href="/admin/solicitacoes/nova" className="botao agenda-novo">＋ Nova solicitação</Link>
+      </div>
+      {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
 
       <nav className="lista-filtros" aria-label="Filtrar por situação">
         {(Object.keys(FILTROS) as Filtro[]).map((f) => (

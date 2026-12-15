@@ -1529,3 +1529,4 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 }
 
 .botao-secundario-contorno { background: #fff !important; color: var(--ds-verde-escuro) !important; border: 1px solid var(--ds-verde-escuro) !important; }
+.nova-solicitacao { max-width: 720px; }

@@ -39,6 +39,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <h1 className="painel-titulo">Painel administrativo</h1>
           <p className="painel-data">{dataPorExtenso(hoje)}</p>
         </div>
+        {verFila && <Link href="/admin/solicitacoes/nova" className="botao agenda-novo">＋ Nova solicitação</Link>}
       </div>
 
       {!verFila && !verAgenda && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver os indicadores, a fila ou a agenda.</p>}

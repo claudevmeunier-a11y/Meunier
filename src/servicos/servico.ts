@@ -120,12 +120,17 @@ const MINUTOS_CODIGO = 15;
 const MAX_TENTATIVAS_CODIGO = 5;
 const codigoHash = (protocolo: string, codigo: string) => hashToken(`${protocolo}:${codigo}`);
 
-/** Pedido público de autorização de mudança. Não exige login e nunca é aprovado automaticamente. */
+/**
+ * Pedido de autorização de mudança. Não exige login e nunca é aprovado automaticamente.
+ * Com `abertoPor`, o pedido é registrado pela administração em nome do solicitante (exige servicos.decidir);
+ * as validações e a confirmação do e-mail pelo solicitante são as mesmas.
+ */
 export async function solicitarAutorizacaoMudanca(
   pool: pg.Pool,
   organizacaoId: string,
   p: PedidoMudanca,
   enviarCodigo: (email: string, codigo: string) => Promise<void>,
+  abertoPor?: string,
 ): Promise<string> {
   const nome = p.nome?.trim() ?? '';
   const email = p.email?.trim().toLowerCase() ?? '';
@@ -140,6 +145,7 @@ export async function solicitarAutorizacaoMudanca(
   const protocolo = novoProtocolo('MUD');
   const codigo = String(randomInt(0, 1_000_000)).padStart(6, '0');
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    if (abertoPor) await exigir(c, { organizacaoId, usuarioId: abertoPor }, 'servicos.decidir');
     const saida = (
       await c.query(
         `SELECT EXISTS (
@@ -153,13 +159,14 @@ export async function solicitarAutorizacaoMudanca(
     ).rows[0].ok;
     await c.query(
       `INSERT INTO servicos.autorizacoes_mudanca (organizacao_id, protocolo, nome, email, telefone, unidade_identificador, data_prevista, estado, saida_anterior_validada,
-         cpf_cifrado, cpf_final, email_codigo_hash, email_codigo_expira_em, condicao)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8, $9, $10, $11, now() + make_interval(mins => $12), $13)`,
-      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida, cifrar(cpf), cpf.slice(-2), codigoHash(protocolo, codigo), MINUTOS_CODIGO, p.condicao],
+         cpf_cifrado, cpf_final, email_codigo_hash, email_codigo_expira_em, condicao, origem, aberto_por)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'aberta', $8, $9, $10, $11, now() + make_interval(mins => $12), $13, $14, $15)`,
+      [organizacaoId, protocolo, nome, email, p.telefone?.trim() || null, unidade, p.dataPrevista, saida, cifrar(cpf), cpf.slice(-2), codigoHash(protocolo, codigo), MINUTOS_CODIGO, p.condicao,
+        abertoPor ? 'administracao' : 'portal', abertoPor ?? null],
     );
     // Se o envio falhar, o pedido inteiro é desfeito (transação).
     await enviarCodigo(email, codigo);
-    await registrar(c, { organizacaoId, acao: 'autorizacao_mudanca_solicitada', alvoTipo: 'autorizacao_mudanca', alvoId: protocolo });
+    await registrar(c, { organizacaoId, usuarioId: abertoPor ?? null, acao: 'autorizacao_mudanca_solicitada', alvoTipo: 'autorizacao_mudanca', alvoId: protocolo, dados: { origem: abertoPor ? 'administracao' : 'portal' } });
     return protocolo;
   });
 }

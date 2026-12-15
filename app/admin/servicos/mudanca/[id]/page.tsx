@@ -61,6 +61,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               {d.solicitante.cpfFinal && <div><dt>CPF</dt><dd>***.***.***-{d.solicitante.cpfFinal}</dd></div>}
               <div><dt>Unidade</dt><dd>{d.unidade}</dd></div>
               <div><dt>Mudança prevista</dt><dd>{dataCurta(d.dataPrevista)}</dd></div>
+              <div><dt>Origem</dt><dd>{d.origem.tipo === 'administracao' ? `Administração${d.origem.abertoPor ? ` (${d.origem.abertoPor})` : ''}` : 'Portal / site'}</dd></div>
               <div><dt>Aberto em</dt><dd>{quando(d.abertaEm)}</dd></div>
               <div><dt>Prazo</dt><dd>{sit === 'futuro' ? dataCurta(d.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{SELO_PRAZO[sit]}{d.prazo && sit !== 'sem_prazo' ? ` (${dataCurta(d.prazo)})` : ''}</span>}</dd></div>
               <div><dt>Colaborador responsável</dt><dd>{d.responsavel ? `${d.responsavel.nome} (desde ${quando(d.responsavel.desde)})` : 'Sem responsável'}</dd></div>

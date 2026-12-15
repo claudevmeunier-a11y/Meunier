@@ -2,6 +2,13 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 8): nova solicitação pela administração
+- Migração `0089_origem_solicitacao.sql`: origem da autorização de mudança (`portal` ou `administracao`) e quem abriu.
+- Botão "＋ Nova solicitação" no painel e na lista abre `/admin/solicitacoes/nova`, para registrar uma autorização de mudança em nome do solicitante (exige `servicos.decidir`).
+- Usa a mesma função do pedido público, com as mesmas validações: o solicitante recebe o código no e-mail para confirmar e enviar os documentos. Se o e-mail não puder ser enviado, nada é registrado.
+- O detalhe do pedido mostra a origem e quem abriu; o histórico e a auditoria registram a abertura pela administração.
+- Ainda não implementado: comunicado de saída aberto pela administração (hoje depende da conta do morador).
+
 ### Painel administrativo (etapa 7): assumir e atribuir responsável
 - Migração `0088_responsavel_solicitacao.sql`: responsável pelo atendimento da autorização de mudança (quem, desde quando e quem atribuiu).
 - No detalhe do pedido, novo bloco Atendimento: "Assumir atendimento" (só se ninguém assumiu, para não tomar o atendimento de um colega sem querer) e "Atribuir a" (lista só pessoas com `servicos.decidir`). Pedido decidido não aceita troca.
