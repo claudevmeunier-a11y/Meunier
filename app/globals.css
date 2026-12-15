@@ -1737,3 +1737,13 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
   .ft-central-lista li form { margin-left: 0; }
 }
 .ft-central-lista .ft-vaga-situacao { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+/* Central de Food Trucks: fornecedores */
+.ft-filtros { align-items: flex-end; }
+.ft-filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #5e6963; flex: 1 1 180px; }
+.ft-filtros-acoes { display: flex; gap: 8px; }
+.ft-ficha-selos { display: flex; flex-wrap: wrap; gap: 8px; }
+.ft-dado-largo { grid-column: 1 / -1; }
+.ft-doc-nome { color: #5e6963; font-size: 0.9rem; overflow-wrap: anywhere; }
+.ft-voltar-texto { color: var(--ds-verde-escuro); text-decoration: none; font-size: 0.92rem; }
+.ft-tabela-forn td small { display: block; color: #5e6963; margin-top: 2px; }
+@media (max-width: 700px) { .ft-filtros label { flex-basis: 100%; } }

@@ -1,0 +1,88 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
+import { comOrganizacao } from '../src/nucleo/db.js';
+import { adicionarParticipante } from '../src/identidade/participacoes.js';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
+import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
+
+const app = bancos.app;
+const HOJE = '2033-04-10';
+
+describe('central de Food Trucks (fase 2): fornecedores', () => {
+  let org: Awaited<ReturnType<typeof novaOrganizacao>>;
+  let gestor: { id: string };
+  let morador: { id: string };
+  let alfa: { id: string };
+  let beta: { id: string };
+
+  async function ficha(nome: string, tipo: string, extra: string) {
+    const u = await novoUsuario('ft-forn');
+    await comOrganizacao(app, org.id, (c) => c.query(
+      `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, responsavel_nome, endereco)
+       VALUES ($1, $2, $3, $4, 'Descrição sintética', '11999990000', $5, 'Rua Sintética, 1')`,
+      [org.id, u.id, nome, tipo, extra],
+    ));
+    return u;
+  }
+
+  beforeAll(async () => {
+    org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['portal_morador'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'portal_morador', true);
+    const g = await novoUsuario('gestor-forn');
+    await adicionarParticipante(app, { organizacaoId: org.id, usuarioId: org.admin.id }, { email: g.email, papeis: ['administrador'] });
+    gestor = g;
+    const m = await novoUsuario('morador-forn');
+    await adicionarParticipante(app, { organizacaoId: org.id, usuarioId: org.admin.id }, { email: m.email, papeis: ['morador'] });
+    morador = m;
+    alfa = await ficha('Truck Alfa', 'salgado', 'Responsável Um');
+    beta = await ficha('Doces Beta', 'doce', 'Responsável Dois');
+    await bancos.dono.query(`UPDATE servicos.fichas_food_truck SET bloqueado_ate = '2033-05-01', bloqueios_aplicados = 1 WHERE usuario_id = $1`, [beta.id]);
+    await comOrganizacao(app, org.id, (c) => c.query(
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado) VALUES
+         ($1, '2033-04-01', 'salgado', 'Truck Alfa', $2, 'confirmada'),
+         ($1, '2033-04-03', 'salgado', 'Truck Alfa', $2, 'falta'),
+         ($1, '2033-04-15', 'salgado', 'Truck Alfa', $2, 'agendada')`,
+      [org.id, alfa.id],
+    ));
+  });
+  afterAll(fecharBancos);
+
+  it('filtra por busca, categoria, cadastro, documento e situação operacional', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    expect((await listarFornecedores(app, ctx, HOJE)).map((f) => f.nome)).toEqual(['Doces Beta', 'Truck Alfa']);
+    expect((await listarFornecedores(app, ctx, HOJE, { busca: 'dois' })).map((f) => f.nome)).toEqual(['Doces Beta']);
+    expect((await listarFornecedores(app, ctx, HOJE, { busca: '%' }))).toEqual([]);
+    expect((await listarFornecedores(app, ctx, HOJE, { categoria: 'salgado' })).map((f) => f.nome)).toEqual(['Truck Alfa']);
+    expect((await listarFornecedores(app, ctx, HOJE, { cadastro: 'completo' }))).toEqual([]);
+    expect((await listarFornecedores(app, ctx, HOJE, { documento: 'pendente' }))).toHaveLength(2);
+    const bloqueados = await listarFornecedores(app, ctx, HOJE, { operacional: 'bloqueado' });
+    expect(bloqueados.map((f) => [f.nome, f.bloqueadoAte])).toEqual([['Doces Beta', '2033-05-01']]);
+    const [a] = await listarFornecedores(app, ctx, HOJE, { busca: 'alfa' });
+    expect(a).toMatchObject({ proximaVisita: '2033-04-15', visitasRealizadas: 1, operacional: 'liberado', cadastroCompleto: false });
+  });
+
+  it('ficha traz histórico, faltas e restrições', async () => {
+    const f = await fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: gestor.id }, alfa.id, HOJE);
+    expect(f?.visitas.map((v) => v.estado)).toEqual(['agendada', 'falta', 'confirmada']);
+    expect(f?.faltasRegistradas).toBe(1);
+    // Endereço é dado pessoal: só aparece com food_truck.documentos, que o administrador comum não tem.
+    expect(f?.endereco).toBeNull();
+    expect(await fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: gestor.id }, gestor.id, HOJE)).toBeNull();
+  });
+
+  it('exige food_truck.gerenciar e não vê outra organização', async () => {
+    await expect(listarFornecedores(app, { organizacaoId: org.id, usuarioId: morador.id }, HOJE)).rejects.toThrow();
+    await expect(fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, alfa.id, HOJE)).rejects.toThrow();
+    const outra = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: outra.id, tipo: 'especial', modulos: ['portal_morador'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, outra.id, 'portal_morador', true);
+    expect(await fichaFornecedorAdmin(app, { organizacaoId: outra.id, usuarioId: outra.admin.id }, alfa.id, HOJE)).toBeNull();
+  });
+
+  it('formata o WhatsApp', () => {
+    expect(telefoneFt('11999990000')).toBe('(11) 99999-0000');
+    expect(telefoneFt('5511999990000')).toBe('(11) 99999-0000');
+  });
+});

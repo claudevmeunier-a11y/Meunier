@@ -1,5 +1,11 @@
 # Changelog
 
+## Central de Gestão de Food Trucks — fase 2 (fornecedores)
+- Nova subpágina `/admin/food-truck/fornecedores`: busca por nome fantasia ou responsável e filtros por categoria, situação cadastral, documentação e situação operacional, em tabela responsiva (sem a linha única truncada).
+- Ficha do fornecedor `/admin/food-truck/fornecedores/[id]`: cadastro, documentação no visualizador interno (download como opção, com `food_truck.documentos`), faltas e restrições, fila ativa e histórico de visitas. Endereço só com `food_truck.documentos`.
+- Situações derivadas dos dados existentes, sem regra nova. Rota do documento passa a aceitar `?modo=visualizar`.
+- Novo serviço somente leitura `src/servicos/food_truck_fornecedores.ts`.
+
 ## Central de Gestão de Food Trucks — fase 1 (visão geral e agenda)
 - `/admin/food-truck` passa a ser a central "Gestão de Food Trucks": navegação do módulo, quatro indicadores com período de referência (fornecedores, visitas a partir de hoje, fila ativa, faltas pendentes dos últimos 14 dias) que abrem os registros filtrados.
 - Calendário reaproveitado do portal do fornecedor e programação do dia com barra de vagas (componente compartilhado `BarraVagasFoodTruck`), fornecedores por vaga, reservas da fila, cancelamentos e faltas da data e fila de espera da data.
