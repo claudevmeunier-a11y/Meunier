@@ -80,7 +80,7 @@ export default async function Pagina({ searchParams }: {
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
       <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
-        <IndicadorGerencial href={comVisao('fornecedores')} ativo={visao === 'fornecedores'} rotulo="Fornecedores cadastrados" valor={ind.fornecedores} periodo="Total atual" tom="verde"
+        <IndicadorGerencial href="/admin/food-truck/fornecedores" rotulo="Fornecedores cadastrados" valor={ind.fornecedores} periodo="Total atual" tom="verde"
           icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
         <IndicadorGerencial href={comVisao('visitas')} ativo={visao === 'visitas'} rotulo="Visitas agendadas" valor={ind.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
           icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
@@ -192,8 +192,9 @@ export default async function Pagina({ searchParams }: {
               {selecionada.estadoEm && <div><dt>Última alteração</dt><dd>{dataHoraBr(selecionada.estadoEm)}</dd></div>}
             </dl>
             <div className="ft-central-acoes">
+              <a className="botao" href={`/admin/food-truck/fornecedores/${selecionada.usuarioId}`}>Consultar cadastro do fornecedor</a>
               {podeDocumento && comDocumento.has(selecionada.usuarioId) && (
-                <a className="botao" href={`/admin/food-truck/documento/${selecionada.usuarioId}`}>Consultar documentação</a>
+                <a className="botao" href={`/admin/food-truck/fornecedores/${selecionada.usuarioId}#ficha-doc`}>Consultar documentação</a>
               )}
               {(selecionada.estado === 'agendada' || selecionada.estado === 'confirmada') && dataSel >= hoje && (
                 <form action={cancelarVisitaAdminAcao}>
@@ -231,7 +232,7 @@ async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao
       <ul className="ft-central-lista">
         {fichas.map((f) => (
           <li key={f.usuarioId}>
-            <strong>{f.nome}</strong>
+            <a href={`/admin/food-truck/fornecedores/${f.usuarioId}`}><strong>{f.nome}</strong></a>
             <span>{ROTULO[f.tipoComida]} · {f.responsavelNome}</span>
             <span>{f.whatsapp} · placa {f.placa}</span>
             {podeDocumento && f.temDocumento && <a className="botao" href={`/admin/food-truck/documento/${f.usuarioId}`}>Documento</a>}

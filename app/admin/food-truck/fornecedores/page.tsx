@@ -1,0 +1,102 @@
+import Link from 'next/link';
+import { comOrganizacao } from '@/src/nucleo/db';
+import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { obterPool } from '@/src/nucleo/pool';
+import { exigirAdministracao } from '@/src/site/sessao';
+import { listarFornecedores, type FiltrosFornecedores } from '@/src/servicos/food_truck_fornecedores';
+import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
+
+type Busca = { q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string };
+
+function filtrosDe(b: Busca): FiltrosFornecedores {
+  return {
+    busca: b.q?.slice(0, 100) || undefined,
+    categoria: ['salgado', 'doce', 'livre'].includes(b.categoria ?? '') ? (b.categoria as FiltrosFornecedores['categoria']) : undefined,
+    cadastro: b.cadastro === 'completo' || b.cadastro === 'incompleto' ? b.cadastro : undefined,
+    documento: b.documento === 'pendente' || b.documento === 'enviado' ? b.documento : undefined,
+    operacional: ['liberado', 'bloqueado', 'falta_pendente'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
+  };
+}
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<Busca> }) {
+  const { ctx } = await exigirAdministracao();
+  const pool = obterPool();
+  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
+  const filtros = filtrosDe(await searchParams);
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const lista = await listarFornecedores(pool, ctx, hoje, filtros);
+  const filtrado = Object.values(filtros).some(Boolean);
+
+  return (
+    <div className="perfis-tela ft-central ft-campos">
+      <div className="perfis-titulo">
+        <h1>Fornecedores</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
+      </div>
+      <NavegacaoFoodTruck atual="fornecedores" />
+
+      <form className="lista-busca ft-filtros" action="/admin/food-truck/fornecedores" role="search">
+        <label>Nome fantasia ou responsável<input name="q" type="search" maxLength={100} defaultValue={filtros.busca ?? ''} /></label>
+        <label>Categoria
+          <select name="categoria" defaultValue={filtros.categoria ?? ''}>
+            <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+          </select>
+        </label>
+        <label>Situação cadastral
+          <select name="cadastro" defaultValue={filtros.cadastro ?? ''}>
+            <option value="">Todas</option><option value="completo">Cadastro completo</option><option value="incompleto">Cadastro incompleto</option>
+          </select>
+        </label>
+        <label>Documentação
+          <select name="documento" defaultValue={filtros.documento ?? ''}>
+            <option value="">Todas</option><option value="pendente">Documento pendente</option><option value="enviado">Documento enviado</option>
+          </select>
+        </label>
+        <label>Situação operacional
+          <select name="operacional" defaultValue={filtros.operacional ?? ''}>
+            <option value="">Todas</option><option value="liberado">Liberado</option><option value="falta_pendente">Com falta pendente</option><option value="bloqueado">Bloqueado</option>
+          </select>
+        </label>
+        <div className="ft-filtros-acoes">
+          <button type="submit" className="botao">Filtrar</button>
+          {filtrado && <Link className="botao botao-secundario" href="/admin/food-truck/fornecedores">Limpar</Link>}
+        </div>
+      </form>
+
+      <section className="painel-cartao" aria-labelledby="lista-forn">
+        <header className="painel-faixa">
+          <h2 id="lista-forn">Fornecedores cadastrados</h2>
+          <span className="painel-faixa-acao">{lista.length} {lista.length === 1 ? 'fornecedor' : 'fornecedores'}</span>
+        </header>
+        {lista.length === 0 ? <p className="perfis-vazio">{filtrado ? 'Nenhum fornecedor com esses filtros.' : 'Nenhum Food Truck cadastrado.'}</p> : (
+          <table className="painel-tabela ft-tabela-forn">
+            <thead><tr><th scope="col">Fornecedor</th><th scope="col">Responsável</th><th scope="col">Cadastro</th><th scope="col">Situação</th><th scope="col">Próxima visita</th><th scope="col"><span className="sr-only">Ação</span></th></tr></thead>
+            <tbody>
+              {lista.map((f) => (
+                <tr key={f.usuarioId}>
+                  <td data-rotulo="Fornecedor"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></td>
+                  <td data-rotulo="Responsável">{f.responsavel ?? 'Não informado'}<small>{telefoneFt(f.whatsapp)}</small></td>
+                  <td data-rotulo="Cadastro">
+                    <span className={`status ${f.cadastroCompleto ? 'status-ok' : 'status-andamento'}`}>{f.cadastroCompleto ? 'Completo' : 'Incompleto'}</span>
+                    {!f.temDocumento && <small>Documento pendente</small>}
+                  </td>
+                  <td data-rotulo="Situação">
+                    <span className={`status ${OPERACIONAL_FT[f.operacional].classe}`}>{OPERACIONAL_FT[f.operacional].rotulo}</span>
+                    {f.operacional === 'bloqueado' && f.bloqueadoAte && <small>até {dataBrFt(f.bloqueadoAte)}</small>}
+                  </td>
+                  <td data-rotulo="Próxima visita">{f.proximaVisita ? dataBrFt(f.proximaVisita) : '—'}</td>
+                  <td><Link className="painel-analisar" href={`/admin/food-truck/fornecedores/${f.usuarioId}`}>Ver ficha ›</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+}

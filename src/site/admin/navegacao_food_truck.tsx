@@ -3,6 +3,7 @@ import Link from 'next/link';
 /** Áreas da Central de Food Trucks já disponíveis. Novas áreas entram aqui quando forem implementadas. */
 const AREAS = [
   { chave: 'visao', rotulo: 'Visão geral e agenda', href: '/admin/food-truck' },
+  { chave: 'fornecedores', rotulo: 'Fornecedores', href: '/admin/food-truck/fornecedores' },
   { chave: 'fila', rotulo: 'Fila de espera e parametrização', href: '/admin/food-truck/fila' },
 ] as const;
 
