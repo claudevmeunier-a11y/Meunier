@@ -59,7 +59,7 @@ describe('publicação do Food Truck na Agenda Oficial (modelo)', () => {
   it('cor pela categoria real; local e horário dos parâmetros vigentes', () => {
     expect(publicacaoFoodTruck(MINIMO, ctx)).toMatchObject({ colorId: '6', inicio: '18:00', fim: '22:00', data: '2030-05-10' });
     expect(publicacaoFoodTruck({ ...MINIMO, categoria: 'doce' }, ctx).colorId).toBe('4');
-    expect(publicacaoFoodTruck({ ...MINIMO, categoria: 'livre' }, ctx).colorId).toBeNull();
+    expect(publicacaoFoodTruck({ ...MINIMO, categoria: 'livre' }, ctx).colorId).toBe('10');
     expect(publicacaoFoodTruck(MINIMO, ctx).local).toContain('Golden Park Ecolazer Residence, Avenida Marginal Rodovia Washington Luís');
   });
 

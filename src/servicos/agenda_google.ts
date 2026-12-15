@@ -106,6 +106,43 @@ export async function publicarEventoAgenda(
   return ((await r.json()) as { id: string }).id;
 }
 
+/** Paleta de cores de eventos da conta (colors.get, campo "event"), para validar os colorId configurados. */
+export async function obterPaletaGoogle(opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {}): Promise<Record<string, { background: string }>> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/colors`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`Falha ao consultar as cores da agenda (${r.status})`);
+  return ((await r.json()) as { event: Record<string, { background: string }> }).event ?? {};
+}
+
+/** Lê um evento (só id, status e cor). Null quando não existe ou foi cancelado. */
+export async function obterCorEventoAgenda(
+  p: { calendarId: string; eventoId: string }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<{ colorId: string | null } | null> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events/${encodeURIComponent(p.eventoId)}?fields=id,status,colorId`, { headers: { Authorization: `Bearer ${token}` } });
+  if (r.status === 404 || r.status === 410) return null;
+  if (!r.ok) throw Object.assign(new Error(`Falha ao ler evento (${r.status})`), { status: r.status });
+  const e = (await r.json()) as { status?: string; colorId?: string };
+  if (e.status === 'cancelled') return null;
+  return { colorId: e.colorId ?? null };
+}
+
+/** Altera somente a cor do evento (events.patch, sem notificar participantes). colorId null volta à cor da agenda. */
+export async function alterarCorEventoAgenda(
+  p: { calendarId: string; eventoId: string; colorId: string | null }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<void> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events/${encodeURIComponent(p.eventoId)}?sendUpdates=none`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ colorId: p.colorId }),
+  });
+  if (!r.ok) throw Object.assign(new Error(`Falha ao alterar a cor do evento (${r.status})`), { status: r.status });
+}
+
 /** Agenda pública oficial da associação (ID não é segredo). */
 export const AGENDA_ASSOCIACAO_ID = 'dae7d1550b615120ecb2042a0c7e841c97379e45e6ed7758888a95ed2c844eb4@group.calendar.google.com';
 

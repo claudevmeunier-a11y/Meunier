@@ -1,6 +1,6 @@
 import type { CategoriaFoodTruck } from '../food_truck';
 import { emojiDoFoodTruck } from '../food_truck_emoji';
-import { COR_EVENTO } from './cores';
+import { corFoodTruckDe, type TipoCor } from './cores';
 import { MENSAGEM_WHATSAPP_PADRAO, linkInstagram, linkSeguro, linkWhatsapp, telefoneFormatado } from './links';
 import type { Publicacao } from './tipos';
 
@@ -31,6 +31,8 @@ export type ContextoPublicacao = {
   local: string | null;
   nomeInstitucional: string;
   urlPortal: string;
+  /** Cores vigentes da Agenda Oficial (serviço único de cores). */
+  cores: Record<TipoCor, string>;
 };
 
 export const ROTULO_CATEGORIA_PUBLICA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doces', livre: 'Diversos' };
@@ -53,11 +55,6 @@ export function tituloFoodTruck(d: Pick<DadosPublicacaoFoodTruck, 'nome' | 'espe
   return titulo;
 }
 
-export function corFoodTruck(categoria: CategoriaFoodTruck): string | null {
-  if (categoria === 'salgado') return COR_EVENTO.food_truck_salgado;
-  if (categoria === 'doce') return COR_EVENTO.food_truck_doce;
-  return null; // Categoria "livre": cor padrão da agenda.
-}
 
 export function descricaoFoodTruck(d: DadosPublicacaoFoodTruck, ctx: ContextoPublicacao): string {
   const secoes: string[][] = [];
@@ -98,6 +95,6 @@ export function publicacaoFoodTruck(d: DadosPublicacaoFoodTruck, ctx: ContextoPu
     inicio: ctx.horario.inicio,
     fim: ctx.horario.fim,
     local: ctx.local,
-    colorId: corFoodTruck(d.categoria),
+    colorId: corFoodTruckDe(ctx.cores, d.categoria),
   };
 }
