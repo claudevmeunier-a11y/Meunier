@@ -2,6 +2,15 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Food Truck · Agendar visita: correções
+- Sobreposição: a regra antiga `.ft-barra { height: 12px }` prendia a barra em 12 px e fazia nomes e contagens vazarem sobre a lista. Nova barra (`.ft-barra-vagas`) em três linhas (categorias, segmentos, vagas livres), em fluxo natural, com quatro segmentos iguais.
+- Cabeçalho da data: texto branco no verde (antes herdava o verde dos títulos), dia da semana com maiúscula, horário em dourado suave e em outra linha no celular, ícone de calendário dourado.
+- Lista por categoria com "Vaga 01/02", nome do Food Truck ou "Disponível" (sem repetir "Livre"), ícones dourados (ocupada) e verdes (disponível) e "Minha visita".
+- Botão contextual: Agendar minha visita · Consultar meu agendamento (com "Você já possui uma visita agendada nesta data.") · Entrar na fila de espera · Acompanhar fila de espera · Confirmar vaga liberada · Completar cadastro.
+- Servidor: mensagem própria para visita na mesma data (a regra de 1 visita por semana continua e já impedia a duplicidade).
+- Vagas reservadas para convocados da fila passam a contar como ocupadas no calendário e aparecem hachuradas na barra, como o servidor já fazia ao agendar.
+- Calendário: dia com alguma vaga ocupada (e vagas restantes) fica dourado ("Parcial"), como a legenda indica.
+
 ### Visualizador interno de PDF (DocumentViewer)
 - Componente global `src/site/document-viewer.tsx`, com PDF.js (`pdfjs-dist`, versão legacy, compatível com Safari antigo do iPhone). Abre por cima da página de origem: ao fechar, filtros, rolagem e estado ficam como estavam.
 - Nome, categoria, versão, situação e aviso de versão não vigente; navegação entre páginas, página atual e total; ampliar, reduzir, ajustar à largura; tela cheia; busca no texto (quando o PDF tem texto); miniaturas no computador; teclado (setas, Home, End, +, -, Esc); download e impressão opcionais.
