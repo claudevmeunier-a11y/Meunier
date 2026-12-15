@@ -95,5 +95,7 @@ describe('central de Food Trucks: apoio da tela', () => {
     expect(destinoSeguro('https://exemplo.invalid')).toBe('/admin/food-truck');
     expect(destinoSeguro('//exemplo.invalid')).toBe('/admin/food-truck');
     expect(destinoSeguro(null)).toBe('/admin/food-truck');
+    expect(destinoSeguro('/admin/food-truck/comparecimento?situacao=aguardando')).toBe('/admin/food-truck/comparecimento?situacao=aguardando');
+    expect(destinoSeguro('/admin/food-truck/../perfis')).toBe('/admin/food-truck');
   });
 });

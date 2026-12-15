@@ -1770,3 +1770,13 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
   .ft-central .painel-tabela td small { flex-basis: 100%; text-align: right; margin-top: 0; }
   .ft-central .painel-tabela td:first-child small { text-align: left; }
 }
+/* Central de Food Trucks: comparecimento e histórico */
+.ft-grupos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.ft-grupo { display: flex; flex-direction: column; gap: 2px; padding: 12px; background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; color: var(--ds-texto); text-decoration: none; font-size: 0.85rem; }
+.ft-grupo strong { font-family: var(--fonte-titulos), serif; font-size: 1.8rem; line-height: 1; color: var(--ds-verde-escuro); }
+.ft-grupo-alerta strong { color: var(--ds-status-pendencia); }
+.ft-grupo:hover, .ft-grupo:focus-visible { border-color: var(--ds-dourado); }
+.ft-grupo[aria-current='page'] { border-color: var(--ds-dourado); box-shadow: 0 0 0 2px var(--ds-dourado) inset; }
+.ft-limite { padding: 0 16px 12px; }
+@media (max-width: 900px) { .ft-grupos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ft-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

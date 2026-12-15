@@ -5,6 +5,8 @@ const AREAS = [
   { chave: 'visao', rotulo: 'Visão geral e agenda', href: '/admin/food-truck' },
   { chave: 'fornecedores', rotulo: 'Fornecedores', href: '/admin/food-truck/fornecedores' },
   { chave: 'fila', rotulo: 'Fila de espera', href: '/admin/food-truck/fila' },
+  { chave: 'comparecimento', rotulo: 'Comparecimento', href: '/admin/food-truck/comparecimento' },
+  { chave: 'historico', rotulo: 'Histórico', href: '/admin/food-truck/historico' },
   { chave: 'parametrizacao', rotulo: 'Parametrização', href: '/admin/food-truck/parametrizacao' },
 ] as const;
 
