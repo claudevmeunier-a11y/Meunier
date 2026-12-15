@@ -21,6 +21,8 @@ export type FichaFoodTruck = {
   marcaVeiculo: string | null;
   modeloVeiculo: string | null;
   documentoNome: string | null;
+  situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
+  motivoCorrecao: string | null;
 };
 
 export type DadosFicha = {
@@ -100,7 +102,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
-              tipo_veiculo, marca_veiculo, modelo_veiculo
+              tipo_veiculo, marca_veiculo, modelo_veiculo, situacao_cadastro, motivo_correcao
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
     ),
@@ -122,6 +124,8 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     marcaVeiculo: l.marca_veiculo ?? null,
     modeloVeiculo: l.modelo_veiculo ?? null,
     documentoNome: l.documento_nome,
+    situacaoCadastro: l.situacao_cadastro,
+    motivoCorrecao: l.motivo_correcao ?? null,
   };
 }
 
@@ -165,7 +169,9 @@ export async function salvarFicha(
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
-                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now()`,
+                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now(),
+                     -- Correção enviada pelo fornecedor volta para análise da Administração.
+                     situacao_cadastro = CASE WHEN fichas_food_truck.situacao_cadastro = 'correcao' THEN 'em_analise' ELSE fichas_food_truck.situacao_cadastro END`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
         f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo],
     );

@@ -30,7 +30,7 @@ describe('ficha do Food Truck', () => {
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
-      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', documentoNome: null,
+      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
     });
     expect(descricaoEvento(f!)).toContain('https://wa.me/5519999990000');
   });
@@ -48,6 +48,7 @@ describe('ficha do Food Truck', () => {
   it('o agendamento usa a categoria da ficha e respeita o limite', async () => {
     const data = '2030-07-01';
     const f = (await lerFicha(app, org.id, pessoa.id))!;
+    await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [pessoa.id]);
     await agendarFoodTruck(app, org.id, { data, categoria: f.tipoComida, nome: f.nome, agendadoPor: pessoa.id });
     expect((await vagasDoDia(app, org.id, data)).doce).toBe(0);
   });

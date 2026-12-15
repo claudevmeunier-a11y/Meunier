@@ -16,8 +16,8 @@ describe('fila de espera do Food Truck: regras de ingresso (fase 1)', () => {
     const u = await novoUsuario(prefixo);
     await comOrganizacao(app, org.id, async (c) => {
       await c.query(
-        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, bloqueado_ate)
-         VALUES ($1, $2, 'Food Truck sintético', 'salgado', 'Descrição sintética', '11999990000', $3)`,
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, situacao_cadastro, nome, tipo_comida, descricao, whatsapp, bloqueado_ate)
+         VALUES ($1, $2, 'aprovado', 'Food Truck sintético', 'salgado', 'Descrição sintética', '11999990000', $3)`,
         [org.id, u.id, bloqueadoAte],
       );
     });
@@ -92,8 +92,8 @@ describe('fila de espera do Food Truck: situação e desistência (fase 2)', () 
     const u = await novoUsuario(prefixo);
     await comOrganizacao(app, org.id, async (c) => {
       await c.query(
-        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp)
-         VALUES ($1, $2, 'Food Truck sintético', 'doce', 'Descrição sintética', '11999990000')`,
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, situacao_cadastro, nome, tipo_comida, descricao, whatsapp)
+         VALUES ($1, $2, 'aprovado', 'Food Truck sintético', 'doce', 'Descrição sintética', '11999990000')`,
         [org.id, u.id],
       );
     });
@@ -151,8 +151,8 @@ describe('fila de espera do Food Truck: liberação de vagas (fase 3)', () => {
     const u = await novoUsuario(prefixo);
     await comOrganizacao(app, org.id, async (c) => {
       await c.query(
-        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp)
-         VALUES ($1, $2, 'Food Truck sintético', 'doce', 'Descrição sintética', '11999990000')`,
+        `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, situacao_cadastro, nome, tipo_comida, descricao, whatsapp)
+         VALUES ($1, $2, 'aprovado', 'Food Truck sintético', 'doce', 'Descrição sintética', '11999990000')`,
         [org.id, u.id],
       );
     });

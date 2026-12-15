@@ -1831,3 +1831,6 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-agenda-cabecalho h1::after, .ft-agenda-cabecalho h1::before { content: none; display: none; }
 .ft-agenda-cabecalho h1 { border: 0; text-decoration: none; padding: 0; }
 .ft-vaga-situacao.ft-vaga-minha { background: #c5a059; color: #fff; }
+.ft-solicitar-correcao summary { color: var(--ds-status-pendencia); }
+.ft-solicitar-correcao form { min-width: min(420px, 80vw); }
+.ft-solicitar-correcao textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 8px; }
