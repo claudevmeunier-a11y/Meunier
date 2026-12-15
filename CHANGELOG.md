@@ -2,6 +2,14 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 11): encaminhamento entre setores
+- Decisão do proprietário: registro sem bloqueio. Cada setor (Administradora externa → Administração do Golden Park → Setor de Obras) registra o parecer e encaminha ao próximo. A aprovação final continua com o Setor de Obras, com documentos e pré-requisitos (regra inalterada); a recusa continua possível.
+- Migração `0092_encaminhamento_setores.sql`: setor atual do pedido e pareceres (somente inclusão, RLS `FORCE`).
+- No detalhe do pedido, novo bloco Setores: situação de cada setor, histórico de pareceres, "Registrar parecer" (conferido ou pendência, com observação interna obrigatória na pendência) e "Encaminhar". Só encaminha com parecer "conferido" do setor atual.
+- O acompanhamento (administração e morador) passa a refletir os pareceres nas etapas 3 e 4; uma pendência aparece como pendência.
+- Nova notificação para quem aprova pelo Setor de Obras: "Processo encaminhado ao Setor de Obras".
+- Auditoria e histórico registram cada parecer e cada encaminhamento.
+
 ### Correção: datas no fuso de São Paulo
 - O banco roda em UTC: depois das 21h de Brasília, "hoje" já era o dia seguinte. Um vínculo criado à noite ficava com início no dia seguinte, e a validação de uma saída no mesmo dia era recusada.
 - Migração `0091_data_sao_paulo.sql`: início padrão do vínculo pela data de Brasília.

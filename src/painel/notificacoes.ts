@@ -72,6 +72,19 @@ export async function notificacoesAdministracao(pool: pg.Pool, ctx: Contexto, ho
       for (const a of atrib.rows) {
         lista.push({ chave: `adm:atribuida:${a.id}:${new Date(a.responsavel_em).getTime()}`, quando: iso(a.responsavel_em), titulo: 'Solicitação atribuída a você', texto: `${a.tipo === 'mudanca' ? 'Autorização de mudança' : 'Comunicado de saída'} · ${a.protocolo}`, href: `/admin/servicos/${a.tipo}/${a.id}` });
       }
+      if (p.has('mudancas.obras')) {
+        const enc = await c.query(
+          `SELECT h.id, h.criado_em, a.id AS autorizacao_id, a.protocolo
+             FROM servicos.historico_mudanca h
+             JOIN servicos.autorizacoes_mudanca a ON a.organizacao_id = h.organizacao_id AND a.id = h.autorizacao_id
+            WHERE h.organizacao_id = $1 AND a.estado = 'aberta' AND a.setor_atual = 'obras'
+              AND h.acao = 'Encaminhado para Setor de Obras' AND h.usuario_id IS DISTINCT FROM $2 AND h.criado_em >= $3::date`,
+          [ctx.organizacaoId, ctx.usuarioId, desde],
+        );
+        for (const e of enc.rows) {
+          lista.push({ chave: `adm:encaminhada:${e.id}`, quando: iso(e.criado_em), titulo: 'Processo encaminhado ao Setor de Obras', texto: `Autorização de mudança · ${e.protocolo}`, href: `/admin/servicos/mudanca/${e.autorizacao_id}` });
+        }
+      }
       const docs = await c.query(
         `SELECT d.id, d.criado_em, a.id AS autorizacao_id, a.protocolo
            FROM servicos.documentos_mudanca d

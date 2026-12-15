@@ -104,7 +104,7 @@ export async function detalheMudanca(pool: pg.Pool, ctx: Contexto, id: string): 
       ...(a.decidido_em ? [mov(a.decidido_em, a.estado === 'aprovada' ? 'Autorização aprovada' : 'Pedido recusado', a.decidido_por_nome)] : []),
     ].sort((x, y) => x.em.localeCompare(y.em));
 
-    const acompanhamento = montarAcompanhamento({ emailVerificado: Boolean(a.email_verificado_em), estado: a.estado, documentosEnviados: docs.rowCount ?? 0 });
+    const acompanhamento = montarAcompanhamento({ emailVerificado: Boolean(a.email_verificado_em), estado: a.estado, documentosEnviados: docs.rowCount ?? 0, pareceres: await ultimosPareceres(c, ctx.organizacaoId, id) });
     const etapaAtual = (acompanhamento.etapas.findIndex((e) => e.status !== 'concluido') + 1) || 6;
     return {
       id: a.id,
@@ -138,7 +138,7 @@ async function etapaDoPedido(c: pg.PoolClient, organizacaoId: string, id: string
   const l = r.rows[0];
   if (!l) throw new ErroValidacao('Pedido não encontrado.');
   if (l.estado !== 'aberta') throw new ErroValidacao('O pedido já foi decidido e não aceita novas movimentações.');
-  const ac = montarAcompanhamento({ emailVerificado: l.email, estado: 'aberta', documentosEnviados: l.docs });
+  const ac = montarAcompanhamento({ emailVerificado: l.email, estado: 'aberta', documentosEnviados: l.docs, pareceres: await ultimosPareceres(c, organizacaoId, id) });
   return (ac.etapas.findIndex((e) => e.status !== 'concluido') + 1) || 6;
 }
 
@@ -253,5 +253,83 @@ export async function definirResponsavel(
       [ctx.organizacaoId, id, etapa, modo === 'assumir' ? 'Atendimento assumido' : `Atendimento atribuído a ${pessoa.nome}`, ctx.usuarioId],
     );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: `autorizacao_mudanca_${modo === 'assumir' ? 'assumida' : 'atribuida'}`, alvoTipo: 'autorizacao_mudanca', alvoId: id, dados: { anterior: atual, novo: alvo } });
+  });
+}
+
+export const SETORES = { administradora: 'Administradora externa', administracao: 'Administração do Golden Park', obras: 'Setor de Obras' } as const;
+export type Setor = keyof typeof SETORES;
+const ORDEM_SETORES: Setor[] = ['administradora', 'administracao', 'obras'];
+
+export interface Parecer { setor: Setor; resultado: 'conferido' | 'pendencia'; observacao: string | null; por: string; em: string }
+
+/** Último parecer de cada setor, no formato da regra de acompanhamento. */
+export async function ultimosPareceres(c: pg.PoolClient, organizacaoId: string, autorizacaoId: string) {
+  const r = await c.query(
+    `SELECT DISTINCT ON (setor) setor, resultado FROM servicos.pareceres_mudanca
+      WHERE organizacao_id = $1 AND autorizacao_id = $2 ORDER BY setor, criado_em DESC`,
+    [organizacaoId, autorizacaoId],
+  );
+  return Object.fromEntries(r.rows.map((l) => [l.setor, l.resultado])) as Partial<Record<Setor, 'conferido' | 'pendencia'>>;
+}
+
+export async function pareceresDoPedido(pool: pg.Pool, ctx: Contexto, id: string): Promise<{ setorAtual: Setor; pareceres: Parecer[] }> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const a = await c.query(`SELECT setor_atual FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, id]);
+    if (!a.rows[0]) throw new ErroValidacao('Pedido não encontrado.');
+    const r = await c.query(
+      `SELECT p.setor, p.resultado, p.observacao, p.criado_em, coalesce(nullif(u.nome, ''), u.email) AS por
+         FROM servicos.pareceres_mudanca p JOIN identidade.usuarios u ON u.id = p.usuario_id
+        WHERE p.organizacao_id = $1 AND p.autorizacao_id = $2 ORDER BY p.criado_em`,
+      [ctx.organizacaoId, id],
+    );
+    return {
+      setorAtual: a.rows[0].setor_atual,
+      pareceres: r.rows.map((l) => ({ setor: l.setor, resultado: l.resultado, observacao: l.observacao ?? null, por: l.por, em: new Date(l.criado_em).toISOString() })),
+    };
+  });
+}
+
+/** Parecer do setor em que o pedido está. Não aprova nem recusa o pedido: a decisão final continua com o Setor de Obras. */
+export async function registrarParecer(pool: pg.Pool, ctx: Contexto, id: string, resultado: string, observacao?: string): Promise<void> {
+  if (resultado !== 'conferido' && resultado !== 'pendencia') throw new ErroValidacao('Escolha o resultado do parecer.');
+  const obs = observacao?.trim() || null;
+  if (resultado === 'pendencia' && !obs) throw new ErroValidacao('Descreva a pendência encontrada.');
+  if (obs && obs.length > 1000) throw new ErroValidacao('A observação pode ter até 1.000 caracteres.');
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const etapa = await etapaDoPedido(c, ctx.organizacaoId, id);
+    const setor = (await c.query(`SELECT setor_atual FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, id])).rows[0].setor_atual as Setor;
+    await c.query(
+      `INSERT INTO servicos.pareceres_mudanca (organizacao_id, autorizacao_id, setor, resultado, observacao, usuario_id) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [ctx.organizacaoId, id, setor, resultado, obs, ctx.usuarioId],
+    );
+    await c.query(
+      `INSERT INTO servicos.historico_mudanca (organizacao_id, autorizacao_id, etapa, setor, acao, observacao_interna, usuario_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [ctx.organizacaoId, id, etapa, setor, `Parecer da ${SETORES[setor]}: ${resultado === 'conferido' ? 'conferido' : 'pendência'}`, obs, ctx.usuarioId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'autorizacao_mudanca_parecer', alvoTipo: 'autorizacao_mudanca', alvoId: id, dados: { setor, resultado } });
+  });
+}
+
+/** Encaminha ao próximo setor. Exige parecer "conferido" do setor atual. O Setor de Obras é o último. */
+export async function encaminharProximoSetor(pool: pg.Pool, ctx: Contexto, id: string): Promise<Setor> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'servicos.decidir');
+    const etapa = await etapaDoPedido(c, ctx.organizacaoId, id);
+    const atual = (await c.query(`SELECT setor_atual FROM servicos.autorizacoes_mudanca WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, id])).rows[0].setor_atual as Setor;
+    const proximo = ORDEM_SETORES[ORDEM_SETORES.indexOf(atual) + 1];
+    if (!proximo) throw new ErroValidacao('O pedido já está no Setor de Obras, responsável pela decisão final.');
+    if ((await ultimosPareceres(c, ctx.organizacaoId, id))[atual] !== 'conferido') {
+      throw new ErroValidacao(`Registre o parecer "conferido" da ${SETORES[atual]} antes de encaminhar.`);
+    }
+    await c.query(`UPDATE servicos.autorizacoes_mudanca SET setor_atual = $3 WHERE organizacao_id = $1 AND id = $2`, [ctx.organizacaoId, id, proximo]);
+    await c.query(
+      `INSERT INTO servicos.historico_mudanca (organizacao_id, autorizacao_id, etapa, setor, acao, usuario_id) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [ctx.organizacaoId, id, etapa, atual, `Encaminhado para ${SETORES[proximo]}`, ctx.usuarioId],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'autorizacao_mudanca_encaminhada', alvoTipo: 'autorizacao_mudanca', alvoId: id, dados: { de: atual, para: proximo } });
+    return proximo;
   });
 }

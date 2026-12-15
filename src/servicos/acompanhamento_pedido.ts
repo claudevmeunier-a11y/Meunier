@@ -49,7 +49,13 @@ export async function meuPedidoMudanca(
       ...pend.rows.map((l) => ({ em: new Date(l.em).toISOString(), tipo: 'complementacao' as const, texto: l.descricao as string, resolvida: Boolean(l.resolvida) })),
       ...obs.rows.map((l) => ({ em: new Date(l.em).toISOString(), tipo: 'observacao' as const, texto: l.observacao_publica as string, resolvida: false })),
     ].sort((x, y) => y.em.localeCompare(x.em));
+    const par = await c.query(
+      `SELECT DISTINCT ON (setor) setor, resultado FROM servicos.pareceres_mudanca
+        WHERE organizacao_id = $1 AND autorizacao_id = $2 ORDER BY setor, criado_em DESC`,
+      [ctx.organizacaoId, linha.id],
+    );
     return {
+      pareceres: Object.fromEntries(par.rows.map((l) => [l.setor, l.resultado])),
       mensagens,
       protocolo: linha.protocolo,
       estado: linha.estado,

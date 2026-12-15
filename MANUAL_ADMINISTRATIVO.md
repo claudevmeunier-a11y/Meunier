@@ -15,6 +15,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - Em "Analisar", a tela do pedido mostra dados, documentos, histórico e etapas. Ali você registra observações (internas ou para o solicitante) e pede complementação ao morador; quando ele resolver, marque como resolvida.
 - No bloco Atendimento do pedido, use "Assumir atendimento" para ficar responsável ou "Atribuir a" para passar a um colega. Ele recebe uma notificação. Na lista, o filtro "Minhas" mostra os pedidos sob sua responsabilidade.
 - "＋ Nova solicitação" registra uma autorização de mudança em nome do solicitante (por exemplo, atendimento no balcão). Ele recebe um código no e-mail para confirmar e enviar os documentos. O pedido fica marcado como aberto pela administração, com o seu nome.
+- No bloco Setores do pedido, o setor atual registra o parecer (conferido ou pendência) e encaminha ao próximo: Administradora externa → Administração → Setor de Obras. O parecer não aprova o pedido; a decisão final é do Setor de Obras.
 - Os prazos ficam em Configurações › Prazos das solicitações (`/admin/prazos`). Só o Gestor do Sistema altera. O prazo conta em dias corridos desde a abertura; campo vazio remove o prazo.
 
 ## Área administrativa do site

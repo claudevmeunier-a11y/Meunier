@@ -4,11 +4,11 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { colaboradoresAtendimento, detalheMudanca, rotuloDocumento } from '@/src/painel/processo';
+import { colaboradoresAtendimento, detalheMudanca, pareceresDoPedido, rotuloDocumento, SETORES } from '@/src/painel/processo';
 import { situacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
 import { decidirMudancaAcao } from '../../acoes';
-import { complementacaoAcao, observacaoAcao, resolverPendenciaAcao, responsavelAcao } from './acoes';
+import { complementacaoAcao, encaminharAcao, observacaoAcao, parecerAcao, resolverPendenciaAcao, responsavelAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Detalhe da solicitação · Administração · Golden Park Ecolazer Residence' };
@@ -35,6 +35,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   if (!d) notFound();
   const aberta = d.estado === 'aberta';
   const colaboradores = aberta ? await colaboradoresAtendimento(obterPool(), ctx) : [];
+  const { setorAtual, pareceres } = await pareceresDoPedido(obterPool(), ctx, d.id);
   const sit = situacaoPrazo(d.prazo, hojeSaoPaulo());
 
   return (
@@ -65,7 +66,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               <div><dt>Aberto em</dt><dd>{quando(d.abertaEm)}</dd></div>
               <div><dt>Prazo</dt><dd>{sit === 'futuro' ? dataCurta(d.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{SELO_PRAZO[sit]}{d.prazo && sit !== 'sem_prazo' ? ` (${dataCurta(d.prazo)})` : ''}</span>}</dd></div>
               <div><dt>Colaborador responsável</dt><dd>{d.responsavel ? `${d.responsavel.nome} (desde ${quando(d.responsavel.desde)})` : 'Sem responsável'}</dd></div>
-              <div><dt>Setor responsável</dt><dd>Etapa {d.etapaAtual}: {d.acompanhamento.etapas[d.etapaAtual - 1]?.titulo}</dd></div>
+              <div><dt>Setor responsável</dt><dd>{SETORES[setorAtual]}</dd></div>
+              <div><dt>Etapa atual</dt><dd>{d.etapaAtual}. {d.acompanhamento.etapas[d.etapaAtual - 1]?.titulo}</dd></div>
               {d.motivoRecusa && <div><dt>Motivo da recusa</dt><dd>{d.motivoRecusa}</dd></div>}
             </dl>
           </section>
@@ -108,6 +110,50 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="painel-cartao" aria-labelledby="setores">
+            <header className="painel-faixa"><h2 id="setores">Setores</h2></header>
+            <ol className="processo-etapas">
+              {(Object.keys(SETORES) as (keyof typeof SETORES)[]).map((s, i) => {
+                const ultimo = [...pareceres].reverse().find((p) => p.setor === s);
+                return (
+                  <li key={s} aria-current={aberta && s === setorAtual ? 'step' : undefined}>
+                    <span className="processo-etapa-num">{i + 1}</span>
+                    <span>{SETORES[s]}{aberta && s === setorAtual ? ' (atual)' : ''}</span>
+                    <span className={`status ${!ultimo ? 'status-inicio' : ultimo.resultado === 'conferido' ? 'status-ok' : 'status-pendencia'}`}>{!ultimo ? 'Sem parecer' : ultimo.resultado === 'conferido' ? 'Conferido' : 'Pendência'}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {pareceres.length > 0 && (
+              <ul className="processo-lista">
+                {pareceres.map((p, i) => (
+                  <li key={i}><strong>{SETORES[p.setor]}: {p.resultado === 'conferido' ? 'conferido' : 'pendência'}</strong><small>{quando(p.em)} · {p.por}</small>{p.observacao && <p>{p.observacao}</p>}</li>
+                ))}
+              </ul>
+            )}
+            {aberta && (
+              <form action={parecerAcao} className="perfis-conteudo processo-form">
+                <input type="hidden" name="id" value={d.id} />
+                <fieldset className="nsa-pessoas">
+                  <legend>Parecer da {SETORES[setorAtual]} *</legend>
+                  <label><input type="radio" name="resultado" value="conferido" required /> Conferido</label>
+                  <label><input type="radio" name="resultado" value="pendencia" /> Pendência encontrada</label>
+                </fieldset>
+                <label htmlFor="parecer-obs">Observação interna (obrigatória em caso de pendência)</label>
+                <textarea id="parecer-obs" name="observacao" maxLength={1000} rows={2} />
+                <button type="submit" className="botao">Registrar parecer</button>
+                <small>Para pedir algo ao morador, use “Solicitar complementação”.</small>
+              </form>
+            )}
+            {aberta && setorAtual !== 'obras' && (
+              <form action={encaminharAcao} className="perfis-conteudo processo-form">
+                <input type="hidden" name="id" value={d.id} />
+                <button type="submit" className="botao botao-secundario-contorno">Encaminhar para {SETORES[setorAtual === 'administradora' ? 'administracao' : 'obras']}</button>
+              </form>
+            )}
+            {aberta && setorAtual === 'obras' && <p className="perfis-conteudo"><small>O pedido está no Setor de Obras, que dá a decisão final.</small></p>}
           </section>
 
           {aberta && (
