@@ -1703,3 +1703,37 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 @media (min-width: 900px) {
   .ft-agenda-unica .ft-vagas-grupos { grid-template-columns: 2fr 1fr 1fr; gap: 20px; }
 }
+
+/* Central de Gestão de Food Trucks (Administração) */
+.ft-adm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.ft-adm-nav-item { padding: 8px 14px; border: 1px solid var(--ds-borda); border-radius: 999px; background: #fff; color: var(--ds-verde-escuro); text-decoration: none; font-size: 0.92rem; }
+.ft-adm-nav-item:hover, .ft-adm-nav-item:focus-visible { border-color: var(--ds-dourado); }
+.ft-adm-nav-item[aria-current='page'] { background: var(--ds-verde-escuro); border-color: var(--ds-verde-escuro); color: #fff; }
+.painel-indicador-ativo { border-color: var(--ds-dourado); box-shadow: 0 0 0 2px var(--ds-dourado) inset; }
+.ft-central > * + * { margin-top: 20px; }
+.ft-central .painel-indicadores { margin-bottom: 0; }
+.ft-central-corpo { padding: 16px 20px; }
+/* O cartão do dia usa os mesmos estilos do portal do fornecedor (.ft-agenda-unica), sem o espaçamento da tela dele. */
+.ft-agenda-unica.ft-central-dia { max-width: none; padding: 0; }
+.ft-vaga-link { color: var(--ds-verde-escuro); font-weight: 600; text-decoration: none; }
+.ft-vaga-link:hover, .ft-vaga-link:focus-visible { text-decoration: underline; }
+.ft-vaga-selecionada { background: #fbf6e8; border-radius: 8px; }
+.ft-central-fila { margin-top: 18px; border-top: 1px solid var(--ds-borda); padding-top: 14px; }
+.ft-central-fila h3 { margin: 0 0 8px; font-size: 1rem; color: var(--ds-verde-escuro); }
+.ft-central-extra { margin-top: 14px; }
+.ft-central-extra summary { cursor: pointer; color: var(--ds-verde-escuro); font-size: 0.92rem; }
+.ft-central-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ft-central-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #efe9d8; font-size: 0.92rem; }
+.ft-central-lista li > strong, .ft-central-lista li > a { flex: 1 1 220px; color: var(--ds-verde-escuro); text-decoration: none; }
+.ft-central-lista li > span { color: #5e6963; }
+.ft-central-lista li form { margin-left: auto; }
+.ft-central-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin: 0; }
+.ft-central-dados dt { font-size: 0.8rem; color: #5e6963; }
+.ft-central-dados dd { margin: 2px 0 0; color: #202520; font-weight: 500; overflow-wrap: anywhere; }
+.ft-central-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.ft-central-acoes form { margin: 0; }
+@media (max-width: 700px) {
+  .ft-central-corpo { padding: 12px; }
+  .ft-central-lista li form { margin-left: 0; }
+}
+.ft-central-lista .ft-vaga-situacao { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }

@@ -1,0 +1,113 @@
+import type pg from 'pg';
+import { comOrganizacao } from '../nucleo/db';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
+import type { CategoriaFoodTruck } from './food_truck';
+
+/** Dias considerados para faltas pendentes de tratamento (mesma janela de visitasParaFaltaAdmin). */
+export const JANELA_FALTAS_DIAS = 14;
+
+export type IndicadoresFoodTruck = {
+  fornecedores: number;
+  visitasAgendadas: number;
+  naFila: number;
+  faltasPendentes: number;
+};
+
+/** Indicadores da Central de Food Trucks. Somente leitura, com food_truck.gerenciar. */
+export async function indicadoresFoodTruck(pool: pg.Pool, ctx: Contexto, hoje: string): Promise<IndicadoresFoodTruck> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `SELECT
+         (SELECT count(*) FROM servicos.fichas_food_truck) AS fornecedores,
+         (SELECT count(*) FROM servicos.agendamentos_food_truck
+           WHERE estado IN ('agendada','confirmada') AND data >= $1::date) AS visitas,
+         (SELECT count(*) FROM servicos.fila_espera_food_truck
+           WHERE estado IN ('aguardando','convocada') AND data >= $1::date) AS fila,
+         (SELECT count(*) FROM servicos.agendamentos_food_truck
+           WHERE estado = 'confirmada' AND data <= $1::date AND data >= ($1::date - $2::int)) AS faltas`,
+      [hoje, JANELA_FALTAS_DIAS],
+    );
+    const l = r.rows[0];
+    return {
+      fornecedores: Number(l.fornecedores),
+      visitasAgendadas: Number(l.visitas),
+      naFila: Number(l.fila),
+      faltasPendentes: Number(l.faltas),
+    };
+  });
+}
+
+export type AgendamentoDoDia = {
+  id: string;
+  nome: string;
+  categoria: CategoriaFoodTruck;
+  estado: string;
+  solicitadoEm: string;
+  estadoEm: string | null;
+  responsavel: string | null;
+  whatsapp: string | null;
+  usuarioId: string;
+};
+
+export type InscricaoDoDia = {
+  id: string;
+  nome: string;
+  categoria: CategoriaFoodTruck;
+  estado: string;
+  protocolo: string | null;
+  ingressoEm: string;
+  prazoEm: string | null;
+  posicao: number | null;
+};
+
+export type ProgramacaoDoDia = { agendamentos: AgendamentoDoDia[]; fila: InscricaoDoDia[] };
+
+/** Posição na fila só para quem aguarda (mesma regra de painelFilaAdmin). Agendamentos (todas as situações) e fila ativa de uma data. Somente leitura. */
+export async function programacaoDoDia(pool: pg.Pool, ctx: Contexto, data: string): Promise<ProgramacaoDoDia> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const a = await c.query(
+      `SELECT a.id, a.nome, a.categoria, a.estado, a.criado_em, a.estado_em, a.agendado_por,
+              f.responsavel_nome, f.whatsapp
+         FROM servicos.agendamentos_food_truck a
+         LEFT JOIN servicos.fichas_food_truck f ON f.usuario_id = a.agendado_por
+        WHERE a.data = $1::date
+        ORDER BY (a.estado IN ('agendada','confirmada')) DESC, a.categoria, a.criado_em`,
+      [data],
+    );
+    const q = await c.query(
+      `SELECT q.id, q.categoria, q.estado, q.protocolo, q.criado_em, q.prazo_em, coalesce(f.nome, 'Fornecedor') AS nome,
+              CASE WHEN q.estado = 'aguardando'
+                THEN row_number() OVER (PARTITION BY q.categoria, q.estado ORDER BY q.criado_em, q.id) END AS posicao
+         FROM servicos.fila_espera_food_truck q
+         LEFT JOIN servicos.fichas_food_truck f ON f.usuario_id = q.usuario_id
+        WHERE q.data = $1::date AND q.estado IN ('aguardando','convocada')
+        ORDER BY q.categoria, q.criado_em, q.id`,
+      [data],
+    );
+    return {
+      agendamentos: a.rows.map((l) => ({
+        id: l.id as string,
+        nome: l.nome as string,
+        categoria: l.categoria as CategoriaFoodTruck,
+        estado: l.estado as string,
+        solicitadoEm: (l.criado_em as Date).toISOString(),
+        estadoEm: l.estado_em ? (l.estado_em as Date).toISOString() : null,
+        responsavel: (l.responsavel_nome as string | null) ?? null,
+        whatsapp: (l.whatsapp as string | null) ?? null,
+        usuarioId: l.agendado_por as string,
+      })),
+      fila: q.rows.map((l) => ({
+        id: l.id as string,
+        nome: l.nome as string,
+        categoria: l.categoria as CategoriaFoodTruck,
+        estado: l.estado as string,
+        protocolo: (l.protocolo as string | null) ?? null,
+        ingressoEm: (l.criado_em as Date).toISOString(),
+        prazoEm: l.prazo_em ? (l.prazo_em as Date).toISOString() : null,
+        posicao: l.posicao === null ? null : Number(l.posicao),
+      })),
+    };
+  });
+}

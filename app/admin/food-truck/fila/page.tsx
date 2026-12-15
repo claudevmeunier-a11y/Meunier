@@ -3,6 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
+import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { ROTULO_TIPO_MOVIMENTO } from './rotulos';
 import { cancelarInscricaoFilaAcao, encerrarFilaAcao, salvarConfigFilaAcao } from './acoes';
 
@@ -27,7 +28,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h1>Fila de espera · Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <p><a href="/admin/food-truck">‹ Voltar ao Food Truck</a></p>
+      <NavegacaoFoodTruck atual="fila" />
       <p className="perfis-aviso"><strong>Parâmetros provisórios:</strong> os valores abaixo aguardam aprovação administrativa.</p>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
