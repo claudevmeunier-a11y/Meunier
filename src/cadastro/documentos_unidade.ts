@@ -81,7 +81,7 @@ export async function listarDocumentosUnidade(pool: pg.Pool, ctx: Contexto, unid
 }
 
 /** Conteúdo decifrado de um documento, somente com a permissão do próprio setor. Auditado. */
-export async function baixarDocumentoUnidade(pool: pg.Pool, ctx: Contexto, id: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
+export async function baixarDocumentoUnidade(pool: pg.Pool, ctx: Contexto, id: string, modo: 'visualizar' | 'baixar' = 'baixar'): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     const d = (
       await c.query('SELECT setor, unidade_id, nome_arquivo, tipo_mime, dados FROM cadastro.documentos_unidade WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id])
@@ -92,7 +92,7 @@ export async function baixarDocumentoUnidade(pool: pg.Pool, ctx: Contexto, id: s
     } else {
       await exigir(c, ctx, permissaoDoSetor(d.setor));
     }
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'documento_unidade_baixado', alvoTipo: 'unidade', alvoId: d.unidade_id, dados: { setor: d.setor } });
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: modo === 'visualizar' ? 'documento_unidade_visualizado' : 'documento_unidade_baixado', alvoTipo: 'unidade', alvoId: d.unidade_id, dados: { setor: d.setor } });
     return { nome: d.nome_arquivo as string, tipo: d.tipo_mime as string, dados: decifrarBytes(d.dados as Buffer) };
   });
 }

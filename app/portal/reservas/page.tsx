@@ -8,6 +8,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { cancelarReservaAcao, solicitarReservaAcao } from './acoes';
 import { Icone } from '@/src/site/icones';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Reservas · Golden Park Ecolazer Residence' };
@@ -145,7 +146,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </dl>
         {atual.temRegras && (
           <p className="reservas-regras">
-            <a href={`${CAMINHO}/regras/${atual.id}`} target="_blank" rel="noopener noreferrer">Abrir regras de uso (PDF)</a>
+            <BotaoVisualizarDocumento className="dv-link" doc={{ url: `${CAMINHO}/regras/${atual.id}?modo=visualizar`, urlDownload: `${CAMINHO}/regras/${atual.id}`, nome: `Regras de uso · ${atual.nome}`, categoria: 'Reservas', permitirImpressao: true }}>Abrir regras de uso (PDF)</BotaoVisualizarDocumento>
           </p>
         )}
       </section>

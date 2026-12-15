@@ -4,6 +4,7 @@ import { TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } 
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoCpf } from './campo-cpf';
 import { CampoCep } from './campo-cep';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
 
@@ -105,7 +106,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         <div className="ft-aceite">
           {temRegulamento ? (
             <p className="ft-aceite-aviso">
-              Antes de salvar, <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">leia o regulamento do Food Truck (PDF)</a>.
+              Antes de salvar, <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>leia o regulamento do Food Truck (PDF)</BotaoVisualizarDocumento>.
             </p>
           ) : (
             <p className="ft-aceite-aviso ft-aceite-pendente">

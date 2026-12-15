@@ -5,6 +5,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { cadastrarAcao } from './acoes';
 
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ICONES_DOC } from '@/src/site/icones_documento';
+
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Contratos · Administração' };
 
@@ -67,7 +70,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <td>{k.objeto}</td>
                   <td>{k.setor}</td>
                   <td>{k.alerta ? `Vence em até ${k.alerta} dias` : '—'}</td>
-                  <td><a href={`/admin/contratos/${k.id}/arquivo`}>Baixar PDF</a></td>
+                  <td><div className="doc-acoes">
+                    <BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{ url: `/admin/contratos/${k.id}/arquivo?modo=visualizar`, urlDownload: `/admin/contratos/${k.id}/arquivo`, nome: `Contrato · ${k.parte}`, categoria: k.setor, situacao: `Vence em ${k.vencimento.split('-').reverse().join('/')}`, permitirImpressao: true }} />
+                    <a className="doc-acao" href={`/admin/contratos/${k.id}/arquivo`}>{ICONES_DOC.baixar}Baixar</a>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

@@ -5,6 +5,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { CampoDocumento } from '@/src/site/campo-documento';
 import { anexarAcao } from './acoes';
+import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Documentos da unidade · Administração' };
@@ -48,7 +49,9 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             {documentos.filter((d) => d.setor === setor).map((d) => (
               <li key={d.id} className="perfis-linha">
                 <div className="perfis-dados">
-                  <a href={`/admin/unidades/documentos/${d.id}`} className="perfis-nome">{d.nome_arquivo}</a>
+                  {ehPdf(d.nome_arquivo)
+                    ? <BotaoVisualizarDocumento className="dv-link perfis-nome" doc={{ url: `/admin/unidades/documentos/${d.id}?modo=visualizar`, urlDownload: `/admin/unidades/documentos/${d.id}`, nome: d.nome_arquivo, categoria: 'Ficha da unidade', permitirImpressao: true }}>{d.nome_arquivo}</BotaoVisualizarDocumento>
+                    : <a href={`/admin/unidades/documentos/${d.id}`} className="perfis-nome">{d.nome_arquivo}</a>}
                   <span className="perfis-data">Enviado em {new Date(d.enviado_em).toLocaleDateString('pt-BR')}</span>
                 </div>
               </li>

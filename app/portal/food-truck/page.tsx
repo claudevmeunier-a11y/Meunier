@@ -13,6 +13,7 @@ import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { cancelarVisitaAcao } from './acoes';
 import { FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
@@ -105,7 +106,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
-      {regulamento && <p><a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">Ler o regulamento do Food Truck (PDF)</a></p>}
+      {regulamento && <p><BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Ler o regulamento do Food Truck (PDF)</BotaoVisualizarDocumento></p>}
       <Saudacao nome={nome} semOlivia>
         <p className="inicio-complemento">Gerencie seu cadastro, agenda de visitas e acompanhe seus agendamentos.</p>
       </Saudacao>

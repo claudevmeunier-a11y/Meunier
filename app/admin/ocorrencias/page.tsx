@@ -3,6 +3,7 @@ import { filaOcorrencias, ROTULOS_CATEGORIA, ROTULOS_TIPO } from '@/src/ocorrenc
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { responderAcao } from './acoes';
+import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Administração' };
@@ -40,7 +41,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <span className="perfis-papel">{ROTULOS_TIPO[p.tipo]} · {ROTULOS_CATEGORIA[p.categoria]} · {ROTULO_ESTADO[p.estado]}</span>
                 <span className="perfis-data">Registrado em {p.criadoEm.split('-').reverse().join('/')}{p.autor ? ` por ${p.autor}` : ''}</span>
                 <span className="perfis-papel perfis-texto-linhas">{p.descricao}</span>
-                {p.anexoNome && <a href={`/portal/servicos/anexo/${p.id}`}>Ver anexo</a>}
+                {p.anexoNome && (ehPdf(p.anexoNome)
+                  ? <BotaoVisualizarDocumento className="dv-link" doc={{ url: `/portal/servicos/anexo/${p.id}?modo=visualizar`, urlDownload: `/portal/servicos/anexo/${p.id}`, nome: p.anexoNome, categoria: 'Anexo do pedido', permitirImpressao: true }}>Ver anexo</BotaoVisualizarDocumento>
+                  : <a href={`/portal/servicos/anexo/${p.id}`}>Ver anexo</a>)}
                 {p.resposta && <span className="perfis-papel">Resposta: {p.resposta}</span>}
                 <form action={responderAcao} className="perfis-conteudo">
                   <input type="hidden" name="id" value={p.id} />

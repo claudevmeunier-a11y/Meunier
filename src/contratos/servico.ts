@@ -96,11 +96,12 @@ export async function listarContratosVigentes(pool: pg.Pool, ctx: Contexto): Pro
 }
 
 /** Baixa o PDF de um contrato. Exige contratos.ver. */
-export async function baixarContrato(pool: pg.Pool, ctx: Contexto, id: string): Promise<{ nome: string; dados: Buffer } | null> {
+export async function baixarContrato(pool: pg.Pool, ctx: Contexto, id: string, modo: 'visualizar' | 'baixar' = 'baixar'): Promise<{ nome: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'contratos.ver');
     const r = await c.query('SELECT nome_arquivo, dados FROM servicos.contratos WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, id]);
     if (!r.rowCount) return null;
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: modo === 'visualizar' ? 'contrato_arquivo_visualizado' : 'contrato_arquivo_baixado', alvoTipo: 'contrato', alvoId: id });
     return { nome: r.rows[0].nome_arquivo as string, dados: decifrarBytes(r.rows[0].dados as Buffer) };
   });
 }

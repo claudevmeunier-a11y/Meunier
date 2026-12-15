@@ -6,6 +6,8 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ICONES_DOC } from '@/src/site/icones_documento';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,7 +47,13 @@ export default async function Pagina({ params }: { params: Promise<{ categoria: 
                   <span className="perfis-nome">{d.titulo}</span>
                   <span className="perfis-data">{new Date(d.publicado_em).toLocaleDateString('pt-BR')}</span>
                 </div>
-                <a className="botao-discreto" href={`/portal/documentos/arquivo/${d.versao_id}`} target="_blank" rel="noopener">Abrir</a>
+                <div className="doc-acoes">
+                  <BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{
+                    url: `/portal/documentos/arquivo/${d.versao_id}?modo=visualizar`, urlDownload: `/portal/documentos/arquivo/${d.versao_id}`,
+                    nome: d.titulo, categoria: apresentacao.rotulo, versao: String(d.numero), situacao: 'Publicada', vigente: true, permitirImpressao: true,
+                  }} />
+                  <a className="doc-acao" href={`/portal/documentos/arquivo/${d.versao_id}`}>{ICONES_DOC.baixar}Baixar</a>
+                </div>
               </li>
             ))}
           </ul>

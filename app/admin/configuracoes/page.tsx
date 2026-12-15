@@ -9,6 +9,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { matrizDeControle, PERFIL_GESTOR } from '@/src/identidade/controle_perfis';
 import { salvarPerfisAcao } from './perfis-acoes';
 import { FormularioControlePerfis } from './formulario-controle-perfis';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +59,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <div className="perfis-conteudo">
                 <p>
                   <strong>Food Truck:</strong>{' '}
-                  {regFoodTruck ? <a href="/portal/regulamento/food_truck" target="_blank" rel="noopener">{regFoodTruck.arquivoNome}</a> : 'nenhum enviado'}
+                  {regFoodTruck ? <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>{regFoodTruck.arquivoNome}</BotaoVisualizarDocumento> : 'nenhum enviado'}
                   {regFoodTruck && <small> · atualizado em {regFoodTruck.atualizadoEm}</small>}
                 </p>
                 <form action={enviarRegulamentoAcao}>

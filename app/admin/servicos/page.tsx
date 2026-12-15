@@ -6,6 +6,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { pendenciasDoPedido } from '@/src/servicos/pre_requisitos';
 import { BarraProgresso } from '@/src/site/barra_progresso';
 import { aceitarPreRequisitoAcao, decidirMudancaAcao, decidirSaidaAcao } from './acoes';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Administração' };
@@ -85,7 +86,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <span className={m.estado === 'aprovada' ? 'status status-ok' : 'status status-pendencia'}>
                   {m.estado === 'aprovada' ? 'Aprovada' : 'Recusada'}
                 </span>
-                <a href={`/admin/servicos/mudanca/${m.id}/decisao/pdf`}>Baixar decisão (PDF)</a>
+                <BotaoVisualizarDocumento className="dv-link" doc={{ url: `/admin/servicos/mudanca/${m.id}/decisao/pdf?modo=visualizar`, urlDownload: `/admin/servicos/mudanca/${m.id}/decisao/pdf`, nome: `Decisão · ${m.protocolo}`, categoria: 'Autorização de mudança', situacao: m.estado === 'aprovada' ? 'Aprovada' : 'Recusada', permitirImpressao: true }}>Ver decisão (PDF)</BotaoVisualizarDocumento>
               </div>
             </li>
           ))}
@@ -145,7 +146,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               ))}
 
               <h3>3. Decisão</h3>
-              <p><a href={`/admin/servicos/mudanca/${m.id}/pdf`}>Baixar protocolo (PDF)</a></p>
+              <p><BotaoVisualizarDocumento className="dv-link" doc={{ url: `/admin/servicos/mudanca/${m.id}/pdf?modo=visualizar`, urlDownload: `/admin/servicos/mudanca/${m.id}/pdf`, nome: `Protocolo · ${m.protocolo}`, categoria: 'Autorização de mudança', permitirImpressao: true }}>Ver protocolo (PDF)</BotaoVisualizarDocumento></p>
               <form className="perfis-conteudo" action={decidirMudancaAcao}>
                 <input type="hidden" name="id" value={m.id} />
                 {podeAprovarObras ? (

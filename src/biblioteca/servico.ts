@@ -125,8 +125,11 @@ export async function listarBiblioteca(pool: pg.Pool, ctx: Contexto, categoria?:
   });
 }
 
-/** Devolve o conteúdo decifrado de uma versão publicada. Exige biblioteca.ver. Registra o download. */
-export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
+/** Como o arquivo foi aberto: no visualizador interno ou baixado. Cada um é auditado com a sua ação. */
+export type ModoAcesso = 'visualizar' | 'baixar';
+
+/** Devolve o conteúdo decifrado de uma versão publicada. Exige biblioteca.ver. Registra a visualização ou o download. */
+export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versaoId: string, modo: ModoAcesso = 'baixar'): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'biblioteca.ver');
     const veTudo = (await permissoesEfetivas(c, ctx)).has('biblioteca.enviar');
@@ -140,7 +143,7 @@ export async function baixarVersaoPublicada(pool: pg.Pool, ctx: Contexto, versao
       )
     ).rows[0];
     if (!v) return null;
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_versao_baixada', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: modo === 'visualizar' ? 'biblioteca_versao_visualizada' : 'biblioteca_versao_baixada', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
     return { nome: v.nome_arquivo as string, tipo: v.tipo_mime as string, dados: decifrarBytes(v.dados as Buffer) };
   });
 }
@@ -194,7 +197,7 @@ export async function listarDocumentosBiblioteca(pool: pg.Pool, ctx: Contexto) {
 }
 
 /** Conteúdo de qualquer versão, inclusive rascunho, para revisão interna. Exige biblioteca.ver e é auditado. */
-export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, versaoId: string): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
+export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, versaoId: string, modo: ModoAcesso = 'baixar'): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await verAdministracao(c, ctx);
     const v = (
@@ -204,7 +207,7 @@ export async function baixarVersaoAdministracao(pool: pg.Pool, ctx: Contexto, ve
       )
     ).rows[0];
     if (!v) return null;
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_versao_baixada_admin', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: modo === 'visualizar' ? 'biblioteca_versao_visualizada_admin' : 'biblioteca_versao_baixada_admin', alvoTipo: 'biblioteca_versao', alvoId: versaoId });
     return { nome: v.nome_arquivo as string, tipo: v.tipo_mime as string, dados: decifrarBytes(v.dados as Buffer) };
   });
 }

@@ -8,6 +8,7 @@ import { solicitarItemAcao, solicitarSaidaAcao } from '../acoes-ficha';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
+import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Minha unidade · Golden Park Ecolazer Residence' };
@@ -137,7 +138,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   {docsObras.map((d) => (
                     <li className="perfis-linha" key={d.id}>
                       <span>{d.nome_arquivo}</span>
-                      <a className="botao-discreto" href={`/admin/unidades/documentos/${d.id}`} target="_blank" rel="noopener">Abrir</a>
+                      {ehPdf(d.nome_arquivo)
+                        ? <BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{ url: `/admin/unidades/documentos/${d.id}?modo=visualizar`, urlDownload: `/admin/unidades/documentos/${d.id}`, nome: d.nome_arquivo, categoria: 'Documentos de obras', permitirImpressao: true }} />
+                        : <a className="botao-discreto" href={`/admin/unidades/documentos/${d.id}`} target="_blank" rel="noopener">Abrir</a>}
                     </li>
                   ))}
                 </ul>
