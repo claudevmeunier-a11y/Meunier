@@ -9,6 +9,7 @@ import { situacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
 import { decidirMudancaAcao } from '../../acoes';
 import { complementacaoAcao, encaminharAcao, observacaoAcao, parecerAcao, resolverPendenciaAcao, responsavelAcao } from './acoes';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Detalhe da solicitação · Administração · Golden Park Ecolazer Residence' };
@@ -236,7 +237,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               </form>
             </section>
           )}
-          {!aberta && <p><a href={`/admin/servicos/mudanca/${d.id}/decisao/pdf`}>Baixar decisão (PDF)</a></p>}
+          {!aberta && <p><BotaoVisualizarDocumento doc={{ url: `/admin/servicos/mudanca/${d.id}/decisao/pdf?modo=visualizar`, urlDownload: `/admin/servicos/mudanca/${d.id}/decisao/pdf`, nome: `Decisão · ${d.protocolo}`, categoria: 'Autorização de mudança', situacao: d.estado === 'aprovada' ? 'Aprovada' : 'Recusada', permitirImpressao: true }} rotulo="Visualizar decisão" /></p>}
         </div>
       </div>
     </>

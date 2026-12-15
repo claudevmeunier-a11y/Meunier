@@ -1659,3 +1659,6 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .doc-acao:hover { border-color: var(--gp-divisoria); background: #fff; }
 .doc-acao:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); }
 .doc-acao-perigo, .doc-acao-perigo svg { color: var(--ds-status-pendencia); }
+.dv-link { display: inline; padding: 0; border: 0; background: none; color: var(--gp-verde-floresta); font: inherit; text-decoration: underline; cursor: pointer; }
+.dv-link:focus-visible { outline: 3px solid var(--gp-dourado-champanhe); }
+.dv-pasta { font: inherit; text-align: left; cursor: pointer; width: 100%; }

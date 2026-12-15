@@ -49,3 +49,16 @@ describe('visualizador interno de documentos', () => {
     expect(doMorador).toBeNull(); // "Atas" não está liberada ao perfil morador por padrão
   });
 });
+
+import { registrarAcessoDocumento } from '../src/auditoria/acesso_documento.js';
+
+describe('registro comum de acesso a documentos', () => {
+  it('grava visualização e download com a organização e a pessoa', async () => {
+    const org = await novaOrganizacao();
+    const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+    await registrarAcessoDocumento(bancos.app, ctx, { alvoTipo: 'regulamento', alvoId: 'areas_comuns', modo: 'visualizar' });
+    await registrarAcessoDocumento(bancos.app, ctx, { alvoTipo: 'regulamento', alvoId: 'areas_comuns', modo: 'baixar' });
+    const r = await bancos.dono.query(`SELECT acao, usuario_id FROM auditoria.eventos WHERE organizacao_id = $1 AND alvo_tipo = 'regulamento' ORDER BY criado_em`, [org.id]);
+    expect(r.rows).toEqual([{ acao: 'documento_visualizado', usuario_id: org.admin.id }, { acao: 'documento_baixado', usuario_id: org.admin.id }]);
+  });
+});

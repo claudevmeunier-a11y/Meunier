@@ -185,6 +185,7 @@ export async function baixarDocumentoFicha(
   pool: pg.Pool,
   ctx: Contexto,
   usuarioAlvoId: string,
+  modo: 'visualizar' | 'baixar' = 'baixar',
 ): Promise<{ nome: string; tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.documentos');
@@ -194,7 +195,7 @@ export async function baixarDocumentoFicha(
     );
     const l = r.rows[0];
     if (!l || !l.documento) return null;
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_food_truck_documento_aberto', alvoTipo: 'pessoa', alvoId: usuarioAlvoId, dados: {} });
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_food_truck_documento_aberto', alvoTipo: 'pessoa', alvoId: usuarioAlvoId, dados: { modo } });
     return { nome: l.documento_nome as string, tipo: l.documento_tipo as string, dados: decifrarBytes(l.documento as Buffer) };
   });
 }

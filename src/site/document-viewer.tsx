@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { ICONES_DOC } from './icones_documento';
@@ -338,15 +338,24 @@ function PaginaPdf({ pdf, numero, escala, base, desenhar }: { pdf: PDFDocumentPr
  * Botão "Visualizar documento" (verde, ícone dourado) que abre o visualizador sobre a página atual.
  * Reutilizável em qualquer módulo: basta informar os endpoints autenticados do documento.
  */
-export function BotaoVisualizarDocumento({ doc, rotulo = 'Visualizar documento', compacto }: { doc: DadosDocumento; rotulo?: string; compacto?: boolean }) {
+export function BotaoVisualizarDocumento({ doc, rotulo = 'Visualizar documento', compacto, className, children }: {
+  doc: DadosDocumento; rotulo?: string; compacto?: boolean;
+  /** Aparência própria (ex.: link de texto ou cartão). Sem ela, usa o botão verde padrão. */
+  className?: string; children?: ReactNode;
+}) {
   const [aberto, setAberto] = useState(false);
   const dados = useMemo(() => doc, [doc]);
   return (
     <>
-      <button type="button" className={compacto ? 'dv-abrir dv-abrir-compacto' : 'dv-abrir'} onClick={() => setAberto(true)}>
-        {ICONES_DOC.olho}<span>{rotulo}</span>
+      <button type="button" className={className ?? (compacto ? 'dv-abrir dv-abrir-compacto' : 'dv-abrir')} onClick={() => setAberto(true)}>
+        {children ?? <>{ICONES_DOC.olho}<span>{rotulo}</span></>}
       </button>
       {aberto && <DocumentViewer doc={dados} aoFechar={() => setAberto(false)} />}
     </>
   );
+}
+
+/** Nome do arquivo ou tipo indica PDF (o visualizador só abre PDF; imagens continuam pelo link). */
+export function ehPdf(nomeOuTipo: string | null | undefined): boolean {
+  return Boolean(nomeOuTipo && /(\.pdf$|application\/pdf)/i.test(nomeOuTipo));
 }

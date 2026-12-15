@@ -10,6 +10,9 @@
 - Auditoria separa visualização de download: Biblioteca (portal e administração), Contratos e Projetos de obras (estes dois não registravam o acesso antes).
 - Aplicado na Biblioteca (portal e administração), Contratos e Projetos de obras. "Visualizar documento" é a ação principal (verde, ícone dourado); Baixar, Histórico de versões e Excluir são ações discretas; Excluir (que arquiva, sem apagar) pede confirmação.
 - Worker do PDF.js copiado para `public/pdfjs/` na instalação (`postinstall`), sempre na versão do pacote.
+- Etapa 2: visualizador também em regulamentos (áreas comuns e Food Truck), regras de uso das reservas, protocolo e decisão da autorização de mudança, documentos da ficha da unidade (administração e portal) e anexos de pedidos. Arquivos de imagem continuam pelo link.
+- Rotas desses documentos usam a resposta padrão (`?modo=visualizar` ou download). Auditoria: documentos da unidade e documento do Food Truck diferenciam o modo; regulamentos, regras, anexos e decisão passam a registrar o acesso (`src/auditoria/acesso_documento.ts`).
+- Documento do Food Truck: só a rota foi padronizada; a tela continua com o link, porque o arquivo pode ser imagem e a lista não informa o tipo.
 
 ### Site público: Localização e Fale conosco reformuladas
 - Componentes públicos compartilhados (`src/site/publico.tsx`): título com linha dourada, cartão, título de cartão com ícone dourado, botão verde (48 px, cantos 8 px) e horário de atendimento. As duas páginas usam os mesmos componentes e tokens `--gp-*`; nenhuma cor nova.
