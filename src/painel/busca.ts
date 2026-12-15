@@ -3,7 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 
 export interface ResultadoBusca {
-  grupo: 'Unidades' | 'Protocolos';
+  grupo: 'Unidades' | 'Pessoas' | 'Protocolos';
   titulo: string;
   detalhe: string;
   href: string;
@@ -35,20 +35,37 @@ export async function buscarAdministracao(pool: pg.Pool, ctx: Contexto, termo: s
         [ctx.organizacaoId, padrao],
       );
       for (const l of r.rows) resultados.push({ grupo: 'Unidades', titulo: l.identificador, detalhe: l.agrupamento ?? 'Unidade', href: `/admin/unidades/${l.id}` });
+      // Moradores, inquilinos e proprietários com vínculo ativo, e o proprietário registrado na unidade.
+      const pessoas = await c.query(
+        `SELECT DISTINCT ON (nome, unidade_id) nome, papel, identificador, unidade_id FROM (
+           SELECT u.nome, CASE v.tipo WHEN 'proprietario' THEN 'Proprietário' WHEN 'locatario' THEN 'Inquilino' ELSE 'Morador' END AS papel,
+                  un.identificador, un.id AS unidade_id
+             FROM cadastro.vinculos v
+             JOIN identidade.usuarios u ON u.id = v.usuario_id
+             JOIN cadastro.unidades un ON un.organizacao_id = v.organizacao_id AND un.id = v.unidade_id
+            WHERE v.organizacao_id = $1 AND v.fim IS NULL AND u.nome ILIKE $2
+           UNION ALL
+           SELECT un.proprietario_nome, 'Proprietário', un.identificador, un.id
+             FROM cadastro.unidades un
+            WHERE un.organizacao_id = $1 AND un.proprietario_nome ILIKE $2
+         ) x ORDER BY nome, unidade_id LIMIT ${LIMITE}`,
+        [ctx.organizacaoId, padrao],
+      );
+      for (const l of pessoas.rows) resultados.push({ grupo: 'Pessoas', titulo: l.nome, detalhe: `${l.papel} · unidade ${l.identificador}`, href: `/admin/unidades/${l.unidade_id}` });
     }
     if (permissoes.has('servicos.decidir')) {
       const r = await c.query(
-        `(SELECT protocolo, 'Autorização de mudança' AS tipo, unidade_identificador AS unidade FROM servicos.autorizacoes_mudanca
+        `(SELECT protocolo, 'Autorização de mudança' AS tipo, unidade_identificador AS unidade, '/admin/servicos/mudanca/' || id AS href FROM servicos.autorizacoes_mudanca
            WHERE organizacao_id = $1 AND protocolo ILIKE $2)
          UNION ALL
-         (SELECT s.protocolo, 'Comunicado de saída', u.identificador FROM servicos.comunicados_saida s
+         (SELECT s.protocolo, 'Comunicado de saída', u.identificador, '/admin/servicos' FROM servicos.comunicados_saida s
             JOIN cadastro.vinculos v ON v.organizacao_id = s.organizacao_id AND v.id = s.vinculo_id
             JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
            WHERE s.organizacao_id = $1 AND s.protocolo ILIKE $2)
          ORDER BY protocolo DESC LIMIT ${LIMITE}`,
         [ctx.organizacaoId, padrao],
       );
-      for (const l of r.rows) resultados.push({ grupo: 'Protocolos', titulo: l.protocolo, detalhe: `${l.tipo} · ${l.unidade}`, href: '/admin/servicos' });
+      for (const l of r.rows) resultados.push({ grupo: 'Protocolos', titulo: l.protocolo, detalhe: `${l.tipo} · ${l.unidade}`, href: l.href });
     }
     return resultados;
   });

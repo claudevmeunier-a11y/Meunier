@@ -22,7 +22,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <header className="perfis-faixa"><span>{grupo}</span></header>
           <ul className="gp-lista">
             {itens.map((r) => (
-              <li key={r.titulo}>
+              <li key={`${r.href}-${r.titulo}`}>
                 <Link href={r.href} className="gp-item">
                   <span className="gp-item-texto"><span className="gp-item-titulo">{r.titulo}</span><span className="gp-item-descricao">{r.detalhe}</span></span>
                 </Link>

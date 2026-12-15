@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icone } from '../icones';
 import type { ChaveIcone } from '../areas';
 import { sairAcao } from '../acoes-sessao';
+import { BuscaGlobal } from './busca-global';
 
 export type ItemMenuAdmin = { id: string; rotulo: string; href: string; icone: ChaveIcone };
 
@@ -69,11 +70,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <span className="admin-departamento">{departamento}</span>
-        <form className="admin-busca" action="/admin/busca" role="search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <label className="sr-only" htmlFor="admin-busca-campo">Buscar</label>
-          <input id="admin-busca-campo" name="q" type="search" minLength={2} maxLength={60} placeholder="Buscar unidade ou protocolo" autoComplete="off" />
-        </form>
+        <BuscaGlobal />
         <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>

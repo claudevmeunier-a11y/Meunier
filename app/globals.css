@@ -1530,3 +1530,16 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 
 .botao-secundario-contorno { background: #fff !important; color: var(--ds-verde-escuro) !important; border: 1px solid var(--ds-verde-escuro) !important; }
 .nova-solicitacao { max-width: 720px; }
+
+/* Busca global com sugestões */
+.admin-busca { position: relative; }
+.admin-busca-carregando { width: 16px; height: 16px; border: 2px solid var(--ds-borda); border-top-color: var(--ds-verde-escuro); border-radius: 50%; animation: admin-girar 0.8s linear infinite; flex: 0 0 auto; }
+@keyframes admin-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .admin-busca-carregando { animation: none; } }
+.admin-busca-sugestoes { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; color: var(--ds-texto); border: 1px solid var(--ds-borda); border-radius: var(--ds-raio); box-shadow: 0 6px 20px rgba(0, 45, 25, 0.14); max-height: min(420px, 70vh); overflow-y: auto; z-index: 60; }
+.admin-busca-grupo { margin: 0; padding: 8px 14px 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6963; }
+.admin-busca-op { display: grid; gap: 2px; padding: 8px 14px; cursor: pointer; }
+.admin-busca-op span { font-size: 0.85rem; color: #4b5650; }
+.admin-busca-op.is-ativo { background: var(--ds-status-ok-fundo); box-shadow: inset 3px 0 0 var(--ds-dourado); }
+.admin-busca-msg { margin: 0; padding: 12px 14px; color: #5e6963; }
+.admin-busca-todos { display: block; width: 100%; padding: 10px; border: 0; border-top: 1px solid var(--ds-borda); background: none; color: var(--ds-verde-escuro); font: inherit; font-size: 0.88rem; text-decoration: underline; cursor: pointer; }

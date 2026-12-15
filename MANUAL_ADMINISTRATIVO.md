@@ -11,7 +11,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - Em Agenda (menu), escolha Dia, Semana, Mês ou Lista. Clique num compromisso para ver, editar ou cancelar (com motivo). "Novo compromisso" cria um evento na agenda da Associação; sem horário, ele aparece como "dia todo". Eventos do Restaurante e visitas de food truck são só consulta aqui.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
 - O sino mostra as notificações não lidas. Clique em uma para abrir o registro; ela fica marcada como lida só para você. Use "Ver histórico" para os últimos 30 dias.
-- A busca no topo encontra unidades e protocolos que a sua conta pode ver.
+- A busca no topo mostra sugestões enquanto você digita: unidades, quadras, moradores, proprietários e protocolos que a sua conta pode ver. Use as setas e Enter para abrir, ou Esc para fechar.
 - Em "Analisar", a tela do pedido mostra dados, documentos, histórico e etapas. Ali você registra observações (internas ou para o solicitante) e pede complementação ao morador; quando ele resolver, marque como resolvida.
 - No bloco Atendimento do pedido, use "Assumir atendimento" para ficar responsável ou "Atribuir a" para passar a um colega. Ele recebe uma notificação. Na lista, o filtro "Minhas" mostra os pedidos sob sua responsabilidade.
 - "＋ Nova solicitação" registra uma autorização de mudança em nome do solicitante (por exemplo, atendimento no balcão). Ele recebe um código no e-mail para confirmar e enviar os documentos. O pedido fica marcado como aberto pela administração, com o seu nome.

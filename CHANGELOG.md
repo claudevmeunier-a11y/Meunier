@@ -2,6 +2,12 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Painel administrativo (etapa 9): busca com sugestões
+- O campo do cabeçalho mostra sugestões enquanto você digita: espera 300 ms, agrupa por categoria (Unidades, Pessoas, Protocolos), tem indicador de carregamento, mensagem de "nenhum resultado" e navegação por teclado (setas, Enter, Esc).
+- Nova categoria Pessoas: moradores, inquilinos e proprietários com vínculo ativo e o proprietário registrado na unidade. Só para quem tem `cadastro.gerenciar` ou `unidades.dados`.
+- Protocolo de mudança abre direto o detalhe do pedido.
+- Rota `/admin/busca/sugestoes` (JSON, sem cache), com sessão, organização e permissões conferidas no servidor. Sem JavaScript, o Enter continua levando à página de resultados. Sem migração nova.
+
 ### Painel administrativo (etapa 8): nova solicitação pela administração
 - Migração `0089_origem_solicitacao.sql`: origem da autorização de mudança (`portal` ou `administracao`) e quem abriu.
 - Botão "＋ Nova solicitação" no painel e na lista abre `/admin/solicitacoes/nova`, para registrar uma autorização de mudança em nome do solicitante (exige `servicos.decidir`).
