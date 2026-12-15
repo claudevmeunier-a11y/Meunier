@@ -2,6 +2,14 @@
 
 ## [Não publicado] — Fase 2 (em andamento)
 
+### Site público: Localização e Fale conosco reformuladas
+- Componentes públicos compartilhados (`src/site/publico.tsx`): título com linha dourada, cartão, título de cartão com ícone dourado, botão verde (48 px, cantos 8 px) e horário de atendimento. As duas páginas usam os mesmos componentes e tokens `--gp-*`; nenhuma cor nova.
+- Endereço e horário continuam vindo do conteúdo do site (fonte única), divididos em linhas por `src/site/localizacao.ts`; se o texto mudar de formato, a página mostra o original.
+- Localização: mapa (60%) e cartão (40%) lado a lado no computador e empilhados no celular; mapa, coordenada e Plus Code inalterados; "Como chegar" verde com ícone dourado.
+- Fale conosco: três cartões alinhados, ícone do WhatsApp corrigido, botões "Iniciar conversa" (mesmo número de antes) e "Enviar e-mail" (novo, abre o aplicativo de e-mail) na mesma altura; sem formulário.
+- Menu público marca a página atual em dourado (`aria-current`); itens do menu inalterados. Rodapé fica no fim da tela quando o conteúdo é curto.
+- Validado em 320, 375, 390, 430, 768, 1024, 1280, 1440 e 1920 px, sem rolagem horizontal.
+
 ### Painel administrativo (etapa 11): encaminhamento entre setores
 - Decisão do proprietário: registro sem bloqueio. Cada setor (Administradora externa → Administração do Golden Park → Setor de Obras) registra o parecer e encaminha ao próximo. A aprovação final continua com o Setor de Obras, com documentos e pré-requisitos (regra inalterada); a recusa continua possível.
 - Migração `0092_encaminhamento_setores.sql`: setor atual do pedido e pareceres (somente inclusão, RLS `FORCE`).
