@@ -1855,3 +1855,6 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .cores-agenda-amostra { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
 .cores-agenda-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 @media (max-width: 700px) { .cores-agenda-item { grid-template-columns: 1fr; } }
+.ft-solicitar-correcao summary { color: var(--ds-status-pendencia); }
+.ft-solicitar-correcao form { min-width: min(420px, 80vw); }
+.ft-solicitar-correcao textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 8px; }

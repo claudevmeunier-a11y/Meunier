@@ -18,6 +18,7 @@ export type FiltrosFornecedores = {
   cadastro?: 'completo' | 'incompleto';
   documento?: 'pendente' | 'enviado';
   operacional?: SituacaoOperacional;
+  analise?: 'em_analise' | 'aprovado' | 'correcao';
 };
 
 export type FornecedorResumo = {
@@ -33,6 +34,7 @@ export type FornecedorResumo = {
   bloqueadoAte: string | null;
   proximaVisita: string | null;
   visitasRealizadas: number;
+  situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
 };
 
 const SITUACAO_SQL = `CASE WHEN f.bloqueado_ate IS NOT NULL AND f.bloqueado_ate >= $1::date THEN 'bloqueado'
@@ -53,9 +55,10 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
     if (filtros.categoria) { args.push(filtros.categoria); cond.push(`f.tipo_comida = $${args.length}`); }
     if (filtros.cadastro) cond.push(filtros.cadastro === 'completo' ? COMPLETO_SQL : `NOT ${COMPLETO_SQL}`);
     if (filtros.documento) cond.push(filtros.documento === 'pendente' ? 'f.documento IS NULL' : 'f.documento IS NOT NULL');
+    if (filtros.analise) { args.push(filtros.analise); cond.push(`f.situacao_cadastro = $${args.length}`); }
     if (filtros.operacional) { args.push(filtros.operacional); cond.push(`${SITUACAO_SQL} = $${args.length}`); }
     const r = await c.query(
-      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.responsavel_nome, f.whatsapp, f.placa,
+      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.responsavel_nome, f.whatsapp, f.placa, f.situacao_cadastro,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
               (SELECT to_char(min(a.data), 'YYYY-MM-DD') FROM servicos.agendamentos_food_truck a
@@ -81,6 +84,7 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
       bloqueadoAte: (l.bloqueado_ate as string | null) ?? null,
       proximaVisita: (l.proxima as string | null) ?? null,
       visitasRealizadas: Number(l.realizadas),
+      situacaoCadastro: l.situacao_cadastro,
     }));
   });
 }
@@ -100,6 +104,8 @@ export type FichaFornecedorAdmin = FornecedorResumo & {
   faltasPendentes: number;
   bloqueiosAplicados: number;
   faltasRegistradas: number;
+  motivoCorrecao: string | null;
+  analisadoEm: string | null;
   visitas: VisitaDoFornecedor[];
   filaAtiva: { data: string; categoria: CategoriaFoodTruck; estado: string; protocolo: string | null }[];
 };
@@ -113,7 +119,8 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
-              f.faltas_pendentes, f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em
+              f.faltas_pendentes, f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
+              f.situacao_cadastro, f.motivo_correcao, f.analisado_em
          FROM servicos.fichas_food_truck f WHERE f.usuario_id = $2`,
       [hoje, usuarioId],
     );
@@ -158,6 +165,9 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       faltasPendentes: Number(l.faltas_pendentes),
       bloqueiosAplicados: Number(l.bloqueios_aplicados),
       faltasRegistradas: visitas.filter((x) => x.estado === 'falta').length,
+      situacaoCadastro: l.situacao_cadastro,
+      motivoCorrecao: l.motivo_correcao ?? null,
+      analisadoEm: l.analisado_em ? (l.analisado_em as Date).toISOString() : null,
       visitas,
       filaAtiva: q.rows.map((x) => ({ data: x.data, categoria: x.categoria, estado: x.estado, protocolo: x.protocolo ?? null })),
     };

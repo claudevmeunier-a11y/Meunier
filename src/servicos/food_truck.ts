@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { exigirCadastroAprovado } from './food_truck_aprovacao';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 
@@ -85,6 +86,7 @@ export async function agendarFoodTruck(
       [organizacaoId, p.agendadoPor, p.data],
     )).rows[0];
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
+    await exigirCadastroAprovado(c, organizacaoId, p.agendadoPor);
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await c.query(

@@ -70,6 +70,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <h2 id="dados-ficha">Dados do Food Truck</h2>
           </header>
           <div className="perfis-corpo">
+            {ficha.situacaoCadastro === 'em_analise' && <p className="perfis-aviso" role="status">Seu cadastro está em análise pela Administração. Você poderá agendar visitas assim que ele for aprovado.</p>}
+            {ficha.situacaoCadastro === 'correcao' && (
+              <div className="perfis-aviso perfis-aviso-erro" role="alert">
+                <p><strong>A Administração pediu correções no seu cadastro:</strong></p>
+                {ficha.motivoCorrecao && <p>{ficha.motivoCorrecao}</p>}
+                <p>Use “Editar dados” para corrigir. Depois de salvar, o cadastro volta para análise.</p>
+              </div>
+            )}
             <Linhas ficha={ficha} />
             {regulamento && (
               <p className="ft-ficha-regulamento">

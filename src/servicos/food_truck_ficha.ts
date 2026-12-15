@@ -23,6 +23,8 @@ export type FichaFoodTruck = {
   modeloVeiculo: string | null;
   documentoNome: string | null;
   comercial: DadosComerciais;
+  situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
+  motivoCorrecao: string | null;
 };
 
 /** Dados comerciais opcionais, usados na publicação da Agenda Oficial (somente os autorizados). */
@@ -146,7 +148,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
               tipo_veiculo, marca_veiculo, modelo_veiculo, especialidade, instagram, formas_pagamento,
-              aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao
+              aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
     ),
@@ -177,6 +179,8 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
       observacaoComercial: l.observacao_comercial ?? null,
       whatsappDivulgacao: Boolean(l.whatsapp_divulgacao),
     },
+    situacaoCadastro: l.situacao_cadastro,
+    motivoCorrecao: l.motivo_correcao ?? null,
   };
 }
 
@@ -222,7 +226,9 @@ export async function salvarFicha(
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
-                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now()`,
+                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now(),
+                     -- Correção enviada pelo fornecedor volta para análise da Administração.
+                     situacao_cadastro = CASE WHEN fichas_food_truck.situacao_cadastro = 'correcao' THEN 'em_analise' ELSE fichas_food_truck.situacao_cadastro END`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
         f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo],
     );

@@ -10,6 +10,12 @@
 - Modelo do Food Truck: título "emoji Nome | Especialidade" (🚚 sem especialidade), descrição em seções (cardápio, pedidos, pagamento, facilidades, horário, portal), seções vazias omitidas, cor pela categoria real (salgado laranja, doce rosa), local institucional oficial. Mesmo modelo ao agendar e ao aceitar vaga da fila.
 - Migração 0093: dados comerciais opcionais no cadastro (especialidade, Instagram, formas de pagamento, encomendas, entrega, observação, autorização para divulgar o WhatsApp). O WhatsApp só é publicado com autorização expressa.
 - `processarPrazos` passa a devolver os eventos das visitas que viraram falta, para retirada da agenda.
+## Food Truck — aprovação do cadastro pela Administração (regra nova autorizada pela diretoria)
+- Migração 0094: situação do cadastro (em análise, aprovado, correção solicitada), quem analisou, quando e o motivo da correção. Fichas existentes ficam aprovadas; novas entram em análise.
+- Só cadastro aprovado agenda, entra na fila ou aceita vaga (validado no servidor). Visitas já marcadas não são canceladas.
+- Administração (food_truck.gerenciar): aprovar (exige cadastro completo) ou solicitar correções com motivo, na ficha do fornecedor; filtro "Análise" e aviso de cadastros aguardando. Decisões na auditoria e aviso por e-mail ao fornecedor.
+- Portal: aviso em Meu cadastro e botão "Regularizar cadastro" no Agendar visita. Correção salva pelo fornecedor volta para análise.
+
 ## Food Truck (portal) — reformulação do Agendar visita
 - Cabeçalho compacto verde com seta e título centralizado; "Categoria cadastrada" logo abaixo.
 - Calendário: indicador dourado de "Minha visita", legenda completa (Disponível, Parcial, Lotado, Indisponível, Minha visita, Hoje), texto de capacidade e horário vindos dos parâmetros do sistema.

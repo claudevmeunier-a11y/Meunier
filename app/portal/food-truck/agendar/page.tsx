@@ -9,6 +9,7 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
+import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
 import { CalendarioVagas } from '../calendario-vagas';
 import { ICONE, ROTULO } from '../componentes';
@@ -61,6 +62,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     : null;
   const titulo = tituloBruto ? tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1) : null;
   const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
+  const bloqueioCadastro = bloqueioPorCadastro(ficha.situacaoCadastro);
   const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
   const minhasDatas = agenda.filter((a) => a.minha).map((a) => a.data);
   const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';
@@ -129,7 +131,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              {minhaVisita ? (
+              {bloqueioCadastro && !minhaVisita ? (
+                <div className="ft-acao-dia">
+                  <p className="perfis-aviso" role="status">{bloqueioCadastro}</p>
+                  <a className="ft-agendar-minha" href="/portal/food-truck/ficha">{ficha.situacaoCadastro === 'correcao' ? 'Regularizar cadastro' : 'Ver meu cadastro'}</a>
+                </div>
+              ) : minhaVisita ? (
                 <div className="ft-acao-dia">
                   <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
                   {minhaVisita.id && (

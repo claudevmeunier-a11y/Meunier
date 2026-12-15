@@ -4,13 +4,14 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFornecedores, type FiltrosFornecedores } from '@/src/servicos/food_truck_fornecedores';
+import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
 
-type Busca = { q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string };
+type Busca = { q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string };
 
 function filtrosDe(b: Busca): FiltrosFornecedores {
   return {
@@ -19,6 +20,7 @@ function filtrosDe(b: Busca): FiltrosFornecedores {
     cadastro: b.cadastro === 'completo' || b.cadastro === 'incompleto' ? b.cadastro : undefined,
     documento: b.documento === 'pendente' || b.documento === 'enviado' ? b.documento : undefined,
     operacional: ['liberado', 'bloqueado', 'falta_pendente'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
+    analise: ['em_analise', 'aprovado', 'correcao'].includes(b.analise ?? '') ? (b.analise as FiltrosFornecedores['analise']) : undefined,
   };
 }
 
@@ -31,6 +33,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const lista = await listarFornecedores(pool, ctx, hoje, filtros);
   const filtrado = Object.values(filtros).some(Boolean);
+  const emAnalise = filtros.analise ? 0 : (await listarFornecedores(pool, ctx, hoje, { analise: 'em_analise' })).length;
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -40,11 +43,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       </div>
       <NavegacaoFoodTruck atual="fornecedores" />
 
+      {emAnalise > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/fornecedores?analise=em_analise">{emAnalise} {emAnalise === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} análise</Link></p>}
+
       <form className="lista-busca ft-filtros" action="/admin/food-truck/fornecedores" role="search">
         <label>Nome fantasia ou responsável<input name="q" type="search" maxLength={100} defaultValue={filtros.busca ?? ''} /></label>
         <label>Categoria
           <select name="categoria" defaultValue={filtros.categoria ?? ''}>
             <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+          </select>
+        </label>
+        <label>Análise
+          <select name="analise" defaultValue={filtros.analise ?? ''}>
+            <option value="">Todas</option><option value="em_analise">Em análise</option><option value="correcao">Correção solicitada</option><option value="aprovado">Aprovado</option>
           </select>
         </label>
         <label>Situação cadastral
@@ -82,7 +92,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                   <td data-rotulo="Fornecedor"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></td>
                   <td data-rotulo="Responsável">{f.responsavel ?? 'Não informado'}<small>{telefoneFt(f.whatsapp)}</small></td>
                   <td data-rotulo="Cadastro">
-                    <span className={`status ${f.cadastroCompleto ? 'status-ok' : 'status-andamento'}`}>{f.cadastroCompleto ? 'Completo' : 'Incompleto'}</span>
+                    <span className={`status ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
+                    {!f.cadastroCompleto && <small>Dados incompletos</small>}
                     {!f.temDocumento && <small>Documento pendente</small>}
                   </td>
                   <td data-rotulo="Situação">
