@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { CORES_PADRAO, definirCoresAgenda, lerCoresAgenda, validarCoresNaApi } from '../src/servicos/publicacao_agenda/cores.js';
 import { executarCorrecao, levantarEventosVinculados, resumoRelatorio, reverterCorrecao, simularCorrecao, type GoogleCores } from '../src/servicos/publicacao_agenda/correcao_cores.js';
 
@@ -25,6 +26,8 @@ describe('Agenda Oficial: identidade visual e correção retroativa', () => {
 
   beforeAll(async () => {
     org = await novaOrganizacao();
+    await criarLicenca(bancos.plataforma, { organizacaoId: org.id, tipo: 'especial', modulos: ['cadastro_basico'], validaDe: '2020-01-01' });
+    await definirModulo(bancos.plataforma, org.id, 'cadastro_basico', true);
     gestor = { organizacaoId: org.id, usuarioId: org.admin.id };
     const u = await novoUsuario('adm-cores');
     await adicionarParticipante(app, gestor, { email: u.email, papeis: ['administrador'] });
