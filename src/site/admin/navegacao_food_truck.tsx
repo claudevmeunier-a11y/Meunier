@@ -4,7 +4,8 @@ import Link from 'next/link';
 const AREAS = [
   { chave: 'visao', rotulo: 'Visão geral e agenda', href: '/admin/food-truck' },
   { chave: 'fornecedores', rotulo: 'Fornecedores', href: '/admin/food-truck/fornecedores' },
-  { chave: 'fila', rotulo: 'Fila de espera e parametrização', href: '/admin/food-truck/fila' },
+  { chave: 'fila', rotulo: 'Fila de espera', href: '/admin/food-truck/fila' },
+  { chave: 'parametrizacao', rotulo: 'Parametrização', href: '/admin/food-truck/parametrizacao' },
 ] as const;
 
 export function NavegacaoFoodTruck({ atual }: { atual: (typeof AREAS)[number]['chave'] }) {

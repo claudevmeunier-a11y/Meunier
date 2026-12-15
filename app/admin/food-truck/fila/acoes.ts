@@ -10,20 +10,22 @@ import type { CategoriaFoodTruck } from '@/src/servicos/food_truck';
 
 const CAMINHO = '/admin/food-truck/fila';
 
-function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`${CAMINHO}?${tipo}=${encodeURIComponent(msg)}`);
+const CAMINHO_PARAMETROS = '/admin/food-truck/parametrizacao';
+
+function voltar(tipo: 'ok' | 'erro', msg: string, caminho = CAMINHO): never {
+  redirect(`${caminho}?${tipo}=${encodeURIComponent(msg)}`);
 }
 
-async function executar(acao: () => Promise<string>): Promise<never> {
+async function executar(acao: () => Promise<string>, caminho = CAMINHO): Promise<never> {
   let aviso: string;
   try {
     aviso = await acao();
   } catch (erro) {
-    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message);
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message, caminho);
     throw erro;
   }
-  revalidatePath(CAMINHO);
-  voltar('ok', aviso);
+  revalidatePath(caminho);
+  voltar('ok', aviso, caminho);
 }
 
 export async function salvarConfigFilaAcao(fd: FormData): Promise<void> {
@@ -40,7 +42,7 @@ export async function salvarConfigFilaAcao(fd: FormData): Promise<void> {
       canalEmail: fd.get('canalEmail') === 'on',
     });
     return 'Parâmetros da fila salvos.';
-  });
+  }, CAMINHO_PARAMETROS);
 }
 
 export async function encerrarFilaAcao(fd: FormData): Promise<void> {

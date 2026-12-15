@@ -4,8 +4,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_TIPO_MOVIMENTO } from './rotulos';
-import { cancelarInscricaoFilaAcao, encerrarFilaAcao, salvarConfigFilaAcao } from './acoes';
+import { cancelarInscricaoFilaAcao, encerrarFilaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fila de espera · Food Truck · Administração' };
@@ -23,92 +24,105 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { config, resumos, inscricoes, historico } = await painelFilaAdmin(pool, ctx, hoje);
 
   return (
-    <div className="perfis-tela ft-compacto ft-campos">
+    <div className="perfis-tela ft-central ft-campos">
       <div className="perfis-titulo">
-        <h1>Fila de espera · Food Truck</h1>
+        <h1>Fila de espera</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       <NavegacaoFoodTruck atual="fila" />
-      <p className="perfis-aviso"><strong>Parâmetros provisórios:</strong> os valores abaixo aguardam aprovação administrativa.</p>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      <section className="perfis-bloco" aria-labelledby="config-fila">
-        <header className="perfis-faixa"><h2 id="config-fila">Parametrização</h2></header>
-        <div className="perfis-corpo">
-          <form action={salvarConfigFilaAcao} className="ft-fila-config">
-            <label><input type="checkbox" name="ativa" defaultChecked={config.ativa} /> Fila de espera ativa</label>
-            <label>Máximo de inscritos por fila (vazio = sem limite)<input name="maxPorFila" type="number" min={1} max={500} defaultValue={config.maxPorFila ?? ''} /></label>
-            <label>Prazo para confirmar a vaga (minutos)<input name="prazoMinutos" type="number" min={15} max={1440} required defaultValue={config.prazoMinutos} /></label>
-            <label>Antecedência limite para convocação (horas antes da visita)<input name="antecedenciaHoras" type="number" min={0} max={720} required defaultValue={config.antecedenciaHoras} /></label>
-            <label>Horário limite para entrar na fila no mesmo dia (vazio = sem limite)<input name="horarioLimite" type="time" defaultValue={config.horarioLimite ?? ''} /></label>
-            <label><input type="checkbox" name="canalEmail" defaultChecked={config.canalEmail} /> Avisar por e-mail</label>
-            <button className="botao" type="submit">Salvar parâmetros</button>
+      {!config.ativa && <p className="perfis-aviso" role="status">A fila de espera está desativada na <a href="/admin/food-truck/parametrizacao">parametrização</a>.</p>}
+
+      <section className="painel-cartao" aria-labelledby="ativas-fila">
+        <header className="painel-faixa">
+          <h2 id="ativas-fila">Inscrições ativas</h2>
+        </header>
+        {inscricoes.length === 0 ? <p className="perfis-vazio">Nenhuma inscrição ativa.</p> : (
+          <div className="ft-tabela-rolagem"><table className="painel-tabela">
+            <thead><tr><th scope="col">Data pretendida</th><th scope="col">Food Truck</th><th scope="col">Posição</th><th scope="col">Situação</th><th scope="col">Ingresso</th><th scope="col">Convocações</th><th scope="col"><span className="sr-only">Ação</span></th></tr></thead>
+            <tbody>
+              {inscricoes.map((i) => (
+                <tr key={i.id}>
+                  <td data-rotulo="Data pretendida"><strong>{i.data.split('-').reverse().join('/')}</strong><small>{ROTULO[i.categoria]}</small></td>
+                  <td data-rotulo="Food Truck">{i.nome}<small>{i.protocolo || 'Sem protocolo'}</small></td>
+                  <td data-rotulo="Posição">{i.posicao !== null ? `${i.posicao}ª` : 'Vaga reservada'}</td>
+                  <td data-rotulo="Situação"><span className={`status ${i.estado === 'convocada' ? 'status-andamento' : 'status-info'}`}>{ROTULO_ESTADO[i.estado]}</span>{i.prazo && <small>Confirmar até {i.prazo}</small>}</td>
+                  <td data-rotulo="Ingresso">{i.ingresso}</td>
+                  <td data-rotulo="Convocações">{i.convocacoes}</td>
+                  <td>
+                    <details className="ft-fila-cancelar">
+                      <summary>Cancelar</summary>
+                      <form action={cancelarInscricaoFilaAcao}>
+                        <input type="hidden" name="id" value={i.id} />
+                        <label>Justificativa<input name="justificativa" required minLength={10} maxLength={500} /></label>
+                        <button className="botao botao-perigo" type="submit">Confirmar cancelamento</button>
+                      </form>
+                    </details>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section className="painel-cartao" aria-labelledby="filas-fila">
+        <header className="painel-faixa"><h2 id="filas-fila">Resumo por data e categoria</h2></header>
+        {resumos.length === 0 ? <p className="perfis-vazio">Nenhuma inscrição a partir de hoje.</p> : (
+          <div className="ft-tabela-rolagem"><table className="painel-tabela">
+            <thead><tr><th scope="col">Data</th><th scope="col">Aguardando</th><th scope="col">Convocadas</th><th scope="col">Aceitas</th><th scope="col">Recusadas</th><th scope="col">Expiradas</th><th scope="col">Desistências</th><th scope="col">Encerradas</th></tr></thead>
+            <tbody>
+              {resumos.map((r) => (
+                <tr key={`${r.data}-${r.categoria}`}>
+                  <td data-rotulo="Data"><strong>{r.data.split('-').reverse().join('/')}</strong><small>{ROTULO[r.categoria]}</small></td>
+                  <td data-rotulo="Aguardando">{r.aguardando}</td><td data-rotulo="Convocadas">{r.convocadas}</td><td data-rotulo="Aceitas">{r.aceitas}</td>
+                  <td data-rotulo="Recusadas">{r.recusadas}</td><td data-rotulo="Expiradas">{r.expiradas}</td><td data-rotulo="Desistências">{r.desistencias}</td><td data-rotulo="Encerradas">{r.encerradas}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section className="painel-cartao" aria-labelledby="historico-fila">
+        <header className="painel-faixa"><h2 id="historico-fila">Histórico de movimentações</h2><span className="painel-faixa-acao">Últimas 100</span></header>
+        {historico.length === 0 ? <p className="perfis-vazio">Nenhuma movimentação registrada.</p> : (
+          <div className="ft-tabela-rolagem"><table className="painel-tabela">
+            <thead><tr><th scope="col">Quando</th><th scope="col">Movimentação</th><th scope="col">Data pretendida</th><th scope="col">Protocolo</th><th scope="col">Detalhe</th></tr></thead>
+            <tbody>
+              {historico.map((h, i) => (
+                <tr key={i}>
+                  <td data-rotulo="Quando">{h.criadoEm}</td>
+                  <td data-rotulo="Movimentação">{ROTULO_TIPO_MOVIMENTO[h.tipo] ?? h.tipo}</td>
+                  <td data-rotulo="Data pretendida">{h.data.split('-').reverse().join('/')} · {ROTULO[h.categoria]}</td>
+                  <td data-rotulo="Protocolo">{h.protocolo ?? '—'}</td>
+                  <td data-rotulo="Detalhe">{h.detalhe ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section className="painel-cartao" aria-labelledby="encerrar-fila">
+        <header className="painel-faixa"><h2 id="encerrar-fila">Encerrar fila de uma data</h2></header>
+        <div className="ft-central-corpo">
+          <form action={encerrarFilaAcao} className="ft-param-form">
+            <div className="ft-param-linha">
+              <label>Data<input name="data" type="date" required min={hoje} /></label>
+              <label>Categoria
+                <select name="categoria" required>
+                  <option value="salgado">Salgado</option>
+                  <option value="doce">Doce</option>
+                  <option value="livre">Livre</option>
+                </select>
+              </label>
+            </div>
+            <label>Justificativa<textarea name="justificativa" required minLength={10} maxLength={500} rows={3} /></label>
+            <BotaoConfirmar className="botao botao-perigo" mensagem="Encerrar a fila desta data e categoria? Todas as inscrições ativas serão encerradas.">Encerrar fila</BotaoConfirmar>
           </form>
-        </div>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="filas-fila">
-        <header className="perfis-faixa"><h2 id="filas-fila">Filas por data e categoria</h2></header>
-        <div className="perfis-corpo">
-          {resumos.length === 0 && <p className="perfis-vazio">Nenhuma inscrição a partir de hoje.</p>}
-          <ul className="perfis-lista">
-            {resumos.map((r) => (
-              <li key={`${r.data}-${r.categoria}`} className="perfis-linha">
-                <strong>{r.data.split('-').reverse().join('/')} · {ROTULO[r.categoria]}</strong>
-                <span>Aguardando {r.aguardando} · Convocadas {r.convocadas} · Aceitas {r.aceitas} · Recusadas {r.recusadas} · Expiradas {r.expiradas} · Desistências {r.desistencias} · Encerradas {r.encerradas}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="ativas-fila">
-        <header className="perfis-faixa"><h2 id="ativas-fila">Inscrições ativas (ordem cronológica)</h2></header>
-        <div className="perfis-corpo">
-          {inscricoes.length === 0 && <p className="perfis-vazio">Nenhuma inscrição ativa.</p>}
-          {inscricoes.map((i) => (
-            <form key={i.id} action={cancelarInscricaoFilaAcao} className="ft-fila-linha">
-              <input type="hidden" name="id" value={i.id} />
-              <span><strong>{i.data.split('-').reverse().join('/')} · {ROTULO[i.categoria]}</strong> · {i.protocolo}</span>
-              <span>{i.posicao !== null ? `${i.posicao}ª posição` : 'Vaga reservada'} · {ROTULO_ESTADO[i.estado]}{i.prazo ? ` · até ${i.prazo}` : ''}</span>
-              <label>Justificativa para cancelar<input name="justificativa" required minLength={10} maxLength={500} /></label>
-              <button className="botao" type="submit">Cancelar inscrição</button>
-            </form>
-          ))}
-        </div>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="encerrar-fila">
-        <header className="perfis-faixa"><h2 id="encerrar-fila">Encerrar fila</h2></header>
-        <div className="perfis-corpo">
-          <form action={encerrarFilaAcao} className="ft-fila-config">
-            <label>Data<input name="data" type="date" required min={hoje} /></label>
-            <label>Categoria
-              <select name="categoria" required>
-                <option value="salgado">Salgado</option>
-                <option value="doce">Doce</option>
-                <option value="livre">Livre</option>
-              </select>
-            </label>
-            <label>Justificativa<textarea name="justificativa" required minLength={10} maxLength={500} /></label>
-            <button className="botao" type="submit">Encerrar fila desta data e categoria</button>
-          </form>
-        </div>
-      </section>
-
-      <section className="perfis-bloco" aria-labelledby="historico-fila">
-        <header className="perfis-faixa"><h2 id="historico-fila">Histórico de movimentações (últimas 100)</h2></header>
-        <div className="perfis-corpo">
-          {historico.length === 0 && <p className="perfis-vazio">Nenhuma movimentação registrada.</p>}
-          <ul className="perfis-lista">
-            {historico.map((h, i) => (
-              <li key={i} className="perfis-linha">
-                <strong>{h.criadoEm}</strong>
-                <span>{ROTULO_TIPO_MOVIMENTO[h.tipo] ?? h.tipo} · {h.data.split('-').reverse().join('/')} · {ROTULO[h.categoria]}{h.protocolo ? ` · ${h.protocolo}` : ''}{h.detalhe ? ` · ${h.detalhe}` : ''}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </div>

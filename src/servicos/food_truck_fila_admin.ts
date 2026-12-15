@@ -18,10 +18,14 @@ export type ResumoFila = {
   encerradas: number;
 };
 
-export type InscricaoAtiva = { id: string; protocolo: string; data: string; categoria: CategoriaFoodTruck; estado: string; posicao: number | null; prazo: string | null };
+export type InscricaoAtiva = {
+  id: string; protocolo: string; data: string; categoria: CategoriaFoodTruck; estado: string; posicao: number | null; prazo: string | null;
+  /** Nome fantasia do Food Truck (dado comercial, não pessoal). */
+  nome: string; ingresso: string; convocacoes: number;
+};
 export type MovimentoFila = { criadoEm: string; data: string; categoria: CategoriaFoodTruck; tipo: string; detalhe: string | null; protocolo: string | null };
 
-/** Painel administrativo: configuração, filas por data e categoria, inscrições ativas e histórico. Sem dados pessoais. */
+/** Painel administrativo: configuração, filas por data e categoria, inscrições ativas e histórico. Sem dados pessoais (só o nome fantasia). */
 export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.gerenciar');
@@ -41,13 +45,18 @@ export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string
       [ctx.organizacaoId, hoje],
     )).rows as ResumoFila[];
     const ativas = (await c.query(
-      `SELECT id, protocolo, to_char(data, 'YYYY-MM-DD') AS data, categoria, estado,
-              to_char(prazo_em AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS prazo
-         FROM servicos.fila_espera_food_truck
-        WHERE organizacao_id = $1 AND data >= $2 AND estado IN ('aguardando','convocada')
-        ORDER BY data, categoria, criado_em, id`,
+      `SELECT q.id, q.protocolo, to_char(q.data, 'YYYY-MM-DD') AS data, q.categoria, q.estado,
+              to_char(q.prazo_em AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS prazo,
+              to_char(q.criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS ingresso,
+              coalesce(f.nome, 'Food Truck') AS nome,
+              (SELECT count(*)::int FROM servicos.movimentos_fila_food_truck m
+                WHERE m.organizacao_id = q.organizacao_id AND m.fila_id = q.id AND m.tipo = 'convocada') AS convocacoes
+         FROM servicos.fila_espera_food_truck q
+         LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = q.organizacao_id AND f.usuario_id = q.usuario_id
+        WHERE q.organizacao_id = $1 AND q.data >= $2 AND q.estado IN ('aguardando','convocada')
+        ORDER BY q.data, q.categoria, q.criado_em, q.id`,
       [ctx.organizacaoId, hoje],
-    )).rows as { id: string; protocolo: string | null; data: string; categoria: CategoriaFoodTruck; estado: string; prazo: string | null }[];
+    )).rows as { id: string; protocolo: string | null; data: string; categoria: CategoriaFoodTruck; estado: string; prazo: string | null; ingresso: string; nome: string; convocacoes: number }[];
     // Posição por data e categoria, na ordem de ingresso (só quem aguarda tem posição).
     const contagem: Record<string, number> = {};
     const inscricoes: InscricaoAtiva[] = ativas.map((a) => {
@@ -57,7 +66,7 @@ export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string
         contagem[chave] = (contagem[chave] ?? 0) + 1;
         posicao = contagem[chave];
       }
-      return { id: a.id, protocolo: a.protocolo ?? '', data: a.data, categoria: a.categoria, estado: a.estado, posicao, prazo: a.prazo };
+      return { id: a.id, protocolo: a.protocolo ?? '', data: a.data, categoria: a.categoria, estado: a.estado, posicao, prazo: a.prazo, nome: a.nome, ingresso: a.ingresso, convocacoes: a.convocacoes };
     });
     const historico = (await c.query(
       `SELECT to_char(m.criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS criado_em,
