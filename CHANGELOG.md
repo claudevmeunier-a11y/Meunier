@@ -1,5 +1,8 @@
 # Changelog
 
+## Design System — nova fonte dos títulos (escolha do proprietário)
+- Títulos passam de Cormorant Garamond (serifada) para Inter, a mesma dos textos, em todo o site. Fonte e proporção definidas num só lugar (`--fonte-titulos` e `--ajuste-titulos`).
+
 ## Food Truck — calendário do início do portal
 - Nome do mês maior. Data selecionada em amarelo com o número visível (antes ficava branco sobre branco).
 - Dias com a cor de fundo da legenda (estavam todos brancos). "Minha visita" passa a verde-escuro, para não confundir com a data selecionada.

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
 import { marcaDoSite } from '@/src/site/marca';
@@ -8,7 +8,6 @@ import { BarraInferior } from '@/src/site/barra-inferior';
 import { sessaoBase } from '@/src/site/sessao';
 import './globals.css';
 
-const titulos = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fonte-titulos', display: 'swap' });
 const corpo = Inter({ subsets: ['latin'], variable: '--fonte-corpo', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -26,7 +25,7 @@ export default async function RaizLayout({ children }: { children: ReactNode }) 
   const marca = await marcaDoSite();
   const cssMarca = marca ? `:root{--verde-escuro:${marca.corPrincipal};--dourado:${marca.corDestaque};}` : null;
   return (
-    <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
+    <html lang="pt-BR" className={corpo.variable}>
       <body className={logado ? 'com-barra-inferior' : undefined}>
         {cssMarca && <style dangerouslySetInnerHTML={{ __html: cssMarca }} />}
         {!logado && <Cabecalho />}
