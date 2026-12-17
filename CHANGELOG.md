@@ -1,5 +1,9 @@
 # Changelog
 
+## Menu lateral único em todas as telas (sem barra de rodapé)
+- A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.
+- Portal do morador, Food Truck, Restaurante e Meu perfil passam a usar o menu lateral da Administração (no celular, aberto pelo botão ☰), com Meu perfil, tema e Sair no topo. Food Truck e Restaurante ganham seus itens no menu (Agendar visita, Histórico, Meu cadastro; Novo evento, Histórico, Minha ficha).
+
 ## Portal — FAQ
 - Cartão FAQ como último item do início do portal e tela `/portal/faq` com perguntas que abrem e fecham, separadas por assunto. Exige `portal.acessar`. Textos em `src/site/faq.ts`; sem migração.
 - Caixa de busca no início do portal e no FAQ: compara as palavras digitadas com as perguntas e abre a resposta mais provável. Não usa IA nem serviço externo e não guarda o que foi digitado.

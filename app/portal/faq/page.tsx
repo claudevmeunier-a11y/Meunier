@@ -5,7 +5,6 @@ import { obterPool } from '@/src/nucleo/pool';
 import { BuscaFaq } from '@/src/site/busca-faq';
 import { FAQ, buscarFaq, type Pergunta } from '@/src/site/faq';
 import { Icone } from '@/src/site/icones';
-import { LayoutPortal } from '@/src/site/layout-portal';
 import { sessaoBase } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +34,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const achadas = termo ? buscarFaq(termo) : [];
 
   return (
-    <LayoutPortal ctx={sessao.ctx} permissoes={permissoes} termo={termo}>
+      <>
       <div className="painel-topo">
         <div>
           <h1 className="painel-titulo">Perguntas frequentes</h1>
@@ -58,6 +57,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </section>
       ))}
       <p>Não encontrou a resposta? Fale com a administração da associação.</p>
-    </LayoutPortal>
+    </>
   );
 }

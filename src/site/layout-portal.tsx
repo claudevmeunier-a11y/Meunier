@@ -8,6 +8,20 @@ import type { ChaveIcone } from './areas';
 import { atalhosDaConta } from './atalhos_portal';
 import { BuscaFaq } from './busca-faq';
 
+/** Itens das áreas de serviço (Food Truck e Restaurante), logo abaixo da área no menu lateral. */
+const SUBITENS: Record<string, ItemMenuAdmin[]> = {
+  '/portal/food-truck': [
+    { id: 'ft-agendar', rotulo: 'Agendar visita', href: '/portal/food-truck/agendar', icone: 'calendario' },
+    { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
+    { id: 'ft-ficha', rotulo: 'Meu cadastro', href: '/portal/food-truck/ficha', icone: 'doc' },
+  ],
+  '/portal/restaurante': [
+    { id: 'rest-novo', rotulo: 'Novo evento', href: '/portal/restaurante/novo', icone: 'calendario' },
+    { id: 'rest-historico', rotulo: 'Histórico', href: '/portal/restaurante/historico', icone: 'relogio' },
+    { id: 'rest-ficha', rotulo: 'Minha ficha', href: '/portal/restaurante/ficha', icone: 'doc' },
+  ],
+};
+
 /**
  * Portal com a mesma estrutura do Painel administrativo. O Gestor do sistema mantém o menu dele.
  * O menu é só navegação: cada página continua conferindo a permissão no servidor.
@@ -17,7 +31,11 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
   const [atalhos, nome] = await Promise.all([atalhosDaConta(obterPool(), permissoes), nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId)]);
   const itens: ItemMenuAdmin[] = [
     { id: 'inicio', rotulo: 'Início', href: '/portal', icone: 'casa' },
-    ...atalhos.map((a) => ({ id: a.href, rotulo: a.titulo, href: a.href, icone: a.icone as ChaveIcone })),
+    ...atalhos.flatMap((a) => [
+      { id: a.href, rotulo: a.titulo, href: a.href, icone: a.icone as ChaveIcone },
+      ...(SUBITENS[a.href] ?? []),
+    ]),
+    { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
   ];
   return (
     <EstruturaAdmin departamento="Portal" rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>

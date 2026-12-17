@@ -6,7 +6,6 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import type { ChaveIcone } from '@/src/site/areas';
 import { atalhosDaConta } from '@/src/site/atalhos_portal';
-import { LayoutPortal } from '@/src/site/layout-portal';
 import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
 import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
@@ -47,7 +46,7 @@ export default async function Pagina() {
       { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Portal') },
     ].filter((g) => g.itens.length > 0);
     return (
-      <LayoutPortal ctx={sessao.ctx} permissoes={permissoes}>
+      <>
         <div className="painel-topo">
           <div>
             <h1 className="painel-titulo">{nome ? `Olá, ${nome}!` : 'Olá!'}</h1>
@@ -67,7 +66,7 @@ export default async function Pagina() {
             </nav>
           </section>
         ))}
-      </LayoutPortal>
+      </>
     );
   }
   return (
