@@ -1942,3 +1942,12 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .faq-busca { padding-right: 4px; }
 .admin-conteudo .faq-busca { margin: 0 0 20px; max-width: 640px; border: 1px solid var(--ds-borda); }
 .faq-busca button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }
+
+/* Portal: visão geral do morador (padrão do Painel administrativo) */
+.painel-morador-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.painel-morador-colunas > .painel-cartao { margin: 0; }
+.painel-morador-lista { list-style: none; margin: 0; padding: 4px 20px 12px; }
+.painel-morador-lista li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--ds-borda); font-size: 0.92rem; }
+.painel-morador-lista li:last-child { border-bottom: 0; }
+.painel-morador-lista span { color: #5e6963; font-size: 0.85rem; }
+@media (max-width: 700px) { .painel-morador-colunas { grid-template-columns: 1fr; } }

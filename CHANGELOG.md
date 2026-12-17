@@ -6,6 +6,7 @@
 - Perfil dos moradores (sexo e faixa etária) passa a contar o cônjuge.
 - Campos de CEP abrem o teclado numérico no celular.
 - Menu lateral do portal: "Minha unidade" sempre na segunda posição, logo após o Início.
+- Início do morador vira visão geral no padrão do Painel administrativo, só com os dados da própria unidade e conta: indicadores (solicitações em andamento, próximas reservas, ocorrências abertas, ficha em análise), minhas solicitações, próximas reservas, agenda da associação e acesso rápido.
 
 ## Menu lateral único em todas as telas (sem barra de rodapé)
 - A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.
