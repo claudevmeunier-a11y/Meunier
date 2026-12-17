@@ -2,7 +2,7 @@
 
 ## Padrão visual único das telas logadas (referência: Painel administrativo)
 - Títulos, faixas, cartões, bordas, sombras, fundo e cores do portal e da administração seguem o painel, pelos tokens `--ds-*`. Botão principal sempre dourado com texto escuro. Campos sem estilo ganham o padrão.
-- Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. Novo item "Início" no menu (só gestor).
+- Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. O topo mostra "Gestor do sistema" no lugar de "Administração" e só as iniciais da conta; a logomarca leva ao início do gestor.
 - Corrigidos: botão cortado no painel em celular e texto espremido no cartão do Restaurante. Só visual: regras e permissões não mudam.
 
 ## Perfil dos moradores

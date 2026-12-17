@@ -19,8 +19,13 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, children }: {
-  departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string; avisos: AvisosAdmin; children: ReactNode;
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', children }: {
+  departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string; avisos: AvisosAdmin;
+  /** Mostra só as iniciais no topo. */
+  ocultarNome?: boolean;
+  /** Destino da logomarca. */
+  inicio?: string;
+  children: ReactNode;
 }) {
   const caminho = usePathname() ?? '';
   const [recolhido, setRecolhido] = useState(false);
@@ -43,7 +48,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
   return (
     <div className={`admin-estrutura${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
       <aside className="admin-lateral" id="admin-lateral" aria-label="Menu da administração">
-        <Link href="/admin/painel" className="admin-marca" aria-label="Golden Park Ecolazer Residence — painel">
+        <Link href={inicio} className="admin-marca" aria-label="Golden Park Ecolazer Residence — início">
           <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" />
         </Link>
         <nav>
@@ -96,9 +101,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
           </div>
         </details>
         <details className="admin-conta">
-          <summary>
+          <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{iniciais}</span>
-            <span className="admin-conta-nome">{nomeUsuario}</span>
+            {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
             <Link href="/meu-perfil">Meu perfil</Link>

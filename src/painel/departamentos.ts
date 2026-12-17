@@ -33,7 +33,6 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
     id: 'administracao',
     nome: 'Administração',
     navegacao: [
-      { id: 'inicio', rotulo: 'Início', href: '/portal', icone: 'casa', permissoes: ['sistema.configurar'] },
       { id: 'visao_geral', rotulo: 'Visão geral', href: '/admin/painel', icone: 'grafico', permissoes: ['servicos.decidir', 'agenda.ver'] },
       { id: 'agenda', rotulo: 'Agenda', href: '/admin/agenda', icone: 'calendario', permissoes: ['agenda.ver'] },
       { id: 'solicitacoes', rotulo: 'Solicitações', href: '/admin/solicitacoes', icone: 'doc', permissoes: ['servicos.decidir'] },

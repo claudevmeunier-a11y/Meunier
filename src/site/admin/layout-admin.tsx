@@ -25,5 +25,7 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
     marcarTodas: marcarTodasLidasAcao,
   };
   const itens = navegacaoPermitida(dep, permissoes).map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
-  return <EstruturaAdmin departamento={dep.nome} itens={itens} nomeUsuario={nome} avisos={avisos}>{children}</EstruturaAdmin>;
+  // Gestor do sistema: o topo mostra o perfil logado, sem repetir o nome, e a logomarca volta ao início dele.
+  const gestor = permissoes.has('sistema.configurar');
+  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos}>{children}</EstruturaAdmin>;
 }
