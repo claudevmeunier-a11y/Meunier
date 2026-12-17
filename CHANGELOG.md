@@ -1,5 +1,8 @@
 # Changelog
 
+## Gestão de Food Trucks — indicadores compactos
+- Número na mesma linha e com a mesma fonte do título, ícone e espaçamento menores. O Painel Administrativo não muda.
+
 ## Agenda Oficial — cores globais e correção retroativa
 - Serviço único de cores (`publicacao_agenda/cores.ts`): Food Truck salgado Tangerina (6), doce Flamingo (4), livre Manjericão (10); Restaurante Banana (5); Associação Mirtilo (9). Food Truck pela categoria cadastrada, não pela vaga.
 - Migração 0095: cores por organização. Tela "Identidade visual dos eventos" (Configurações › Agenda Oficial) com módulo, categoria, cor e pré-visualização; só o Gestor do Sistema (`sistema.configurar`) altera, com auditoria. Restaurante e Associação aparecem como "ainda não publica".
