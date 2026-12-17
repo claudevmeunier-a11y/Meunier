@@ -1,5 +1,7 @@
 # Changelog
 
+## Central de Food Trucks — mais compacta no celular
+- Título menor, áreas do módulo em uma linha com rolagem lateral e indicadores em cartões baixos (número abaixo do título), só em telas pequenas.
 ## Ficha da unidade — ficha completa para cônjuge e dependentes; CEP com teclado numérico
 - Cônjuge: nome, CPF (digitado duas vezes), nascimento, sexo, telefone e e-mail. Dependente: ganha CPF e telefone opcionais. Contato de emergência: e-mail opcional.
 - Migração 0098: CPF cifrado de cônjuge e dependentes em `cadastro.dependente_dados` (só os 2 últimos dígitos em claro); CPF não se repete na mesma unidade.
