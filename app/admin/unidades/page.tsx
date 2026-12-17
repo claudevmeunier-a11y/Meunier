@@ -116,7 +116,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
-          <p><label>CEP<br /><input name="cep" maxLength={9} placeholder="00000-000" /></label></p>
+          <p><label>CEP<br /><input name="cep" maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" /></label></p>
           <button className="botao" type="submit">Cadastrar unidade</button>
         </form>
       </details>

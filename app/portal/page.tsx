@@ -8,6 +8,9 @@ import type { ChaveIcone } from '@/src/site/areas';
 import { atalhosDaConta } from '@/src/site/atalhos_portal';
 import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
 import { Icone } from '@/src/site/icones';
+import { IndicadorGerencial } from '@/src/site/admin/indicador';
+import { painelDoMorador } from '@/src/painel/morador';
+import { emailDoUsuario } from '@/src/identidade/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -30,9 +33,12 @@ export default async function Pagina() {
   let temPortal = permissoes.has('portal.acessar');
   const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   let unidade: string | null = null;
+  let unidadeId: string | null = null;
   if (temPortal) {
     try {
-      unidade = (await minhasUnidades(pool, sessao.ctx).catch(() => []))[0]?.unidade.identificador ?? null;
+      const primeira = (await minhasUnidades(pool, sessao.ctx).catch(() => []))[0];
+      unidade = primeira?.unidade.identificador ?? null;
+      unidadeId = primeira?.unidade.id ?? null;
     } catch (erro) {
       if (!(erro instanceof ErroAutorizacao)) throw erro;
       temPortal = false;
@@ -45,6 +51,9 @@ export default async function Pagina() {
       { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Administração') },
       { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Portal') },
     ].filter((g) => g.itens.length > 0);
+    const hoje = hojeSaoPaulo();
+    const visao = temPortal ? await painelDoMorador(pool, sessao.ctx, { email: await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null), unidadeId, hoje }) : null;
+    const emAndamento = visao?.solicitacoes?.filter((x) => x.andamento).length ?? 0;
     return (
       <>
         <div className="painel-topo">
@@ -53,9 +62,66 @@ export default async function Pagina() {
             <p className="painel-data">{dataPorExtenso(hojeSaoPaulo())}{unidade ? ` · Unidade ${unidade}` : ''}</p>
           </div>
         </div>
+        {visao && (
+          <>
+            <section className="painel-indicadores" aria-label="Resumo da unidade">
+              {visao.solicitacoes && <IndicadorGerencial href="#minhas-solicitacoes" rotulo="Solicitações em andamento" valor={emAndamento} periodo="Mudança, saída e ocorrências" tom="dourado" icone={<Icone chave="doc" />} />}
+              {visao.reservas && <IndicadorGerencial href="/portal/reservas" rotulo="Próximas reservas" valor={visao.reservas.length} periodo="De hoje em diante" tom="verde" icone={<Icone chave="calendario" />} />}
+              {visao.ocorrenciasAbertas !== null && <IndicadorGerencial href="/portal/servicos" rotulo="Ocorrências abertas" valor={visao.ocorrenciasAbertas} periodo="Aguardando resposta" tom="vermelho" icone={<Icone chave="megafone" />} />}
+              {visao.fichaEmAnalise !== null && <IndicadorGerencial href="/portal/unidade" rotulo="Ficha em análise" valor={visao.fichaEmAnalise} periodo={unidade ? `Unidade ${unidade}` : 'Minha unidade'} tom="dourado" icone={<Icone chave="predio" />} />}
+            </section>
+
+            {visao.solicitacoes && (
+              <section className="painel-cartao" id="minhas-solicitacoes" aria-labelledby="sol-morador">
+                <header className="painel-faixa"><Icone chave="doc" /><h2 id="sol-morador">Minhas solicitações</h2></header>
+                {visao.solicitacoes.length === 0 ? <p className="perfis-vazio">Nenhuma solicitação feita até agora.</p> : (
+                  <table className="painel-tabela">
+                    <thead><tr><th scope="col">Solicitação</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead>
+                    <tbody>
+                      {visao.solicitacoes.slice(0, 6).map((x) => (
+                        <tr key={`${x.tipo}-${x.protocolo}`}>
+                          <td data-rotulo="Solicitação"><strong>{x.tipo}</strong><small>{x.protocolo}</small></td>
+                          <td data-rotulo="Situação"><span className={`status ${x.andamento ? 'status-andamento' : 'status-ok'}`}>{x.situacao}</span></td>
+                          <td><a href={x.href} className="painel-analisar">Acompanhar ›</a></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+            )}
+
+            <div className="painel-morador-colunas">
+              {visao.reservas && (
+                <section className="painel-cartao" aria-labelledby="res-morador">
+                  <header className="painel-faixa"><Icone chave="calendario" /><h2 id="res-morador">Próximas reservas</h2><a className="painel-faixa-acao" href="/portal/reservas">Reservar</a></header>
+                  {visao.reservas.length === 0 ? <p className="perfis-vazio">Nenhuma reserva marcada.</p> : (
+                    <ul className="painel-morador-lista">
+                      {visao.reservas.slice(0, 5).map((r, i) => (
+                        <li key={i}><strong>{r.espaco}</strong><span>{r.data.split('-').reverse().join('/')} · {String(r.hora).padStart(2, '0')}h{r.estado === 'pendente' ? ' · aguardando aprovação' : ''}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+              {visao.eventos && (
+                <section className="painel-cartao" aria-labelledby="ev-morador">
+                  <header className="painel-faixa"><Icone chave="megafone" /><h2 id="ev-morador">Agenda da associação</h2><a className="painel-faixa-acao" href="/portal/eventos">Ver agenda</a></header>
+                  {visao.eventos.length === 0 ? <p className="perfis-vazio">Nenhum evento programado.</p> : (
+                    <ul className="painel-morador-lista">
+                      {visao.eventos.map((e, i) => (
+                        <li key={i}><strong>{e.titulo}</strong><span>{e.data.split('-').reverse().join('/')}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+            </div>
+          </>
+        )}
         {grupos.map((g) => (
           <section className="painel-cartao painel-atalhos" aria-labelledby={g.id} key={g.id}>
-            <header className="painel-faixa"><Icone chave={g.icone} /><h2 id={g.id}>{g.titulo}</h2></header>
+            <header className="painel-faixa"><Icone chave={g.icone} /><h2 id={g.id}>{visao && g.id === 'grupo-portal' ? 'Acesso rápido' : g.titulo}</h2></header>
             <nav className="inicio-grade" aria-labelledby={g.id}>
               {g.itens.map((a) => (
                 <a className="inicio-cartao" href={a.href} key={a.href}>

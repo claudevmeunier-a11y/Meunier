@@ -63,7 +63,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
           <p><label>Rua<br /><input name="logradouro" defaultValue={unidade.logradouro ?? ''} maxLength={200} /></label></p>
-          <p><label>CEP<br /><input name="cep" defaultValue={unidade.cep ?? ''} maxLength={9} placeholder="00000-000" /></label></p>
+          <p><label>CEP<br /><input name="cep" defaultValue={unidade.cep ?? ''} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" /></label></p>
           <p><label>Empreendimento<br /><input name="empreendimento" defaultValue={unidade.empreendimento ?? ''} maxLength={100} /></label></p>
           <p><label>Situação<br /><input name="situacao" defaultValue={unidade.situacao ?? ''} maxLength={60} /></label></p>
           <button className="botao" type="submit">Salvar alterações</button>

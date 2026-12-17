@@ -1959,3 +1959,11 @@ button.botao { font-size: 1rem; cursor: pointer; }
   .ft-central .painel-ind-texto strong { font-size: 1.5rem; line-height: 1.1; margin: 2px 0; }
   .ft-central .painel-ind-texto small { font-size: 0.7rem; line-height: 1.2; }
 }
+/* Portal: visão geral do morador (padrão do Painel administrativo) */
+.painel-morador-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.painel-morador-colunas > .painel-cartao { margin: 0; }
+.painel-morador-lista { list-style: none; margin: 0; padding: 4px 20px 12px; }
+.painel-morador-lista li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--ds-borda); font-size: 0.92rem; }
+.painel-morador-lista li:last-child { border-bottom: 0; }
+.painel-morador-lista span { color: #5e6963; font-size: 0.85rem; }
+@media (max-width: 700px) { .painel-morador-colunas { grid-template-columns: 1fr; } }

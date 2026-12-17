@@ -2,9 +2,12 @@
 import { useState } from 'react';
 import type { TipoPessoa } from './tipos-pessoa';
 
-const COM_CPF: TipoPessoa[] = ['proprietario', 'morador_responsavel', 'inquilino'];
+/** CPF obrigatório. Para dependente o CPF é opcional (crianças nem sempre têm). */
+const COM_CPF: TipoPessoa[] = ['proprietario', 'morador_responsavel', 'inquilino', 'conjuge'];
+const CPF_OPCIONAL: TipoPessoa[] = ['dependente'];
 const COM_NASCIMENTO: TipoPessoa[] = [...COM_CPF, 'dependente'];
-const COM_TELEFONE: TipoPessoa[] = [...COM_CPF, 'contato_emergencia'];
+const COM_TELEFONE: TipoPessoa[] = [...COM_CPF, 'dependente', 'contato_emergencia'];
+const COM_EMAIL: TipoPessoa[] = ['conjuge', 'dependente', 'contato_emergencia'];
 const COM_PARENTESCO: TipoPessoa[] = ['dependente', 'contato_emergencia'];
 
 /** Mostra só os campos do tipo escolhido. O servidor valida tudo de novo. */
@@ -29,10 +32,10 @@ export function CamposPessoa({ tipos, parentescos }: { tipos: { valor: TipoPesso
         </label></p>
       )}
       <p><label>Nome completo<br /><input name="nome" required maxLength={100} autoComplete="off" /></label></p>
-      {tem(COM_CPF) && (
+      {(tem(COM_CPF) || tem(CPF_OPCIONAL)) && (
         <>
-          <p><label>CPF<br /><input name="cpf" required maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
-          <p><label>Digite o CPF de novo para confirmar<br /><input name="cpfConfirmacao" required maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
+          <p><label>{tem(CPF_OPCIONAL) ? 'CPF (opcional)' : 'CPF'}<br /><input key={`cpf-${tipo}`} name="cpf" required={tem(COM_CPF)} maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
+          <p><label>Digite o CPF de novo para confirmar<br /><input key={`cpf2-${tipo}`} name="cpfConfirmacao" required={tem(COM_CPF)} maxLength={14} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" /></label></p>
         </>
       )}
       {tem(COM_PARENTESCO) && (
@@ -43,7 +46,7 @@ export function CamposPessoa({ tipos, parentescos }: { tipos: { valor: TipoPesso
           </select>
         </label></p>
       )}
-      {tem(COM_TELEFONE) && <p><label>Telefone<br /><input name="telefone" type="tel" maxLength={100} autoComplete="off" /></label></p>}
+      {tem(COM_TELEFONE) && <p><label>{tipo === 'dependente' ? 'Telefone (opcional)' : 'Telefone'}<br /><input name="telefone" type="tel" inputMode="tel" maxLength={100} autoComplete="off" /></label></p>}
       {tem(COM_NASCIMENTO) && (
         <>
           <p><label>Data de nascimento<br /><input type="date" name="nascimento" required /></label></p>
@@ -58,7 +61,7 @@ export function CamposPessoa({ tipos, parentescos }: { tipos: { valor: TipoPesso
           </label></p>
         </>
       )}
-      {tipo === 'dependente' && <p><label>E-mail (opcional, para receber comunicados)<br /><input type="email" name="email" maxLength={120} autoComplete="off" /></label></p>}
+      {tem(COM_EMAIL) && <p><label>E-mail (opcional, para receber comunicados)<br /><input type="email" name="email" inputMode="email" maxLength={120} autoComplete="off" /></label></p>}
     </>
   );
 }

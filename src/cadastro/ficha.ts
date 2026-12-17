@@ -11,11 +11,11 @@ import { cifrar, decifrar } from '../seguranca/cripto';
  */
 export const CAMPOS_FICHA = {
   responsavel: ['nome', 'telefone'],
-  conjuge: ['nome'],
-  dependente: ['nome', 'parentesco', 'nascimento', 'sexo', 'email'],
+  conjuge: ['nome', 'cpf', 'nascimento', 'sexo', 'telefone', 'email'],
+  dependente: ['nome', 'parentesco', 'cpf', 'nascimento', 'sexo', 'telefone', 'email'],
   morador: ['nome', 'telefone', 'papel', 'proprietario', 'cpf', 'nascimento', 'sexo'],
   inquilino: ['nome', 'telefone'],
-  contato_emergencia: ['nome', 'parentesco', 'telefone'],
+  contato_emergencia: ['nome', 'parentesco', 'telefone', 'email'],
   pet: ['nome', 'especie', 'raca', 'porte'],
   veiculo: ['placa', 'marca', 'modelo', 'cor'],
 } as const;
@@ -104,17 +104,26 @@ export function validarItemFicha(categoria: string, bruto: Record<string, unknow
     }
     if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do morador');
   }
-  if (cat === 'dependente') {
+  if (cat === 'dependente' || cat === 'conjuge') {
+    // Ficha completa de cônjuge e dependentes: nascimento e sexo obrigatórios; CPF obrigatório para o cônjuge.
+    const quem = cat === 'conjuge' ? 'do cônjuge' : 'do dependente';
     const nasc = dados.nascimento ?? '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(nasc) || Number.isNaN(Date.parse(nasc)) || nasc < '1900-01-01' || nasc > new Date().toISOString().slice(0, 10)) {
-      throw new ErroValidacao('Data de nascimento do dependente inválida');
+      throw new ErroValidacao(`Data de nascimento ${quem} inválida`);
     }
-    if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao('Informe o sexo do dependente');
+    if (!(SEXOS_MORADOR as readonly string[]).includes(dados.sexo)) throw new ErroValidacao(`Informe o sexo ${quem}`);
+    if (dados.cpf) {
+      const cpf = validarCpf(dados.cpf);
+      if (!cpf) throw new ErroValidacao(`CPF ${quem} inválido`);
+      dados.cpf = cpf;
+    } else if (cat === 'conjuge') {
+      throw new ErroValidacao('Informe o CPF do cônjuge');
+    }
+  }
+  if (dados.email && (cat === 'dependente' || cat === 'conjuge' || cat === 'contato_emergencia')) {
     // E-mail é opcional: só para quem quer receber os comunicados.
-    if (dados.email) {
-      dados.email = dados.email.toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) throw new ErroValidacao('E-mail do dependente inválido');
-    }
+    dados.email = dados.email.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) throw new ErroValidacao('E-mail inválido');
   }
   if (cat === 'pet' && dados.porte && !PORTES.includes(dados.porte)) throw new ErroValidacao('Porte deve ser pequeno, médio ou grande');
   return dados;
@@ -144,16 +153,46 @@ async function exigirVinculoAtivo(c: pg.PoolClient, ctx: Contexto, unidadeId: st
   return r.rows[0].desde;
 }
 
+/** Categorias com dados pessoais em tabela própria (nascimento, sexo, e-mail e CPF cifrado). */
+const COM_DADOS_PESSOAIS = ['conjuge', 'dependente'];
+
+/** O CPF digitado precisa ser confirmado (erro de digitação é comum). */
+function conferirConfirmacaoCpf(cpf: string | undefined, bruto: Record<string, unknown>): void {
+  if (!cpf) return;
+  const confirmacao = String(bruto.cpfConfirmacao ?? '').replace(/\D/g, '');
+  if (confirmacao !== cpf) throw new ErroValidacao('Os dois CPF digitados não conferem. Digite o CPF de novo nos dois campos.');
+}
+
+/** O mesmo CPF não pode ter dois cadastros ativos na mesma unidade (morador, cônjuge ou dependente). */
+async function exigirCpfUnicoNaUnidade(c: pg.PoolClient, organizacaoId: string, unidadeId: string, cpf: string | undefined): Promise<void> {
+  if (!cpf) return;
+  const r = await c.query(
+    `SELECT x.cpf_cifrado FROM (
+       SELECT organizacao_id, ficha_item_id, cpf_cifrado FROM cadastro.morador_dados
+       UNION ALL
+       SELECT organizacao_id, ficha_item_id, cpf_cifrado FROM cadastro.dependente_dados WHERE cpf_cifrado IS NOT NULL
+     ) x JOIN cadastro.ficha_itens f ON f.organizacao_id = x.organizacao_id AND f.id = x.ficha_item_id
+      WHERE x.organizacao_id = $1 AND f.unidade_id = $2 AND f.encerrado_em IS NULL`,
+    [organizacaoId, unidadeId],
+  );
+  if (r.rows.some((l) => decifrar(l.cpf_cifrado) === cpf)) throw new ErroValidacao('Este CPF já está cadastrado nesta unidade');
+}
+
+async function gravarDadosPessoais(c: pg.PoolClient, organizacaoId: string, itemId: string, d: { nascimento: string; sexo: string; email?: string; cpf?: string }): Promise<void> {
+  await c.query(
+    'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo, email, cpf_cifrado, cpf_final) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+    [organizacaoId, itemId, d.nascimento, d.sexo, d.email || null, d.cpf ? cifrar(d.cpf) : null, d.cpf ? d.cpf.slice(-2) : null],
+  );
+}
+
 /** Administração inclui um item; ele fica pendente até OUTRA pessoa da administração validar. Exige cadastro.gerenciar. */
 export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
   const { cpf, nascimento, sexo, email, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
-  if (categoria === 'morador') {
-    // Erro de digitação do CPF é comum: o CPF precisa ser digitado duas vezes e as duas devem bater.
-    const confirmacao = String(bruto.cpfConfirmacao ?? '').replace(/\D/g, '');
-    if (confirmacao !== cpf) throw new ErroValidacao('Os dois CPF digitados não conferem. Digite o CPF de novo nos dois campos.');
-  }
+  // Erro de digitação do CPF é comum: o CPF precisa ser digitado duas vezes e as duas devem bater.
+  conferirConfirmacaoCpf(cpf, bruto);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'cadastro.gerenciar');
+    if (COM_DADOS_PESSOAIS.includes(categoria)) await exigirCpfUnicoNaUnidade(c, ctx.organizacaoId, unidadeId, cpf);
     if (categoria === 'morador') {
       // O mesmo CPF não pode ter dois cadastros ativos na mesma unidade. Em outra unidade é permitido (proprietário de mais de uma).
       const mesmaUnidade = await c.query(
@@ -178,12 +217,7 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,
       [ctx.organizacaoId, unidadeId, categoria, JSON.stringify(dados), ctx.usuarioId],
     )).rows[0].id;
-    if (categoria === 'dependente') {
-      await c.query(
-        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo, email) VALUES ($1, $2, $3, $4, $5)',
-        [ctx.organizacaoId, id, nascimento, sexo, email || null],
-      );
-    }
+    if (COM_DADOS_PESSOAIS.includes(categoria)) await gravarDadosPessoais(c, ctx.organizacaoId, id, { nascimento, sexo, email, cpf });
     if (categoria === 'morador') {
       // CPF cifrado; data e sexo em tabela própria. Nada disso vai para o campo de dados.
       await c.query(
@@ -199,21 +233,18 @@ export async function incluirItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: 
 /** Morador solicita inclusão (fica pendente até validação). Exige vínculo ativo com a unidade. */
 export async function solicitarItemFicha(pool: pg.Pool, ctx: Contexto, unidadeId: string, categoria: string, bruto: Record<string, unknown>): Promise<string> {
   if (categoria === 'morador') throw new ErroValidacao('O cadastro de morador é feito pela administração');
-  const { nascimento, sexo, email, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
+  const { cpf, nascimento, sexo, email, ...dados } = validarItemFicha(categoria, bruto) as Record<string, string>;
+  conferirConfirmacaoCpf(cpf, bruto);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'portal.acessar');
     await exigirVinculoAtivo(c, ctx, unidadeId);
+    if (COM_DADOS_PESSOAIS.includes(categoria)) await exigirCpfUnicoNaUnidade(c, ctx.organizacaoId, unidadeId, cpf);
     const id = (await c.query(
       `INSERT INTO cadastro.ficha_itens (organizacao_id, unidade_id, categoria, dados, estado, solicitado_por)
        VALUES ($1, $2, $3, $4, 'pendente', $5) RETURNING id`,
       [ctx.organizacaoId, unidadeId, categoria, JSON.stringify(dados), ctx.usuarioId],
     )).rows[0].id;
-    if (categoria === 'dependente') {
-      await c.query(
-        'INSERT INTO cadastro.dependente_dados (organizacao_id, ficha_item_id, data_nascimento, sexo, email) VALUES ($1, $2, $3, $4, $5)',
-        [ctx.organizacaoId, id, nascimento, sexo, email || null],
-      );
-    }
+    if (COM_DADOS_PESSOAIS.includes(categoria)) await gravarDadosPessoais(c, ctx.organizacaoId, id, { nascimento, sexo, email, cpf });
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_item_solicitado', alvoTipo: 'ficha_item', alvoId: id, dados: { categoria } });
     return id;
   });
@@ -485,7 +516,7 @@ export async function resumoMoradores(pool: pg.Pool, ctx: Contexto) {
            SELECT d.organizacao_id, d.ficha_item_id, d.data_nascimento, d.sexo FROM cadastro.dependente_dados d
          ) x
          JOIN cadastro.ficha_itens f ON f.organizacao_id = x.organizacao_id AND f.id = x.ficha_item_id
-        WHERE f.organizacao_id = $1 AND f.categoria IN ('morador', 'dependente') AND f.estado = 'validado' AND f.encerrado_em IS NULL`,
+        WHERE f.organizacao_id = $1 AND f.categoria IN ('morador', 'conjuge', 'dependente') AND f.estado = 'validado' AND f.encerrado_em IS NULL`,
       [ctx.organizacaoId],
     );
     const agora = new Date();
@@ -510,12 +541,16 @@ export async function dadosMoradoresDaUnidade(pool: pg.Pool, ctx: Contexto, unid
     await exigir(c, ctx, 'cadastro.gerenciar');
     const r = await c.query(
       `SELECT m.ficha_item_id, m.cpf_final, to_char(m.data_nascimento, 'YYYY-MM-DD') AS nascimento, m.sexo
-         FROM cadastro.morador_dados m
+         FROM (
+           SELECT organizacao_id, ficha_item_id, cpf_final, data_nascimento, sexo FROM cadastro.morador_dados
+           UNION ALL
+           SELECT organizacao_id, ficha_item_id, cpf_final, data_nascimento, sexo FROM cadastro.dependente_dados
+         ) m
          JOIN cadastro.ficha_itens f ON f.organizacao_id = m.organizacao_id AND f.id = m.ficha_item_id
         WHERE m.organizacao_id = $1 AND f.unidade_id = $2`,
       [ctx.organizacaoId, unidadeId],
     );
-    return Object.fromEntries(r.rows.map((x) => [x.ficha_item_id, { cpfMascarado: `***.***.***-${x.cpf_final}`, nascimento: x.nascimento, sexo: x.sexo }]));
+    return Object.fromEntries(r.rows.map((x) => [x.ficha_item_id, { cpfMascarado: x.cpf_final ? `***.***.***-${x.cpf_final}` : '', nascimento: x.nascimento, sexo: x.sexo }]));
   });
 }
 
