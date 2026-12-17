@@ -5,6 +5,7 @@
 - Migração 0098: CPF cifrado de cônjuge e dependentes em `cadastro.dependente_dados` (só os 2 últimos dígitos em claro); CPF não se repete na mesma unidade.
 - Perfil dos moradores (sexo e faixa etária) passa a contar o cônjuge.
 - Campos de CEP abrem o teclado numérico no celular.
+- Menu lateral do portal: "Minha unidade" sempre na segunda posição, logo após o Início.
 
 ## Menu lateral único em todas as telas (sem barra de rodapé)
 - A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.

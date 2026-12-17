@@ -31,7 +31,8 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
   const [atalhos, nome] = await Promise.all([atalhosDaConta(obterPool(), permissoes), nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId)]);
   const itens: ItemMenuAdmin[] = [
     { id: 'inicio', rotulo: 'Início', href: '/portal', icone: 'casa' },
-    ...atalhos.flatMap((a) => [
+    // "Minha unidade" sempre na segunda posição, logo após o Início.
+    ...[...atalhos].sort((a, b) => Number(b.href === '/portal/unidade') - Number(a.href === '/portal/unidade')).flatMap((a) => [
       { id: a.href, rotulo: a.titulo, href: a.href, icone: a.icone as ChaveIcone },
       ...(SUBITENS[a.href] ?? []),
     ]),
