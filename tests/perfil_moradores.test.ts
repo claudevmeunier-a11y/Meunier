@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { criarUnidade } from '../src/cadastro/servico.js';
-import { perfilMoradores, SEM_QUADRA } from '../src/cadastro/perfil_moradores.js';
+import { percentual, perfilMoradores, SEM_QUADRA } from '../src/cadastro/perfil_moradores.js';
 import { ErroAutorizacao } from '../src/nucleo/erros.js';
 
 const HOJE = new Date('2026-12-17T12:00:00Z');
@@ -46,6 +46,21 @@ describe('perfil dos moradores', () => {
     expect(p.faixas.map((f) => f.total)).toEqual([1, 2, 2, 1]);
     expect(p.geral).toEqual({ total: 6, homens: 2, mulheres: 2, naoInformado: 2 });
     expect(p.quadras).toEqual([{ quadra: 'A', totais: { ...p.geral, criancas: 1 } }]);
+  });
+
+  it('calcula o percentual com uma casa, sem dividir por zero', () => {
+    expect([percentual(1, 3), percentual(2, 3), percentual(5, 5), percentual(0, 0)]).toEqual([33.3, 66.7, 100, 0]);
+  });
+
+  it('data de nascimento futura vai para cadastros a corrigir', async () => {
+    const { admin, unidade, pessoa } = await cenario();
+    const u = await unidade('A-1', 'A');
+    await pessoa(u, '2027-05-05');
+    await pessoa(u, '1990-01-01');
+    const p = await perfilMoradores(bancos.app, admin, HOJE);
+    expect(p.geral.total).toBe(1);
+    expect(p.faixas.reduce((t, f) => t + f.total, 0)).toBe(1);
+    expect(p.incompletos).toEqual([{ unidadeId: u, identificador: 'A-1', quantidade: 1 }]);
   });
 
   it('não detalha quadra com menos de 5 cadastros', async () => {

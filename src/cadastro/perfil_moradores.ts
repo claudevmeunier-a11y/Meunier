@@ -21,7 +21,7 @@ export type PerfilMoradores = {
   faixas: (TotaisPerfil & { rotulo: string })[];
   /** totais = null quando há menos de MINIMO_POR_QUADRA cadastros. */
   quadras: { quadra: string; totais: (TotaisPerfil & { criancas: number }) | null }[];
-  /** Moradores e dependentes validados sem data de nascimento ou sexo, por unidade. Não entram nos totais. */
+  /** Moradores e dependentes validados sem data de nascimento válida (ausente ou futura), por unidade. Não entram nos totais. */
   incompletos: { unidadeId: string; identificador: string; quantidade: number }[];
   /** Unidades ativas sem nenhum morador validado. */
   semMorador: { unidadeId: string; identificador: string }[];
@@ -34,6 +34,9 @@ function somar(pessoas: Pessoa[]): TotaisPerfil {
   const mulheres = pessoas.filter((p) => p.sexo === 'feminino').length;
   return { total: pessoas.length, homens, mulheres, naoInformado: pessoas.length - homens - mulheres };
 }
+
+/** Percentual com uma casa decimal; 0 quando não há total. */
+export const percentual = (valor: number, total: number) => (total === 0 ? 0 : Math.round((valor / total) * 1000) / 10);
 
 const ordenar = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
 
@@ -58,7 +61,7 @@ export async function perfilMoradores(pool: pg.Pool, ctx: Contexto, hoje = new D
     for (const x of r.rows) {
       const unidade = { unidadeId: x.id as string, identificador: x.identificador as string };
       if (!x.item) semMorador.push(unidade);
-      else if (!x.nascimento) {
+      else if (!x.nascimento || idadeEm(x.nascimento, hoje) < 0) {
         const atual = incompletos.get(unidade.unidadeId) ?? { ...unidade, quantidade: 0 };
         atual.quantidade++;
         incompletos.set(unidade.unidadeId, atual);

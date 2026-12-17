@@ -1921,3 +1921,14 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .perfil-bloco { margin: 20px 0; }
 .perfil-unidades { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 16px 20px; }
 .perfil-unidades a { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Dashboard do perfil dos moradores na tela de Unidades. */
+.perfil-numeros { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 0 20px; }
+.perfil-numeros dd { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1.2; color: var(--ds-verde-escuro); }
+.perfil-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px 40px; margin-bottom: 16px; }
+.perfil-graficos h3 { margin: 0 0 12px; font-size: 1.15rem; color: var(--ds-verde-escuro); }
+.perfil-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.perfil-barras li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.perfil-barra-valor { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.perfil-barra { grid-column: 1 / -1; height: 12px; background: var(--ds-cinza-claro); border-radius: 0 4px 4px 0; overflow: hidden; }
+.perfil-barra > span { display: block; height: 100%; background: var(--ds-verde); border-radius: 0 4px 4px 0; }

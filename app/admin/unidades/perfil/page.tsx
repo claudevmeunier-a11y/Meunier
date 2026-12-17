@@ -65,9 +65,9 @@ export default async function Pagina() {
 
       <section className="painel-cartao perfil-bloco" aria-labelledby="perfil-incompletos">
         <header className="painel-faixa"><h2 id="perfil-incompletos">Cadastros incompletos</h2><span className="painel-faixa-acao">{n(incompletos)}</span></header>
-        {p.incompletos.length === 0 ? <p className="perfis-vazio">Todos os cadastros validados têm data de nascimento e sexo.</p> : (
+        {p.incompletos.length === 0 ? <p className="perfis-vazio">Todos os cadastros validados têm data de nascimento válida.</p> : (
           <>
-            <p className="perfis-vazio">Sem data de nascimento e sexo. Não entram nos totais.</p>
+            <p className="perfis-vazio">Sem data de nascimento, ou com data futura. Não entram nos totais.</p>
             <ul className="perfil-unidades">{p.incompletos.map((u) => <li key={u.unidadeId}><Link href={`/admin/unidades/${u.unidadeId}`}>{u.identificador}</Link> ({u.quantidade})</li>)}</ul>
           </>
         )}

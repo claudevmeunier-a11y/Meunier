@@ -1,5 +1,9 @@
 # Changelog
 
+## Unidades — dashboard do perfil dos moradores
+- A tela `/admin/unidades` mostra total, idade média e barras por sexo e por faixa etária, com quantidade e percentual. Substitui a lista de números anterior. Mesma fonte do `/admin/unidades/perfil`; sem migração.
+- Data de nascimento futura passa a contar como cadastro a corrigir, fora dos totais.
+
 ## Padrão visual único das telas logadas (referência: Painel administrativo)
 - Títulos, faixas, cartões, bordas, sombras, fundo e cores do portal e da administração seguem o painel, pelos tokens `--ds-*`. Botão principal sempre dourado com texto escuro. Campos sem estilo ganham o padrão.
 - Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. O topo mostra "Gestor do sistema" no lugar de "Administração" e só as iniciais da conta; a logomarca leva ao início do gestor.
