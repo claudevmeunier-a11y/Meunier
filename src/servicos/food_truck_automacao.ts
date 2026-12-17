@@ -150,7 +150,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
   });
 }
 
-/** Chama a próxima pessoa da fila de uma data e categoria, com 1 hora para confirmar. */
+/** Chama a próxima pessoa não bloqueada da fila de uma data e categoria, com 1 hora para confirmar. */
 async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: string, categoria: string, agora: Date, envios: Aviso[]): Promise<void> {
   const config = await lerConfigFila(c, organizacaoId);
   // Antecedência limite: a partir de X horas antes da visita (18h), a fila não é mais convocada.
@@ -159,6 +159,8 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
   const r = await c.query(
     `SELECT f.id, u.email FROM servicos.fila_espera_food_truck f JOIN identidade.usuarios u ON u.id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'aguardando'
+        AND NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x
+                         WHERE x.organizacao_id = f.organizacao_id AND x.usuario_id = f.usuario_id AND x.bloqueado_ate >= f.data)
       ORDER BY f.criado_em, f.id LIMIT 1 FOR UPDATE OF f`,
     [organizacaoId, data, categoria],
   );
@@ -180,7 +182,7 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
 }
 
 /**
- * Roda as regras de prazo de uma organização. Chamado de hora em hora (ou a cada 15 min).
+ * Roda as regras de prazo de uma organização. Chamado de hora em hora, das 10h às 18h (ver food_truck_rotina.ts).
  * - A partir das 10h, lembra o Food Truck da visita do dia (uma vez).
  * - Às 16h, visita do dia sem confirmação é liberada e a fila é chamada.
  * - Convocação sem resposta no prazo passa para a próxima pessoa.
@@ -344,6 +346,12 @@ export async function aceitarConvocacao(
     )).rows[0] as { data: string; categoria: CategoriaFoodTruck } | undefined;
     if (!f) throw new ErroValidacao('Esta convocação não está mais disponível');
     await exigirCadastroAprovado(c, organizacaoId, usuarioId);
+    const bloqueio = (await c.query(
+      `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
+        WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= $3::date`,
+      [organizacaoId, usuarioId, f.data],
+    )).rows[0];
+    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${f.data}`]);
     const ocupadas = (await c.query(
       `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada'))
@@ -357,9 +365,10 @@ export async function aceitarConvocacao(
       ? await opcoes.criarEvento({ titulo: `${EMOJI_CATEGORIA[f.categoria]} ${nome}`, data: f.data, descricao: `Food Truck · visita das 18h às 22h` })
       : null;
     const r = await c.query(
-      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [organizacaoId, f.data, f.categoria, nome, usuarioId, eventoId],
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      // Vaga aceita no próprio dia já vale como confirmação: não pode virar falta automática às 16h.
+      [organizacaoId, f.data, f.categoria, nome, usuarioId, eventoId, f.data === horaLocal(agora).data ? 'confirmada' : 'agendada'],
     );
     await c.query(`UPDATE servicos.fila_espera_food_truck SET estado = 'aceita' WHERE organizacao_id = $1 AND id = $2`, [organizacaoId, filaId]);
     await registrarMovimento(c, organizacaoId, { filaId, data: f.data, categoria: f.categoria, tipo: 'aceita', usuarioId });

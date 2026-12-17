@@ -1,5 +1,11 @@
 # Changelog
 
+## Food Truck — faltas automáticas e bloqueio
+- Rotina de prazos ligada (`/api/cron/food-truck`), de hora em hora, das 10h às 18h: lembrete do dia, falta de quem não confirmou nem cancelou até as 16h (com retirada da Agenda Oficial) e prazo das vagas da fila. Vale só para visitas do dia; visitas anteriores não viram falta. No plano Hobby a execução ocorre em algum momento dentro de cada hora. Exige CRON_SECRET no Vercel.
+- Visita marcada, ou vaga da fila aceita, no próprio dia já nasce confirmada.
+- Fornecedor bloqueado não é chamado pela fila nem pode aceitar vaga.
+- Falta registrada pela Administração avisa o fornecedor por e-mail; cancelamento pela Administração avisa o próximo da fila.
+
 ## Correção — telas com documento anexado não carregavam
 - `ehPdf` saiu do visualizador (módulo do navegador) para `src/site/tipo_documento.ts`, que o servidor pode executar. Afetava Ficha do fornecedor, Ocorrências, Documentos da unidade (Administração), Minha unidade e Serviços (Portal).
 - Teste novo impede que páginas do servidor importem funções comuns de módulos `use client`.

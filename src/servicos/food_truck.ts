@@ -102,8 +102,11 @@ export async function agendarFoodTruck(
       ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das 18h às 22h` })
       : null;
     const r = await c.query(
-      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado)
+       VALUES ($1, $2, $3, $4, $5, $6,
+               -- Marcada no próprio dia já vale como confirmação: não pode virar falta automática às 16h.
+               CASE WHEN $2::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date THEN 'confirmada' ELSE 'agendada' END)
+       RETURNING id`,
       [organizacaoId, p.data, p.categoria, nome, p.agendadoPor, eventoId],
     );
     return r.rows[0].id as string;
