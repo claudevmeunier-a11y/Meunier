@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { funcionalidadesDaConta } from '@/src/identidade/funcionalidades';
+import { funcionalidadesDaConta, type Funcionalidade } from '@/src/identidade/funcionalidades';
 import type { ChaveIcone } from '@/src/site/areas';
+import { LayoutAdmin } from '@/src/site/admin/layout-admin';
+import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
 import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
@@ -38,7 +40,39 @@ export default async function Pagina() {
     }
   }
 
-  const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  const informacoes = { href: '/portal/informacoes', titulo: 'Informações', descricao: 'Índices dos serviços online', icone: 'grafico' };
+
+  // Gestor do sistema: mesmo padrão do Painel administrativo (menu lateral, barra superior e cartões por grupo).
+  if (permissoes.has('sistema.configurar')) {
+    const doGrupo = (g: Funcionalidade['grupo']) => atalhos.filter((a) => a.grupo === g);
+    const grupos = [
+      { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: doGrupo('Administração') },
+      { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: [...doGrupo('Portal'), ...(temPortal ? [informacoes] : [])] },
+    ].filter((g) => g.itens.length > 0);
+    return (
+      <LayoutAdmin ctx={sessao.ctx}>
+        <div className="painel-topo">
+          <div>
+            <h1 className="painel-titulo">{nome ? `Olá, ${nome}!` : 'Olá!'}</h1>
+            <p className="painel-data">{dataPorExtenso(hojeSaoPaulo())}{unidade ? ` · Unidade ${unidade}` : ''}</p>
+          </div>
+        </div>
+        {grupos.map((g) => (
+          <section className="painel-cartao painel-atalhos" aria-labelledby={g.id} key={g.id}>
+            <header className="painel-faixa"><Icone chave={g.icone} /><h2 id={g.id}>{g.titulo}</h2></header>
+            <nav className="inicio-grade" aria-labelledby={g.id}>
+              {g.itens.map((a) => (
+                <a className="inicio-cartao" href={a.href} key={a.href}>
+                  <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
+                  <span className="inicio-cartao-titulo">{a.titulo}</span>
+                </a>
+              ))}
+            </nav>
+          </section>
+        ))}
+      </LayoutAdmin>
+    );
+  }
   return (
     <div className="portal-tela inicio">
       <Saudacao nome={nome}>
