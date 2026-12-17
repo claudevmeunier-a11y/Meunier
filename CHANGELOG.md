@@ -1,5 +1,8 @@
 # Changelog
 
+## Central de Food Trucks — mais compacta no celular
+- Título menor, áreas do módulo em uma linha com rolagem lateral e indicadores em cartões baixos (número abaixo do título), só em telas pequenas.
+
 ## Menu lateral único em todas as telas (sem barra de rodapé)
 - A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.
 - Portal do morador, Food Truck, Restaurante e Meu perfil passam a usar o menu lateral da Administração (no celular, aberto pelo botão ☰), com Meu perfil, tema e Sair no topo. Food Truck e Restaurante ganham seus itens no menu (Agendar visita, Histórico, Meu cadastro; Novo evento, Histórico, Minha ficha).

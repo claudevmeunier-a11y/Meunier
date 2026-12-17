@@ -1942,3 +1942,20 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .faq-busca { padding-right: 4px; }
 .admin-conteudo .faq-busca { margin: 0 0 20px; max-width: 640px; border: 1px solid var(--ds-borda); }
 .faq-busca button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }
+
+/* Central de Food Trucks no celular: título, áreas e indicadores mais compactos */
+@media (max-width: 700px) {
+  .ft-central .perfis-titulo h1 { font-size: 1.55rem; line-height: 1.2; }
+  .ft-adm-nav { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-bottom: 14px; padding-bottom: 4px; scrollbar-width: none; }
+  .ft-adm-nav::-webkit-scrollbar { display: none; }
+  .ft-adm-nav-item { flex: 0 0 auto; padding: 6px 12px; font-size: 0.82rem; white-space: nowrap; }
+  .ft-central .painel-indicadores { gap: 8px; }
+  .ft-central .painel-indicador { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+  .ft-central .painel-ind-icone { width: 36px; height: 36px; }
+  .ft-central .painel-ind-icone svg { width: 18px; height: 18px; }
+  .ft-central .painel-ind-texto > * { display: block; }
+  .ft-central .painel-ind-texto > span > strong { display: block; }
+  .ft-central .painel-ind-texto > span { font-size: 0.78rem; line-height: 1.25; }
+  .ft-central .painel-ind-texto strong { font-size: 1.5rem; line-height: 1.1; margin: 2px 0; }
+  .ft-central .painel-ind-texto small { font-size: 0.7rem; line-height: 1.2; }
+}
