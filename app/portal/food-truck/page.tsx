@@ -104,8 +104,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND agendado_por = $2 AND estado = 'falta'`,
     [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
   ))).rows[0]?.total ?? 0;
-  const proxima = visitas[0];
-  const dataProxima = proxima ? new Date(`${proxima.data}T00:00:00Z`) : null;
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
@@ -125,28 +123,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </span>
         </section>
       )}
-
-      <section className="ft-proxima" aria-labelledby="proxima-visita">
-        <header className="ft-proxima-faixa">
-          <h2 id="proxima-visita">Próxima visita</h2>
-          <a href="#agenda-mes">Ver agenda</a>
-        </header>
-        {dataProxima ? (
-          <div className="ft-proxima-corpo">
-            <div className="ft-proxima-data">
-              <span>{dataProxima.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
-              <strong>{dataProxima.getUTCDate()}</strong>
-              <span>{dataProxima.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
-            </div>
-            <ul className="ft-proxima-info">
-              <li>Categoria: {ROTULO[proxima!.categoria as keyof typeof ROTULO] ?? proxima!.categoria}</li>
-              <li>Horário: 18h às 22h</li>
-            </ul>
-          </div>
-        ) : (
-          <p className="ft-proxima-vazio">Você não tem visita agendada. <a href="/portal/food-truck/agendar">Agendar visita</a></p>
-        )}
-      </section>
 
       <div className="ft-indicadores">
         <div className="ft-indicador">

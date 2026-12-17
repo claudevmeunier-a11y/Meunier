@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck — início do portal sem quadro repetido
+- Retirado o quadro "Próxima visita": as visitas ficam só em "Próximos agendamentos".
+
 ## Food Truck — confirmação de presença no portal
 - Correção: o portal não tinha o botão para confirmar a visita, embora o lembrete o pedisse. Sem ele, toda visita marcada com antecedência viraria falta às 16h.
 - Botão "Confirmar presença" no início do portal e em Agendar visita, da véspera até as 16h do dia. A lista mostra "Presença confirmada".
