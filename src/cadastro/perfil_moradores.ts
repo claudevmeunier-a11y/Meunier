@@ -49,7 +49,7 @@ export async function perfilMoradores(pool: pg.Pool, ctx: Contexto, hoje = new D
               to_char(COALESCE(m.data_nascimento, d.data_nascimento), 'YYYY-MM-DD') AS nascimento, COALESCE(m.sexo, d.sexo) AS sexo
          FROM cadastro.unidades un
          LEFT JOIN cadastro.ficha_itens f ON f.organizacao_id = un.organizacao_id AND f.unidade_id = un.id
-              AND f.categoria IN ('morador', 'dependente') AND f.estado = 'validado' AND f.encerrado_em IS NULL
+              AND f.categoria IN ('morador', 'conjuge', 'dependente') AND f.estado = 'validado' AND f.encerrado_em IS NULL
          LEFT JOIN cadastro.morador_dados m ON m.organizacao_id = f.organizacao_id AND m.ficha_item_id = f.id
          LEFT JOIN cadastro.dependente_dados d ON d.organizacao_id = f.organizacao_id AND d.ficha_item_id = f.id
         WHERE un.organizacao_id = $1 AND (un.desativada_em IS NULL OR f.id IS NOT NULL)`,

@@ -1,5 +1,11 @@
 # Changelog
 
+## Ficha da unidade — ficha completa para cônjuge e dependentes; CEP com teclado numérico
+- Cônjuge: nome, CPF (digitado duas vezes), nascimento, sexo, telefone e e-mail. Dependente: ganha CPF e telefone opcionais. Contato de emergência: e-mail opcional.
+- Migração 0098: CPF cifrado de cônjuge e dependentes em `cadastro.dependente_dados` (só os 2 últimos dígitos em claro); CPF não se repete na mesma unidade.
+- Perfil dos moradores (sexo e faixa etária) passa a contar o cônjuge.
+- Campos de CEP abrem o teclado numérico no celular.
+
 ## Menu lateral único em todas as telas (sem barra de rodapé)
 - A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.
 - Portal do morador, Food Truck, Restaurante e Meu perfil passam a usar o menu lateral da Administração (no celular, aberto pelo botão ☰), com Meu perfil, tema e Sair no topo. Food Truck e Restaurante ganham seus itens no menu (Agendar visita, Histórico, Meu cadastro; Novo evento, Histórico, Minha ficha).
