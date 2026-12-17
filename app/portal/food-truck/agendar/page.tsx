@@ -5,6 +5,7 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
@@ -12,7 +13,7 @@ import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
 import { CalendarioVagas } from '../calendario-vagas';
-import { ICONE, ROTULO } from '../componentes';
+import { AceiteRegulamento, ICONE, ROTULO } from '../componentes';
 import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
@@ -46,6 +47,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     );
   }
 
+  const versaoPendente = await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const mesPedido = /^\d{4}-\d{2}$/.test(mesParam ?? '') ? mesParam!.split('-').map(Number) : null;
@@ -86,6 +88,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </p>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
+      {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
 
       <div className="ft-agenda-calendario">
         <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasDatas={minhasDatas} />

@@ -99,7 +99,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             {f.cardapioUrl && <div><dt>Cardápio</dt><dd><a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir cardápio</a></dd></div>}
-            <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}</dd></div>
+            <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
         </div>

@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { exigirCadastroAprovado } from './food_truck_aprovacao';
+import { exigirRegulamentoAceito } from './regulamentos';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
@@ -105,6 +106,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     )).rows[0];
     if (!ficha) throw new ErroValidacao('Envie o cadastro do Food Truck antes de entrar na fila.');
     await exigirCadastroAprovado(c, organizacaoId, p.usuarioId);
+    await exigirRegulamentoAceito(c, organizacaoId, p.usuarioId);
     if (ficha.ate && ficha.ate >= agoraLocal.data) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${dataBr(ficha.ate)}, por faltas.`);
     const jaNaFila = (await c.query(
       `SELECT 1 FROM servicos.fila_espera_food_truck
@@ -380,6 +382,7 @@ export async function aceitarConvocacao(
     )).rows[0] as { data: string; categoria: CategoriaFoodTruck } | undefined;
     if (!f) throw new ErroValidacao('Esta convocação não está mais disponível');
     await exigirCadastroAprovado(c, organizacaoId, usuarioId);
+    await exigirRegulamentoAceito(c, organizacaoId, usuarioId);
     const bloqueio = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
         WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= $3::date`,

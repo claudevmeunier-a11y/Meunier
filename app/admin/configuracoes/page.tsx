@@ -66,6 +66,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <form action={enviarRegulamentoAcao}>
                   <input type="hidden" name="chave" value="food_truck" />
                   <p><label>Enviar novo PDF (até 5 MB)<br /><input name="arquivo" type="file" accept="application/pdf" required /></label></p>
+                  <p><small>Ao trocar o PDF, todos os fornecedores precisam aceitar a nova versão antes de novos agendamentos.</small></p>
                   <button className="botao" type="submit">Enviar regulamento</button>
                 </form>
               </div>

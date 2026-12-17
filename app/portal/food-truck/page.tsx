@@ -8,9 +8,10 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
+import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { cancelarVisitaAcao } from './acoes';
-import { FormularioFicha, ICONE, ROTULO } from './componentes';
+import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
 
@@ -39,6 +40,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       ))).rows[0]
     : undefined;
 
+  const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
+
   const avisos = (
     <>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
@@ -54,6 +57,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </span>
         </div>
       )}
+      {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
     </>
   );
 

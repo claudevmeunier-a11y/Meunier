@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { createHash } from 'node:crypto';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
@@ -29,7 +30,7 @@ export async function salvarRegulamento(
              atualizado_por = EXCLUDED.atualizado_por, atualizado_em = now()`,
       [ctx.organizacaoId, p.chave, nome, p.arquivo, ctx.usuarioId],
     );
-    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'regulamento_salvo', alvoTipo: 'regulamento', alvoId: p.chave, dados: { arquivo: nome } });
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'regulamento_salvo', alvoTipo: 'regulamento', alvoId: p.chave, dados: { arquivo: nome, sha256: createHash('sha256').update(p.arquivo).digest('hex') } });
   });
 }
 
@@ -50,5 +51,56 @@ export async function lerRegulamento(pool: pg.Pool, ctx: Contexto, chave: string
     const r = await c.query('SELECT arquivo_nome, arquivo FROM servicos.regulamentos WHERE organizacao_id = $1 AND chave = $2', [ctx.organizacaoId, chave]);
     const l = r.rows[0];
     return l ? { nome: l.arquivo_nome as string, dados: l.arquivo as Buffer } : null;
+  });
+}
+
+export const MENSAGEM_REGULAMENTO_PENDENTE = 'O regulamento do Food Truck foi atualizado. Leia e aceite a nova versão para fazer novos agendamentos.';
+
+/**
+ * Versão do regulamento do Food Truck que a pessoa ainda precisa aceitar. Null quando está em dia,
+ * quando não há regulamento publicado ou quando ela ainda não tem ficha (o aceite é feito no cadastro).
+ * O aceite vale para o PDF publicado até aquele momento: PDF trocado depois exige novo aceite.
+ */
+async function versaoPendente(c: pg.PoolClient, organizacaoId: string, usuarioId: string): Promise<string | null> {
+  const r = await c.query(
+    `SELECT r.atualizado_em::text AS versao
+       FROM servicos.regulamentos r
+       JOIN servicos.fichas_food_truck f ON f.organizacao_id = r.organizacao_id AND f.usuario_id = $2
+      WHERE r.organizacao_id = $1 AND r.chave = 'food_truck'
+        AND (f.regulamento_aceito_em IS NULL OR f.regulamento_aceito_em < r.atualizado_em)`,
+    [organizacaoId, usuarioId],
+  );
+  return (r.rows[0]?.versao as string | undefined) ?? null;
+}
+
+export async function regulamentoPendente(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<string | null> {
+  return comOrganizacao(pool, organizacaoId, (c) => versaoPendente(c, organizacaoId, usuarioId));
+}
+
+/** Confere no servidor, dentro da transação, se a pessoa aceitou a versão vigente. */
+export async function exigirRegulamentoAceito(c: pg.PoolClient, organizacaoId: string, usuarioId: string): Promise<void> {
+  if (await versaoPendente(c, organizacaoId, usuarioId)) throw new ErroValidacao(MENSAGEM_REGULAMENTO_PENDENTE);
+}
+
+/** A pessoa aceita a versão que foi exibida a ela. Se o PDF mudou nesse meio-tempo, o aceite é recusado. */
+export async function aceitarRegulamentoFoodTruck(pool: pg.Pool, ctx: Contexto, versao: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.agendar');
+    const r = (await c.query(
+      `SELECT atualizado_em::text AS versao, arquivo_nome, encode(sha256(arquivo), 'hex') AS sha256
+         FROM servicos.regulamentos WHERE organizacao_id = $1 AND chave = 'food_truck' FOR SHARE`,
+      [ctx.organizacaoId],
+    )).rows[0];
+    if (!r) throw new ErroValidacao('O regulamento ainda não foi publicado pela Administração.');
+    if (r.versao !== versao) throw new ErroValidacao('O regulamento foi atualizado agora há pouco. Leia a nova versão antes de aceitar.');
+    const f = await c.query(
+      'UPDATE servicos.fichas_food_truck SET regulamento_aceito_em = now() WHERE organizacao_id = $1 AND usuario_id = $2',
+      [ctx.organizacaoId, ctx.usuarioId],
+    );
+    if (f.rowCount !== 1) throw new ErroValidacao('Envie o cadastro do Food Truck antes de aceitar o regulamento.');
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'regulamento_aceito', alvoTipo: 'regulamento', alvoId: 'food_truck',
+      dados: { arquivo: r.arquivo_nome, versao: r.versao, sha256: r.sha256 },
+    });
   });
 }

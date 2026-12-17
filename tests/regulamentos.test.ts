@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
-import { infoRegulamento, lerRegulamento, salvarRegulamento } from '../src/servicos/regulamentos.js';
+import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
+import { agendarFoodTruck } from '../src/servicos/food_truck.js';
+import { aceitarConvocacao, entrarNaFila } from '../src/servicos/food_truck_automacao.js';
+import { comOrganizacao } from '../src/nucleo/db.js';
+import { aceitarRegulamentoFoodTruck, infoRegulamento, lerRegulamento, regulamentoPendente, salvarRegulamento } from '../src/servicos/regulamentos.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 
@@ -50,5 +54,40 @@ describe('regulamentos (PDF enviado pelo gestor)', () => {
   it('o food truck lê o regulamento da sua área', async () => {
     const r = await lerRegulamento(app, foodTruck, 'food_truck');
     expect(r?.dados.subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('trocar o PDF exige novo aceite antes de agendar, entrar na fila ou aceitar vaga', async () => {
+    const u = foodTruck.usuarioId;
+    const pendente = () => regulamentoPendente(app, org.id, u);
+    expect(await pendente()).toBeNull(); // sem ficha: o aceite é feito no cadastro
+    await salvarFicha(app, org.id, u, { nome: 'Truck', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816', aceiteRegulamento: true });
+    await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [u]);
+    expect(await pendente()).toBeNull();
+    const agendar = (data: string) => agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Truck', agendadoPor: u });
+    const mantida = await agendar('2032-03-01');
+
+    await salvarRegulamento(app, gestor, { chave: 'food_truck', arquivoNome: 'v2.pdf', arquivo: PDF });
+    const v2 = await pendente();
+    expect(v2).not.toBeNull();
+    await expect(agendar('2032-03-10')).rejects.toThrow('nova versão');
+    await expect(entrarNaFila(app, org.id, { usuarioId: u, data: '2032-03-10', categoria: 'doce' })).rejects.toThrow('nova versão');
+    const agora = new Date();
+    const fila = (await comOrganizacao(app, org.id, (c) => c.query(
+      `INSERT INTO servicos.fila_espera_food_truck (organizacao_id, data, categoria, usuario_id, protocolo, estado, prazo_em) VALUES ($1,'2032-03-20','doce',$2,'T-REG','convocada',$3) RETURNING id`,
+      [org.id, u, new Date(agora.getTime() + 3600000)]))).rows[0].id as string;
+    await expect(aceitarConvocacao(app, org.id, fila, u, agora)).rejects.toThrow('nova versão');
+    const v = await comOrganizacao(app, org.id, (c) => c.query('SELECT estado FROM servicos.agendamentos_food_truck WHERE id = $1', [mantida]));
+    expect(v.rows[0].estado).toBe('agendada');
+
+    // O PDF muda de novo enquanto a pessoa lia a v2: o aceite da v2 é recusado.
+    await salvarRegulamento(app, gestor, { chave: 'food_truck', arquivoNome: 'v3.pdf', arquivo: PDF });
+    await expect(aceitarRegulamentoFoodTruck(app, foodTruck, v2!)).rejects.toThrow('nova versão');
+    await aceitarRegulamentoFoodTruck(app, foodTruck, (await pendente())!);
+    expect(await pendente()).toBeNull();
+    await agendar('2032-03-10');
+    const aud = await bancos.dono.query("SELECT dados FROM auditoria.eventos WHERE organizacao_id = $1 AND acao = 'regulamento_aceito'", [org.id]);
+    expect(aud.rows).toHaveLength(1);
+    expect(aud.rows[0].dados).toMatchObject({ arquivo: 'v3.pdf' });
+    expect(aud.rows[0].dados.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
 });

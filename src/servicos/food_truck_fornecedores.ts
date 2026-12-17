@@ -99,6 +99,8 @@ export type FichaFornecedorAdmin = FornecedorResumo & {
   documentoNome: string | null;
   documentoTipo: string | null;
   regulamentoAceitoEm: string | null;
+  /** O PDF foi trocado depois do último aceite (ou nunca houve aceite). */
+  regulamentoPendente: boolean;
   atualizadoEm: string;
   bloqueiosAplicados: number;
   faltasRegistradas: number;
@@ -118,6 +120,8 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
               f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
+              EXISTS (SELECT 1 FROM servicos.regulamentos r WHERE r.organizacao_id = f.organizacao_id AND r.chave = 'food_truck'
+                        AND (f.regulamento_aceito_em IS NULL OR f.regulamento_aceito_em < r.atualizado_em)) AS regulamento_pendente,
               f.situacao_cadastro, f.motivo_correcao, f.analisado_em
          FROM servicos.fichas_food_truck f WHERE f.usuario_id = $2`,
       [hoje, usuarioId],
@@ -159,6 +163,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       documentoNome: (l.documento_nome as string | null) ?? null,
       documentoTipo: (l.documento_tipo as string | null) ?? null,
       regulamentoAceitoEm: l.regulamento_aceito_em ? (l.regulamento_aceito_em as Date).toISOString() : null,
+      regulamentoPendente: Boolean(l.regulamento_pendente),
       atualizadoEm: (l.atualizado_em as Date).toISOString(),
       bloqueiosAplicados: Number(l.bloqueios_aplicados),
       faltasRegistradas: visitas.filter((x) => x.estado === 'falta').length,

@@ -11,6 +11,7 @@ import { publicarEventoAgenda, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from 
 import { publicacaoFoodTruck } from '@/src/servicos/publicacao_agenda/food_truck';
 import { contextoFoodTruck } from '@/src/servicos/publicacao_agenda/contexto';
 import { lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
+import { aceitarRegulamentoFoodTruck } from '@/src/servicos/regulamentos';
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -87,6 +88,19 @@ export async function removerDocumentoFichaAcao(): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível excluir o documento.');
   }
   voltar('ok', 'Documento excluído da ficha. Anexe outro para salvar.');
+}
+
+/** Aceite da versão atual do regulamento, depois que a Administração troca o PDF. */
+export async function aceitarRegulamentoAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  try {
+    if (fd.get('aceite') !== 'on') throw new ErroValidacao('Marque que leu e concorda com o regulamento.');
+    await aceitarRegulamentoFoodTruck(obterPool(), sessao.ctx, String(fd.get('versao') ?? ''));
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível registrar o aceite.');
+  }
+  voltar('ok', 'Aceite do regulamento registrado.');
 }
 
 export async function agendarAcao(fd: FormData): Promise<void> {

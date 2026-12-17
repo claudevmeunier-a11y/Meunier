@@ -1,5 +1,10 @@
 # Changelog
 
+## Food Truck — novo aceite quando o regulamento muda
+- Trocar o PDF passa a exigir novo aceite. Enquanto estiver pendente, o fornecedor não agenda, não entra na fila nem aceita vaga (validado no servidor). Visitas já marcadas continuam valendo.
+- Pedido de aceite no início do portal, em Agendar visita e em Meu cadastro. Quem nunca teve aceite registrado também precisa aceitar. Sem migração.
+- Auditoria guarda arquivo, versão e código de verificação (SHA-256) do PDF aceito. A ficha na Administração mostra quando falta o aceite.
+
 ## Food Truck — punição por falta (regra nova definida pela diretoria)
 - A punição começa na 1ª falta e aumenta: 1 mês, 3 meses e 6 meses (3ª em diante). Antes era a cada 2 faltas.
 - 1ª falta mantém as visitas já marcadas. Da 2ª em diante, as visitas dentro do período bloqueado são canceladas, saem da Agenda Oficial e a vaga vai para a fila.
