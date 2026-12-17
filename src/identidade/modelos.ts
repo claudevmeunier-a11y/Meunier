@@ -13,6 +13,7 @@ export const MODELOS_PAPEL = [
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
       'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar',
+      'ordens_servico.ver', 'ordens_servico.gerenciar',
       'agenda.criar', 'agenda.ver', 'regulamentos.gerenciar',
       'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
     ],
@@ -53,6 +54,16 @@ export const MODELOS_PAPEL = [
     permissoes: ['agenda.criar', 'agenda.ver', 'restaurante.gerenciar'],
   },
   {
+    codigo: 'manutencao',
+    nome: 'Setor de Manutenção',
+    permissoes: ['ordens_servico.ver', 'ordens_servico.executar_manutencao'],
+  },
+  {
+    codigo: 'seguranca',
+    nome: 'Setor de Segurança',
+    permissoes: ['ordens_servico.ver', 'ordens_servico.executar_seguranca'],
+  },
+  {
     codigo: 'diretoria',
     nome: 'Diretoria',
     // Perfil só de consulta: vê, não edita nem configura nada. Quem edita e configura é o Gestor do sistema.
@@ -61,6 +72,7 @@ export const MODELOS_PAPEL = [
       'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
       'financeiro.ver', 'food_truck.documentos', 'modulos.ver', 'mudanca.acompanhar', 'org.ver',
       'portal.acessar', 'projetos.ver', 'unidades.ver', 'usuarios.ver', 'veiculos.ver', 'estoque.ver', 'reservas.ver',
+      'ordens_servico.ver', 'ordens_servico.consultar_todas',
     ],
   },
   {
@@ -74,7 +86,7 @@ export const MODELOS_PAPEL = [
       'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
       'modulos.ver', 'mudanca.acompanhar', 'ocorrencias.administrar', 'org.configurar', 'org.ver', 'papeis.gerenciar', 'portal.acessar', 'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
       'posse.verificar', 'projetos.excluir', 'projetos.ver', 'servicos.decidir', 'unidades.dados', 'unidades.ver',
-      'usuarios.gerenciar', 'usuarios.ver',
+      'usuarios.gerenciar', 'usuarios.ver', 'ordens_servico.ver', 'ordens_servico.gerenciar',
     ],
   },
   {

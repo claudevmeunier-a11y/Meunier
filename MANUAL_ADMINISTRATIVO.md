@@ -171,6 +171,12 @@ O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a con
 
 Os avisos trazem só o protocolo e a unidade, sem nome nem CPF. Se o envio falhar, a ação continua e o pedido aparece normalmente na fila de serviços online.
 
+## Ordens de serviço (Manutenção e Segurança)
+1. Em **Ordens de serviço**, clique em **Nova ordem**, escolha o setor e descreva o serviço e o local. Evite dados pessoais de moradores.
+2. O setor abre a ordem, clica em **Iniciar execução** e, ao terminar, informa quem executou e o que foi feito.
+3. Para cancelar, a Administração informa o motivo. Nenhuma ordem é apagada.
+
+Quem executa precisa do perfil **Setor de Manutenção** ou **Setor de Segurança**, e vê só as ordens do próprio setor. O número da ocorrência do Sentinel é só uma referência: a resposta ao morador continua sendo feita no Sentinel.
 
 ## Perfil dos moradores
 Em **Unidades**, abra **Ver perfil por faixa etária, quadra e pendências de cadastro**. A tela mostra só totais: idade, sexo e quadra. Traz também os cadastros incompletos e as unidades sem morador cadastrado, com link para a ficha. Quadras com menos de 5 cadastros não são detalhadas. Os números são do Meunier, e não do Sentinel; quem está cadastrado em duas unidades conta duas vezes.

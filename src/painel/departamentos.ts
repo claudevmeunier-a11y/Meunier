@@ -3,7 +3,7 @@ import type { ChaveIcone } from '../site/areas';
 /**
  * Configuração central dos ambientes internos (layout administrativo compartilhado).
  * Só entram no menu as telas que já existem; cada uma continua conferindo a permissão no servidor.
- * Itens sem tela pronta (Moradores, Manutenção, Financeiro, Relatórios) não aparecem até serem implementados.
+ * Itens sem tela pronta (Moradores, Financeiro, Relatórios) não aparecem até serem implementados.
  */
 export interface ItemNavegacao {
   id: string;
@@ -47,6 +47,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'biblioteca', rotulo: 'Biblioteca', href: '/admin/biblioteca', icone: 'livro', permissoes: ['biblioteca.enviar'] },
       { id: 'posse', rotulo: 'Documentação de posse', href: '/admin/posse', icone: 'escudo', permissoes: ['posse.verificar'] },
       { id: 'ocorrencias', rotulo: 'Ocorrências', href: '/admin/ocorrencias', icone: 'megafone', permissoes: ['ocorrencias.administrar'] },
+      { id: 'ordens_servico', rotulo: 'Ordens de serviço', href: '/admin/ordens-servico', icone: 'confirmar', permissoes: ['ordens_servico.ver'] },
       { id: 'veiculos', rotulo: 'Controle de veículos', href: '/admin/veiculos', icone: 'caixa', permissoes: ['veiculos.ver'] },
       { id: 'estoque', rotulo: 'Estoque', href: '/admin/estoque', icone: 'pacote', permissoes: ['estoque.ver'] },
       { id: 'site', rotulo: 'Conteúdo do site', href: '/admin/conteudo', icone: 'site', permissoes: ['conteudo.ver'] },

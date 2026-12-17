@@ -45,6 +45,11 @@
 - Faltas antigas que ainda não tinham gerado bloqueio não são punidas retroativamente. A situação "Com falta pendente" deixou de existir.
 - Punição registrada na auditoria (`food_truck.falta_punida`). O indicador "Faltas" do portal mostra o total de faltas.
 
+## Ordens de serviço — Manutenção e Segurança
+- Nova tela `/admin/ordens-servico`: número automático por ano (OS-AAAA-0001), setor, local, prioridade, responsável, prazo, nº da ocorrência no Sentinel (digitado, sem integração) e até 3 fotos cifradas.
+- Situações: Aberta → Em execução → Concluída (exige quem executou e o que foi feito) ou Cancelada (exige motivo). Histórico somente de inclusão e auditoria sem textos livres.
+- Migração 0097: tabelas com RLS, perfis "Setor de Manutenção" e "Setor de Segurança" e permissões `ordens_servico.*`. Administração abre e cancela; cada setor vê e executa só as próprias; a Diretoria consulta.
+
 ## Food Truck — faltas automáticas e bloqueio
 - Rotina de prazos ligada (`/api/cron/food-truck`), de hora em hora, das 10h às 18h: lembrete do dia, falta de quem não confirmou nem cancelou até as 16h (com retirada da Agenda Oficial) e prazo das vagas da fila. Vale só para visitas do dia; visitas anteriores não viram falta. No plano Hobby a execução ocorre em algum momento dentro de cada hora. Exige CRON_SECRET no Vercel.
 - Visita marcada, ou vaga da fila aceita, no próprio dia já nasce confirmada.

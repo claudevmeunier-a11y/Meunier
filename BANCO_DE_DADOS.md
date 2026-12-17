@@ -25,6 +25,11 @@ Versão atual: migrações 0001 a 0006 (ver `db/migrations/`).
 **auditoria**
 - `eventos`: somente inclusão. Triggers bloqueiam UPDATE, DELETE e TRUNCATE, inclusive para o dono
 
+**servicos (ordens de serviço)**
+- `ordens_servico`: número sequencial por organização e ano; situações com regras de consistência no banco
+- `ordens_servico_movimentos`: histórico somente de inclusão
+- `ordens_servico_fotos`: fotos cifradas do pedido e da execução
+
 ## Isolamento
 - Toda tabela de cliente tem `organizacao_id`, RLS habilitado e `FORCE ROW LEVEL SECURITY`.
 - Chaves compostas `(organizacao_id, id)` impedem vínculos entre organizações diferentes.

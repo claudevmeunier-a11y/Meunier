@@ -1917,6 +1917,17 @@ button.botao { font-size: 1rem; cursor: pointer; }
   .painel-atalhos .inicio-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
 }
 
+/* Ordens de serviço (Manutenção e Segurança). */
+.os-formulario textarea { display: block; width: 100%; margin-top: 4px; box-sizing: border-box; }
+.perfis-faixa h1 { margin: 0; font-family: var(--fonte-titulos); font-size: 1.6rem; font-weight: 600; color: #fff; }
+.os-formulario label input:not([type="file"]), .os-formulario label select { min-height: 44px; padding: 8px 12px; box-sizing: border-box; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio); background: #fff; font: inherit; }
+.os-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.os-dados dt { font-size: 0.85rem; color: var(--ds-texto); }
+.os-dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.os-fotos { display: flex; flex-wrap: wrap; gap: 12px; }
+.os-fotos img { width: 160px; height: 120px; object-fit: cover; border-radius: var(--ds-raio); border: 1px solid var(--ds-borda); }
+.os-cancelar > summary { padding: 14px 18px; cursor: pointer; font-weight: 600; }
+
 /* Perfil dos moradores. */
 .perfil-bloco { margin: 20px 0; }
 .perfil-unidades { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 16px 20px; }
