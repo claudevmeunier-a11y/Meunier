@@ -3,6 +3,7 @@ import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
 import { listarDocumentosUnidade } from '@/src/cadastro/documentos_unidade';
 import { CamposFicha } from '@/src/site/campos-ficha';
+import { TIPOS_PORTAL } from '@/src/site/tipos-pessoa';
 import { Icone } from '@/src/site/icones';
 import { solicitarItemAcao, solicitarSaidaAcao } from '../acoes-ficha';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
@@ -81,8 +82,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         const itens = fichas[v.unidade.id] ?? [];
         const docsObras = (documentos[v.unidade.id] ?? []).filter((d) => d.setor === 'obras');
         const dependentes = itens.filter((i) => i.categoria === 'dependente');
-        const veiculos = itens.filter((i) => i.categoria === 'veiculo');
-        const pets = itens.filter((i) => i.categoria === 'pet');
+        // Veículos e pets ficam fora da tela até a integração por API; os registros existentes continuam guardados.
         const outros = itens.filter((i) => !['dependente', 'veiculo', 'pet'].includes(i.categoria));
         return (
           <div key={v.vinculoId}>
@@ -105,8 +105,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <h2 className="gp-rotulo-secao">Gestão residencial</h2>
               <ul className="gp-lista">
                 <li><a className="gp-item" href="#dependentes"><span className="gp-item-caixa"><Icone chave="pessoas" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Dependentes</span><span className="gp-item-descricao">Pessoas da sua família cadastradas na unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-                <li><a className="gp-item" href="#veiculos"><span className="gp-item-caixa"><Icone chave="pacote" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Veículos</span><span className="gp-item-descricao">Veículos vinculados à unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-                <li><a className="gp-item" href="#pets"><span className="gp-item-caixa"><Icone chave="casa" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Pets</span><span className="gp-item-descricao">Animais de estimação cadastrados</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
               </ul>
               <h2 className="gp-rotulo-secao">Gestão administrativa</h2>
               <ul className="gp-lista">
@@ -120,16 +118,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <section className="perfis-bloco portal-bloco" id="dependentes" aria-labelledby="sec-dependentes">
               <header className="perfis-faixa"><h2 id="sec-dependentes">Dependentes</h2></header>
               {dependentes.length === 0 ? <p className="perfis-corpo">Nenhum dependente cadastrado.</p> : <ul className="perfis-lista">{dependentes.map(linhaItem)}</ul>}
-            </section>
-
-            <section className="perfis-bloco portal-bloco" id="veiculos" aria-labelledby="sec-veiculos">
-              <header className="perfis-faixa"><h2 id="sec-veiculos">Veículos</h2></header>
-              {veiculos.length === 0 ? <p className="perfis-corpo">Nenhum veículo cadastrado.</p> : <ul className="perfis-lista">{veiculos.map(linhaItem)}</ul>}
-            </section>
-
-            <section className="perfis-bloco portal-bloco" id="pets" aria-labelledby="sec-pets">
-              <header className="perfis-faixa"><h2 id="sec-pets">Pets</h2></header>
-              {pets.length === 0 ? <p className="perfis-corpo">Nenhum pet cadastrado.</p> : <ul className="perfis-lista">{pets.map(linhaItem)}</ul>}
             </section>
 
             <section className="perfis-bloco portal-bloco" id="obras" aria-labelledby="sec-obras">
@@ -156,10 +144,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             )}
 
             <details className="perfis-bloco portal-bloco">
-              <summary>Incluir pessoa, pet ou veículo</summary>
+              <summary>Incluir pessoa</summary>
               <form action={solicitarItemAcao} className="perfis-form">
                 <input type="hidden" name="unidadeId" value={v.unidade.id} />
-                <CamposFicha />
+                <CamposFicha tipos={TIPOS_PORTAL} />
                 <button className="perfis-cadastrar" type="submit">Enviar para validação</button>
               </form>
             </details>

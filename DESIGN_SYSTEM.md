@@ -102,3 +102,7 @@ A referência visual aprovada pelo proprietário é o **Painel administrativo** 
 - Não criar classes ou cores soltas por página. Qualquer necessidade nova entra no `globals.css` como padrão reutilizável.
 - Telas públicas (site institucional, entrada, acompanhamento de pedido) seguem o layout próprio do site.
 - A página inicial logada (`/portal`) é a referência dos cartões de navegação.
+
+## 16. Modo claro e escuro
+- O tema escuro é gerado a partir de `app/globals.css`. Depois de mudar cores ou criar estilos, rodar `npm run tema-escuro` e versionar o resultado.
+- Não usar cores em `style` nas páginas (exceto cores vindas do banco): elas não têm versão escura.

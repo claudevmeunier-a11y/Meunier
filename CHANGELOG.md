@@ -4,6 +4,20 @@
 - A tela `/admin/unidades` mostra total, idade média e barras por sexo e por faixa etária, com quantidade e percentual. Substitui a lista de números anterior. Mesma fonte do `/admin/unidades/perfil`; sem migração.
 - Data de nascimento futura passa a contar como cadastro a corrigir, fora dos totais.
 
+## Ficha da unidade — tipos de pessoa
+- "Incluir pessoa na ficha" com Proprietário, Morador responsável, Cônjuge, Dependente e Contato de emergência; o formulário mostra só os campos do tipo. Inquilino em quadro próprio.
+- Veículos e pets saem dos formulários e do portal do morador até a integração por API. Registros existentes continuam guardados.
+
+## Modo claro e escuro, login do gestor e telas de senha
+- Botão de modo claro/escuro na barra superior da administração e na barra inferior do portal. A escolha fica no navegador (cookie `gp-tema`). O site público continua claro.
+- `app/tema-escuro.css` é gerado de `globals.css` por `npm run tema-escuro`; um teste acusa quando está desatualizado.
+- Depois do login, o Gestor do sistema vai direto para a Visão geral.
+- Esqueci minha senha, Redefinir e Criar senha com campos e botões no mesmo padrão da tela Entrar. Campos sem estilo das páginas públicas também seguem o padrão.
+
+## Painel administrativo — indicadores mais diretos
+- Ícone e número na mesma linha, com o texto embaixo. Título único "Solicitações" e rótulos curtos (Novas, Em análise, Fora do prazo, Concluídas hoje). Sem prazos cadastrados, o cartão leva a "Definir prazos".
+- Botão "Nova solicitação" retirado do painel e da lista. A tela `/admin/solicitacoes/nova` continua no sistema, sem atalho no menu.
+
 ## Padrão visual único das telas logadas (referência: Painel administrativo)
 - Títulos, faixas, cartões, bordas, sombras, fundo e cores do portal e da administração seguem o painel, pelos tokens `--ds-*`. Botão principal sempre dourado com texto escuro. Campos sem estilo ganham o padrão.
 - Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. O topo mostra "Gestor do sistema" no lugar de "Administração" e só as iniciais da conta; a logomarca leva ao início do gestor.

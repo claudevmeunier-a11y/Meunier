@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { solicitarItemFicha, solicitarSaidaItemFicha } from '@/src/cadastro/ficha';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { lerCamposFicha } from '@/src/site/campos-ficha';
+import { TIPOS_PORTAL, lerPessoaFicha } from '@/src/site/tipos-pessoa';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
   redirect(`/portal/unidade?${tipo}=${encodeURIComponent(msg)}`);
@@ -13,10 +13,10 @@ export async function solicitarItemAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal/unidade');
   const unidadeId = String(fd.get('unidadeId'));
-  const { categoria, dados } = lerCamposFicha(fd);
   let msg = 'Pedido enviado. A administração vai validar.';
   let tipo: 'ok' | 'erro' = 'ok';
   try {
+    const { categoria, dados } = lerPessoaFicha(fd, TIPOS_PORTAL);
     await solicitarItemFicha(obterPool(), sessao.ctx, unidadeId, categoria, dados);
   } catch (erro) {
     tipo = 'erro';

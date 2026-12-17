@@ -1,0 +1,2866 @@
+/* GERADO por scripts/gerar_tema_escuro.mjs a partir de globals.css. Não editar: rode "npm run tema-escuro". */
+html[data-tema="escuro"] { color-scheme: dark; }
+:where(html[data-tema="escuro"]) body {
+    color: hsl(120 5% 89%);
+    background: #101713
+}
+:where(html[data-tema="escuro"]) a {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .pular:focus {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background: linear-gradient(180deg, #0f2e20 0%, #1b4a33 100%);
+    color: #fff;
+    border-bottom: 3px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .marca img {
+    background: #101713;
+    border: 2px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .menu {
+    background: transparent;
+    border-top: 1px solid rgba(201, 160, 64, 0.5)
+}
+:where(html[data-tema="escuro"]) .menu li + li {
+    border-left: 1px solid rgba(201, 160, 64, 0.5)
+}
+:where(html[data-tema="escuro"]) .menu a {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .menu a:hover, :where(html[data-tema="escuro"]) .menu a:focus-visible {
+    background: rgba(201, 160, 64, 0.18);
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) h1 {
+    color: hsl(144 33% 77%);
+    border-bottom: 2px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) h2 {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .aviso {
+    background: hsl(44 35% 18%);
+    color: hsl(39 55% 76%);
+    border: 1px solid hsl(45 15% 28%)
+}
+:where(html[data-tema="escuro"]) .cartao {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .destaque {
+    background: var(--verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .botao {
+    background: var(--dourado);
+    color: #1c1c1c
+}
+:where(html[data-tema="escuro"]) .rodape {
+    background: var(--verde-escuro);
+    color: #e9e4d2
+}
+:where(html[data-tema="escuro"]) :focus-visible {
+    outline: 3px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .conta button {
+    background: transparent;
+    color: #f3e7c4;
+    border: 1px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .conta button:hover, :where(html[data-tema="escuro"]) .conta button:focus-visible {
+    background: rgba(201, 160, 64, 0.2);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .cartao-local {
+    background: #18211c;
+    border: 1px solid hsl(42 15% 28%)
+}
+:where(html[data-tema="escuro"]) .cartao-local h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(90deg, rgba(22, 46, 33, 0.88) 0%, rgba(22, 46, 33, 0.55) 55%, rgba(22, 46, 33, 0.15) 100%)
+}
+:where(html[data-tema="escuro"]) .hero-conteudo {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .hero-logo {
+    background: #18211c;
+    border: 3px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .hero-titulo {
+    color: #fff;
+    border: 0
+}
+:where(html[data-tema="escuro"]) .hero-texto {
+    color: #f3e7c4
+}
+:where(html[data-tema="escuro"]) .botao-secundario {
+    background: transparent;
+    border: 2px solid var(--dourado);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .botao-secundario:hover {
+    background: rgba(201, 160, 64, 0.2)
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(90deg, rgba(15, 46, 32, 0.92) 0%, rgba(15, 46, 32, 0.6) 45%, rgba(15, 46, 32, 0.05) 100%)
+}
+:where(html[data-tema="escuro"]) .hero::after {
+    background: #0f2e20
+}
+:where(html[data-tema="escuro"]) .hero-titulo::after {
+    background: var(--dourado)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a {
+    border: 1px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a:hover, :where(html[data-tema="escuro"]) .menu li.menu-acesso a:focus-visible {
+    background: rgba(201, 160, 64, 0.2);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background: #101713;
+    color: hsl(144 33% 77%);
+    border-bottom: 3px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .marca img {
+    background: none;
+    border: 0
+}
+:where(html[data-tema="escuro"]) .conta {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .conta button {
+    color: hsl(144 33% 77%);
+    border-color: var(--dourado)
+}
+:where(html[data-tema="escuro"]) .conta button:hover, :where(html[data-tema="escuro"]) .conta button:focus-visible {
+    background: rgba(201, 160, 64, 0.18);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .menu {
+    background: transparent;
+    border-top: 1px solid rgba(201, 160, 64, 0.6)
+}
+:where(html[data-tema="escuro"]) .menu a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .menu a:hover, :where(html[data-tema="escuro"]) .menu a:focus-visible {
+    background: rgba(201, 160, 64, 0.18);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a {
+    color: hsl(144 33% 77%);
+    border-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a:hover, :where(html[data-tema="escuro"]) .menu li.menu-acesso a:focus-visible {
+    background: var(--verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(180deg, rgba(15, 46, 32, 0.55) 0%, rgba(15, 46, 32, 0.7) 100%)
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background: linear-gradient(180deg, #0f2e20 0%, #163a29 100%);
+    color: #fff;
+    border-bottom: 3px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .marca img {
+    background: none;
+    border: 0
+}
+:where(html[data-tema="escuro"]) .conta {
+    color: #f3e7c4
+}
+:where(html[data-tema="escuro"]) .conta button {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .menu {
+    border-top: 1px solid rgba(201, 160, 64, 0.5)
+}
+:where(html[data-tema="escuro"]) .menu li + li {
+    border-left: 0
+}
+:where(html[data-tema="escuro"]) .menu a {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .menu a:hover, :where(html[data-tema="escuro"]) .menu a:focus-visible {
+    color: hsl(42 55% 72%);
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .icone {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a {
+    color: #fff;
+    border: 1px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a:hover, :where(html[data-tema="escuro"]) .menu li.menu-acesso a:focus-visible {
+    background: rgba(201, 160, 64, 0.2);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(180deg, rgba(10, 30, 21, 0.45) 0%, rgba(10, 30, 21, 0.25) 45%, rgba(10, 30, 21, 0.55) 100%)
+}
+:where(html[data-tema="escuro"]) .hero-acoes .botao:first-child {
+    background: var(--dourado);
+    color: #1a2a20
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background: linear-gradient(180deg, #1c3f2b 0%, #223f2c 100%)
+}
+:where(html[data-tema="escuro"]) .hero-texto {
+    color: #ffffff
+}
+:where(html[data-tema="escuro"]) .rodape {
+    background: linear-gradient(180deg, rgba(15, 46, 32, 0.6) 0%, rgba(22, 58, 41, 0.66) 100%), url('/marca/rodape-gramado-verde.jpg') center / cover no-repeat, var(--verde-escuro)
+}
+:where(html[data-tema="escuro"]) .botao-discreto {
+    background: transparent;
+    border: 1px solid currentColor
+}
+:where(html[data-tema="escuro"]) .pagina-cabecalho {
+    background: #101713;
+    border: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .pagina-cabecalho-divisoria {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .pagina-cabecalho-texto h1 {
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .pagina-cabecalho-texto p {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .status-ok {
+    color: hsl(123 46% 75%);
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .status-andamento {
+    color: hsl(36 55% 74%);
+    background: hsl(43 35% 17%)
+}
+:where(html[data-tema="escuro"]) .status-inicio {
+    color: hsl(120 5% 75%);
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .status-pendencia {
+    color: hsl(4 55% 74%);
+    background: hsl(6 35% 17%)
+}
+:where(html[data-tema="escuro"]) .status-info {
+    color: hsl(211 55% 74%);
+    background: hsl(212 35% 17%)
+}
+:where(html[data-tema="escuro"]) .btn {
+    border: 2px solid transparent
+}
+:where(html[data-tema="escuro"]) .btn-primario {
+    background: var(--ds-verde);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .btn-primario:hover {
+    background: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .btn-secundario {
+    background: #18211c;
+    color: hsl(120 5% 89%);
+    border-color: hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .btn-secundario:hover {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .btn-perigo {
+    background: var(--ds-status-pendencia);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .btn:disabled, :where(html[data-tema="escuro"]) .btn[aria-disabled="true"] {
+    background: #202b25;
+    color: hsl(120 5% 70%);
+    border-color: hsl(0 0% 28%)
+}
+:where(html[data-tema="escuro"]) .campo {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .campo input {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .campo input:focus-visible {
+    outline: 3px solid var(--ds-dourado);
+    border-color: hsl(141 30% 45%)
+}
+:where(html[data-tema="escuro"]) .asterisco {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .campo-ajuda {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .mensagem-erro {
+    color: hsl(4 55% 74%);
+    background: hsl(6 35% 17%)
+}
+:where(html[data-tema="escuro"]) .mensagem-ok {
+    color: hsl(123 46% 75%);
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .btn:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .secao h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .tela-admin h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .tela-admin .passo {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .trilha-item {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .trilha-item[aria-current="step"] {
+    background: hsl(43 35% 17%);
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .trilha-numero {
+    color: #fff;
+    background: hsl(43 15% 26%)
+}
+:where(html[data-tema="escuro"]) .trilha-item.concluido .trilha-numero {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .trilha-item.em_andamento .trilha-numero {
+    background: var(--ds-dourado);
+    color: var(--ds-texto)
+}
+:where(html[data-tema="escuro"]) .trilha-item.pendencia .trilha-numero {
+    background: var(--ds-status-pendencia)
+}
+:where(html[data-tema="escuro"]) .trilha-titulo {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .trilha-situacao {
+    background: #101713;
+    border: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .trilha-situacao-icone {
+    background: var(--ds-dourado);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .trilha-situacao h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .envio-cabecalho h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .envio-area {
+    border: 2px dashed hsl(43 15% 28%);
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .envio-area:focus-within {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .envio-ajuda {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .envio-select select {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .envio-orientacoes {
+    background: hsl(212 35% 16%);
+    border: 1px solid hsl(212 15% 28%)
+}
+:where(html[data-tema="escuro"]) .progresso::before {
+    background: hsl(44 25% 22%)
+}
+:where(html[data-tema="escuro"]) .progresso-circulo {
+    color: #fff;
+    background: hsl(43 15% 26%);
+    border: 3px solid hsl(50 15% 28%)
+}
+:where(html[data-tema="escuro"]) .progresso-titulo {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .progresso-status {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .progresso-passo.concluido .progresso-circulo {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .progresso-passo.em_andamento .progresso-circulo {
+    background: var(--ds-dourado);
+    color: var(--ds-texto)
+}
+:where(html[data-tema="escuro"]) .progresso-passo.pendencia .progresso-circulo {
+    background: var(--ds-status-pendencia)
+}
+:where(html[data-tema="escuro"]) .progresso-passo.em_andamento .progresso-status {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .progresso-passo.concluido .progresso-status {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background: radial-gradient(ellipse at 85% 0%, rgba(132, 144, 128, 0.35) 0%, rgba(132, 144, 128, 0) 55%), radial-gradient(ellipse at 0% 100%, rgba(52, 62, 48, 0.6) 0%, rgba(52, 62, 48, 0) 60%), linear-gradient(180deg, var(--verde-floresta) 0%, var(--verde-botanico) 100%);
+    color: var(--marfim);
+    border-bottom: 1px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .menu {
+    border-top: 1px solid rgba(199, 166, 107, 0.45)
+}
+:where(html[data-tema="escuro"]) .menu a {
+    color: var(--marfim)
+}
+:where(html[data-tema="escuro"]) .menu a .icone, :where(html[data-tema="escuro"]) .menu a svg {
+    color: hsl(38 45% 71%);
+    stroke: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .menu a:hover, :where(html[data-tema="escuro"]) .menu a:focus-visible {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a {
+    color: var(--marfim);
+    border: 1px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso a:hover, :where(html[data-tema="escuro"]) .menu li.menu-acesso a:focus-visible {
+    background: rgba(199, 166, 107, 0.16);
+    color: var(--marfim)
+}
+:where(html[data-tema="escuro"]) .hero-titulo {
+    color: var(--marfim)
+}
+:where(html[data-tema="escuro"]) .hero-titulo::after {
+    background: var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .hero-ornamento::before, :where(html[data-tema="escuro"]) .hero-ornamento::after {
+    background: var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .hero-ornamento span {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    background-color: #192f28;
+    color: #f5f2e9
+}
+:where(html[data-tema="escuro"]) .menu a {
+    color: #f5f2e9
+}
+:where(html[data-tema="escuro"]) .menu a .icone, :where(html[data-tema="escuro"]) .menu a svg {
+    color: hsl(38 45% 71%);
+    stroke: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .menu {
+    border-top: 1px solid rgba(199, 166, 107, 0.6)
+}
+:where(html[data-tema="escuro"]) .menu li + li {
+    border-left: 1px solid rgba(199, 166, 107, 0.5)
+}
+:where(html[data-tema="escuro"]) .menu li.menu-acesso {
+    border-left: 0
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(180deg, rgba(10, 30, 21, 0.08) 0%, rgba(10, 30, 21, 0.18) 40%, rgba(10, 30, 21, 0.78) 80%, rgba(10, 30, 21, 0.9) 100%)
+}
+:where(html[data-tema="escuro"]) .login-botao {
+    border: 1px solid var(--dourado-champanhe);
+    color: var(--marfim)
+}
+:where(html[data-tema="escuro"]) .login-botao:hover, :where(html[data-tema="escuro"]) .login-escolha[open] .login-botao {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .login-botao:focus-visible {
+    outline: 3px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .login-painel {
+    background: var(--verde-botanico);
+    border: 1px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .login-painel p {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .login-painel li + li {
+    border-top: 1px solid rgba(199, 166, 107, 0.25)
+}
+:where(html[data-tema="escuro"]) .login-painel a {
+    color: var(--marfim)
+}
+:where(html[data-tema="escuro"]) .login-painel a:hover, :where(html[data-tema="escuro"]) .login-painel a:focus-visible {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu .login-painel a {
+    border: 0;
+    color: var(--marfim);
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu .login-painel a:hover, :where(html[data-tema="escuro"]) .cabecalho .menu .login-painel a:focus-visible {
+    color: hsl(38 45% 71%);
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu .login-painel li + li {
+    border-left: 0
+}
+:where(html[data-tema="escuro"]) .cabecalho {
+    border-bottom: 1px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu li + li {
+    border-left: 1px solid rgba(199, 166, 107, 0.18)
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu a:focus-visible {
+    outline: 2px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu li.menu-acesso .login-botao {
+    color: var(--branco-perola);
+    border: 1px solid var(--dourado-champanhe);
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .hero::before {
+    background: linear-gradient(180deg, rgba(10, 30, 21, 0.04) 0%, rgba(10, 30, 21, 0.12) 45%, rgba(10, 30, 21, 0.55) 85%, rgba(10, 30, 21, 0.7) 100%)
+}
+:where(html[data-tema="escuro"]) .hero-titulo {
+    color: var(--branco-perola)
+}
+:where(html[data-tema="escuro"]) .hero-ornamento span {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .contato-bloco {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .contato-bloco h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .contato-icone {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .botao-whatsapp {
+    background: var(--verde-floresta);
+    color: var(--branco-perola);
+    border: 1px solid hsl(161 30% 45%)
+}
+:where(html[data-tema="escuro"]) .botao-whatsapp::before {
+    border: 2px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .botao-whatsapp:hover, :where(html[data-tema="escuro"]) .botao-whatsapp:focus-visible {
+    background: var(--verde-botanico)
+}
+:where(html[data-tema="escuro"]) .localizacao-info {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .rodape {
+    background: linear-gradient(rgba(25, 47, 40, 0.94), rgba(25, 47, 40, 0.96)), url('/marca/header-botanical.webp') center / cover no-repeat, var(--verde-floresta);
+    color: var(--branco-perola);
+    border-top: 1px solid var(--dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .rodape-slogan {
+    color: hsl(38 45% 71%)
+}
+:where(html[data-tema="escuro"]) .rodape-nome {
+    color: var(--branco-perola)
+}
+:where(html[data-tema="escuro"]) .contato-topo h1 {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .contato-topo p {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) textarea {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) textarea:focus-visible {
+    outline: 3px solid var(--ds-dourado);
+    border-color: hsl(141 30% 45%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis {
+    border: 1px solid hsl(44 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .lista-perfis li {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis li:first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .lista-perfis-ver {
+    border: 1px solid var(--ds-dourado, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .lista-perfis details[open] > summary .lista-perfis-ver {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-email {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-excluir > summary:focus-visible {
+    outline: 3px solid var(--ds-dourado, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .lista-perfis-excluir[open] > form {
+    background: #18211c;
+    border: 1px solid #b3261e
+}
+:where(html[data-tema="escuro"]) .botao-perigo {
+    background: #b3261e;
+    color: #fff;
+    border-color: #b3261e
+}
+:where(html[data-tema="escuro"]) .lista-perfis-perfil, :where(html[data-tema="escuro"]) .lista-perfis-data {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-acoes > details > summary, :where(html[data-tema="escuro"]) .lista-perfis-lapis {
+    border: 1px solid transparent;
+    background: transparent;
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-acoes > details > summary:hover, :where(html[data-tema="escuro"]) .lista-perfis-ver[open] > summary {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-acoes > details > summary:focus-visible {
+    outline: 3px solid var(--ds-dourado, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .lista-perfis-acoes details[open] > form {
+    background: #18211c;
+    border: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-acoes details.lista-perfis-excluir[open] > form {
+    border-color: #b3261e
+}
+:where(html[data-tema="escuro"]) .form-cadastro-perfil input:not([type="checkbox"]) {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .form-cadastro-perfil input:not([type="checkbox"]):focus-visible {
+    outline: 3px solid var(--ds-dourado, var(--ds-dourado));
+    border-color: hsl(141 30% 45%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-ativar .lista-perfis-lapis {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .lista-perfis-ativar .lista-perfis-lapis:hover {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .perfis-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-titulo h1 {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .perfis-titulo-linha {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .perfis-titulo > svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .perfis-aviso-erro {
+    background: hsl(0 35% 17%);
+    color: hsl(4 55% 76%)
+}
+:where(html[data-tema="escuro"]) .perfis-bloco {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .perfis-faixa {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .perfis-faixa h2, :where(html[data-tema="escuro"]) .perfis-faixa span {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .perfis-faixa svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .perfis-linha {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .perfis-lista .perfis-linha:first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .perfis-nome {
+    color: hsl(147 15% 78%)
+}
+:where(html[data-tema="escuro"]) .perfis-papel, :where(html[data-tema="escuro"]) .perfis-data {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .perfis-divisor {
+    background: hsl(43 30% 20%)
+}
+:where(html[data-tema="escuro"]) .perfis-acoes > details > summary, :where(html[data-tema="escuro"]) .perfis-lapis {
+    border: 1px solid transparent;
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .perfis-ver > summary {
+    border: 1.5px solid var(--ds-dourado);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-ver[open] > summary, :where(html[data-tema="escuro"]) .perfis-acoes > details > summary:hover {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .perfis-lapis {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-lapis:hover {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .perfis-lapis:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .perfis-acoes details[open] > form {
+    background: #18211c;
+    border: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .perfis-excluir[open] > form {
+    border-color: #b3261e
+}
+:where(html[data-tema="escuro"]) .perfis-campo-rotulo {
+    color: hsl(147 15% 78%)
+}
+:where(html[data-tema="escuro"]) .perfis-campo-rotulo svg {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-campo input {
+    border: 1.5px solid var(--ds-dourado);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .perfis-campo input:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .perfis-novo-perfil {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .perfis-novo-perfil legend svg {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-novo-perfil label {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .perfis-cadastrar {
+    background: var(--ds-dourado);
+    color: #1f2a24;
+    border: 1px solid #a88a4f
+}
+:where(html[data-tema="escuro"]) .perfis-acoes > .perfis-ver > summary {
+    border: 1.5px solid var(--ds-dourado);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-acoes > .perfis-ver[open] > summary {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .menu-lateral {
+    background: #101713;
+    border-right: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral-topo button {
+    background: #18211c;
+    color: hsl(144 33% 77%);
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral-topo button:hover, :where(html[data-tema="escuro"]) .menu-lateral-topo button:focus-visible {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .menu-lateral-grupo h2 {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral a {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral a svg {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral a:hover, :where(html[data-tema="escuro"]) .menu-lateral a:focus-visible {
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral a[aria-current='page'] {
+    background: hsl(120 31% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral-mostrar {
+    background: #18211c;
+    color: hsl(144 33% 77%);
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .menu-lateral-mostrar:focus-visible, :where(html[data-tema="escuro"]) .menu-lateral-topo button:focus-visible {
+    outline: 2px solid var(--ds-dourado)
+}
+@media (max-width: 760px) {
+    :where(html[data-tema="escuro"]) .menu-lateral, :where(html[data-tema="escuro"]) .menu-lateral.recolhido {
+        border-right: 1px solid hsl(43 15% 28%);
+        border-bottom: 0
+    }
+}
+:where(html[data-tema="escuro"]) .gp-rotulo-secao {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-lista {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .gp-item {
+    color: hsl(120 5% 86%);
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .gp-lista > :first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .gp-item:hover, :where(html[data-tema="escuro"]) .gp-item:focus-visible {
+    background: rgba(199, 166, 107, 0.12)
+}
+:where(html[data-tema="escuro"]) .gp-item:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .gp-item-caixa {
+    background: #202b25;
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-item-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .gp-item-descricao {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-item-seta {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-editor {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .gp-editor > details > summary:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .gp-editor > details[open] > summary {
+    background: rgba(199, 166, 107, 0.12)
+}
+:where(html[data-tema="escuro"]) .gp-lista > .gp-editor:first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .gp-lapis {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-formulario {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .gp-formulario label {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .gp-formulario label input[type="text"], :where(html[data-tema="escuro"]) .gp-formulario label input[type="password"] {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .gp-formulario small {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-envio {
+    border: 1px dashed var(--gp-dourado-champanhe);
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .gp-envio-caixa {
+    background: #202b25;
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-envio-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .gp-envio-ajuda {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-envio-input {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .gp-envio-input:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .gp-pasta {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .gp-pasta:hover, :where(html[data-tema="escuro"]) .gp-pasta:focus-visible {
+    background: rgba(199, 166, 107, 0.08)
+}
+:where(html[data-tema="escuro"]) .gp-pasta:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .gp-pasta-icone {
+    background: #202b25;
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-pasta-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .gp-pasta-contagem {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .gp-janela > summary:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .gp-janela[open] > summary {
+    border-bottom: 1px solid hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .gp-campo-nome {
+    border: 1.5px solid var(--gp-dourado-champanhe);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .gp-campo-nome:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .grafico-cor::before {
+    background: currentColor
+}
+:where(html[data-tema="escuro"]) .grafico-barras {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .grafico-barra {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .grafico-mes {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .grafico-reclamacao {
+    background: #b3261e
+}
+:where(html[data-tema="escuro"]) .grafico-sugestao {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .grafico-elogio {
+    background: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .grafico-manutencao {
+    background: #8a8f86
+}
+:where(html[data-tema="escuro"]) .grafico-cor.grafico-reclamacao {
+    color: hsl(3 55% 74%)
+}
+:where(html[data-tema="escuro"]) .grafico-cor.grafico-sugestao {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .grafico-cor.grafico-elogio {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .grafico-cor.grafico-manutencao {
+    color: hsl(120 5% 70%)
+}
+:where(html[data-tema="escuro"]) .painel-agrupar {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .cal-semana {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .cal-dia {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .cal-livre {
+    background: hsl(142 35% 19%);
+    border-color: #7fb596;
+    color: hsl(149 54% 77%)
+}
+:where(html[data-tema="escuro"]) .cal-parcial {
+    background: hsl(43 35% 19%);
+    border-color: var(--ds-dourado);
+    color: hsl(40 55% 77%)
+}
+:where(html[data-tema="escuro"]) .cal-lotado {
+    background: hsl(4 35% 18%);
+    border-color: #b3261e;
+    color: hsl(4 55% 76%)
+}
+:where(html[data-tema="escuro"]) .cal-inativo {
+    background: #202b25;
+    border-color: hsl(0 0% 28%);
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .cal-livre.cal-cor, :where(html[data-tema="escuro"]) .cal-cor.cal-livre {
+    background: #7fb596
+}
+:where(html[data-tema="escuro"]) .cal-cor.cal-parcial {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .cal-cor.cal-lotado {
+    background: #b3261e
+}
+:where(html[data-tema="escuro"]) .cal-cor.cal-inativo {
+    background: hsl(0 0% 22%)
+}
+:where(html[data-tema="escuro"]) a.cal-dia {
+    color: inherit
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-selecionado {
+    outline: 2px solid var(--gp-dourado-champanhe, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .atalho {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .atalho:hover {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .atalho:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .atalho-icone {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .inicio-topo {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0;
+    border-bottom: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .inicio-unidade {
+    color: #e9d9a8
+}
+:where(html[data-tema="escuro"]) .inicio-banner {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0;
+    border: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .inicio-banner:hover {
+    background: #24402f
+}
+:where(html[data-tema="escuro"]) .inicio-banner:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .inicio-banner-icone {
+    background: rgba(199, 166, 107, 0.18);
+    color: #e9c46a
+}
+:where(html[data-tema="escuro"]) .inicio-banner-texto small {
+    color: #e9d9a8
+}
+:where(html[data-tema="escuro"]) .inicio-cartao {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .inicio-cartao:hover {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .inicio-cartao:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .inicio-cartao-icone {
+    background: var(--ds-verde-escuro);
+    color: #e9c46a
+}
+:where(html[data-tema="escuro"]) .conta-inicio {
+    color: #e9c46a
+}
+:where(html[data-tema="escuro"]) .conta-inicio:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .barra-inferior {
+    background: #101713;
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-item {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-item:hover {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-item:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-icone {
+    background: var(--ds-verde-escuro);
+    color: #e9c46a
+}
+:where(html[data-tema="escuro"]) .barra-inferior-botao {
+    background: none;
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-recolher > summary {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .perfis-recolher > summary::after {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .food-menu-ativo {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .ft-agenda {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-mes-seta {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-semana {
+    color: hsl(120 5% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-dia {
+    color: hsl(144 33% 77%);
+    border: 2px solid transparent
+}
+:where(html[data-tema="escuro"]) .ft-livre {
+    background: hsl(148 35% 17%);
+    color: hsl(151 46% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-com-food {
+    background: hsl(41 35% 18%);
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-minha {
+    background: hsl(46 35% 19%);
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-indisponivel {
+    background: #202b25;
+    color: #b5b5b5
+}
+:where(html[data-tema="escuro"]) .ft-legenda {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .ft-bolinha.ft-livre {
+    background: #5ecb8f
+}
+:where(html[data-tema="escuro"]) .ft-bolinha.ft-com-food {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-bolinha.ft-minha {
+    background: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .ft-bolinha.ft-indisponivel {
+    background: hsl(0 0% 21%)
+}
+:where(html[data-tema="escuro"]) .ft-detalhe {
+    border-top: 1px solid hsl(0 0% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-detalhe-rotulo {
+    color: hsl(120 5% 70%)
+}
+:where(html[data-tema="escuro"]) .ft-detalhe-vazio, :where(html[data-tema="escuro"]) .ft-detalhe-vagas {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .ft-item {
+    background: hsl(220 20% 16%)
+}
+:where(html[data-tema="escuro"]) .ft-item-minha {
+    background: hsl(46 35% 17%)
+}
+:where(html[data-tema="escuro"]) .ft-item-faixa {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar {
+    background: var(--ds-verde-escuro);
+    color: #f8f6f1
+}
+:where(html[data-tema="escuro"]) .ft-linha {
+    border-bottom: 1px solid hsl(0 0% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-linha:last-child {
+    border-bottom: 0
+}
+:where(html[data-tema="escuro"]) .entrar-erro {
+    color: hsl(349 55% 75%)
+}
+:where(html[data-tema="escuro"]) .reservas-cartao-descricao {
+    color: hsl(215 14% 75%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo {
+    background: hsl(220 14% 16%);
+    color: hsl(217 19% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-ok {
+    background: hsl(148 35% 17%);
+    color: hsl(148 55% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-info {
+    background: hsl(218 35% 17%);
+    color: hsl(221 55% 74%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-aviso {
+    background: hsl(45 35% 18%);
+    color: hsl(44 55% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-cinza {
+    background: hsl(214 23% 17%);
+    color: hsl(120 5% 73%)
+}
+:where(html[data-tema="escuro"]) .botao-verde {
+    background: var(--verde-floresta);
+    color: var(--branco-perola);
+    border: 1px solid hsl(161 30% 45%)
+}
+:where(html[data-tema="escuro"]) .botao-verde:hover, :where(html[data-tema="escuro"]) .botao-verde:focus-visible {
+    background: #24463b
+}
+:where(html[data-tema="escuro"]) .reservas-dl > div {
+    border-top: 1px solid hsl(216 15% 28%)
+}
+:where(html[data-tema="escuro"]) .reservas-dl dt {
+    color: hsl(120 5% 73%)
+}
+:where(html[data-tema="escuro"]) .reservas-dl dd {
+    color: hsl(215 28% 77%)
+}
+:where(html[data-tema="escuro"]) .reservas-mes a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .reservas-semana {
+    color: hsl(120 5% 73%)
+}
+:where(html[data-tema="escuro"]) .reservas-dia-disponivel {
+    background: hsl(148 35% 17%);
+    color: hsl(148 55% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-dia-com_reservas {
+    background: hsl(218 35% 17%);
+    color: hsl(221 55% 74%)
+}
+:where(html[data-tema="escuro"]) .reservas-dia-aguardando {
+    background: hsl(45 35% 18%);
+    color: hsl(44 55% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-dia-indisponivel, :where(html[data-tema="escuro"]) .reservas-dia-passado {
+    background: hsl(214 23% 17%);
+    color: #9aa1ad
+}
+:where(html[data-tema="escuro"]) .reservas-dia-escolhido {
+    outline: 2px solid var(--dourado)
+}
+:where(html[data-tema="escuro"]) .reservas-legenda {
+    color: hsl(215 14% 75%)
+}
+:where(html[data-tema="escuro"]) .reservas-horarios li {
+    background: hsl(220 23% 16%)
+}
+:where(html[data-tema="escuro"]) .reservas-minha {
+    border-top: 1px solid hsl(216 15% 28%)
+}
+:where(html[data-tema="escuro"]) .reservas-regras a {
+    color: hsl(161 31% 78%)
+}
+:where(html[data-tema="escuro"]) .reservas-foto {
+    background: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .reservas-foto-vazia {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .reservas-cabecalho > svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .reservas-cabecalho h1 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .reservas-subtitulo {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .reservas-divisoria {
+    border: 0;
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .reservas-cartao {
+    background: #18211c;
+    border: 1px solid hsl(46 15% 28%)
+}
+:where(html[data-tema="escuro"]) .reservas-cartao h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo {
+    background: #202b25;
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-ok svg {
+    color: hsl(148 44% 75%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-aviso {
+    background: hsl(42 35% 18%);
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .reservas-selo-aviso svg {
+    color: hsl(36 55% 74%)
+}
+:where(html[data-tema="escuro"]) .reservas-botao-detalhes {
+    border: 1px solid hsl(144 30% 45%);
+    color: hsl(144 33% 77%);
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .reservas-botao-reservar {
+    border: 1px solid hsl(144 30% 45%);
+    background: var(--ds-verde-escuro);
+    color: #f8f7f3
+}
+:where(html[data-tema="escuro"]) .reservas-botao-reservar svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .reservas-botao-detalhes:focus-visible, :where(html[data-tema="escuro"]) .reservas-botao-reservar:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .barra-inferior {
+    background: var(--ds-verde-escuro);
+    border-top: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-item, :where(html[data-tema="escuro"]) .barra-inferior-botao {
+    color: #f8f7f3
+}
+:where(html[data-tema="escuro"]) .barra-inferior-icone {
+    background: transparent;
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .barra-inferior-item:hover {
+    background: rgba(199, 166, 107, 0.12)
+}
+:where(html[data-tema="escuro"]) .ft-campos input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), :where(html[data-tema="escuro"]) .ft-campos select, :where(html[data-tema="escuro"]) .ft-campos textarea {
+    color: hsl(120 5% 86%);
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-campos input:focus-visible, :where(html[data-tema="escuro"]) .ft-campos select:focus-visible, :where(html[data-tema="escuro"]) .ft-campos textarea:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .campo-mostrar input[type="checkbox"] {
+    accent-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-aceite {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-aceite-aviso {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-aceite-aviso a {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-aceite-pendente {
+    background: hsl(44 35% 17%);
+    border: 1px solid hsl(42 15% 28%);
+    color: hsl(40 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-aceite-linha input[type="checkbox"] {
+    accent-color: var(--gp-dourado-champanhe, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .ft-aceite-linha:has(input:disabled) {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente {
+    background: #18211c;
+    border: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente-icone {
+    background: hsl(42 35% 18%);
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente-selo {
+    background: hsl(43 35% 20%);
+    color: hsl(37 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente-texto h2 {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente-texto p {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-pendente-botao {
+    background: var(--gp-verde-floresta, var(--ds-verde-escuro));
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-pendente-botao svg:first-child {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .food-menu .food-menu-item {
+    background: #18211c;
+    color: hsl(120 5% 86%);
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .food-menu .food-menu-item svg {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .food-menu .food-menu-item.food-menu-ativo {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0;
+    border-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .food-menu .food-menu-item.food-menu-ativo svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-subtitulo {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .inicio-complemento {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .ft-ficha-linhas {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-ficha-linha {
+    border-top: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-ficha-linha:first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .ft-ficha-rotulo {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-ficha-valor {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-ficha-editar > summary {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-ficha-editar > summary svg {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-alerta {
+    background: hsl(6 35% 17%);
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-alerta-icone {
+    background: hsl(6 35% 19%);
+    color: hsl(3 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-alerta-texto strong {
+    color: hsl(3 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-cancelar {
+    background: transparent;
+    color: hsl(3 55% 74%);
+    border: 1px solid #b3261e
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova {
+    background: var(--gp-verde-floresta, var(--ds-verde-escuro));
+    color: #f8f7f3
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova svg:first-child {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova small {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova[aria-disabled="true"] {
+    background: hsl(43 19% 21%);
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova[aria-disabled="true"] small {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-dia.ft-hoje {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-bolinha.ft-hoje-bolinha {
+    background: transparent;
+    border: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-cancelar-confirma {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-cancelar-confirma p {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-cancelar-sim {
+    background: #b3261e;
+    color: #fff;
+    border-color: #b3261e
+}
+:where(html[data-tema="escuro"]) .ft-vazio-bloco {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-previa {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-previa-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-previa-data {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-previa-texto {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-outro-veiculo > summary {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .perfis-mapa {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .perfis-subtitulo-secao {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-icone-erro {
+    stroke: hsl(3 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-status {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-status-icone {
+    color: hsl(145 45% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-status-bloqueado .ft-status-icone {
+    color: hsl(3 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-status-texto {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-indicador {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-indicador strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-indicador span {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-titulo-compacto {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-orientacao {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-categoria {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-categoria svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-dia {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-livre {
+    background: hsl(148 35% 17%);
+    border-color: hsl(148 15% 28%);
+    color: hsl(153 49% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-com-food {
+    background: hsl(41 35% 18%);
+    border-color: var(--ds-dourado);
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-minha {
+    background: var(--ds-verde-escuro);
+    border-color: hsl(144 30% 45%);
+    color: #ffffff
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-indisponivel {
+    background: #202b25;
+    border-color: hsl(0 0% 28%);
+    color: hsl(120 5% 69%)
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-hoje {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-grade .ft-dia.ft-selecionado {
+    background: #ffd95a;
+    border-color: #96743d;
+    color: #202520
+}
+:where(html[data-tema="escuro"]) .ft-dia-faixa {
+    background: var(--ds-verde-escuro);
+    color: #f8f6f1
+}
+:where(html[data-tema="escuro"]) .ft-dia-faixa svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-dia-resumo {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-dia-resumo strong {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-segmento-livre {
+    background: #78b38c
+}
+:where(html[data-tema="escuro"]) .ft-segmento-ocupado {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-grupos-barra {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-grupos-barra strong {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-vagas-cabecalho {
+    background: hsl(43 35% 18%)
+}
+:where(html[data-tema="escuro"]) .ft-vagas-cabecalho span {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga {
+    border-bottom: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-nome {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-situacao {
+    color: hsl(39 55% 76%);
+    background: hsl(43 35% 18%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-livre .ft-vaga-nome {
+    color: hsl(145 45% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-minha {
+    border: 0;
+    background: var(--ds-verde-escuro);
+    color: #f8f6f1
+}
+:where(html[data-tema="escuro"]) .ft-agendar-minha:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-categoria {
+    background: none;
+    border: 0
+}
+:where(html[data-tema="escuro"]) .ft-voltar {
+    border: 1px solid hsl(43 15% 28%);
+    background: #101713;
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-data-resumo {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-barra-rotulo, :where(html[data-tema="escuro"]) .ft-barra-livres {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-barra-rotulo {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-livre {
+    background: hsl(141 34% 25%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-vagas-grupo-titulo {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-vagas-grupo-titulo span {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga {
+    border-bottom: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-categoria {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga-livre .ft-vaga-nome {
+    color: hsl(145 45% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-dica {
+    color: hsl(120 5% 75%);
+    background: #18211c;
+    border: 1px dashed hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-faixa {
+    background: hsl(43 35% 18%);
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-faixa span {
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-secundario {
+    background: #101713;
+    color: hsl(144 33% 77%);
+    border: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-data-card {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-data-faixa {
+    background: var(--ds-verde-escuro);
+    color: #f8f6f1
+}
+:where(html[data-tema="escuro"]) .ft-data-resumo {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-data-resumo strong {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .cal-seta {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .cal-seta:hover, :where(html[data-tema="escuro"]) .cal-seta:focus-visible {
+    background: rgba(199, 166, 107, 0.16);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .cal-info {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-selecionado {
+    background: var(--ds-verde-escuro);
+    color: #ffffff;
+    border-color: hsl(144 30% 45%);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-selecionado .cal-numero, :where(html[data-tema="escuro"]) .cal-dia.cal-selecionado .cal-vagas-n {
+    color: #ffffff
+}
+:where(html[data-tema="escuro"]) .sol-banner {
+    background: var(--gp-verde-floresta);
+    color: #fff;
+    border-bottom: 4px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .sol-nav-item {
+    background: #101713;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-nav-item.ativo {
+    background: var(--gp-verde-floresta);
+    color: #fff;
+    border: 1px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .sol-card {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .sol-card-cabecalho {
+    background: var(--gp-verde-floresta);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .sol-nova select, :where(html[data-tema="escuro"]) .sol-filtro select {
+    border: 1px solid hsl(42 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .sol-filtro select {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-botao-primario {
+    background: var(--gp-verde-floresta);
+    color: #fff;
+    border: 1px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .sol-botao-secundario {
+    background: #18211c;
+    color: hsl(144 33% 77%);
+    border: 1px solid hsl(42 15% 28%)
+}
+:where(html[data-tema="escuro"]) .sol-badge-analise {
+    background: hsl(47 35% 19%);
+    color: hsl(44 55% 76%)
+}
+:where(html[data-tema="escuro"]) .sol-badge-pendencia {
+    background: hsl(27 35% 19%);
+    color: hsl(28 55% 75%)
+}
+:where(html[data-tema="escuro"]) .sol-badge-concluida {
+    background: hsl(130 35% 19%);
+    color: hsl(135 52% 76%)
+}
+:where(html[data-tema="escuro"]) .sol-badge-recusada {
+    background: hsl(5 35% 18%);
+    color: hsl(3 55% 75%)
+}
+:where(html[data-tema="escuro"]) .sol-badge-cancelada {
+    background: #202b25;
+    color: hsl(120 5% 81%)
+}
+:where(html[data-tema="escuro"]) .sol-tabela th {
+    background: hsl(100 29% 18%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-tabela td {
+    border-bottom: 1px solid hsl(0 0% 28%)
+}
+:where(html[data-tema="escuro"]) .sol-tabela a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-cartao {
+    border: 1px solid hsl(46 15% 28%)
+}
+:where(html[data-tema="escuro"]) .sol-cartao h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-cartao dt {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .sol-cartao a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-paginacao a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-vazio {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .sol-modal-fundo {
+    background: rgba(0,0,0,.45)
+}
+:where(html[data-tema="escuro"]) .sol-modal {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .sol-modal h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .sol-ajuda {
+    color: hsl(120 5% 79%)
+}
+:where(html[data-tema="escuro"]) .admin-estrutura {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .admin-lateral {
+    background: #18211c;
+    border-right: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item svg {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item:hover, :where(html[data-tema="escuro"]) .admin-menu-item:focus-visible {
+    background: rgba(201, 160, 64, 0.14)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item[aria-current="page"] {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-menu-item[aria-current="page"] svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .admin-topo {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-alternar {
+    background: none;
+    border: 0;
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-alternar:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-busca {
+    background: #18211c;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-busca input {
+    border: 0;
+    outline: 0;
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .admin-busca:focus-within {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-avatar {
+    background: hsl(120 31% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-conta-menu {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-conta-menu a, :where(html[data-tema="escuro"]) .admin-conta-menu button {
+    color: hsl(120 5% 89%);
+    background: none;
+    border: 0
+}
+:where(html[data-tema="escuro"]) .admin-conta-menu a:hover, :where(html[data-tema="escuro"]) .admin-conta-menu button:hover {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .painel-titulo {
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-data {
+    color: hsl(120 5% 80%)
+}
+:where(html[data-tema="escuro"]) .painel-indicador {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) a.painel-indicador:hover, :where(html[data-tema="escuro"]) a.painel-indicador:focus-visible {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) a.painel-indicador:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-ind-verde {
+    background: hsl(120 31% 17%);
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-dourado {
+    background: hsl(43 35% 17%);
+    color: hsl(36 55% 74%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-vermelho {
+    background: hsl(6 35% 17%);
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-texto strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-texto strong.painel-ind-alerta {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-texto small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-cartao {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-faixa {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .painel-faixa svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .painel-faixa h2 {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .painel-faixa-acao {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .painel-faixa-acao:hover, :where(html[data-tema="escuro"]) .painel-faixa-acao:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    outline: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-tabela thead th {
+    background: hsl(120 31% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-tabela td {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-tabela tr:last-child td {
+    border-bottom: 0
+}
+:where(html[data-tema="escuro"]) .painel-tabela td small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-selo-vencido {
+    background: hsl(6 35% 17%);
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .painel-selo-hoje {
+    background: hsl(43 35% 17%);
+    color: hsl(36 55% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-selo-amanha {
+    background: hsl(120 31% 17%);
+    color: hsl(123 46% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-selo-sem_prazo {
+    background: #202b25;
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-analisar {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-semana {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .painel-semana-seta {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-dia {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .painel-dia.is-hoje strong {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .painel-dia[aria-current="date"] strong {
+    outline: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-dia:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-linha {
+    border-left: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-linha li {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-linha li::before {
+    border: 2px solid var(--ds-dourado);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .painel-linha time {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-linha small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-agenda-completa {
+    border-top: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+@media (max-width: 767px) {
+    :where(html[data-tema="escuro"]) .admin-veu {
+        background: rgba(0, 0, 0, 0.35);
+        border: 0
+    }
+}
+@media (max-width: 767px) {
+    :where(html[data-tema="escuro"]) .painel-tabela tr {
+        border-bottom: 1px solid hsl(43 15% 28%)
+    }
+}
+@media (max-width: 767px) {
+    :where(html[data-tema="escuro"]) .painel-tabela td {
+        border: 0
+    }
+}
+@media (max-width: 767px) {
+    :where(html[data-tema="escuro"]) .painel-tabela td[data-rotulo]::before {
+        color: hsl(120 5% 76%)
+    }
+}
+:where(html[data-tema="escuro"]) .prazo-form input[type="number"] {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .prazo-form button {
+    border: 0;
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .prazo-form button:focus-visible, :where(html[data-tema="escuro"]) .prazo-form input:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .processo-voltar a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .processo-dados dt {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .processo-lista li {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .processo-lista li:last-child {
+    border-bottom: 0
+}
+:where(html[data-tema="escuro"]) .processo-lista small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .processo-interna {
+    color: hsl(211 55% 74%)
+}
+:where(html[data-tema="escuro"]) .processo-form textarea, :where(html[data-tema="escuro"]) .processo-form input, :where(html[data-tema="escuro"]) .processo-form select {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .processo-etapas li {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .processo-etapas li[aria-current="step"] {
+    border-color: var(--ds-dourado);
+    background: hsl(43 35% 17%)
+}
+:where(html[data-tema="escuro"]) .processo-etapa-num {
+    background: #202b25;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .lista-filtros a {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .lista-filtros a[aria-current="page"] {
+    background: var(--ds-verde-escuro);
+    border-color: hsl(144 30% 45%);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .lista-filtros a:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .lista-busca select, :where(html[data-tema="escuro"]) .lista-busca input {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .lista-paginas {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .lista-paginas a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-notif summary:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-notif-contador {
+    background: var(--ds-dourado);
+    color: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .admin-notif-painel {
+    background: #18211c;
+    color: hsl(120 5% 89%);
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-notif-topo {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-notif-topo button, :where(html[data-tema="escuro"]) .admin-notif-todas {
+    background: none;
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-notif-painel li button, :where(html[data-tema="escuro"]) .notif-lista li button {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid hsl(43 15% 28%);
+    color: inherit
+}
+:where(html[data-tema="escuro"]) .admin-notif-painel li button:hover, :where(html[data-tema="escuro"]) .notif-lista li button:hover, :where(html[data-tema="escuro"]) .admin-notif-painel li button:focus-visible, :where(html[data-tema="escuro"]) .notif-lista li button:focus-visible {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .admin-notif-painel li span, :where(html[data-tema="escuro"]) .notif-lista li span {
+    color: hsl(120 5% 80%)
+}
+:where(html[data-tema="escuro"]) .notif-lista li small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .is-nao-lida button {
+    border-left: 4px solid var(--ds-dourado) !important;
+    background: hsl(43 35% 17%)
+}
+:where(html[data-tema="escuro"]) .admin-notif-vazio {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .agenda-navegar a {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .agenda-navegar a:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .agenda-item {
+    border-left: 4px solid hsl(141 30% 45%);
+    background: hsl(120 31% 17%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .agenda-item time {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .agenda-item[aria-current="true"] {
+    outline: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .agenda-item:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .agenda-item.agenda-cal-restaurante, :where(html[data-tema="escuro"]) .agenda-legenda .agenda-cal-restaurante {
+    border-left-color: var(--ds-status-info);
+    background: hsl(212 35% 17%)
+}
+:where(html[data-tema="escuro"]) .agenda-item.agenda-cal-food_truck, :where(html[data-tema="escuro"]) .agenda-legenda .agenda-cal-food_truck {
+    border-left-color: var(--ds-dourado);
+    background: hsl(43 35% 17%)
+}
+:where(html[data-tema="escuro"]) .agenda-legenda {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .agenda-legenda span {
+    border-left: 4px solid hsl(141 30% 45%);
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .agenda-dia-todo {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .agenda-hora {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .agenda-hora-rotulo {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .agenda-coluna {
+    border-right: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .agenda-coluna:last-child {
+    border-right: 0
+}
+:where(html[data-tema="escuro"]) .agenda-coluna-titulo {
+    border-bottom: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .agenda-coluna.is-hoje .agenda-coluna-titulo strong, :where(html[data-tema="escuro"]) .agenda-mes-dia.is-hoje .agenda-mes-num {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .agenda-vazio {
+    color: #9aa39d
+}
+:where(html[data-tema="escuro"]) .agenda-mes-cab {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .agenda-mes-dia {
+    border-right: 1px solid hsl(43 15% 28%);
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .agenda-mes-dia:nth-child(7n) {
+    border-right: 0
+}
+:where(html[data-tema="escuro"]) .agenda-mes-dia.is-fora {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .agenda-mes-dia.is-fora .agenda-mes-num {
+    color: #9aa39d
+}
+:where(html[data-tema="escuro"]) .agenda-mes-num {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .agenda-mais {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .agenda-lista h3 {
+    color: hsl(144 33% 77%)
+}
+@media (max-width: 899px) {
+    :where(html[data-tema="escuro"]) .agenda-coluna {
+        border-right: 0;
+        border-bottom: 1px solid hsl(43 15% 28%)
+    }
+}
+@media (max-width: 899px) {
+    :where(html[data-tema="escuro"]) .agenda-coluna-titulo {
+        border-bottom: 0
+    }
+}
+:where(html[data-tema="escuro"]) .botao-secundario-contorno {
+    background: #18211c !important;
+    color: hsl(144 33% 77%) !important;
+    border: 1px solid hsl(144 30% 45%) !important
+}
+:where(html[data-tema="escuro"]) .admin-busca-carregando {
+    border: 2px solid hsl(43 15% 28%);
+    border-top-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-sugestoes {
+    background: #18211c;
+    color: hsl(120 5% 89%);
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-grupo {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-op span {
+    color: hsl(120 5% 80%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-op.is-ativo {
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-msg {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-busca-todos {
+    border: 0;
+    border-top: 1px solid hsl(43 15% 28%);
+    background: none;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .mensagens-adm {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .mensagens-adm h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .mensagens-adm-alerta {
+    background: hsl(6 35% 17%);
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .mensagens-adm li {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .mensagens-adm li:first-child {
+    border-top: 0
+}
+:where(html[data-tema="escuro"]) .mensagens-adm li small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .nsa-pessoas {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .pub-titulo h1 {
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .pub-titulo-linha {
+    background: var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .pub-titulo p {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .pub-cartao {
+    background: #18211c;
+    border: 1px solid rgba(199, 166, 107, 0.55);
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .pub-cartao-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .pub-cartao-titulo svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .pub-email {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .pub-divisoria {
+    border: 0;
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .pub-horarios dt {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .pub-horarios-divisao {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .pub-aberto {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .pub-nota {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .pub-botao {
+    background: var(--gp-verde-floresta);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .pub-botao svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .pub-botao:hover {
+    background: var(--gp-verde-botanico);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .pub-botao:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .local-mapa {
+    border: 1px solid rgba(199, 166, 107, 0.55);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .local-mapa iframe {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .cabecalho .menu a[aria-current="page"] {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .dv-abrir {
+    border: 0;
+    background: var(--gp-verde-floresta);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .dv-abrir svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .dv-abrir:hover {
+    background: var(--gp-verde-botanico)
+}
+:where(html[data-tema="escuro"]) .dv-abrir:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .dv-raiz {
+    background: #202b25;
+    color: hsl(120 5% 86%);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .dv-topo {
+    background: var(--gp-verde-floresta);
+    color: #fff;
+    border-bottom: 1px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .dv-identificacao span {
+    color: #d9d4c6
+}
+:where(html[data-tema="escuro"]) .dv-nao-vigente {
+    color: hsl(144 33% 77%);
+    background: hsl(42 35% 20%)
+}
+:where(html[data-tema="escuro"]) .dv-icone {
+    border: 0;
+    background: transparent;
+    color: inherit
+}
+:where(html[data-tema="escuro"]) .dv-icone:hover {
+    background: rgba(199, 166, 107, 0.18)
+}
+:where(html[data-tema="escuro"]) .dv-icone:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .dv-icone[aria-pressed="true"] {
+    background: rgba(199, 166, 107, 0.25)
+}
+:where(html[data-tema="escuro"]) .dv-topo .dv-icone {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .dv-barra {
+    background: #18211c;
+    border-bottom: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .dv-pagina input {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .dv-busca input {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .dv-resultados {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .dv-resultados button {
+    border: 0;
+    background: none;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .dv-miniaturas {
+    background: #202b25;
+    border-right: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .dv-miniatura {
+    border: 2px solid transparent;
+    background: none;
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .dv-miniatura canvas {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .dv-miniatura[aria-current="page"] {
+    border-color: var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .dv-folha {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .dv-estado {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .dv-estado strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .dv-estado p {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .dv-botao {
+    border: 0;
+    background: var(--gp-verde-floresta);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .dv-girando {
+    border: 3px solid hsl(43 15% 28%);
+    border-top-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .doc-acao {
+    border: 1px solid transparent;
+    background: none;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .doc-acao svg {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .doc-acao:hover {
+    border-color: hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .doc-acao:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .doc-acao-perigo, :where(html[data-tema="escuro"]) .doc-acao-perigo svg {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .dv-link {
+    border: 0;
+    background: none;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .dv-link:focus-visible {
+    outline: 3px solid var(--gp-dourado-champanhe)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-data-faixa {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-data-faixa h2 {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-data-icone {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-data-hora {
+    color: #e9d9b0
+}
+:where(html[data-tema="escuro"]) .ft-bv-rotulo {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-bv-livres {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-livre {
+    background: hsl(141 34% 25%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-reservado {
+    background: repeating-linear-gradient(135deg, hsl(43 35% 22%) 0 4px, #c9a040 4px 6px)
+}
+:where(html[data-tema="escuro"]) .ft-bv-legenda {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vagas-grupo-titulo {
+    border-bottom: 1px solid hsl(39 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga:last-child {
+    border-bottom: 0
+}
+:where(html[data-tema="escuro"]) .ft-vaga-icone {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-livre .ft-vaga-icone {
+    color: hsl(145 45% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-numero {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga-nome {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga-livre .ft-vaga-nome {
+    color: hsl(145 45% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga-reservada .ft-vaga-nome {
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-vaga-situacao {
+    background: hsl(43 35% 18%);
+    color: hsl(39 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-adm-nav-item {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-adm-nav-item:hover, :where(html[data-tema="escuro"]) .ft-adm-nav-item:focus-visible {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-adm-nav-item[aria-current='page'] {
+    background: var(--ds-verde-escuro);
+    border-color: hsl(144 30% 45%);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .painel-indicador-ativo {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-link {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-vaga-selecionada {
+    background: hsl(44 35% 17%)
+}
+:where(html[data-tema="escuro"]) .ft-central-fila {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-central-fila h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-central-extra summary {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-central-lista li {
+    border-bottom: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-central-lista li > strong, :where(html[data-tema="escuro"]) .ft-central-lista li > a {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-central-lista li > span {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-central-dados dt {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-central-dados dd {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-filtros label {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-doc-nome {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-voltar-texto {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-tabela-forn td small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-meta {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-param-nota {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-param-form fieldset {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-param-form legend {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-cancelar summary {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-param-form select, :where(html[data-tema="escuro"]) .ft-param-form textarea, :where(html[data-tema="escuro"]) .ft-param-form input[type='date'] {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-central .painel-tabela td small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-grupo {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .ft-grupo strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-grupo-alerta strong {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-grupo:hover, :where(html[data-tema="escuro"]) .ft-grupo:focus-visible {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-grupo[aria-current='page'] {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento {
+    border-bottom: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento:last-child {
+    border-bottom: 0
+}
+:where(html[data-tema="escuro"]) .ft-agendamento-info strong {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento-info span {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento-confirma {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento-confirma p {
+    color: hsl(120 5% 86%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamento-voltar {
+    background: #18211c;
+    color: hsl(144 33% 77%);
+    border: 1px solid hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamentos-historico {
+    border-top: 1px solid hsl(44 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-agendamentos-historico svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-divulgacao {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-divulgacao legend {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-divulgacao-nota {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-cabecalho {
+    background: var(--gp-verde-floresta, var(--ds-verde-escuro));
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-agenda-cabecalho h1 {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-agenda-cabecalho-voltar {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-cabecalho-voltar:focus-visible {
+    outline: 2px solid var(--gp-dourado-champanhe, var(--ds-dourado))
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-categoria-cadastrada {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .cal-minha-marca {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .cal-cor-minha {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .cal-cor-hoje {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-vaga-minha {
+    background: var(--ds-dourado);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-acao-estado {
+    background: hsl(135 31% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-acao-estado svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-minha svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .ft-agendar-minha:disabled {
+    background: hsl(46 15% 21%);
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-confirmacao {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-confirmacao h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-confirmacao dt {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-confirmacao dd {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-confirmacao-nota {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-cabecalho h1 {
+    border: 0
+}
+:where(html[data-tema="escuro"]) .ft-vaga-situacao.ft-vaga-minha {
+    background: var(--ds-dourado);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .cores-agenda-nota {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-item {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-origem span {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-origem small {
+    color: hsl(41 49% 75%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-previa {
+    border-left: 5px solid;
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-hora {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .cores-agenda-escolha select {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-solicitar-correcao summary {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-solicitar-correcao textarea {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-indicador-compacto .painel-ind-texto strong {
+    color: inherit
+}
+:where(html[data-tema="escuro"]) .painel-indicador-compacto .painel-ind-texto strong.painel-ind-alerta {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) body.com-barra-inferior {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .perfis-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-titulo h1, :where(html[data-tema="escuro"]) .reservas-cabecalho h1 {
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfis-titulo-linha {
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .perfis-bloco {
+    background: #18211c;
+    border-color: hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .perfis-faixa {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .perfis-faixa h2, :where(html[data-tema="escuro"]) .perfis-faixa span {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .botao:not(.botao-perigo):not(.botao-secundario):not(.botao-secundario-contorno), :where(html[data-tema="escuro"]) .perfis-cadastrar, :where(html[data-tema="escuro"]) .botao-verde, :where(html[data-tema="escuro"]) .ft-pendente-botao, :where(html[data-tema="escuro"]) .reservas-botao-reservar, :where(html[data-tema="escuro"]) .ft-agendar, :where(html[data-tema="escuro"]) .ft-agendar-nova:not([aria-disabled="true"]), :where(html[data-tema="escuro"]) .ft-agendar-minha:not(.ft-agendar-secundario):not(:disabled) {
+    background: var(--ds-dourado);
+    color: #1c1c1c;
+    border: 1px solid transparent
+}
+:where(html[data-tema="escuro"]) .botao:not(.botao-perigo):not(.botao-secundario):not(.botao-secundario-contorno):hover, :where(html[data-tema="escuro"]) .perfis-cadastrar:hover, :where(html[data-tema="escuro"]) .botao-verde:hover, :where(html[data-tema="escuro"]) .botao-verde:focus-visible, :where(html[data-tema="escuro"]) .ft-agendar:hover, :where(html[data-tema="escuro"]) .ft-agendar-nova:not([aria-disabled="true"]):hover, :where(html[data-tema="escuro"]) .ft-agendar-minha:not(.ft-agendar-secundario):not(:disabled):hover {
+    background: #b98f31
+}
+:where(html[data-tema="escuro"]) .ft-agendar-nova:not([aria-disabled="true"]) svg, :where(html[data-tema="escuro"]) .ft-agendar-minha:not(.ft-agendar-secundario):not(:disabled) svg, :where(html[data-tema="escuro"]) .ft-pendente-botao svg, :where(html[data-tema="escuro"]) .reservas-botao-reservar svg {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) :where(main#conteudo) :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="color"], [type="range"], [type="submit"], .admin-busca *), select, textarea) {
+    border: 1px solid hsl(43 15% 28%);
+    background-color: #18211c;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) :where(main#conteudo) :where(input, select, textarea):focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .perfil-numeros dd {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfil-graficos h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .perfil-barra {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .perfil-barra > span {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .painel-subtitulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-numero {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-numero.painel-ind-alerta {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .painel-ind-rotulo small {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-tema {
+    border: 0;
+    background: transparent;
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-tema:hover {
+    background: rgba(255, 255, 255, 0.12)
+}
+:where(html[data-tema="escuro"]) .botao-tema:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+
+/* Ajustes que a conversão automática não resolve */
+html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
+html[data-tema="escuro"] :is(.botao, .ft-agendar, .ft-agendar-nova, .ft-agendar-minha:not(.ft-agendar-secundario), .ft-pendente-botao, .reservas-botao-reservar) svg { color: #1c1c1c; }
+html[data-tema="escuro"] .botao-tema { color: inherit; }

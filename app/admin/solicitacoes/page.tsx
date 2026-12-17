@@ -49,7 +49,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           <h1 className="painel-titulo">Solicitações</h1>
           <p className="painel-data">Serviços online abertos pelo portal, pelo site e pela administração.</p>
         </div>
-        <Link href="/admin/solicitacoes/nova" className="botao agenda-novo">＋ Nova solicitação</Link>
       </div>
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
 

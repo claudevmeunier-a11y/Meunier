@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { sairAcao } from './acoes-sessao';
+import { BotaoTema } from './botao-tema';
 import { Icone } from './icones';
 
 const SVG = (d: React.ReactNode) => (
@@ -51,6 +52,7 @@ export function BarraInferior() {
         <span className="barra-inferior-icone"><Icone chave="ajustes" /></span>
         <span>{itensArea === ITENS_FOOD_TRUCK ? 'Meu cadastro' : 'Meu perfil'}</span>
       </Link>
+      <BotaoTema className="botao-tema barra-inferior-item barra-inferior-botao" comRotulo />
       <form action={sairAcao}>
         <button type="submit" className="barra-inferior-item barra-inferior-botao">
           <span className="barra-inferior-icone"><Icone chave="cadeado" /></span>

@@ -9,6 +9,7 @@ export default function Pagina() {
       <h1>Esqueci minha senha</h1>
       <p>Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
       <FormularioEsqueci />
+      <p><a href="/entrar">‹ Voltar ao login</a></p>
     </>
   );
 }
