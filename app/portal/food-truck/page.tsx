@@ -13,6 +13,7 @@ import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
+import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { AgendaMes, diaAceitaAgendamento } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
 
@@ -67,6 +68,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
   const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
   const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
+  const parametros = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
   const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
   const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
@@ -82,7 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <div className="perfis-corpo">
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
-            <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
+            <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
             <p><a className="botao" href="/portal/food-truck/agendar">Agendar visita</a> <a className="botao" href="/portal/food-truck/historico">Histórico</a></p>
           </div>
         </section>
@@ -159,9 +161,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   key={v.id}
                   id={v.id}
                   data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h${v.estado === 'confirmada' ? ' · Presença confirmada' : ''}`}
+                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · ${textoHorario(parametros)}${v.estado === 'confirmada' ? ' · Presença confirmada' : ''}`}
+                  horaLimite={parametros.horaLimite}
                   acao={cancelarVisitaAcao}
-                  confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date()) ? confirmarVisitaAcao : undefined}
+                  confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date(), parametros.horaLimite) ? confirmarVisitaAcao : undefined}
                 />
               ))}
             </ul>
@@ -176,12 +179,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
         <div className="perfis-corpo">
-          <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} bloqueado={Boolean(bloqueioRow)} />
+          <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} bloqueado={Boolean(bloqueioRow)} />
         </div>
       </section>
       {bloqueioRow ? (
         <p className="ft-agendar-nova" aria-disabled="true"><span>Agendar nova visita</span><small>Indisponível enquanto o Food Truck estiver bloqueado.</small></p>
-      ) : diaValido && diaAceitaAgendamento(diaValido, vagas, hoje) ? null /* o calendário já mostra "Agendar neste dia" */ : (
+      ) : diaValido && diaAceitaAgendamento(diaValido, vagas, hoje, parametros) ? null /* o calendário já mostra "Agendar neste dia" */ : (
         <a className="ft-agendar-nova" href="/portal/food-truck/agendar">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M12 12v5M9.5 14.5h5" /></svg>
           <span>Agendar nova visita</span>

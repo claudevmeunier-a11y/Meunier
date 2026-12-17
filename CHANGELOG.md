@@ -1,5 +1,10 @@
 # Changelog
 
+## Food Truck — regras editáveis pelo Gestor do sistema
+- Parametrização com caixas de seleção: vagas por categoria, horário, limite para confirmar ou cancelar, visitas por semana e por mês, meses de bloqueio e cancelamento das visitas marcadas. Só `sistema.configurar` altera; os demais consultam. Migração 0097 (aplicada em produção).
+- Todas as telas, e-mails, faltas, fila e Agenda Oficial leem os valores salvos. Sem nada salvo, valem os padrões anteriores. Mudança de horário atualiza os eventos futuros já publicados.
+- Não permite reduzir vagas abaixo do que já está marcado numa data futura. Alterações ficam na auditoria.
+
 ## Unidades — dashboard do perfil dos moradores
 - A tela `/admin/unidades` mostra total, idade média e barras por sexo e por faixa etária, com quantidade e percentual. Substitui a lista de números anterior. Mesma fonte do `/admin/unidades/perfil`; sem migração.
 - Data de nascimento futura passa a contar como cadastro a corrigir, fora dos totais.

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { textoHorario, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { situacaoDoDia, type AgendaDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -8,8 +9,9 @@ const ROTULO_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado
 const CAMINHO = '/portal/food-truck';
 
 export function AgendaMes({
-  ano, mes, vagas, agenda, hoje, diaSelecionado, bloqueado = false,
+  ano, mes, vagas, agenda, hoje, diaSelecionado, bloqueado = false, parametros,
 }: {
+  parametros: ParametrosFoodTruck;
   ano: number;
   mes: number;
   vagas: Record<string, Record<CategoriaFoodTruck, number>>;
@@ -26,7 +28,7 @@ export function AgendaMes({
   const celulas: (number | null)[] = [...Array(primeiroDia).fill(null), ...Array.from({ length: ultimo }, (_, i) => i + 1)];
   while (celulas.length % 7 !== 0) celulas.push(null);
   const mesDoLink = `${ano}-${String(mes).padStart(2, '0')}`;
-  const detalhe = diaSelecionado ? montarDetalhe(diaSelecionado, vagas, agenda, hoje) : null;
+  const detalhe = diaSelecionado ? montarDetalhe(diaSelecionado, vagas, agenda, hoje, parametros) : null;
 
   return (
     <div className="ft-agenda">
@@ -44,7 +46,7 @@ export function AgendaMes({
           const passado = data < hoje;
           const doDia = agenda.filter((a) => a.data === data);
           const minha = doDia.some((a) => a.minha);
-          const situacao = passado ? 'passado' : situacaoDoDia(data, vagas[data]);
+          const situacao = passado ? 'passado' : situacaoDoDia(vagas[data]!, parametros);
           const cor = minha ? 'ft-minha' : doDia.length > 0 ? 'ft-com-food' : situacao === 'livre' || situacao === 'parcial' ? 'ft-livre' : 'ft-indisponivel';
           const selecionado = diaSelecionado === data;
           return (
@@ -75,7 +77,7 @@ export function AgendaMes({
           <header className="ft-detalhe-cabecalho">
             <span id="ft-detalhe-titulo">{detalhe.titulo}</span>
           </header>
-          <p className="ft-detalhe-rotulo">Food trucks neste dia · das 18h às 22h</p>
+          <p className="ft-detalhe-rotulo">Food trucks neste dia · das {textoHorario(parametros)}</p>
           {detalhe.trucks.length === 0 && <p className="ft-detalhe-vazio">Nenhum food truck marcado.</p>}
           {detalhe.trucks.map((t, i) => (
             <div className={`ft-item${t.minha ? ' ft-item-minha' : ''}`} key={i}>
@@ -97,16 +99,16 @@ export function AgendaMes({
 }
 
 /** O dia aceita agendamento: não passou e tem alguma vaga. */
-export function diaAceitaAgendamento(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, hoje: string): boolean {
-  return data >= hoje && situacaoDoDia(data, vagas[data]) !== 'lotado';
+export function diaAceitaAgendamento(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, hoje: string, parametros: ParametrosFoodTruck): boolean {
+  return data >= hoje && situacaoDoDia(vagas[data]!, parametros) !== 'lotado';
 }
 
-function montarDetalhe(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, agenda: AgendaDoDia[], hoje: string) {
+function montarDetalhe(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, agenda: AgendaDoDia[], hoje: string, parametros: ParametrosFoodTruck) {
   const d = new Date(`${data}T00:00:00Z`);
   const titulo = `${NOMES_DIA[d.getUTCDay()]}, ${d.getUTCDate()} de ${NOMES_MES[d.getUTCMonth()]}`;
   const trucks = agenda.filter((a) => a.data === data);
   if (data < hoje) return { titulo, trucks, vagas: null, mensagem: 'Data passada.', podeAgendar: false };
   const v = vagas[data];
-  const situacao = situacaoDoDia(data, v);
-  return { titulo, trucks, vagas: v, mensagem: situacao === 'lotado' ? 'Este dia está lotado.' : null, podeAgendar: diaAceitaAgendamento(data, vagas, hoje) };
+  const situacao = situacaoDoDia(v!, parametros);
+  return { titulo, trucks, vagas: v, mensagem: situacao === 'lotado' ? 'Este dia está lotado.' : null, podeAgendar: diaAceitaAgendamento(data, vagas, hoje, parametros) };
 }

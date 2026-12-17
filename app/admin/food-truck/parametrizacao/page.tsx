@@ -3,9 +3,8 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
-import { LIMITE_DIARIO, LIMITE_VISITAS_MES } from '@/src/servicos/food_truck';
-import { HORA_LIMITE_CONFIRMACAO } from '@/src/servicos/food_truck_automacao';
-import { TEXTO_REGRA_FALTAS } from '@/src/servicos/food_truck_faltas';
+import { OPCOES_PARAMETROS, capacidadeDiaria, parametrosFoodTruck, textoHorario, textoRegraFaltas } from '@/src/servicos/food_truck_parametros';
+import { salvarParametrosAcao } from './acoes';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { salvarConfigFilaAcao } from '../fila/acoes';
 
@@ -13,6 +12,19 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Parametrização · Food Truck · Administração' };
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+const vagas = (n: number) => (n === 0 ? 'Nenhuma' : plural(n, 'vaga', 'vagas'));
+const visitas = (n: number) => plural(n, 'visita', 'visitas');
+const meses = (n: number) => plural(n, 'mês', 'meses');
+const hora = (n: number) => `${n}h`;
+
+function Caixa({ rotulo, nome, valor, opcoes, texto }: { rotulo: string; nome: string; valor: number; opcoes: readonly number[]; texto: (n: number) => string }) {
+  return (
+    <label>{rotulo}
+      <select name={nome} defaultValue={valor} key={`${nome}-${valor}`}>{opcoes.map((o) => <option key={o} value={o}>{texto(o)}</option>)}</select>
+    </label>
+  );
+}
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -22,7 +34,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { ok, erro } = await searchParams;
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const { config } = await painelFilaAdmin(pool, ctx, hoje);
-  const total = LIMITE_DIARIO.salgado + LIMITE_DIARIO.doce + LIMITE_DIARIO.livre;
+  const p = await parametrosFoodTruck(pool, ctx.organizacaoId);
+  const podeEditar = permissoes.has('sistema.configurar');
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -37,15 +50,56 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <section className="painel-cartao" aria-labelledby="regras-sistema">
         <header className="painel-faixa"><h2 id="regras-sistema">Regras de agendamento</h2></header>
         <div className="ft-central-corpo">
-          <p className="ft-param-nota">Regras vigentes definidas no sistema. Alterações exigem aprovação e uma nova versão do sistema.</p>
-          <dl className="ft-central-dados">
-            <div><dt>Capacidade diária</dt><dd>{plural(total, 'vaga', 'vagas')} por dia</dd></div>
-            <div><dt>Categorias</dt><dd>{plural(LIMITE_DIARIO.salgado, 'salgado', 'salgados')}, {plural(LIMITE_DIARIO.doce, 'doce', 'doces')} e {LIMITE_DIARIO.livre} livre</dd></div>
-            <div><dt>Horário de funcionamento</dt><dd>18h às 22h</dd></div>
-            <div><dt>Limites por fornecedor</dt><dd>1 visita por semana (domingo a sábado) e até {LIMITE_VISITAS_MES} por mês; visitas canceladas não contam</dd></div>
-            <div><dt>Confirmação e cancelamento</dt><dd>Até as {HORA_LIMITE_CONFIRMACAO}h do dia da visita</dd></div>
-            <div><dt>Faltas e penalidades</dt><dd>{TEXTO_REGRA_FALTAS}</dd></div>
-          </dl>
+          {podeEditar ? (
+            <form action={salvarParametrosAcao} className="ft-param-form">
+              <fieldset>
+                <legend>Vagas por dia</legend>
+                <div className="ft-param-linha">
+                  <Caixa rotulo="Salgados" nome="vagasSalgado" valor={p.vagas.salgado} opcoes={OPCOES_PARAMETROS.vagas} texto={vagas} />
+                  <Caixa rotulo="Doces" nome="vagasDoce" valor={p.vagas.doce} opcoes={OPCOES_PARAMETROS.vagas} texto={vagas} />
+                  <Caixa rotulo="Livres" nome="vagasLivre" valor={p.vagas.livre} opcoes={OPCOES_PARAMETROS.vagas} texto={vagas} />
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Horário de atendimento</legend>
+                <div className="ft-param-linha">
+                  <Caixa rotulo="Início" nome="horaInicio" valor={p.horaInicio} opcoes={OPCOES_PARAMETROS.horaInicio} texto={hora} />
+                  <Caixa rotulo="Fim" nome="horaFim" valor={p.horaFim} opcoes={OPCOES_PARAMETROS.horaFim} texto={hora} />
+                  <Caixa rotulo="Confirmar ou cancelar até" nome="horaLimite" valor={p.horaLimite} opcoes={OPCOES_PARAMETROS.horaLimite} texto={(n) => `${n}h do dia da visita`} />
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Limites por fornecedor</legend>
+                <div className="ft-param-linha">
+                  <Caixa rotulo="Por semana (domingo a sábado)" nome="visitasSemana" valor={p.visitasSemana} opcoes={OPCOES_PARAMETROS.visitasSemana} texto={visitas} />
+                  <Caixa rotulo="Por mês" nome="visitasMes" valor={p.visitasMes} opcoes={OPCOES_PARAMETROS.visitasMes} texto={visitas} />
+                </div>
+                <p className="ft-param-nota">Visitas canceladas não contam.</p>
+              </fieldset>
+              <fieldset>
+                <legend>Faltas: tempo sem novos agendamentos</legend>
+                <div className="ft-param-linha">
+                  <Caixa rotulo="1ª falta" nome="meses1" valor={p.mesesBloqueio[0]} opcoes={OPCOES_PARAMETROS.meses} texto={meses} />
+                  <Caixa rotulo="2ª falta" nome="meses2" valor={p.mesesBloqueio[1]} opcoes={OPCOES_PARAMETROS.meses} texto={meses} />
+                  <Caixa rotulo="3ª falta em diante" nome="meses3" valor={p.mesesBloqueio[2]} opcoes={OPCOES_PARAMETROS.meses} texto={meses} />
+                </div>
+                <Caixa rotulo="Cancelar as visitas já marcadas no período" nome="cancelaApartir" valor={p.cancelaApartir} opcoes={OPCOES_PARAMETROS.cancelaApartir} texto={(n) => (n === 0 ? 'Nunca' : `A partir da ${n}ª falta`)} />
+              </fieldset>
+              <p className="ft-param-nota">As mudanças valem assim que salvas e ficam na auditoria. Bloqueios já aplicados não mudam. Se alterar as regras de falta, atualize também o regulamento em PDF, em Configurações.</p>
+              <button className="botao" type="submit">Salvar regras</button>
+            </form>
+          ) : (
+            <>
+              <p className="ft-param-nota">Só o Gestor do sistema altera estas regras.</p>
+              <dl className="ft-central-dados">
+                <div><dt>Capacidade diária</dt><dd>{plural(capacidadeDiaria(p), 'vaga', 'vagas')}: {plural(p.vagas.salgado, 'salgado', 'salgados')}, {plural(p.vagas.doce, 'doce', 'doces')} e {plural(p.vagas.livre, 'livre', 'livres')}</dd></div>
+                <div><dt>Horário de atendimento</dt><dd>{textoHorario(p)}</dd></div>
+                <div><dt>Limites por fornecedor</dt><dd>{plural(p.visitasSemana, 'visita', 'visitas')} por semana (domingo a sábado) e até {p.visitasMes} por mês; canceladas não contam</dd></div>
+                <div><dt>Confirmação e cancelamento</dt><dd>Até as {p.horaLimite}h do dia da visita</dd></div>
+                <div className="ft-dado-largo"><dt>Faltas e penalidades</dt><dd>{textoRegraFaltas(p)}</dd></div>
+              </dl>
+            </>
+          )}
         </div>
       </section>
 

@@ -3,7 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
-import { HORARIO_FOOD_TRUCK } from '../servicos/agenda_google';
+import { lerParametros } from '../servicos/food_truck_parametros';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
 import { dataValida } from './datas';
 
@@ -99,8 +99,9 @@ export async function listarAgenda(
           WHERE organizacao_id = $1 AND estado IN ('agendada','confirmada') AND data BETWEEN $2 AND $3`,
         [ctx.organizacaoId, de, ate],
       );
+      const par = await lerParametros(c, ctx.organizacaoId);
       for (const l of ft.rows) {
-        itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: HORARIO_FOOD_TRUCK.inicio, horaFim: HORARIO_FOOD_TRUCK.fim,
+        itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
           titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null, editavel: false });
       }
     }

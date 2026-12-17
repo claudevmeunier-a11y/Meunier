@@ -1,3 +1,4 @@
+import { PARAMETROS_PADRAO } from '../src/servicos/food_truck_parametros.js';
 import { generateKeyPairSync } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
@@ -87,10 +88,10 @@ describe('cancelamento de visita do Food Truck', () => {
   it('classifica o dia: domingo também tem visita; lotado e parcial', () => {
     const domingo = '2030-03-03';
     expect(new Date(`${domingo}T00:00:00Z`).getUTCDay()).toBe(0);
-    expect(situacaoDoDia(domingo, { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
-    expect(situacaoDoDia('2030-03-12', { salgado: 0, doce: 0, livre: 0 })).toBe('lotado');
-    expect(situacaoDoDia('2030-03-12', { salgado: 2, doce: 0, livre: 1 })).toBe('parcial');
-    expect(situacaoDoDia('2030-03-12', { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
+    expect(situacaoDoDia({ salgado: 2, doce: 1, livre: 1 }, PARAMETROS_PADRAO)).toBe('livre');
+    expect(situacaoDoDia({ salgado: 0, doce: 0, livre: 0 }, PARAMETROS_PADRAO)).toBe('lotado');
+    expect(situacaoDoDia({ salgado: 2, doce: 0, livre: 1 }, PARAMETROS_PADRAO)).toBe('parcial');
+    expect(situacaoDoDia({ salgado: 2, doce: 1, livre: 1 }, PARAMETROS_PADRAO)).toBe('livre');
   });
 });
 
@@ -98,7 +99,7 @@ import { describe as descrever, it as caso, expect as esperar } from 'vitest';
 import { situacaoDoDia as situacao } from '../src/servicos/food_truck.js';
 descrever('cor do calendário do Food Truck', () => {
   caso('qualquer vaga ocupada, com vagas restantes, é "parcial", como diz a legenda', () => {
-    esperar(situacao('2030-03-12', { salgado: 1, doce: 1, livre: 1 })).toBe('parcial');
-    esperar(situacao('2030-03-12', { salgado: 2, doce: 1, livre: 1 })).toBe('livre');
+    esperar(situacao({ salgado: 1, doce: 1, livre: 1 }, PARAMETROS_PADRAO)).toBe('parcial');
+    esperar(situacao({ salgado: 2, doce: 1, livre: 1 }, PARAMETROS_PADRAO)).toBe('livre');
   });
 });

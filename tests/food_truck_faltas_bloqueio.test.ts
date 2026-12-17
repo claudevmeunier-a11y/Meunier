@@ -70,11 +70,11 @@ describe('faltas e bloqueios do Food Truck', () => {
 
   it('o portal oferece a confirmação da véspera até as 16h do dia, só para visita ainda não confirmada', () => {
     const d = '2030-04-10';
-    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 8, 23, 59))).toBe(false);
-    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 9, 0, 1))).toBe(true);
-    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 15, 59))).toBe(true);
-    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 16))).toBe(false);
-    expect(podeConfirmarPresenca(d, 'confirmada', brasilia(2030, 4, 10, 10))).toBe(false);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 8, 23, 59), 16)).toBe(false);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 9, 0, 1), 16)).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 15, 59), 16)).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 16), 16)).toBe(false);
+    expect(podeConfirmarPresenca(d, 'confirmada', brasilia(2030, 4, 10, 10), 16)).toBe(false);
   });
 
   it('depois do bloqueio, o food truck volta a poder marcar', async () => {

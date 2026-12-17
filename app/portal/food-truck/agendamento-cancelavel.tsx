@@ -5,8 +5,8 @@ import { useState, type ReactNode } from 'react';
  * Linha de um próximo agendamento: informações à esquerda e "Cancelar" à direita, sempre na mesma linha.
  * A confirmação abre logo abaixo, dentro do cartão, sem mover o botão. O envio usa a ação de servidor existente.
  */
-export function AgendamentoCancelavel({ id, data, detalhe, acao, confirmarAcao }: {
-  id: string; data: string; detalhe: string; acao: (fd: FormData) => Promise<void>;
+export function AgendamentoCancelavel({ id, data, detalhe, acao, confirmarAcao, horaLimite }: {
+  horaLimite: number; id: string; data: string; detalhe: string; acao: (fd: FormData) => Promise<void>;
   /** Presente só quando a presença já pode ser confirmada. */
   confirmarAcao?: (fd: FormData) => Promise<void>;
 }): ReactNode {
@@ -25,7 +25,7 @@ export function AgendamentoCancelavel({ id, data, detalhe, acao, confirmarAcao }
       </div>
       {confirmarAcao && !aberto && (
         <form action={confirmarAcao} className="ft-agendamento-confirma">
-          <p>Confirme sua presença até as 16h do dia da visita. Sem confirmação nem cancelamento, a visita vira falta.</p>
+          <p>Confirme sua presença até as {horaLimite}h do dia da visita. Sem confirmação nem cancelamento, a visita vira falta.</p>
           <input type="hidden" name="id" value={id} />
           <button type="submit" className="ft-agendar-minha">Confirmar presença</button>
         </form>

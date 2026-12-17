@@ -5,6 +5,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
+import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
 import { TIPOS_VEICULO } from '@/src/servicos/food_truck_ficha';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
@@ -33,6 +34,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const f = await fichaFornecedorAdmin(pool, ctx, usuarioId, hoje);
   if (!f) notFound();
+  const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
   const podeDocumento = permissoes.has('food_truck.documentos');
   const urlDoc = `/admin/food-truck/documento/${f.usuarioId}`;
   const op = OPERACIONAL_FT[f.operacional];
@@ -129,7 +131,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <div className="ft-central-corpo">
           <dl className="ft-central-dados">
             <div><dt>Faltas registradas</dt><dd>{f.faltasRegistradas}</dd></div>
-            <div><dt>Se houver nova falta</dt><dd>{`${mesesDeBloqueio(f.bloqueiosAplicados)} ${mesesDeBloqueio(f.bloqueiosAplicados) === 1 ? 'mês' : 'meses'} de bloqueio${cancelaVisitasMarcadas(f.bloqueiosAplicados) ? ', com cancelamento das visitas do período' : ', mantendo as visitas marcadas'}`}</dd></div>
+            <div><dt>Se houver nova falta</dt><dd>{`${mesesDeBloqueio(f.bloqueiosAplicados, parametros)} ${mesesDeBloqueio(f.bloqueiosAplicados, parametros) === 1 ? 'mês' : 'meses'} de bloqueio${cancelaVisitasMarcadas(f.bloqueiosAplicados, parametros) ? ', com cancelamento das visitas do período' : ', mantendo as visitas marcadas'}`}</dd></div>
             <div><dt>Bloqueios já aplicados</dt><dd>{f.bloqueiosAplicados}</dd></div>
             <div><dt>Bloqueio atual</dt><dd>{f.operacional === 'bloqueado' && f.bloqueadoAte ? `Até ${dataBrFt(f.bloqueadoAte)}` : 'Nenhum'}</dd></div>
           </dl>
