@@ -7,10 +7,11 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
+import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { cancelarVisitaAcao } from './acoes';
+import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
 import { AgendaMes } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
@@ -182,8 +183,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   key={v.id}
                   id={v.id}
                   data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h`}
+                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h${v.estado === 'confirmada' ? ' · Presença confirmada' : ''}`}
                   acao={cancelarVisitaAcao}
+                  confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date()) ? confirmarVisitaAcao : undefined}
                 />
               ))}
             </ul>

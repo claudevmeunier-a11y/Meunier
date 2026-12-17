@@ -6,7 +6,7 @@ import { comOrganizacao } from '../src/nucleo/db.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 import { agendarFoodTruck } from '../src/servicos/food_truck.js';
 import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
-import { confirmarVisita, marcarFaltaDaAdministracao, processarPrazos } from '../src/servicos/food_truck_automacao.js';
+import { confirmarVisita, marcarFaltaDaAdministracao, podeConfirmarPresenca, processarPrazos } from '../src/servicos/food_truck_automacao.js';
 
 const app = bancos.app;
 /** Hora de Brasília (UTC-3) convertida para Date. */
@@ -66,6 +66,15 @@ describe('faltas e bloqueios do Food Truck', () => {
     await expect(agendar('2030-06-01', brasilia(2030, 4, 2, 9))).rejects.toThrow('01/05/2030');
     // A visita mantida pode ser confirmada normalmente.
     await confirmarVisita(app, org.id, marcada, ft.id, brasilia(2030, 4, 10, 10));
+  });
+
+  it('o portal oferece a confirmação da véspera até as 16h do dia, só para visita ainda não confirmada', () => {
+    const d = '2030-04-10';
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 8, 23, 59))).toBe(false);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 9, 0, 1))).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 15, 59))).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 16))).toBe(false);
+    expect(podeConfirmarPresenca(d, 'confirmada', brasilia(2030, 4, 10, 10))).toBe(false);
   });
 
   it('depois do bloqueio, o food truck volta a poder marcar', async () => {

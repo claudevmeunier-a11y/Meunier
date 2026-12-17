@@ -7,8 +7,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
-import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
+import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, confirmarVisitaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
@@ -142,6 +143,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               ) : minhaVisita ? (
                 <div className="ft-acao-dia">
                   <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
+                  {minhaVisita.id && podeConfirmarPresenca(minhaVisita.data, minhaVisita.estado, new Date()) && (
+                    <form action={confirmarVisitaAcao}>
+                      <input type="hidden" name="id" value={minhaVisita.id} />
+                      <button className="ft-agendar-minha" type="submit">Confirmar presença</button>
+                    </form>
+                  )}
                   {minhaVisita.id && (
                     <AcaoConfirmada rotulo="Cancelar visita" secundario perigo titulo="Cancelar visita" confirmar="Confirmar cancelamento"
                       linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}

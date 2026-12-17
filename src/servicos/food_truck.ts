@@ -132,20 +132,20 @@ export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: str
   };
 }
 
-export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; eventoId: string | null };
+export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; estado: 'agendada' | 'confirmada'; eventoId: string | null };
 
 /** Visitas futuras da própria pessoa. Nunca lista visitas de outras pessoas. */
 export async function minhasVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string, hoje: string): Promise<MinhaVisita[]> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, evento_id
+      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, estado, evento_id
          FROM servicos.agendamentos_food_truck
         WHERE organizacao_id = $1 AND agendado_por = $2 AND estado IN ('agendada','confirmada') AND data >= $3
         ORDER BY data`,
       [organizacaoId, usuarioId, hoje],
     ),
   );
-  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, eventoId: (l.evento_id as string | null) ?? null }));
+  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as 'agendada' | 'confirmada', eventoId: (l.evento_id as string | null) ?? null }));
 }
 
 export type SituacaoDia = 'livre' | 'parcial' | 'lotado' | 'sem_visita';

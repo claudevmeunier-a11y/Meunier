@@ -1,5 +1,9 @@
 # Changelog
 
+## Food Truck — confirmação de presença no portal
+- Correção: o portal não tinha o botão para confirmar a visita, embora o lembrete o pedisse. Sem ele, toda visita marcada com antecedência viraria falta às 16h.
+- Botão "Confirmar presença" no início do portal e em Agendar visita, da véspera até as 16h do dia. A lista mostra "Presença confirmada".
+
 ## Food Truck — novo aceite quando o regulamento muda
 - Trocar o PDF passa a exigir novo aceite. Enquanto estiver pendente, o fornecedor não agenda, não entra na fila nem aceita vaga (validado no servidor). Visitas já marcadas continuam valendo.
 - Pedido de aceite no início do portal, em Agendar visita e em Meu cadastro. Quem nunca teve aceite registrado também precisa aceitar. Sem migração.

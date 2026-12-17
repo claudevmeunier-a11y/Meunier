@@ -23,6 +23,12 @@ export function prazoAberto(dataVisita: string, agora: Date): boolean {
   return dataVisita > data || (dataVisita === data && hora < HORA_LIMITE_CONFIRMACAO);
 }
 
+/** O portal oferece a confirmação de presença da véspera até as 16h do dia da visita. */
+export function podeConfirmarPresenca(dataVisita: string, estado: string, agora: Date): boolean {
+  const amanha = horaLocal(new Date(agora.getTime() + 24 * 60 * 60 * 1000)).data;
+  return estado === 'agendada' && dataVisita <= amanha && prazoAberto(dataVisita, agora);
+}
+
 /** Data (YYYY-MM-DD) e hora decimal, em Brasília. */
 export function horaLocal(agora: Date): { data: string; hora: number } {
   const local = new Date(agora.getTime() - 3 * 60 * 60 * 1000);
