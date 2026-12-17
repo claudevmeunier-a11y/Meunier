@@ -1,5 +1,9 @@
 # Changelog
 
+## Perfis e permissões — edição pelo Gestor do sistema
+- O lápis da lista abre a edição de nome e e-mail de acesso e permite gerar nova senha temporária (mostrada uma vez). Exige `usuarios.gerenciar` e `sistema.configurar`, validados no servidor; os demais perfis não veem o lápis.
+- Trocar o e-mail encerra as sessões da pessoa e invalida links de redefinição enviados ao endereço antigo. Tudo registrado na auditoria (sem a senha).
+
 ## Design System — nova fonte dos títulos (escolha do proprietário)
 - Títulos passam de Cormorant Garamond (serifada) para Inter, a mesma dos textos, em todo o site. Fonte e proporção definidas num só lugar (`--fonte-titulos` e `--ajuste-titulos`).
 

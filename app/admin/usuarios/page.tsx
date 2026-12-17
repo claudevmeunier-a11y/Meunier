@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { listarPapeis, listarPessoas } from '@/src/identidade/gestao_usuarios';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -17,6 +18,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('usuarios.ver')) return <p role="alert">Sua conta não tem permissão para ver as pessoas da organização.</p>;
   const podeGerenciar = permissoes.has('usuarios.gerenciar');
+  // Só o Gestor do sistema edita nome, e-mail e senha de outras pessoas.
+  const podeEditar = podeGerenciar && permissoes.has('sistema.configurar');
   const { ok, erro } = await searchParams;
   const pessoas = await listarPessoas(pool, ctx);
   const papeis = await listarPapeis(pool, ctx);
@@ -65,9 +68,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     </form>
                   </details>
                   <span className="perfis-divisor" aria-hidden="true" />
-                  <button type="button" className="perfis-lapis" disabled aria-label={`Editar ${p.nome} (em breve)`} title="Editar (em breve)">
-                    <svg {...ICONE} width={18} height={18}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-                  </button>
+                  {podeEditar && (
+                    <Link className="perfis-lapis" href={`/admin/usuarios/${p.participacao_id}`} aria-label={`Editar ${p.nome}`} title="Editar">
+                      <svg {...ICONE} width={18} height={18}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </Link>
+                  )}
                   <details className="perfis-excluir">
                     <summary aria-label={`Excluir acesso de ${p.nome}`} title="Excluir acesso">
                       <svg {...ICONE} width={18} height={18} className="perfis-icone-erro"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
