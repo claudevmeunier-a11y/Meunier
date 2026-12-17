@@ -1,0 +1,83 @@
+import type pg from 'pg';
+import { comOrganizacao } from '../../nucleo/db';
+import { exigir, type Contexto } from '../../autorizacao/permissoes';
+import { registrar } from '../../auditoria/registro';
+import type { EventoListado } from '../agenda_google';
+import { coresDaOrganizacao, type TipoCor } from './cores';
+import { comTentativas } from './correcao_cores';
+
+/**
+ * Padronização das cores de TODOS os eventos já existentes na Agenda Oficial (autorizada pela diretoria),
+ * inclusive os lançados à mão. Muda só o colorId; nunca título, data, descrição ou participantes.
+ * Classificação, em ordem:
+ *  1. evento criado pelo portal (extendedProperties.origem = meunier) → tipo registrado no evento;
+ *  2. título com o nome fantasia de um fornecedor do Food Truck → categoria cadastrada dele;
+ *  3. "restaurante" no título ou na descrição → Restaurante;
+ *  4. demais eventos da Agenda Oficial → Associação.
+ */
+export type Fornecedor = { nome: string; categoria: 'salgado' | 'doce' | 'livre' };
+export type Proposta = EventoListado & { tipoCor: TipoCor; corNova: string; motivo: string; mudar: boolean };
+
+const sem = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function classificarEvento(e: EventoListado, fornecedores: Fornecedor[], cores: Record<TipoCor, string>): Proposta {
+  let tipoCor: TipoCor;
+  let motivo: string;
+  const titulo = sem(e.titulo);
+  const doFornecedor = fornecedores
+    .filter((f) => f.nome.trim().length >= 3)
+    .sort((a, b) => b.nome.length - a.nome.length)
+    .find((f) => titulo.includes(sem(f.nome.trim())));
+  if (e.origem === 'meunier' && e.tipo === 'food_truck' && doFornecedor) {
+    tipoCor = `food_truck_${doFornecedor.categoria}`; motivo = 'Criado pelo portal (Food Truck)';
+  } else if (doFornecedor) {
+    tipoCor = `food_truck_${doFornecedor.categoria}`; motivo = `Fornecedor do Food Truck: ${doFornecedor.nome}`;
+  } else if (/restaurante/.test(titulo) || /restaurante/.test(sem(e.descricao))) {
+    tipoCor = 'restaurante'; motivo = 'Menciona o restaurante';
+  } else {
+    tipoCor = 'associacao'; motivo = 'Evento da Associação';
+  }
+  const corNova = cores[tipoCor];
+  return { ...e, tipoCor, corNova, motivo, mudar: e.colorId !== corNova };
+}
+
+export async function dadosParaClassificar(pool: pg.Pool, ctx: Contexto): Promise<{ fornecedores: Fornecedor[]; cores: Record<TipoCor, string> }> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'sistema.configurar');
+    const f = await c.query('SELECT nome, tipo_comida FROM servicos.fichas_food_truck');
+    return {
+      fornecedores: f.rows.map((l) => ({ nome: l.nome as string, categoria: l.tipo_comida as Fornecedor['categoria'] })),
+      cores: await coresDaOrganizacao(c),
+    };
+  });
+}
+
+export type GoogleCor = {
+  obter: (eventoId: string) => Promise<{ colorId: string | null } | null>;
+  alterar: (eventoId: string, colorId: string | null) => Promise<void>;
+};
+
+/** Aplica as propostas que mudam a cor. Relê a cor antes (idempotente) e registra cada evento na auditoria. */
+export async function aplicarPadronizacao(
+  pool: pg.Pool, ctx: Contexto, calendarId: string, propostas: Proposta[], google: GoogleCor, lote: string,
+): Promise<{ alterados: number; jaCorretos: number; falhas: number }> {
+  await comOrganizacao(pool, ctx.organizacaoId, (c) => exigir(c, ctx, 'sistema.configurar'));
+  const total = { alterados: 0, jaCorretos: 0, falhas: 0 };
+  for (const p of propostas.filter((x) => x.mudar)) {
+    let resultado: 'corrigido' | 'falha' | 'ja_correto' = 'falha';
+    let anterior = p.colorId;
+    try {
+      const atual = await comTentativas(() => google.obter(p.id));
+      if (!atual) { continue; }
+      anterior = atual.colorId;
+      if (atual.colorId === p.corNova) { resultado = 'ja_correto'; total.jaCorretos++; }
+      else { await comTentativas(() => google.alterar(p.id, p.corNova)); resultado = 'corrigido'; total.alterados++; }
+    } catch { total.falhas++; }
+    if (resultado === 'ja_correto') continue;
+    await comOrganizacao(pool, ctx.organizacaoId, (c) => registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'cor_evento_agenda_corrigida', alvoTipo: 'evento_agenda',
+      dados: { lote, eventoId: p.id, calendarId, origem: p.tipoCor, titulo: p.titulo.slice(0, 120), anterior, nova: p.corNova, resultado },
+    }));
+  }
+  return total;
+}
