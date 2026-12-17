@@ -22,12 +22,28 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
   ],
 };
 
+/** Menu do perfil Food Truck: visão geral, agenda (agendar) e histórico. O cadastro fica no menu da conta (iniciais). */
+const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
+  { id: 'ft-visao', rotulo: 'Visão geral', href: '/portal/food-truck', icone: 'grafico' },
+  { id: 'ft-agendar', rotulo: 'Agenda', href: '/portal/food-truck/agendar', icone: 'calendario' },
+  { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
+];
+
 /**
  * Portal com a mesma estrutura do Painel administrativo. O Gestor do sistema mantém o menu dele.
  * O menu é só navegação: cada página continua conferindo a permissão no servidor.
  */
 export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: Contexto; permissoes: ReadonlySet<string>; termo?: string; children: ReactNode }) {
   if (permissoes.has('sistema.configurar')) return <LayoutAdmin ctx={ctx}>{children}</LayoutAdmin>;
+  // Conta de Food Truck (sem portal do morador): menu só com a área dela.
+  if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) {
+    const nomeFt = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
+    return (
+      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} perfilHref="/portal/food-truck/ficha" perfilRotulo="Meu cadastro" busca={null}>
+        {children}
+      </EstruturaAdmin>
+    );
+  }
   const [atalhos, nome] = await Promise.all([atalhosDaConta(obterPool(), permissoes), nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId)]);
   const itens: ItemMenuAdmin[] = [
     { id: 'inicio', rotulo: 'Início', href: '/portal', icone: 'casa' },

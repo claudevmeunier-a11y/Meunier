@@ -20,7 +20,7 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', children }: {
   departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string;
   /** Sem avisos, o sino não aparece (portal do morador). */
   avisos?: AvisosAdmin;
@@ -30,7 +30,10 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   inicio?: string;
   rotuloMenu?: string;
   /** Substitui a busca da administração. */
-  busca?: ReactNode;
+  busca?: ReactNode | null;
+  /** Destino de "Meu perfil" no menu da conta (Food Truck: o cadastro do fornecedor). */
+  perfilHref?: string;
+  perfilRotulo?: string;
   children: ReactNode;
 }) {
   const caminho = usePathname() ?? '';
@@ -60,7 +63,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
         <nav>
           <ul className="admin-menu">
             {itens.map((i) => {
-              const ativo = caminho === i.href || (i.href !== '/admin/painel' && i.href !== '/portal' && caminho.startsWith(i.href)) || (i.id === 'solicitacoes' && caminho.startsWith('/admin/servicos'));
+              const ativo = caminho === i.href || (i.href !== '/admin/painel' && i.href !== '/portal' && i.href !== '/portal/food-truck' && caminho.startsWith(i.href)) || (i.id === 'solicitacoes' && caminho.startsWith('/admin/servicos'));
               return (
                 <li key={i.id}>
                   <Link href={i.href} className="admin-menu-item" aria-current={ativo ? 'page' : undefined} title={recolhido ? i.rotulo : undefined}>
@@ -81,7 +84,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <span className="admin-departamento">{departamento}</span>
-        {busca ?? <BuscaGlobal />}
+        {busca === null ? null : busca ?? <BuscaGlobal />}
         <BotaoTema className="botao-tema admin-tema" />
         {avisos && <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
@@ -113,7 +116,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
-            <Link href="/meu-perfil">Meu perfil</Link>
+            <Link href={perfilHref}>{perfilRotulo}</Link>
             <form action={sairAcao}><button type="submit">Sair</button></form>
           </div>
         </details>

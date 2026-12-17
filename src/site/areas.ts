@@ -15,11 +15,11 @@ export type ChaveIcone = 'casa' | 'saida' | 'pacote' | 'megafone' | 'livro' | 's
 
 export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/portal', titulo: 'Comunicados', grupo: 'Portal', icone: 'megafone' },
-  { href: '/portal/unidade', titulo: 'Minha unidade', grupo: 'Portal', icone: 'predio' },
+  { href: '/portal/unidade', titulo: 'Minha unidade', grupo: 'Portal', icone: 'predio', permissao: 'portal.acessar' },
   { href: '/portal/eventos', titulo: 'Agenda', grupo: 'Portal', icone: 'calendario', permissao: 'agenda.ver' },
-  { href: '/portal/saida', titulo: 'Aviso de saída', grupo: 'Portal', icone: 'saida' },
-  { href: '/portal/encomendas', titulo: 'Encomendas', grupo: 'Portal', icone: 'caixa' },
-  { href: '/portal/reservas', titulo: 'Reservas', grupo: 'Portal', icone: 'calendario' },
+  { href: '/portal/saida', titulo: 'Aviso de saída', grupo: 'Portal', icone: 'saida', permissao: 'portal.acessar' },
+  { href: '/portal/encomendas', titulo: 'Encomendas', grupo: 'Portal', icone: 'caixa', permissao: 'portal.acessar' },
+  { href: '/portal/reservas', titulo: 'Reservas', grupo: 'Portal', icone: 'calendario', permissao: 'reservas.solicitar' },
   { href: '/portal/restaurante', titulo: 'Restaurante', grupo: 'Portal', icone: 'calendario', permissao: 'restaurante.gerenciar' },
   { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', icone: 'pacote', permissao: 'food_truck.agendar' },
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', icone: 'pessoas', permissao: 'usuarios.ver' },
