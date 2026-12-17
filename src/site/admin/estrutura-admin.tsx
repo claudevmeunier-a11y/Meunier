@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icone } from '../icones';
 import type { ChaveIcone } from '../areas';
 import { sairAcao } from '../acoes-sessao';
@@ -28,7 +28,23 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
   useEffect(() => {
     try { setRecolhido(localStorage.getItem(CHAVE) === '1'); } catch { /* sem armazenamento */ }
   }, []);
-  useEffect(() => { setAberto(false); }, [caminho]);
+  useEffect(() => { setAberto(false); setFiltro(''); }, [caminho]);
+  const [filtro, setFiltro] = useState('');
+  const campoMenu = useRef<HTMLInputElement>(null);
+  // Ctrl+K (ou ⌘K) leva à busca no menu; com o menu recolhido, expande antes.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+      e.preventDefault();
+      setRecolhido(false);
+      if (window.matchMedia('(max-width: 767px)').matches) setAberto(true);
+      setTimeout(() => campoMenu.current?.focus(), 50);
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, []);
+  const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const visiveis = itens.filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
 
   function alternar() {
     if (window.matchMedia('(max-width: 767px)').matches) { setAberto((v) => !v); return; }
@@ -43,12 +59,21 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
   return (
     <div className={`admin-estrutura${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
       <aside className="admin-lateral" id="admin-lateral" aria-label="Menu da administração">
-        <Link href="/admin/painel" className="admin-marca" aria-label="Golden Park Ecolazer Residence — painel">
-          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" />
-        </Link>
+        <div className="admin-menu-topo">
+          <span className="admin-menu-titulo">Menu</span>
+          <button type="button" className="admin-recolher" onClick={alternar} aria-controls="admin-lateral" aria-expanded={!recolhido} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
+          </button>
+        </div>
+        <label className="admin-menu-busca">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input ref={campoMenu} type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar no menu…" aria-label="Buscar no menu" autoComplete="off"
+            onKeyDown={(e) => { if (e.key === 'Escape') setFiltro(''); }} />
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </label>
         <nav>
           <ul className="admin-menu">
-            {itens.map((i) => {
+            {visiveis.map((i) => {
               const ativo = caminho === i.href || (i.href !== '/admin/painel' && caminho.startsWith(i.href)) || (i.id === 'solicitacoes' && caminho.startsWith('/admin/servicos'));
               return (
                 <li key={i.id}>
@@ -60,6 +85,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
               );
             })}
           </ul>
+          {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
       </aside>
       {aberto && <button type="button" className="admin-veu" aria-label="Fechar menu" onClick={() => setAberto(false)} />}
@@ -69,6 +95,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, child
           aria-expanded={!recolhido || aberto} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
+        <Link href="/admin/painel" className="admin-marca" aria-label="Golden Park Ecolazer Residence — painel">
+          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" />
+        </Link>
         <span className="admin-departamento">{departamento}</span>
         <BuscaGlobal />
         <details className="admin-notif">

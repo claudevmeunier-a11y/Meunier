@@ -6,6 +6,9 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { Icone } from '@/src/site/icones';
 import { painelAdministrativo, situacaoPrazo, type PainelAdministrativo, type SituacaoPrazo } from '@/src/painel/administrativo';
 import { compromissosDoDia, type Compromisso } from '@/src/painel/agenda_dia';
+import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import type { ChaveIcone } from '@/src/site/areas';
 import { dataCurta, dataPorExtenso, dataValida, hojeSaoPaulo, semanaDe, somarDias } from '@/src/painel/datas';
 
 export const dynamic = 'force-dynamic';
@@ -29,30 +32,50 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (verFila) { try { painel = await painelAdministrativo(obterPool(), ctx, hoje); } catch { erroFila = true; } }
   if (verAgenda) { try { compromissos = await compromissosDoDia(obterPool(), ctx, dia); } catch { erroAgenda = true; } }
 
+  let resumo: ResumoDia | null = null;
+  let erroResumo = false;
+  try { resumo = await resumoDoDia(obterPool(), ctx, hoje); } catch { erroResumo = true; }
+  const primeiroNome = (await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId)).split(/\s+/)[0];
+
   const ind = painel?.indicadores;
+  const temAtencao = Boolean(ind) || resumo?.reservasPendentes != null || resumo?.ocorrenciasAbertas != null;
+  const temHoje = Boolean(ind) || resumo?.reservasHoje != null || resumo?.visitasFoodTruckHoje != null;
   const semana = semanaDe(dia);
 
   return (
     <>
       <div className="painel-topo">
         <div>
-          <h1 className="painel-titulo">Painel administrativo</h1>
-          <p className="painel-data">{dataPorExtenso(hoje)}</p>
+          <h1 className="resumo-saudacao">{saudacao()}{primeiroNome ? `, ${primeiroNome}` : ''}</h1>
+          <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
         </div>
         {verFila && <Link href="/admin/solicitacoes/nova" className="botao agenda-novo">＋ Nova solicitação</Link>}
       </div>
 
       {!verFila && !verAgenda && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver os indicadores, a fila ou a agenda.</p>}
 
-      {verFila && (
-        <section className="painel-indicadores" aria-label="Indicadores">
-          {erroFila && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores. Atualize a página para tentar de novo.</p>}
-          {ind && <>
-            <Indicador href="/admin/solicitacoes?filtro=novas" rotulo="Novas solicitações" valor={ind.novas} icone="doc" tom="verde" />
-            <Indicador href="/admin/solicitacoes?filtro=em_analise" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
-            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/solicitacoes?filtro=vencidas'} rotulo="Prazo vencido" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Prazos ainda não cadastrados" />
-            <Indicador href="/admin/solicitacoes?filtro=concluidas_hoje" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
-          </>}
+      {(erroFila || erroResumo) && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar todos os indicadores. Atualize a página para tentar de novo.</p>}
+
+      {temAtencao && (
+        <section aria-labelledby="atencao-titulo">
+          <h2 id="atencao-titulo" className="resumo-secao">Precisa da sua atenção</h2>
+          <div className="resumo-grade">
+            {ind && <Cartao href="/admin/solicitacoes?filtro=novas" rotulo="Novas solicitações" valor={ind.novas} icone="doc" tom="verde" atencao />}
+            {ind && <Cartao href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/solicitacoes?filtro=vencidas'} rotulo={ind.prazoVencido === null ? 'Prazos não cadastrados' : 'Prazo vencido'} valor={ind.prazoVencido} icone="relogio" tom="verde" atencao critico />}
+            {resumo?.reservasPendentes != null && <Cartao href="/admin/reservas" rotulo="Reservas para aprovar" valor={resumo.reservasPendentes} icone="calendario" tom="verde" atencao />}
+            {resumo?.ocorrenciasAbertas != null && <Cartao href="/admin/ocorrencias" rotulo="Ocorrências abertas" valor={resumo.ocorrenciasAbertas} icone="megafone" tom="verde" atencao />}
+          </div>
+        </section>
+      )}
+      {temHoje && (
+        <section aria-labelledby="hoje-titulo">
+          <h2 id="hoje-titulo" className="resumo-secao">Hoje no Golden Park</h2>
+          <div className="resumo-grade">
+            {ind && <Cartao href="/admin/solicitacoes?filtro=em_analise" rotulo="Solicitações em análise" valor={ind.emAnalise} icone="doc" tom="info" />}
+            {ind && <Cartao href="/admin/solicitacoes?filtro=concluidas_hoje" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />}
+            {resumo?.reservasHoje != null && <Cartao href="/admin/reservas" rotulo="Reservas hoje" valor={resumo.reservasHoje} icone="calendario" tom="info" />}
+            {resumo?.visitasFoodTruckHoje != null && <Cartao href="/admin/food-truck" rotulo="Food Trucks hoje" valor={resumo.visitasFoodTruckHoje} icone="pacote" tom="dourado" />}
+          </div>
         </section>
       )}
 
@@ -120,22 +143,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   );
 }
 
-function Indicador({ href, rotulo, valor, icone, tom, nota }: {
-  href?: string; rotulo: string; valor: number | null; icone: 'doc' | 'relogio' | 'confirmar' | 'alerta'; tom: 'verde' | 'dourado' | 'vermelho'; nota?: string;
+/** Cartão de indicador: ícone à esquerda, número e rótulo. Com pendência, muda de cor (dourado ou, se crítico, vermelho). */
+function Cartao({ href, rotulo, valor, icone, tom, atencao, critico }: {
+  href: string; rotulo: string; valor: number | null; icone: ChaveIcone; tom: 'verde' | 'dourado' | 'info'; atencao?: boolean; critico?: boolean;
 }) {
-  const corpo = (
-    <>
-      <span className={`painel-ind-icone painel-ind-${tom}`}>
-        {icone === 'alerta'
-          ? <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>
-          : <Icone chave={icone} />}
-      </span>
-      <span className="painel-ind-texto">
-        <span>{rotulo}</span>
-        <strong className={tom === 'vermelho' && valor ? 'painel-ind-alerta' : undefined}>{valor ?? '—'}</strong>
-        {valor === null && nota && <small>{nota}</small>}
-      </span>
-    </>
+  const cor = atencao && valor ? (critico ? 'vermelho' : 'dourado') : tom;
+  return (
+    <Link href={href} className={`resumo-cartao${atencao && valor ? ` resumo-pendente-${cor}` : ''}`}>
+      <span className={`resumo-icone painel-ind-${cor}`}><Icone chave={icone} /></span>
+      <span className="resumo-texto"><strong>{valor ?? '—'}</strong><span>{rotulo}</span></span>
+    </Link>
   );
-  return href ? <Link href={href} className="painel-indicador">{corpo}</Link> : <div className="painel-indicador">{corpo}</div>;
 }
