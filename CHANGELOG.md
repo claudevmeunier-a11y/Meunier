@@ -6,6 +6,7 @@
 ## Food Truck — calendário do início do portal
 - Nome do mês maior. Data selecionada em amarelo com o número visível (antes ficava branco sobre branco).
 - Dias com a cor de fundo da legenda (estavam todos brancos). "Minha visita" passa a verde-escuro, para não confundir com a data selecionada.
+- Um só botão por vez: com um dia disponível selecionado, aparece "Agendar neste dia"; sem seleção, "Agendar nova visita". Fornecedor bloqueado não vê "Agendar neste dia".
 
 ## Food Truck — início do portal sem quadro repetido
 - Retirado o quadro "Próxima visita": as visitas ficam só em "Próximos agendamentos".

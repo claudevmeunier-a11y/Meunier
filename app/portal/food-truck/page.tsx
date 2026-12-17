@@ -13,7 +13,7 @@ import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
-import { AgendaMes } from './agenda-mes';
+import { AgendaMes, diaAceitaAgendamento } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
 
 export const dynamic = 'force-dynamic';
@@ -176,12 +176,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
         <div className="perfis-corpo">
-          <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
+          <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} bloqueado={Boolean(bloqueioRow)} />
         </div>
       </section>
       {bloqueioRow ? (
         <p className="ft-agendar-nova" aria-disabled="true"><span>Agendar nova visita</span><small>Indisponível enquanto o Food Truck estiver bloqueado.</small></p>
-      ) : (
+      ) : diaValido && diaAceitaAgendamento(diaValido, vagas, hoje) ? null /* o calendário já mostra "Agendar neste dia" */ : (
         <a className="ft-agendar-nova" href="/portal/food-truck/agendar">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M12 12v5M9.5 14.5h5" /></svg>
           <span>Agendar nova visita</span>

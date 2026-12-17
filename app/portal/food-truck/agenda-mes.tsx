@@ -8,7 +8,7 @@ const ROTULO_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado
 const CAMINHO = '/portal/food-truck';
 
 export function AgendaMes({
-  ano, mes, vagas, agenda, hoje, diaSelecionado,
+  ano, mes, vagas, agenda, hoje, diaSelecionado, bloqueado = false,
 }: {
   ano: number;
   mes: number;
@@ -16,6 +16,8 @@ export function AgendaMes({
   agenda: AgendaDoDia[];
   hoje: string;
   diaSelecionado: string | null;
+  /** Fornecedor bloqueado por faltas: não oferece agendamento no dia. */
+  bloqueado?: boolean;
 }) {
   const primeiroDia = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
@@ -85,13 +87,18 @@ export function AgendaMes({
             <p className="ft-detalhe-vagas">Vagas: salgado {detalhe.vagas.salgado} · doce {detalhe.vagas.doce} · livre {detalhe.vagas.livre}</p>
           )}
           {detalhe.mensagem && <p className="ft-detalhe-vazio">{detalhe.mensagem}</p>}
-          {detalhe.podeAgendar && (
+          {detalhe.podeAgendar && !bloqueado && (
             <a className="ft-agendar" href={`${CAMINHO}/agendar?data=${diaSelecionado}`}>Agendar neste dia</a>
           )}
         </section>
       )}
     </div>
   );
+}
+
+/** O dia aceita agendamento: não passou e tem alguma vaga. */
+export function diaAceitaAgendamento(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, hoje: string): boolean {
+  return data >= hoje && situacaoDoDia(data, vagas[data]) !== 'lotado';
 }
 
 function montarDetalhe(data: string, vagas: Record<string, Record<CategoriaFoodTruck, number>>, agenda: AgendaDoDia[], hoje: string) {
@@ -101,5 +108,5 @@ function montarDetalhe(data: string, vagas: Record<string, Record<CategoriaFoodT
   if (data < hoje) return { titulo, trucks, vagas: null, mensagem: 'Data passada.', podeAgendar: false };
   const v = vagas[data];
   const situacao = situacaoDoDia(data, v);
-  return { titulo, trucks, vagas: v, mensagem: situacao === 'lotado' ? 'Este dia está lotado.' : null, podeAgendar: situacao !== 'lotado' };
+  return { titulo, trucks, vagas: v, mensagem: situacao === 'lotado' ? 'Este dia está lotado.' : null, podeAgendar: diaAceitaAgendamento(data, vagas, hoje) };
 }
