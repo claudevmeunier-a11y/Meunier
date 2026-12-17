@@ -69,6 +69,8 @@ export async function agendarFoodTruck(
     categoria: CategoriaFoodTruck;
     nome: string;
     agendadoPor: string;
+    /** Momento do pedido (padrão: agora). */
+    agora?: Date;
     /** Cria o evento na agenda; se falhar, a marcação inteira é desfeita. */
     criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string>;
   },
@@ -83,9 +85,10 @@ export async function agendarFoodTruck(
     const bloqueio = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
         WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= $3::date`,
-      [organizacaoId, p.agendadoPor, p.data],
+      // Durante o bloqueio não há novos agendamentos, nem para datas depois do fim dele.
+      [organizacaoId, p.agendadoPor, (p.agora ?? new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })],
     )).rows[0];
-    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
+    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${String(bloqueio.ate).split('-').reverse().join('/')}, por faltas.`);
     await exigirCadastroAprovado(c, organizacaoId, p.agendadoPor);
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.

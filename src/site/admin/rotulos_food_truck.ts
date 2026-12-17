@@ -6,7 +6,6 @@ export const SITUACAO_VISITA_FT: Record<string, string> = {
 };
 export const OPERACIONAL_FT: Record<SituacaoOperacional, { rotulo: string; classe: string }> = {
   liberado: { rotulo: 'Liberado', classe: 'status-ok' },
-  falta_pendente: { rotulo: 'Com falta pendente', classe: 'status-andamento' },
   bloqueado: { rotulo: 'Bloqueado', classe: 'status-pendencia' },
 };
 export const dataBrFt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' });

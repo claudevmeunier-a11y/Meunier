@@ -49,7 +49,7 @@ describe('rotina de prazos do Food Truck', () => {
     expect(await estado(doDia)).toBe('falta');
     expect(await estado(antiga)).toBe('agendada');
     expect(removidos).toEqual(['evento-1']);
-    expect((await sql('SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE usuario_id = $1', [u.id])).rows[0].faltas_pendentes).toBe(1);
+    expect((await sql('SELECT bloqueios_aplicados FROM servicos.fichas_food_truck WHERE usuario_id = $1', [u.id])).rows[0].bloqueios_aplicados).toBe(1);
   });
 
   it('falha de e-mail ou de agenda não impede o registro da falta', async () => {

@@ -96,9 +96,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const regularidade = passadas.total === 0 ? 100 : Math.round((passadas.sem_falta / passadas.total) * 100);
   const emEspera = (await minhasInscricoesFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje)).length;
   const faltas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
-    `SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2`,
+    `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND agendado_por = $2 AND estado = 'falta'`,
     [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
-  ))).rows[0]?.faltas_pendentes ?? 0;
+  ))).rows[0]?.total ?? 0;
   const proxima = visitas[0];
   const dataProxima = proxima ? new Date(`${proxima.data}T00:00:00Z`) : null;
 

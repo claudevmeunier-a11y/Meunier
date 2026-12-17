@@ -1,5 +1,12 @@
 # Changelog
 
+## Food Truck — punição por falta (regra nova definida pela diretoria)
+- A punição começa na 1ª falta e aumenta: 1 mês, 3 meses e 6 meses (3ª em diante). Antes era a cada 2 faltas.
+- 1ª falta mantém as visitas já marcadas. Da 2ª em diante, as visitas dentro do período bloqueado são canceladas, saem da Agenda Oficial e a vaga vai para a fila.
+- Durante o bloqueio não há novos agendamentos, nem para datas posteriores ao fim dele. Falta lançada com atraso não encurta bloqueio em vigor.
+- Faltas antigas que ainda não tinham gerado bloqueio não são punidas retroativamente. A situação "Com falta pendente" deixou de existir.
+- Punição registrada na auditoria (`food_truck.falta_punida`). O indicador "Faltas" do portal mostra o total de faltas.
+
 ## Food Truck — faltas automáticas e bloqueio
 - Rotina de prazos ligada (`/api/cron/food-truck`), de hora em hora, das 10h às 18h: lembrete do dia, falta de quem não confirmou nem cancelou até as 16h (com retirada da Agenda Oficial) e prazo das vagas da fila. Vale só para visitas do dia; visitas anteriores não viram falta. No plano Hobby a execução ocorre em algum momento dentro de cada hora. Exige CRON_SECRET no Vercel.
 - Visita marcada, ou vaga da fila aceita, no próprio dia já nasce confirmada.

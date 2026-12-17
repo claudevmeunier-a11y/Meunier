@@ -5,7 +5,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { LIMITE_DIARIO, LIMITE_VISITAS_MES } from '@/src/servicos/food_truck';
 import { HORA_LIMITE_CONFIRMACAO } from '@/src/servicos/food_truck_automacao';
-import { FALTAS_PARA_BLOQUEIO, MESES_DE_BLOQUEIO } from '@/src/servicos/food_truck_faltas';
+import { TEXTO_REGRA_FALTAS } from '@/src/servicos/food_truck_faltas';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { salvarConfigFilaAcao } from '../fila/acoes';
 
@@ -44,7 +44,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <div><dt>Horário de funcionamento</dt><dd>18h às 22h</dd></div>
             <div><dt>Limites por fornecedor</dt><dd>1 visita por semana (domingo a sábado) e até {LIMITE_VISITAS_MES} por mês; visitas canceladas não contam</dd></div>
             <div><dt>Confirmação e cancelamento</dt><dd>Até as {HORA_LIMITE_CONFIRMACAO}h do dia da visita</dd></div>
-            <div><dt>Faltas e penalidades</dt><dd>A cada {FALTAS_PARA_BLOQUEIO} faltas, bloqueio de {MESES_DE_BLOQUEIO.join(', ')} meses (progressivo)</dd></div>
+            <div><dt>Faltas e penalidades</dt><dd>{TEXTO_REGRA_FALTAS}</dd></div>
           </dl>
         </div>
       </section>

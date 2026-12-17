@@ -5,6 +5,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
+import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
 import { TIPOS_VEICULO } from '@/src/servicos/food_truck_ficha';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { ehPdf } from '@/src/site/tipo_documento';
@@ -128,7 +129,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <div className="ft-central-corpo">
           <dl className="ft-central-dados">
             <div><dt>Faltas registradas</dt><dd>{f.faltasRegistradas}</dd></div>
-            <div><dt>Falta aguardando a próxima</dt><dd>{f.faltasPendentes > 0 ? 'Sim (a próxima gera bloqueio)' : 'Não'}</dd></div>
+            <div><dt>Se houver nova falta</dt><dd>{`${mesesDeBloqueio(f.bloqueiosAplicados)} ${mesesDeBloqueio(f.bloqueiosAplicados) === 1 ? 'mês' : 'meses'} de bloqueio${cancelaVisitasMarcadas(f.bloqueiosAplicados) ? ', com cancelamento das visitas do período' : ', mantendo as visitas marcadas'}`}</dd></div>
             <div><dt>Bloqueios já aplicados</dt><dd>{f.bloqueiosAplicados}</dd></div>
             <div><dt>Bloqueio atual</dt><dd>{f.operacional === 'bloqueado' && f.bloqueadoAte ? `Até ${dataBrFt(f.bloqueadoAte)}` : 'Nenhum'}</dd></div>
           </dl>

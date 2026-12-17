@@ -1,3 +1,4 @@
+import { TEXTO_REGRA_FALTAS } from '@/src/servicos/food_truck_faltas';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
 /** Configurações do sistema (só o gestor). Novas opções entram aqui. */
 const ITENS_SISTEMA: { titulo: string; texto: string }[] = [
   { titulo: 'Agenda', texto: 'Calendários Associação, Restaurante e Food Truck. Só o gestor escolhe o calendário ao cadastrar.' },
-  { titulo: 'Food Truck', texto: 'Cancelamento até as 16h do dia; falta automática para quem não cancela; bloqueio de 1, 3 e 6 meses a cada 2 faltas.' },
+  { titulo: 'Food Truck', texto: `Cancelamento até as 16h do dia; falta automática para quem não cancela nem confirma. ${TEXTO_REGRA_FALTAS}` },
 ];
 export const metadata = { title: 'Configurações · Golden Park Ecolazer Residence' };
 

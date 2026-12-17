@@ -207,7 +207,7 @@ export default async function Pagina({ searchParams }: {
                 <form action={marcarFaltaAdminAcao}>
                   <input type="hidden" name="id" value={selecionada.id} />
                   <input type="hidden" name="retorno" value={retornoDia} />
-                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${selecionada.nome} em ${dataBr(dataSel)}? A regra de bloqueios será aplicada.`}>Registrar falta</BotaoConfirmar>
+                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${selecionada.nome} em ${dataBr(dataSel)}? O fornecedor fica bloqueado; a partir da 2ª falta, as visitas do período também são canceladas.`}>Registrar falta</BotaoConfirmar>
                 </form>
               )}
             </div>
@@ -252,7 +252,7 @@ async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao
               <form action={marcarFaltaAdminAcao}>
                 <input type="hidden" name="id" value={v.id} />
                 <input type="hidden" name="retorno" value={retorno} />
-                <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBr(v.data)}?`}>Registrar falta</BotaoConfirmar>
+                <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBr(v.data)}? O fornecedor fica bloqueado; a partir da 2ª falta, as visitas do período também são canceladas.`}>Registrar falta</BotaoConfirmar>
               </form>
             )}
           </li>

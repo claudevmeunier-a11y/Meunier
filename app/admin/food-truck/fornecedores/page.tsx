@@ -19,7 +19,7 @@ function filtrosDe(b: Busca): FiltrosFornecedores {
     categoria: ['salgado', 'doce', 'livre'].includes(b.categoria ?? '') ? (b.categoria as FiltrosFornecedores['categoria']) : undefined,
     cadastro: b.cadastro === 'completo' || b.cadastro === 'incompleto' ? b.cadastro : undefined,
     documento: b.documento === 'pendente' || b.documento === 'enviado' ? b.documento : undefined,
-    operacional: ['liberado', 'bloqueado', 'falta_pendente'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
+    operacional: ['liberado', 'bloqueado'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
     analise: ['em_analise', 'aprovado', 'correcao'].includes(b.analise ?? '') ? (b.analise as FiltrosFornecedores['analise']) : undefined,
   };
 }
@@ -69,7 +69,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </label>
         <label>Situação operacional
           <select name="operacional" defaultValue={filtros.operacional ?? ''}>
-            <option value="">Todas</option><option value="liberado">Liberado</option><option value="falta_pendente">Com falta pendente</option><option value="bloqueado">Bloqueado</option>
+            <option value="">Todas</option><option value="liberado">Liberado</option><option value="bloqueado">Bloqueado</option>
           </select>
         </label>
         <div className="ft-filtros-acoes">

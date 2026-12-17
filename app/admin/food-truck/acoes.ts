@@ -50,12 +50,19 @@ export async function cancelarVisitaAdminAcao(fd: FormData): Promise<void> {
 export async function marcarFaltaAdminAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   const email = canalEmail();
+  let aviso = 'Falta registrada.';
   try {
-    await marcarFaltaDaAdministracao(obterPool(), ctx, String(fd.get('id') ?? ''), new Date(), email.enviar);
+    const r = await marcarFaltaDaAdministracao(obterPool(), ctx, String(fd.get('id') ?? ''), new Date(), email.enviar);
+    if (r.visitasCanceladas > 0) aviso += ` Visitas canceladas no período bloqueado: ${r.visitasCanceladas}.`;
+    let falhaAgenda = false;
+    for (const eventoId of r.eventosParaRemover) {
+      try { await excluirEventoAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, eventoId }); } catch { falhaAgenda = true; }
+    }
+    if (falhaAgenda) aviso += ' Há evento na agenda que precisa ser removido manualmente.';
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message, fd.get('retorno'));
     throw erro;
   }
   revalidatePath(CAMINHO);
-  voltar('ok', email.falhou() ? 'Falta registrada, mas o e-mail ao fornecedor não pôde ser enviado.' : 'Falta registrada. O fornecedor foi avisado por e-mail.', fd.get('retorno'));
+  voltar('ok', `${aviso} ${email.falhou() ? 'Algum aviso por e-mail não pôde ser enviado.' : 'O fornecedor foi avisado por e-mail.'}`, fd.get('retorno'));
 }
