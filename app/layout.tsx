@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
 import { marcaDoSite } from '@/src/site/marca';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
-import { BarraInferior } from '@/src/site/barra-inferior';
 import { sessaoBase } from '@/src/site/sessao';
 import { cookies } from 'next/headers';
 import { COOKIE_TEMA, lerTema } from '@/src/site/tema';
@@ -30,12 +29,11 @@ export default async function RaizLayout({ children }: { children: ReactNode }) 
   const cssMarca = marca ? `:root{--verde-escuro:${marca.corPrincipal};--dourado:${marca.corDestaque};}` : null;
   return (
     <html lang="pt-BR" className={corpo.variable} data-tema={tema} suppressHydrationWarning>
-      <body className={logado ? 'com-barra-inferior' : undefined}>
+      <body>
         {cssMarca && <style dangerouslySetInnerHTML={{ __html: cssMarca }} />}
         {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
         {!logado && <Rodape />}
-        {logado && <BarraInferior />}
         <RegistroServiceWorker />
       </body>
     </html>

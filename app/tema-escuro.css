@@ -1057,28 +1057,6 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .conta-inicio:focus-visible {
     outline: 3px solid var(--ds-dourado)
 }
-:where(html[data-tema="escuro"]) .barra-inferior {
-    background: #101713;
-    border-top: 1px solid hsl(43 15% 28%)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-item {
-    color: hsl(144 33% 77%)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-item:hover {
-    background: rgba(199, 166, 107, 0.2)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-item:focus-visible {
-    outline: 3px solid var(--ds-dourado)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-icone {
-    background: var(--ds-verde-escuro);
-    color: #e9c46a
-}
-:where(html[data-tema="escuro"]) .barra-inferior-botao {
-    background: none;
-    border: 0;
-    color: hsl(144 33% 77%)
-}
 :where(html[data-tema="escuro"]) .perfis-recolher > summary {
     background: var(--ds-verde-escuro);
     color: #f5efe0
@@ -1300,20 +1278,6 @@ html[data-tema="escuro"] { color-scheme: dark; }
 }
 :where(html[data-tema="escuro"]) .reservas-botao-detalhes:focus-visible, :where(html[data-tema="escuro"]) .reservas-botao-reservar:focus-visible {
     outline: 3px solid var(--ds-dourado)
-}
-:where(html[data-tema="escuro"]) .barra-inferior {
-    background: var(--ds-verde-escuro);
-    border-top: 1px solid var(--ds-dourado)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-item, :where(html[data-tema="escuro"]) .barra-inferior-botao {
-    color: #f8f7f3
-}
-:where(html[data-tema="escuro"]) .barra-inferior-icone {
-    background: transparent;
-    color: hsl(42 55% 72%)
-}
-:where(html[data-tema="escuro"]) .barra-inferior-item:hover {
-    background: rgba(199, 166, 107, 0.12)
 }
 :where(html[data-tema="escuro"]) .ft-campos input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), :where(html[data-tema="escuro"]) .ft-campos select, :where(html[data-tema="escuro"]) .ft-campos textarea {
     color: hsl(120 5% 86%);
@@ -2782,7 +2746,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .painel-indicador-compacto .painel-ind-texto strong.painel-ind-alerta {
     color: hsl(4 55% 74%)
 }
-:where(html[data-tema="escuro"]) body.com-barra-inferior {
+:where(html[data-tema="escuro"]) body {
     background: #101713
 }
 :where(html[data-tema="escuro"]) .perfis-titulo {
