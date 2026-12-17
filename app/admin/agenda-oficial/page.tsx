@@ -18,14 +18,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   const podeEditar = permissoes.has('sistema.configurar');
   const cores = await lerCoresAgenda(pool, ctx.organizacaoId);
-  let previa: { propostas: Proposta[]; total: number } | null = null;
+  let previa: { propostas: Proposta[]; total: number; pendentes: Proposta[] } | null = null;
   let erroPrevia: string | null = null;
   if (podeEditar && padronizar === '1') {
     try {
       const dados = await dadosParaClassificar(pool, ctx);
       const eventos = await listarEventosAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, ...(await periodoPadronizacao()) });
       const todas = eventos.map((e) => classificarEvento(e, dados.fornecedores, dados.cores));
-      previa = { propostas: todas.filter((x) => x.mudar), total: todas.length };
+      previa = { propostas: todas.filter((x) => x.mudar), total: todas.length, pendentes: todas.filter((x) => x.pendente) };
     } catch (e) {
       erroPrevia = `Não foi possível consultar o Google Agenda: ${(e as Error).message}`;
     }
@@ -82,7 +82,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <section className="painel-cartao" id="padronizar" aria-labelledby="padronizar-t">
           <header className="painel-faixa"><h2 id="padronizar-t">Padronizar eventos existentes</h2></header>
           <div className="cores-agenda">
-            <p className="cores-agenda-nota">Aplica as cores acima aos eventos que já estão na Agenda Oficial (dois anos para trás e dois para frente), inclusive os lançados à mão. Muda somente a cor: título, data, descrição e participantes continuam iguais, e ninguém é notificado. Eventos com o nome de um fornecedor do Food Truck seguem a categoria dele; os que mencionam o restaurante ficam com a cor do Restaurante; os demais, com a cor da Associação.</p>
+            <p className="cores-agenda-nota">Aplica as cores acima aos eventos que já estão na Agenda Oficial (dois anos para trás e dois para frente), inclusive os lançados à mão. Muda somente a cor: título, data, descrição e participantes continuam iguais, e ninguém é notificado. Eventos de Food Truck (com nome de fornecedor cadastrado ou emoji de comida no título) ficam laranja (salgado) ou rosa (doce); os que mencionam o restaurante ficam com a cor do Restaurante; os demais, com a cor da Associação.</p>
             {lote && (
               <form action={desfazerPadronizacaoAcao} className="cores-agenda-rodape">
                 <input type="hidden" name="lote" value={lote} />
@@ -95,6 +95,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             {previa && (
               <>
                 <p><strong>{previa.propostas.length}</strong> de {previa.total} eventos vão mudar de cor. Os demais já estão no padrão.</p>
+                {previa.pendentes.length > 0 && <p className="ft-param-nota">{previa.pendentes.length} eventos de Food Truck sem emoji de comida que indique doce ou salgado ficam como estão: {previa.pendentes.slice(0, 8).map((x) => x.titulo).join(', ')}{previa.pendentes.length > 8 ? '…' : ''}. Ajuste a cor deles no Google Agenda.</p>}
                 {previa.propostas.length > 0 && (
                   <div className="ft-tabela-rolagem">
                     <table className="painel-tabela">

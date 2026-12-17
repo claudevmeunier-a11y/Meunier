@@ -16,6 +16,12 @@ describe('padronização das cores dos eventos existentes', () => {
     expect(classificarEvento(ev({ titulo: '🍢 José Teste', origem: 'meunier', tipo: 'food_truck' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado', corNova: '6', mudar: true });
     expect(classificarEvento(ev({ titulo: 'Doce Encanto no Golden', colorId: '4' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_doce', mudar: false });
     expect(classificarEvento(ev({ titulo: 'Noite italiana', descricao: 'No Restaurante do clube' }), fornecedores, cores)).toMatchObject({ tipoCor: 'restaurante', corNova: '5' });
+    // Fornecedores não cadastrados: pelo emoji do título (como na agenda real).
+    expect(classificarEvento(ev({ titulo: "🍔 Rib's Burger" }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado', corNova: '6' });
+    expect(classificarEvento(ev({ titulo: '🍧 Ítalo Sorvetes' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_doce', corNova: '4' });
+    expect(classificarEvento(ev({ titulo: '🚚 Batata recheada' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado' });
+    expect(classificarEvento(ev({ titulo: '🚚 Cido variedades', colorId: '8' }), fornecedores, cores)).toMatchObject({ mudar: false, pendente: true });
+    expect(classificarEvento(ev({ titulo: 'Natal' }), fornecedores, cores)).toMatchObject({ tipoCor: 'associacao' });
     expect(classificarEvento(ev({ titulo: 'Festa Junina' }), fornecedores, cores)).toMatchObject({ tipoCor: 'associacao', corNova: '9', motivo: 'Evento da Associação' });
   });
 
