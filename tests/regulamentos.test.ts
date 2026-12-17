@@ -60,7 +60,7 @@ describe('regulamentos (PDF enviado pelo gestor)', () => {
     const u = foodTruck.usuarioId;
     const pendente = () => regulamentoPendente(app, org.id, u);
     expect(await pendente()).toBeNull(); // sem ficha: o aceite é feito no cadastro
-    await salvarFicha(app, org.id, u, { nome: 'Truck', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816', aceiteRegulamento: true });
+    await salvarFicha(app, org.id, u, { nome: 'Truck', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816', corVeiculo: 'Branco', aceiteRegulamento: true });
     await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [u]);
     expect(await pendente()).toBeNull();
     const agendar = (data: string) => agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Truck', agendadoPor: u });

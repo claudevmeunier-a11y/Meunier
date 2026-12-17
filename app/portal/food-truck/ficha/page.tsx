@@ -27,6 +27,7 @@ function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
     ['Endereço', ficha.endereco.split(' | ').join(', ')],
     ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
     ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
+    ['Cor do veículo', ficha.corVeiculo || '—'],
     ['Placa do veículo', ficha.placa],
     ['Documento', ficha.documentoNome || 'não anexado'],
   ];

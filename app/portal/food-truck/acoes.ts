@@ -61,6 +61,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       placa: String(fd.get('placa') ?? ''),
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
       ...veiculoDoFormulario(fd),
+      corVeiculo: String(fd.get('corVeiculo') ?? ''),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
       comercial: validarComercial({
         especialidade: String(fd.get('especialidade') ?? ''),

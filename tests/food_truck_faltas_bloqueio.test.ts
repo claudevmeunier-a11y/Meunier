@@ -16,7 +16,7 @@ const naoEnvia = async () => {};
 describe('faltas e bloqueios do Food Truck', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;
   let ft: { id: string; email: string };
-  const base = { nome: 'Truck Azul', tipoComida: 'salgado', descricao: 'Coxinha', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816' };
+  const base = { nome: 'Truck Azul', tipoComida: 'salgado', descricao: 'Coxinha', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816', corVeiculo: 'Branco' };
 
   async function visita(data: string, estado = 'agendada') {
     return comOrganizacao(app, org.id, async (c) => {

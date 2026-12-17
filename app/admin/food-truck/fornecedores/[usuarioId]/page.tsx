@@ -36,7 +36,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const podeDocumento = permissoes.has('food_truck.documentos');
   const urlDoc = `/admin/food-truck/documento/${f.usuarioId}`;
   const op = OPERACIONAL_FT[f.operacional];
-  const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo].filter(Boolean).join(' · ');
+  const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo, f.veiculo.cor].filter(Boolean).join(' · ');
 
   return (
     <div className="perfis-tela ft-central ft-campos">

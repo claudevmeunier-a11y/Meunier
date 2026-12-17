@@ -1,6 +1,6 @@
 import { aceitarRegulamentoAcao, salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import { FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
+import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoCpf } from './campo-cpf';
 import { CampoCep } from './campo-cep';
@@ -159,6 +159,11 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           </select>
         </label>
         <SeletorVeiculo marcaInicial={ficha?.marcaVeiculo ?? ''} modeloInicial={ficha?.modeloVeiculo ?? ''} />
+        <label className="perfis-campo">
+          <span className="perfis-campo-rotulo">Cor do veículo</span>
+          <input type="text" name="corVeiculo" required maxLength={30} list="cores-veiculo" placeholder="Ex.: Branco" autoComplete="off" defaultValue={ficha?.corVeiculo ?? ''} />
+          <datalist id="cores-veiculo">{CORES_VEICULO.map((c) => <option key={c} value={c} />)}</datalist>
+        </label>
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
           <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />

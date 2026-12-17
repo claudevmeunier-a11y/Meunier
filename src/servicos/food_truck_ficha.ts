@@ -21,6 +21,7 @@ export type FichaFoodTruck = {
   tipoVeiculo: TipoVeiculo | null;
   marcaVeiculo: string | null;
   modeloVeiculo: string | null;
+  corVeiculo: string | null;
   documentoNome: string | null;
   comercial: DadosComerciais;
   situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
@@ -73,10 +74,12 @@ export function validarComercial(d: {
 export type DadosFicha = {
   nome: string; tipoComida: CategoriaFoodTruck; descricao: string; whatsapp: string; cardapioUrl: string | null;
   responsavelNome: string; cpf: string; endereco: string; placa: string;
-  tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string;
+  tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string;
 };
 
 export const TIPOS_VEICULO = { caminhao: 'Caminhão', van: 'Van', utilitario: 'Utilitário', carro: 'Carro', outro: 'Outro' } as const;
+/** Sugestões do campo cor; outra cor pode ser digitada. */
+export const CORES_VEICULO = ['Branco', 'Preto', 'Prata', 'Cinza', 'Vermelho', 'Azul', 'Verde', 'Amarelo', 'Laranja', 'Marrom', 'Bege', 'Rosa', 'Roxo'] as const;
 export type TipoVeiculo = keyof typeof TIPOS_VEICULO;
 
 export const MENSAGEM_ACEITE_REGULAMENTO = 'Para concluir o cadastro, leia e aceite o regulamento do Food Truck.';
@@ -111,6 +114,7 @@ export function validarFicha(d: {
   tipoVeiculo: string;
   marcaVeiculo: string;
   modeloVeiculo: string;
+  corVeiculo: string;
 }): DadosFicha {
   const nome = d.nome.trim();
   const descricao = d.descricao.trim();
@@ -137,9 +141,11 @@ export function validarFicha(d: {
   const modeloVeiculo = (d.modeloVeiculo ?? '').trim();
   if (marcaVeiculo.length < 1 || marcaVeiculo.length > 60) throw new ErroValidacao('Informe a marca do veículo');
   if (modeloVeiculo.length < 1 || modeloVeiculo.length > 60) throw new ErroValidacao('Informe o modelo do veículo');
+  const corVeiculo = (d.corVeiculo ?? '').trim();
+  if (corVeiculo.length < 1 || corVeiculo.length > 30) throw new ErroValidacao('Informe a cor do veículo (até 30 caracteres)');
   return {
     nome, tipoComida: d.tipoComida as CategoriaFoodTruck, descricao, whatsapp, cardapioUrl: cardapio || null,
-    responsavelNome, cpf, endereco, placa, tipoVeiculo, marcaVeiculo, modeloVeiculo,
+    responsavelNome, cpf, endereco, placa, tipoVeiculo, marcaVeiculo, modeloVeiculo, corVeiculo,
   };
 }
 
@@ -147,7 +153,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
-              tipo_veiculo, marca_veiculo, modelo_veiculo, especialidade, instagram, formas_pagamento,
+              tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo, especialidade, instagram, formas_pagamento,
               aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
@@ -169,6 +175,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     tipoVeiculo: (l.tipo_veiculo as TipoVeiculo | null) ?? null,
     marcaVeiculo: l.marca_veiculo ?? null,
     modeloVeiculo: l.modelo_veiculo ?? null,
+    corVeiculo: l.cor_veiculo ?? null,
     documentoNome: l.documento_nome,
     comercial: {
       especialidade: l.especialidade ?? null,
@@ -191,7 +198,7 @@ export async function salvarFicha(
   dados: {
     nome: string; tipoComida: string; descricao: string; whatsapp: string; cardapioUrl?: string;
     responsavelNome: string; cpf: string; endereco: string; placa: string;
-    tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string;
+    tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string;
     /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
     aceiteRegulamento?: boolean;
     /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
@@ -219,18 +226,18 @@ export async function salvarFicha(
     await c.query(
       `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, cardapio_url,
                                                 responsavel_nome, cpf_cifrado, endereco, placa, regulamento_aceito_em,
-                                                tipo_veiculo, marca_veiculo, modelo_veiculo)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END, $13, $14, $15)
+                                                tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END, $13, $14, $15, $16)
        ON CONFLICT (organizacao_id, usuario_id)
        DO UPDATE SET nome = EXCLUDED.nome, tipo_comida = EXCLUDED.tipo_comida, descricao = EXCLUDED.descricao,
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
-                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, atualizado_em = now(),
+                     marca_veiculo = EXCLUDED.marca_veiculo, modelo_veiculo = EXCLUDED.modelo_veiculo, cor_veiculo = EXCLUDED.cor_veiculo, atualizado_em = now(),
                      -- Correção enviada pelo fornecedor volta para análise da Administração.
                      situacao_cadastro = CASE WHEN fichas_food_truck.situacao_cadastro = 'correcao' THEN 'em_analise' ELSE fichas_food_truck.situacao_cadastro END`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
-        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo],
+        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo, f.corVeiculo],
     );
     if (dados.comercial) {
       const m = dados.comercial;
