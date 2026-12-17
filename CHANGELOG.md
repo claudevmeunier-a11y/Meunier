@@ -1,5 +1,10 @@
 # Changelog
 
+## Perfil Food Truck — só a própria área
+- Menu lateral do fornecedor: Visão geral, Agenda (agendar visita) e Histórico de visitas. O cadastro fica no menu da conta (iniciais), sem a busca do morador.
+- Minha unidade, Encomendas, Aviso de saída e Reservas passam a exigir permissão do portal (antes apareciam para qualquer conta; as páginas já bloqueavam no servidor).
+- Migração 0099: o papel Food truck deixa de ver a agenda da associação (`agenda.ver`).
+
 ## Central de Food Trucks — mais compacta no celular
 - Título menor, áreas do módulo em uma linha com rolagem lateral e indicadores em cartões baixos (número abaixo do título), só em telas pequenas.
 ## Ficha da unidade — ficha completa para cônjuge e dependentes; CEP com teclado numérico

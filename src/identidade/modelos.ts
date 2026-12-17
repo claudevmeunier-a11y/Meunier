@@ -40,7 +40,8 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'food_truck',
     nome: 'Food truck',
-    permissoes: ['food_truck.agendar', 'agenda.ver'],
+    // Só a própria área: visão geral, agendamento, histórico e cadastro do Food Truck.
+    permissoes: ['food_truck.agendar'],
   },
   {
     codigo: 'juridico',

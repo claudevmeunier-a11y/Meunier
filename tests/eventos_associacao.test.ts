@@ -19,8 +19,9 @@ describe('agenda de eventos da associação', () => {
     expect(perfil('restaurante')).toContain('agenda.criar');
   });
 
-  it('todos os perfis que precisam veem a agenda (agenda.ver), inclusive o food truck', () => {
-    for (const codigo of ['administrador', 'diretoria', 'restaurante', 'food_truck', 'gestor_sistema']) expect(perfil(codigo)).toContain('agenda.ver');
+  it('todos os perfis que precisam veem a agenda (agenda.ver); o food truck não (só a própria área)', () => {
+    for (const codigo of ['administrador', 'diretoria', 'restaurante', 'gestor_sistema']) expect(perfil(codigo)).toContain('agenda.ver');
+    expect(perfil('food_truck')).not.toContain('agenda.ver');
   });
 
   it('juridico e morador comum não veem a agenda de eventos', () => {
