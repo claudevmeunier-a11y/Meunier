@@ -150,7 +150,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </header>
         <div className="perfis-corpo">
           {visitas.length === 0 && (
-            <p className="perfis-vazio">Você não tem visitas marcadas. Use <a href="/portal/food-truck/agendar">Agendar visita</a> para escolher uma data.</p>
+            <p className="perfis-vazio">Você não tem visitas marcadas.</p>
           )}
           {visitas.length > 0 && (
             <ul className="ft-agendamentos">

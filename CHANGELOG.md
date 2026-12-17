@@ -2,6 +2,7 @@
 
 ## Food Truck — início do portal sem quadro repetido
 - Retirado o quadro "Próxima visita": as visitas ficam só em "Próximos agendamentos".
+- Sem visitas, o quadro mostra só "Você não tem visitas marcadas."; o agendamento fica no botão "Agendar nova visita".
 
 ## Food Truck — cor do veículo no cadastro
 - Campo obrigatório "Cor do veículo", com sugestões e digitação livre (até 30 caracteres). Aparece em Meu cadastro e na ficha da Administração. Fichas antigas ficam sem cor até a próxima edição. Migração 0096 (aplicada em produção).
