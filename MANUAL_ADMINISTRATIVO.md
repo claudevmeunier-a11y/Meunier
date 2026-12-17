@@ -175,3 +175,8 @@ Os avisos trazem só o protocolo e a unidade, sem nome nem CPF. Se o envio falha
 ## Perfil dos moradores
 - A tela Unidades abre com um dashboard: total, idade média e barras por sexo e por faixa etária, com quantidade e percentual.
 Em **Unidades**, abra **Ver detalhes por quadra e pendências de cadastro**. A tela mostra só totais: idade, sexo e quadra. Traz também os cadastros incompletos e as unidades sem morador cadastrado, com link para a ficha. Quadras com menos de 5 cadastros não são detalhadas. Os números são do Meunier, e não do Sentinel; quem está cadastrado em duas unidades conta duas vezes.
+
+## FAQ do morador
+- Fica no último cartão do início do portal. O morador toca na pergunta para ver a resposta.
+- Entram só dúvidas comuns a qualquer morador, sem nomes nem unidades. Para mudar um texto, é preciso atualizar o sistema (`src/site/faq.ts`).
+- A caixa de busca no topo do portal encontra a resposta pelas palavras digitadas.

@@ -2859,6 +2859,23 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .botao-tema:focus-visible {
     outline: 3px solid var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .faq-item + .faq-item {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .faq-item > summary {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .faq-item > summary:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .faq-busca {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .faq-busca button {
+    border: 0;
+    background: transparent;
+    color: hsl(144 33% 77%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

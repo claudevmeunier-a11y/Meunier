@@ -8,6 +8,7 @@ import { funcionalidadesDaConta, type Funcionalidade } from '@/src/identidade/fu
 import type { ChaveIcone } from '@/src/site/areas';
 import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
+import { BuscaFaq } from '@/src/site/busca-faq';
 import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
@@ -41,13 +42,14 @@ export default async function Pagina() {
   }
 
   const informacoes = { href: '/portal/informacoes', titulo: 'Informações', descricao: 'Índices dos serviços online', icone: 'grafico' };
+  const faq = { href: '/portal/faq', titulo: 'FAQ', descricao: 'Perguntas frequentes', icone: 'livro' };
 
   // Gestor do sistema: mesmo padrão do Painel administrativo (menu lateral, barra superior e cartões por grupo).
   if (permissoes.has('sistema.configurar')) {
     const doGrupo = (g: Funcionalidade['grupo']) => atalhos.filter((a) => a.grupo === g);
     const grupos = [
       { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: doGrupo('Administração') },
-      { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: [...doGrupo('Portal'), ...(temPortal ? [informacoes] : [])] },
+      { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: [...doGrupo('Portal'), ...(temPortal ? [informacoes, faq] : [])] },
     ].filter((g) => g.itens.length > 0);
     return (
       <LayoutAdmin ctx={sessao.ctx}>
@@ -78,11 +80,12 @@ export default async function Pagina() {
       <Saudacao nome={nome}>
         {unidade && <p className="inicio-unidade">Unidade {unidade}</p>}
       </Saudacao>
+      {temPortal && <BuscaFaq />}
 
 
       {atalhos.length > 0 || temPortal ? (
         <nav aria-label="Áreas liberadas para você" className="inicio-grade">
-          {/* Pedido de saída fica sempre por último: é quando o morador deixa a associação. */}
+          {/* Pedido de saída fica depois das demais áreas: é quando o morador deixa a associação. O FAQ fecha a lista. */}
           {atalhos.filter((a) => a.href !== '/portal/saida').map((a) => (
             <a className="inicio-cartao" href={a.href} key={a.href}>
               <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
@@ -104,6 +107,13 @@ export default async function Pagina() {
               {a.descricao && <span className="inicio-cartao-descricao">{a.descricao}</span>}
             </a>
           ))}
+          {temPortal && (
+            <a className="inicio-cartao" href={faq.href}>
+              <span className="inicio-cartao-icone"><Icone chave="livro" /></span>
+              <span className="inicio-cartao-titulo">{faq.titulo}</span>
+              <span className="inicio-cartao-descricao">{faq.descricao}</span>
+            </a>
+          )}
         </nav>
       ) : (
         <p role="status" className="perfis-aviso">Sua conta ainda não tem áreas liberadas. Fale com a administração.</p>

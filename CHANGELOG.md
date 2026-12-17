@@ -1,5 +1,9 @@
 # Changelog
 
+## Portal — FAQ
+- Cartão FAQ como último item do início do portal e tela `/portal/faq` com perguntas que abrem e fecham, separadas por assunto. Exige `portal.acessar`. Textos em `src/site/faq.ts`; sem migração.
+- Caixa de busca no início do portal e no FAQ: compara as palavras digitadas com as perguntas e abre a resposta mais provável. Não usa IA nem serviço externo e não guarda o que foi digitado.
+
 ## Food Truck — regras editáveis pelo Gestor do sistema
 - Parametrização com caixas de seleção: vagas por categoria, horário, limite para confirmar ou cancelar, visitas por semana e por mês, meses de bloqueio e cancelamento das visitas marcadas. Só `sistema.configurar` altera; os demais consultam. Migração 0097 (aplicada em produção).
 - Todas as telas, e-mails, faltas, fila e Agenda Oficial leem os valores salvos. Sem nada salvo, valem os padrões anteriores. Mudança de horário atualiza os eventos futuros já publicados.

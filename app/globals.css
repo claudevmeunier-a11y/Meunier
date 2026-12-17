@@ -1948,3 +1948,16 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .admin-tema { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
 .admin-tema:hover { background: rgba(255, 255, 255, 0.12); }
 .botao-tema:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1px; }
+
+/* FAQ do portal: perguntas que abrem e fecham. */
+.faq-item + .faq-item { border-top: 1px solid var(--ds-borda); }
+.faq-item > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 12px 20px; font-weight: 600; color: var(--ds-verde-escuro); cursor: pointer; list-style: none; }
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item > summary::after { content: '+'; flex: 0 0 auto; font-size: 1.5rem; line-height: 1; }
+.faq-item[open] > summary::after { content: '−'; }
+.faq-item > summary:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: -3px; }
+.faq-resposta { padding: 0 20px 16px; }
+.faq-resposta p { margin: 0 0 10px; }
+.faq-resposta ul { margin: 0 0 10px; padding-left: 22px; }
+.faq-busca { margin: 0 0 20px; max-width: 640px; border: 1px solid var(--ds-borda); padding-right: 4px; }
+.faq-busca button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }
