@@ -1,5 +1,9 @@
 # Changelog
 
+## Correção — telas com documento anexado não carregavam
+- `ehPdf` saiu do visualizador (módulo do navegador) para `src/site/tipo_documento.ts`, que o servidor pode executar. Afetava Ficha do fornecedor, Ocorrências, Documentos da unidade (Administração), Minha unidade e Serviços (Portal).
+- Teste novo impede que páginas do servidor importem funções comuns de módulos `use client`.
+
 ## Food Truck — alinhamento em Minha ficha
 - Campos e botão "Trocar senha" na mesma margem esquerda do botão "Salvar ficha". O Meu perfil não muda.
 

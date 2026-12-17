@@ -5,7 +5,8 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { CampoDocumento } from '@/src/site/campo-documento';
 import { anexarAcao } from './acoes';
-import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ehPdf } from '@/src/site/tipo_documento';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Documentos da unidade · Administração' };

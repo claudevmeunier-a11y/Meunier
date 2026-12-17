@@ -3,7 +3,8 @@ import { filaOcorrencias, ROTULOS_CATEGORIA, ROTULOS_TIPO } from '@/src/ocorrenc
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { responderAcao } from './acoes';
-import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ehPdf } from '@/src/site/tipo_documento';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Administração' };
