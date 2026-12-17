@@ -25,7 +25,9 @@ const EMOJIS_DOCE = ['🍧', '🍨', '🍦', '🍩', '🍰', '🧁', '🍫', '�
 const EMOJIS_SALGADO = ['🌭', '🍔', '🍕', '🥟', '🥖', '🌽', '🫓', '🍟', '🌮', '🍣', '🍝', '🍢', '🍜', '🥪', '🌯', '🥙', '🍖', '🍗', '🥩', '🍤', '🍱', '🍛', '🥗', '🧀', '🥓', '🍳', '🥐', '🫔', '🍲', '🍙', '🍘', '🥘', '🧆'];
 
 /** Categoria pelo emoji de comida no título (ou pelas palavras, quando só há 🚚). Null quando não dá para saber. */
-export function categoriaPeloTitulo(titulo: string): { foodTruck: boolean; categoria: 'salgado' | 'doce' | null } {
+export function categoriaPeloTitulo(titulo: string): { foodTruck: boolean; categoria: 'salgado' | 'doce' | 'livre' | null } {
+  // Hortifrutigranjeiros (ex.: "Cido verduras"): nem doce nem salgado → Livre. Confirmado pela diretoria.
+  if (/hortifruti|hortifrutigranjeiro|verdura|legume|\bfrutas?\b|\bcido v/i.test(sem(titulo))) return { foodTruck: true, categoria: 'livre' };
   if (EMOJIS_DOCE.some((e) => titulo.includes(e))) return { foodTruck: true, categoria: 'doce' };
   if (EMOJIS_SALGADO.some((e) => titulo.includes(e))) return { foodTruck: true, categoria: 'salgado' };
   if (titulo.includes('🚚') || /food ?truck/i.test(titulo)) {
@@ -57,7 +59,7 @@ export function classificarEvento(e: EventoListado, fornecedores: Fornecedor[], 
       // Food Truck sem categoria identificável: não adivinha, fica como está para ajuste manual.
       return { ...e, tipoCor: 'food_truck_livre', corNova: e.colorId ?? '', motivo: 'Food Truck sem categoria identificável (manter)', mudar: false, pendente: true };
     }
-    tipoCor = `food_truck_${categoria}`; motivo = `Food Truck (${categoria === 'doce' ? 'doce' : 'salgado'}, pelo emoji do título)`;
+    tipoCor = `food_truck_${categoria}`; motivo = `Food Truck (${categoria}, pelo título)`;
   } else if (/restaurante/.test(titulo) || /restaurante/.test(sem(e.descricao))) {
     tipoCor = 'restaurante'; motivo = 'Menciona o restaurante';
   } else {

@@ -20,7 +20,9 @@ describe('padronização das cores dos eventos existentes', () => {
     expect(classificarEvento(ev({ titulo: "🍔 Rib's Burger" }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado', corNova: '6' });
     expect(classificarEvento(ev({ titulo: '🍧 Ítalo Sorvetes' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_doce', corNova: '4' });
     expect(classificarEvento(ev({ titulo: '🚚 Batata recheada' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado' });
-    expect(classificarEvento(ev({ titulo: '🚚 Cido variedades', colorId: '8' }), fornecedores, cores)).toMatchObject({ mudar: false, pendente: true });
+    expect(classificarEvento(ev({ titulo: '🚚 Cido verduras', colorId: '8' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_livre', corNova: '10' });
+    expect(classificarEvento(ev({ titulo: '🌽 Cícero pamonha' }), fornecedores, cores)).toMatchObject({ tipoCor: 'food_truck_salgado' });
+    expect(classificarEvento(ev({ titulo: '🚚 Nossa Senhora', colorId: '8' }), fornecedores, cores)).toMatchObject({ mudar: false, pendente: true });
     expect(classificarEvento(ev({ titulo: 'Natal' }), fornecedores, cores)).toMatchObject({ tipoCor: 'associacao' });
     expect(classificarEvento(ev({ titulo: 'Festa Junina' }), fornecedores, cores)).toMatchObject({ tipoCor: 'associacao', corNova: '9', motivo: 'Evento da Associação' });
   });
