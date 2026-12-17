@@ -171,3 +171,6 @@ O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a con
 
 Os avisos trazem só o protocolo e a unidade, sem nome nem CPF. Se o envio falhar, a ação continua e o pedido aparece normalmente na fila de serviços online.
 
+
+## Perfil dos moradores
+Em **Unidades**, abra **Ver perfil por faixa etária, quadra e pendências de cadastro**. A tela mostra só totais: idade, sexo e quadra. Traz também os cadastros incompletos e as unidades sem morador cadastrado, com link para a ficha. Quadras com menos de 5 cadastros não são detalhadas. Os números são do Meunier, e não do Sentinel; quem está cadastrado em duas unidades conta duas vezes.

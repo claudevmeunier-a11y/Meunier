@@ -44,7 +44,7 @@ export function CamposFicha({ nomeCategoria = 'categoria' }: { nomeCategoria?: s
             <option value="masculino">masculino</option>
             <option value="feminino">feminino</option>
             <option value="outro">outro</option>
-            <option value="nao_informado">prefiro não opinar</option>
+            <option value="nao_informado">prefiro não informar</option>
           </select>
         </label>
       </p>

@@ -52,6 +52,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <li>Crianças (menores de 12 anos): {resumo.criancas}</li>
             </ul>
           )}
+          <p><a href="/admin/unidades/perfil">Ver perfil por faixa etária, quadra e pendências de cadastro</a></p>
         </div>
       </section>
 

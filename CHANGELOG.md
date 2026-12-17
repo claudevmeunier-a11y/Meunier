@@ -5,6 +5,11 @@
 - Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. Novo item "Início" no menu (só gestor).
 - Corrigidos: botão cortado no painel em celular e texto espremido no cartão do Restaurante. Só visual: regras e permissões não mudam.
 
+## Perfil dos moradores
+- Nova tela `/admin/unidades/perfil`: moradores por faixa etária (0 a 11, 12 a 17, 18 a 59, 60 ou mais) e por sexo, totais por quadra, cadastros incompletos e unidades sem morador cadastrado.
+- Só totais, sem nomes. Quadra com menos de 5 cadastros mostra "menos de 5", sem detalhar, para não expor famílias. Exige `cadastro.gerenciar`, conferido no servidor. Sem migração.
+- No cadastro, a opção de sexo não informado passa de "prefiro não opinar" para "prefiro não informar".
+
 ## Perfis e permissões — edição pelo Gestor do sistema
 - O lápis da lista abre a edição de nome e e-mail de acesso e permite gerar nova senha temporária (mostrada uma vez). Exige `usuarios.gerenciar` e `sistema.configurar`, validados no servidor; os demais perfis não veem o lápis.
 - Trocar o e-mail encerra as sessões da pessoa e invalida links de redefinição enviados ao endereço antigo. Tudo registrado na auditoria (sem a senha).
