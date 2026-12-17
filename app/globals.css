@@ -795,7 +795,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 /* Agenda do mês do Food Truck: compacta, no tamanho da referência. */
 .ft-agenda { background: #fff; border-radius: 12px; padding: 10px; }
 .ft-mes-cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.ft-mes-cabecalho h3 { margin: 0; font-size: 0.95rem; }
+.ft-mes-cabecalho h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; text-align: center; }
 .ft-mes-seta { font-size: 1.3rem; text-decoration: none; color: #1f3329; padding: 0 8px; line-height: 1; }
 .ft-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .ft-semana { text-align: center; font-size: 0.65rem; color: #7a7a7a; }
@@ -805,7 +805,6 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-com-food { background: #f5ecd9; color: #7a5a1f; }
 .ft-minha { background: #fff1c2; color: #8a5a00; }
 .ft-indisponivel { background: #f1f1f1; color: #b5b5b5; }
-.ft-selecionado { border-color: #063b25; background: #063b25; color: #ffffff; }
 .ft-legenda { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.7rem; color: #555; }
 .ft-legenda li { display: flex; align-items: center; gap: 4px; }
 .ft-bolinha { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -1086,6 +1085,8 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-categoria { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 14px; background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; font-size: 0.95rem; color: #292d2a; }
 .ft-categoria svg { color: #c5a059; flex: 0 0 auto; }
 .ft-dia { background: #fff; border: 1px solid #e0d6bd; border-radius: 12px; overflow: hidden; margin: 12px 0; }
+/* Data escolhida no calendário: caixa amarela com o número escuro (vem depois de .ft-dia e .ft-hoje para prevalecer) */
+.ft-grade .ft-dia.ft-selecionado { background: #ffd95a; border-color: #96743d; color: #202520; font-weight: 700; }
 .ft-dia-faixa { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #063b25; color: #f8f6f1; }
 .ft-dia-faixa svg { color: #c5a059; flex: 0 0 auto; }
 .ft-dia-faixa h2 { margin: 0; flex: 1; font-family: var(--fonte-titulos, serif); font-size: 1.1rem; font-weight: 600; }

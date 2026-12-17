@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck — calendário do início do portal
+- Nome do mês maior. Data selecionada em amarelo com o número visível (antes ficava branco sobre branco).
+
 ## Food Truck — início do portal sem quadro repetido
 - Retirado o quadro "Próxima visita": as visitas ficam só em "Próximos agendamentos".
 - Sem visitas, o quadro mostra só "Você não tem visitas marcadas."; o agendamento fica no botão "Agendar nova visita".
