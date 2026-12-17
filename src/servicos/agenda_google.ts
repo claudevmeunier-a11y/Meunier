@@ -143,6 +143,42 @@ export async function alterarCorEventoAgenda(
   if (!r.ok) throw Object.assign(new Error(`Falha ao alterar a cor do evento (${r.status})`), { status: r.status });
 }
 
+export type EventoListado = {
+  id: string; titulo: string; descricao: string; inicio: string; colorId: string | null;
+  origem: string | null; tipo: string | null; recorrente: boolean;
+};
+
+/** Lista os eventos da agenda (só os campos necessários), com paginação. Ignora cancelados. */
+export async function listarEventosAgenda(
+  p: { calendarId: string; de: string; ate: string }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<EventoListado[]> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const eventos: EventoListado[] = [];
+  let pagina: string | undefined;
+  for (let i = 0; i < 50; i++) {
+    const q = new URLSearchParams({
+      timeMin: `${p.de}T00:00:00-03:00`, timeMax: `${p.ate}T23:59:59-03:00`, singleEvents: 'false', maxResults: '250', showDeleted: 'false',
+      fields: 'nextPageToken,items(id,status,summary,description,start,colorId,recurrence,extendedProperties)',
+    });
+    if (pagina) q.set('pageToken', pagina);
+    const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw Object.assign(new Error(`Falha ao listar eventos da agenda (${r.status})`), { status: r.status });
+    const j = (await r.json()) as { nextPageToken?: string; items?: Array<{ id: string; status?: string; summary?: string; description?: string; start?: { date?: string; dateTime?: string }; colorId?: string; recurrence?: string[]; extendedProperties?: { private?: Record<string, string> } }> };
+    for (const e of j.items ?? []) {
+      if (e.status === 'cancelled') continue;
+      eventos.push({
+        id: e.id, titulo: e.summary ?? '', descricao: e.description ?? '', inicio: (e.start?.dateTime ?? e.start?.date ?? '').slice(0, 10),
+        colorId: e.colorId ?? null, origem: e.extendedProperties?.private?.origem ?? null, tipo: e.extendedProperties?.private?.tipo ?? null,
+        recorrente: Boolean(e.recurrence?.length),
+      });
+    }
+    pagina = j.nextPageToken;
+    if (!pagina) break;
+  }
+  return eventos;
+}
+
 /** Agenda pública oficial da associação (ID não é segredo). */
 export const AGENDA_ASSOCIACAO_ID = 'dae7d1550b615120ecb2042a0c7e841c97379e45e6ed7758888a95ed2c844eb4@group.calendar.google.com';
 
