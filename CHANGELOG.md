@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck — alinhamento em Minha ficha
+- Campos e botão "Trocar senha" na mesma margem esquerda do botão "Salvar ficha". O Meu perfil não muda.
+
 ## Gestão de Food Trucks — indicadores compactos
 - Número na mesma linha e com a mesma fonte do título, ícone e espaçamento menores. O Painel Administrativo não muda.
 

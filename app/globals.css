@@ -1000,6 +1000,8 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-campos > .perfis-aviso { margin: 0 0 16px; }
 .ft-campos > .perfis-bloco { margin: 0 0 16px; }
 .ft-campos > .ft-pendente { padding: 20px; }
+/* Formulário de senha: campos e botão na mesma margem esquerda do formulário da ficha */
+.ft-campos .gp-formulario { padding-left: 0; padding-right: 0; }
 
 /* Food Truck: textos das abas alinhados no topo e sem quebrar palavras */
 .food-menu .food-menu-item { justify-content: flex-start; padding-top: 14px; }
