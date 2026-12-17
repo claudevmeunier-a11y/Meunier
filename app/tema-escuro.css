@@ -2868,7 +2868,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .faq-item > summary:focus-visible {
     outline: 3px solid var(--ds-dourado)
 }
-:where(html[data-tema="escuro"]) .faq-busca {
+:where(html[data-tema="escuro"]) .admin-conteudo .faq-busca {
     border: 1px solid hsl(43 15% 28%)
 }
 :where(html[data-tema="escuro"]) .faq-busca button {

@@ -4,11 +4,10 @@ import { notFound } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { funcionalidadesDaConta, type Funcionalidade } from '@/src/identidade/funcionalidades';
 import type { ChaveIcone } from '@/src/site/areas';
-import { LayoutAdmin } from '@/src/site/admin/layout-admin';
+import { atalhosDaConta } from '@/src/site/atalhos_portal';
+import { LayoutPortal } from '@/src/site/layout-portal';
 import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
-import { BuscaFaq } from '@/src/site/busca-faq';
 import { Icone } from '@/src/site/icones';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
@@ -26,7 +25,7 @@ export default async function Pagina() {
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
   // Food truck é terceirizado, não é morador: sem portal do morador, a página mostra só os cartões das áreas dele.
   // Cartões: só as áreas que este perfil pode usar (o servidor confere de novo em cada tela).
-  const atalhos = (await funcionalidadesDaConta(pool, permissoes)).filter((i) => i.href !== '/portal');
+  const atalhos = await atalhosDaConta(pool, permissoes);
 
   // Dados do portal só para quem tem acesso ao portal do morador.
   let temPortal = permissoes.has('portal.acessar');
@@ -41,18 +40,14 @@ export default async function Pagina() {
     }
   }
 
-  const informacoes = { href: '/portal/informacoes', titulo: 'Informações', descricao: 'Índices dos serviços online', icone: 'grafico' };
-  const faq = { href: '/portal/faq', titulo: 'FAQ', descricao: 'Perguntas frequentes', icone: 'livro' };
-
-  // Gestor do sistema: mesmo padrão do Painel administrativo (menu lateral, barra superior e cartões por grupo).
-  if (permissoes.has('sistema.configurar')) {
-    const doGrupo = (g: Funcionalidade['grupo']) => atalhos.filter((a) => a.grupo === g);
+  // Morador e Gestor do sistema: mesmo padrão do Painel administrativo (menu lateral, barra superior e cartões por grupo).
+  if (temPortal || permissoes.has('sistema.configurar')) {
     const grupos = [
-      { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: doGrupo('Administração') },
-      { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: [...doGrupo('Portal'), ...(temPortal ? [informacoes, faq] : [])] },
+      { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Administração') },
+      { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Portal') },
     ].filter((g) => g.itens.length > 0);
     return (
-      <LayoutAdmin ctx={sessao.ctx}>
+      <LayoutPortal ctx={sessao.ctx} permissoes={permissoes}>
         <div className="painel-topo">
           <div>
             <h1 className="painel-titulo">{nome ? `Olá, ${nome}!` : 'Olá!'}</h1>
@@ -72,53 +67,24 @@ export default async function Pagina() {
             </nav>
           </section>
         ))}
-      </LayoutAdmin>
+      </LayoutPortal>
     );
   }
   return (
     <div className="portal-tela inicio">
-      <Saudacao nome={nome}>
-        {unidade && <p className="inicio-unidade">Unidade {unidade}</p>}
-      </Saudacao>
-      {temPortal && <BuscaFaq />}
-
-
-      {atalhos.length > 0 || temPortal ? (
+      <Saudacao nome={nome} />
+      {atalhos.length > 0 ? (
         <nav aria-label="Áreas liberadas para você" className="inicio-grade">
-          {/* Pedido de saída fica depois das demais áreas: é quando o morador deixa a associação. O FAQ fecha a lista. */}
-          {atalhos.filter((a) => a.href !== '/portal/saida').map((a) => (
+          {atalhos.map((a) => (
             <a className="inicio-cartao" href={a.href} key={a.href}>
               <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
               <span className="inicio-cartao-titulo">{a.titulo}</span>
-              {a.descricao && <span className="inicio-cartao-descricao">{a.descricao}</span>}
             </a>
           ))}
-          {temPortal && (
-            <a className="inicio-cartao" href="/portal/informacoes">
-              <span className="inicio-cartao-icone"><Icone chave="grafico" /></span>
-              <span className="inicio-cartao-titulo">Informações</span>
-              <span className="inicio-cartao-descricao">Índices dos serviços online</span>
-            </a>
-          )}
-          {atalhos.filter((a) => a.href === '/portal/saida').map((a) => (
-            <a className="inicio-cartao" href={a.href} key={a.href}>
-              <span className="inicio-cartao-icone"><Icone chave={a.icone as ChaveIcone} /></span>
-              <span className="inicio-cartao-titulo">{a.titulo}</span>
-              {a.descricao && <span className="inicio-cartao-descricao">{a.descricao}</span>}
-            </a>
-          ))}
-          {temPortal && (
-            <a className="inicio-cartao" href={faq.href}>
-              <span className="inicio-cartao-icone"><Icone chave="livro" /></span>
-              <span className="inicio-cartao-titulo">{faq.titulo}</span>
-              <span className="inicio-cartao-descricao">{faq.descricao}</span>
-            </a>
-          )}
         </nav>
       ) : (
         <p role="status" className="perfis-aviso">Sua conta ainda não tem áreas liberadas. Fale com a administração.</p>
       )}
-
     </div>
   );
 }

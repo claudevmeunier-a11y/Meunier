@@ -1959,5 +1959,6 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .faq-resposta { padding: 0 20px 16px; }
 .faq-resposta p { margin: 0 0 10px; }
 .faq-resposta ul { margin: 0 0 10px; padding-left: 22px; }
-.faq-busca { margin: 0 0 20px; max-width: 640px; border: 1px solid var(--ds-borda); padding-right: 4px; }
+.faq-busca { padding-right: 4px; }
+.admin-conteudo .faq-busca { margin: 0 0 20px; max-width: 640px; border: 1px solid var(--ds-borda); }
 .faq-busca button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }

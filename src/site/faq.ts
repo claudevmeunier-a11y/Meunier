@@ -1,13 +1,15 @@
+import type { ChaveIcone } from './areas';
+
 /**
  * Perguntas frequentes do portal do morador. Só entram dúvidas que valem para qualquer morador:
  * casos pontuais, nomes e unidades ficam de fora.
  */
-export type Pergunta = { id: string; pergunta: string; resposta: string[]; passos?: string[]; final?: string; /** Palavras que o morador costuma usar e não estão no texto. */ busca?: string };
-export type GrupoFaq = { id: string; titulo: string; perguntas: Pergunta[] };
+export type Pergunta = { id: string; pergunta: string; resposta: string[]; passos?: string[]; final?: string; /** Palavras que o morador costuma usar e não estão no texto. */ busca?: string; /** Aguarda revisão do jurídico: não aparece para o morador. */ pendente?: boolean };
+export type GrupoFaq = { id: string; titulo: string; icone: ChaveIcone; perguntas: Pergunta[] };
 
-export const FAQ: readonly GrupoFaq[] = [
+const TODAS: readonly GrupoFaq[] = [
   {
-    id: 'boleto', titulo: 'Boleto da taxa associativa',
+    id: 'boleto', icone: 'moeda', titulo: 'Boleto da taxa associativa',
     perguntas: [
       {
         id: 'boleto-quando', busca: 'data chega receber mensalidade condomínio pagamento pagar', pergunta: 'Quando recebo o boleto?',
@@ -20,7 +22,7 @@ export const FAQ: readonly GrupoFaq[] = [
         final: 'Mantenha seu e-mail e telefone atualizados no cadastro.',
       },
       {
-        id: 'boleto-multa', busca: 'abono abonar atraso atrasado isenção mensalidade tirar cobrança', pergunta: 'Venceu e eu não recebi o boleto. Posso pedir a retirada da multa e dos juros?',
+        id: 'boleto-multa', pendente: true, busca: 'abono abonar atraso atrasado isenção mensalidade tirar cobrança', pergunta: 'Venceu e eu não recebi o boleto. Posso pedir a retirada da multa e dos juros?',
         resposta: [
           'Não, se o boleto não foi solicitado antes do vencimento. A data é a mesma todo mês, e há outros canais além do e-mail. Nesse caso, valem a multa e os juros previstos no Estatuto.',
           'Se você pediu o boleto antes do dia 20 e não foi atendido em nenhum dos canais, envie os comprovantes à administração para análise.',
@@ -37,7 +39,7 @@ export const FAQ: readonly GrupoFaq[] = [
     ],
   },
   {
-    id: 'portaria', titulo: 'Portaria e acesso',
+    id: 'portaria', icone: 'escudo', titulo: 'Portaria e acesso',
     perguntas: [
       {
         id: 'entrada-desconhecida', busca: 'notificação uber visitante erro porteiro saída carro estranho', pergunta: 'Recebi um aviso de entrada na minha unidade, mas não autorizei ninguém. O que faço?',
@@ -50,7 +52,7 @@ export const FAQ: readonly GrupoFaq[] = [
     ],
   },
   {
-    id: 'energia', titulo: 'Luz e fios',
+    id: 'energia', icone: 'predio', titulo: 'Luz e fios',
     perguntas: [
       {
         id: 'fio-caido', busca: 'cabo internet poste energia choque solto pendurado', pergunta: 'Vi um fio caído na rua. O que faço?',
@@ -64,7 +66,7 @@ export const FAQ: readonly GrupoFaq[] = [
     ],
   },
   {
-    id: 'convivencia', titulo: 'Convivência e áreas comuns',
+    id: 'convivencia', icone: 'pessoas', titulo: 'Convivência e áreas comuns',
     perguntas: [
       {
         id: 'danos', busca: 'vizinho estragou quebrou capa moto carro indenização', pergunta: 'Um bem meu foi danificado por outra pessoa, por exemplo, com fogos. A associação paga o prejuízo?',
@@ -81,6 +83,11 @@ export const FAQ: readonly GrupoFaq[] = [
     ],
   },
 ];
+
+/** Só as perguntas liberadas para o morador. */
+export const FAQ: readonly GrupoFaq[] = TODAS
+  .map((g) => ({ ...g, perguntas: g.perguntas.filter((p) => !p.pendente) }))
+  .filter((g) => g.perguntas.length > 0);
 
 const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const COMUNS = new Set('para por com sem que quem qual quais como quando onde uma uns umas dos das nos nas meu minha meus minhas seu sua voce tem ter esta isso este essa nao sim fazer faco devo posso pode foi ser sao mais muito aqui casa'.split(' '));
