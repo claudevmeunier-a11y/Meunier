@@ -1,5 +1,8 @@
 # Changelog
 
+## E-mail da associação configurado
+- Envio pelo Resend com o domínio goldenpark.eco.br verificado (DKIM, SPF e DMARC no Registro.br). Remetente: nao-responda@goldenpark.eco.br; avisos internos para adm@goldenpark.eco.br.
+
 ## Perfis e acessos — Administrativo edita
 - O Administrativo (permissão de gerenciar usuários) pode editar nome e e-mail e gerar senha temporária. A conta do Gestor do sistema continua editável só por outro Gestor.
 
