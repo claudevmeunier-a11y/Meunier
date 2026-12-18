@@ -1,6 +1,7 @@
 # Changelog
 
 ## Food Truck — confirmação de presença a partir de uma data
+- Menu do Administrativo: "Food truck" passa a se chamar "Central do Food Truck".
 - Parametrização ganha "Confirmação de presença vale a partir de". Antes dessa data não há lembrete, falta automática nem falta pendente de tratamento. Migração 0104.
 
 ## Food Truck — vagas fixas semanais e horário próprio
