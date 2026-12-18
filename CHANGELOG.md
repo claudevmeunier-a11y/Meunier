@@ -1,5 +1,8 @@
 # Changelog
 
+## Tela inicial da administração = painel administrativo
+- Contas da administração que entram em /portal vão para o painel administrativo (/admin/painel), o mesmo dashboard do Gestor do sistema, com saudação, dia e data.
+
 ## Conta, senha e tela inicial
 - "Meu perfil" leva sempre à tela de perfil de quem está logado (/meu-perfil), inclusive nas contas de Food Truck.
 - O menu da conta fecha ao clicar fora dele, com Esc ou ao trocar de página.
