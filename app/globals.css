@@ -2103,3 +2103,6 @@ button.botao { font-size: 1rem; cursor: pointer; }
 
 /* Agendar visita: dica com texto justificado e mesma largura da agenda. */
 .ft-agenda-unica .ft-dica { width: 100%; box-sizing: border-box; text-align: justify; }
+
+/* Linhas de listas em quadro (ex.: Ficha de cadastro) ocupam toda a largura, alinhadas às margens do quadro. */
+.perfis-lista > .perfis-linha { max-width: none; }

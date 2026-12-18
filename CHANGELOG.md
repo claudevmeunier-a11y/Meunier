@@ -2,6 +2,7 @@
 
 ## Agendar visita — dica justificada
 - A dica "Toque em um dia do calendário…" fica justificada, com as margens alinhadas à agenda.
+- Ficha de cadastro (e demais listas em quadro): as linhas ocupam toda a largura, alinhadas às margens do quadro.
 
 ## Ficha de cadastro do Food truck
 - Título "Ficha de cadastro"; e-mail cadastrado logo após o nome; CPF exibido como 286.***.***-55; link do regulamento alinhado à margem esquerda da ficha.
