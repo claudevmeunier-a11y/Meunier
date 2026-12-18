@@ -2186,3 +2186,18 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Divulgação: observação vai até a margem direita do quadro. */
 .ft-divulgacao .ft-obs-comercial { grid-column-end: -1; flex: 1 1 260px; }
 .ft-divulgacao .ft-obs-comercial input { width: 100%; box-sizing: border-box; }
+
+/* Quadros da ficha do Food Truck: grade de 6 colunas; rótulo alinhado à margem esquerda da caixa; campos na largura do quadro.
+   (Sobrepõe o padrão .perfis-form fieldset, que é para listas de caixas de marcar.) */
+.perfis-form fieldset.ft-quadro-campos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; margin: 4px 0; padding: 12px 16px 16px; }
+.perfis-form fieldset.ft-quadro-campos > legend { grid-column: 1 / -1; }
+.perfis-form fieldset.ft-quadro-campos label.perfis-campo { display: flex; flex-direction: column; align-items: stretch; gap: 6px; white-space: normal; text-align: left; grid-column: span 3; }
+.perfis-form fieldset.ft-quadro-campos .perfis-campo-rotulo { text-align: left; }
+.perfis-form fieldset.ft-quadro-campos input, .perfis-form fieldset.ft-quadro-campos select { width: 100%; box-sizing: border-box; }
+.perfis-form fieldset.ft-quadro-campos .ft-c2 { grid-column: span 2; }
+.perfis-form fieldset.ft-quadro-campos .ft-c3 { grid-column: span 3; }
+.perfis-form fieldset.ft-quadro-campos .ft-c4 { grid-column: span 4; }
+.perfis-form fieldset.ft-quadro-campos .ft-c6 { grid-column: 1 / -1; }
+@media (max-width: 560px) { .perfis-form fieldset.ft-quadro-campos label.perfis-campo { grid-column: 1 / -1; } }
+/* Divulgação: rótulos também à esquerda. */
+.perfis-form fieldset.ft-divulgacao label.perfis-campo { flex-direction: column; align-items: stretch; text-align: left; white-space: normal; }

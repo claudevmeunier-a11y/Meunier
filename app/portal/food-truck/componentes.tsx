@@ -58,11 +58,11 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
       <div className="perfis-novo-campos">
         <fieldset className="ft-divulgacao ft-quadro-campos">
           <legend>Identificação do Food Truck</legend>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Nome do Food Truck</span>
             <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Tipo de comida</span>
             <select name="tipoComida" required defaultValue={ficha?.tipoComida ?? 'salgado'}>
               {(Object.keys(ROTULO) as Array<keyof typeof ROTULO>).map((k) => (
@@ -70,15 +70,15 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
               ))}
             </select>
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">O que vende</span>
             <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span>
             <input type="tel" name="whatsapp" required maxLength={20} placeholder="19999990000" defaultValue={ficha?.whatsapp} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c6">
             <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
             <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
           </label>
@@ -121,55 +121,58 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         </fieldset>
         <fieldset className="ft-divulgacao ft-quadro-campos">
           <legend>Responsável</legend>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c4">
             <span className="perfis-campo-rotulo">Nome</span>
             <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">CPF</span>
             <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">CEP</span>
             <CampoCep />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c4">
             <span className="perfis-campo-rotulo">Rua</span>
             <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">Número</span>
             <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">Bairro</span>
             <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">Cidade</span>
             <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
           </label>
         </fieldset>
         
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Tipo de veículo</span>
-          <select name="tipoVeiculo" required defaultValue={ficha?.tipoVeiculo ?? ''}>
-            <option value="" disabled>Escolha o tipo</option>
-            {(Object.keys(TIPOS_VEICULO) as Array<TipoVeiculo>).map((k) => (
-              <option key={k} value={k}>{TIPOS_VEICULO[k]}</option>
-            ))}
-          </select>
-        </label>
-        <SeletorVeiculo marcaInicial={ficha?.marcaVeiculo ?? ''} modeloInicial={ficha?.modeloVeiculo ?? ''} />
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Cor do veículo</span>
-          <input type="text" name="corVeiculo" required maxLength={30} list="cores-veiculo" placeholder="Ex.: Branco" autoComplete="off" defaultValue={ficha?.corVeiculo ?? ''} />
-          <datalist id="cores-veiculo">{CORES_VEICULO.map((c) => <option key={c} value={c} />)}</datalist>
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
-          <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
-        </label>
+        <fieldset className="ft-divulgacao ft-quadro-campos">
+          <legend>Veículo</legend>
+          <label className="perfis-campo ft-c3">
+            <span className="perfis-campo-rotulo">Tipo de veículo</span>
+            <select name="tipoVeiculo" required defaultValue={ficha?.tipoVeiculo ?? ''}>
+              <option value="" disabled>Escolha o tipo</option>
+              {(Object.keys(TIPOS_VEICULO) as Array<TipoVeiculo>).map((k) => (
+                <option key={k} value={k}>{TIPOS_VEICULO[k]}</option>
+              ))}
+            </select>
+          </label>
+          <SeletorVeiculo marcaInicial={ficha?.marcaVeiculo ?? ''} modeloInicial={ficha?.modeloVeiculo ?? ''} />
+          <label className="perfis-campo ft-c2">
+            <span className="perfis-campo-rotulo">Cor do veículo</span>
+            <input type="text" name="corVeiculo" required maxLength={30} list="cores-veiculo" placeholder="Ex.: Branco" autoComplete="off" defaultValue={ficha?.corVeiculo ?? ''} />
+            <datalist id="cores-veiculo">{CORES_VEICULO.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+          <label className="perfis-campo ft-c2">
+            <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
+            <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
+          </label>
+        </fieldset>
         <div className="perfis-campo ft-documento">
           <label htmlFor="ft-documento" className="perfis-campo-rotulo ft-documento-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</label>
           <div className="ft-documento-acoes">

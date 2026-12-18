@@ -16,7 +16,7 @@ export function SeletorVeiculo({ marcaInicial, modeloInicial }: { marcaInicial: 
 
   return (
     <>
-      <label className="perfis-campo">
+      <label className="perfis-campo ft-c3">
         <span className="perfis-campo-rotulo">Marca do veículo</span>
         <select name="marca" required value={marca} onChange={(e) => { setMarca(e.target.value); setModelo(''); }}>
           <option value="" disabled>Escolha a marca</option>
@@ -25,13 +25,13 @@ export function SeletorVeiculo({ marcaInicial, modeloInicial }: { marcaInicial: 
         </select>
       </label>
       {marcaOutra && (
-        <label className="perfis-campo">
+        <label className="perfis-campo ft-c3">
           <span className="perfis-campo-rotulo">Digite a marca</span>
           <input type="text" name="marcaOutra" required maxLength={60} placeholder="Ex.: Mercedes-Benz" defaultValue={marcaInicial && marcaPadrao === 'outra' ? marcaInicial : ''} />
         </label>
       )}
       {!marcaOutra && (
-        <label className="perfis-campo">
+        <label className="perfis-campo ft-c2">
           <span className="perfis-campo-rotulo">Modelo do veículo</span>
           <select name="modelo" required disabled={!marca} value={modelo} onChange={(e) => setModelo(e.target.value)}>
             <option value="" disabled>{marca ? 'Escolha o modelo' : 'Escolha a marca primeiro'}</option>
@@ -41,7 +41,7 @@ export function SeletorVeiculo({ marcaInicial, modeloInicial }: { marcaInicial: 
         </label>
       )}
       {(marcaOutra || modeloOutro) && (
-        <label className="perfis-campo">
+        <label className="perfis-campo ft-c3">
           <span className="perfis-campo-rotulo">Digite o modelo</span>
           <input type="text" name="modeloOutro" required maxLength={60} placeholder="Ex.: Sprinter 415" defaultValue={modeloInicial && modeloPadrao === 'outro' ? modeloInicial : ''} />
         </label>
