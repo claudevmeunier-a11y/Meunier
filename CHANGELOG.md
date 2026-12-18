@@ -1,5 +1,8 @@
 # Changelog
 
+## Agendar visita — dica na largura da agenda
+- Corrige a largura da dica (limite global de 75ch em parágrafos), que passa a acompanhar a agenda inteira.
+
 ## Agendar visita — dica justificada
 - A dica "Toque em um dia do calendário…" fica justificada, com as margens alinhadas à agenda.
 - Ficha de cadastro (e demais listas em quadro): as linhas ocupam toda a largura, alinhadas às margens do quadro.
