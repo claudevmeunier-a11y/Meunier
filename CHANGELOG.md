@@ -1,5 +1,9 @@
 # Changelog
 
+## Agenda Oficial — vínculo de eventos existentes pelo telefone
+- Na padronização dos eventos já lançados no Google Agenda, quando o título não traz o nome do fornecedor, o sistema procura o telefone (WhatsApp) cadastrado no título ou na descrição do evento. O vínculo só vale quando o telefone aponta para um único fornecedor. Aceita +55, espaços, traços, parênteses e número sem o 9.
+- Ordem: vínculo do portal → nome → telefone → emoji → restaurante → Associação. Continua mudando só a cor.
+
 ## Food Truck (portal) — confirmar o agendamento direto no dia
 - Ao tocar num dia com vaga, o quadro do dia mostra data, horário e o botão "Confirmar agendamento" (envio único, bloqueado enquanto processa). As regras continuam validadas no servidor.
 - Saem da página inicial os botões "Agendar nova visita" e "Histórico" (o histórico está no menu lateral).
