@@ -2241,3 +2241,8 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-comparecimento-acoes .botao { min-width: 120px; white-space: nowrap; }
 .ft-btn-presenca { background: var(--ds-verde); border-color: var(--ds-verde); color: #fff; }
 .ft-btn-presenca:hover { filter: brightness(0.92); }
+
+/* Fornecedores: etiqueta de cadastro alinhada à esquerda com as notas abaixo */
+.painel-tabela td.ft-celula-etiqueta { text-align: left; }
+.painel-tabela td.ft-celula-etiqueta .ft-situacao { display: inline-flex; margin: 0 0 4px; padding-left: 8px; padding-right: 8px; }
+.painel-tabela td.ft-celula-etiqueta small { display: block; margin: 0; padding: 0; }

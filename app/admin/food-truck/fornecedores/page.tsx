@@ -91,8 +91,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                 <tr key={f.usuarioId}>
                   <td data-rotulo="Fornecedor"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></td>
                   <td data-rotulo="Responsável">{f.responsavel ?? 'Não informado'}<small>{telefoneFt(f.whatsapp)}</small></td>
-                  <td data-rotulo="Cadastro">
-                    <span className={`status ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
+                  <td data-rotulo="Cadastro" className="ft-celula-etiqueta">
+                    <span className={`status ft-situacao ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
                     {!f.cadastroCompleto && <small>Dados incompletos</small>}
                     {!f.temDocumento && <small>Documento pendente</small>}
                   </td>
