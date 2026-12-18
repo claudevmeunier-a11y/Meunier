@@ -166,11 +166,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               ))}
             </ul>
           )}
-          <a className="ft-agendamentos-historico" href="/portal/food-truck/historico">
-            <svg {...ICONE}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
-            <span>Ver histórico de visitas</span>
-            <svg {...ICONE} className="ft-agendamentos-seta"><path d="M9 6l6 6-6 6" /></svg>
-          </a>
         </div>
       </section>
 
