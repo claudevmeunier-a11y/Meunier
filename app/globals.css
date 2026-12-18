@@ -2096,3 +2096,7 @@ button.botao { font-size: 1rem; cursor: pointer; }
 
 /* Ficha de cadastro do Food Truck: link do regulamento alinhado com a margem esquerda das linhas da ficha. */
 .ft-ficha-regulamento { padding: 0 18px; }
+
+/* Botão com nota explicativa ao lado direito (ex.: Trocar senha em Meu perfil). */
+.acao-com-nota { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.acao-com-nota small { flex: 1 1 200px; }
