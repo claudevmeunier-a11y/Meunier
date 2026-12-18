@@ -1,5 +1,10 @@
 # Changelog
 
+## Menu — Cadastros
+- Nova tela "Cadastros" (/admin/cadastros): escolhe a unidade num dropdown e mostra a ficha de cadastro dela (permissão cadastro.gerenciar).
+- Para quem gerencia cadastros, "Cadastros" substitui "Minha unidade" no menu lateral. Moradores continuam com "Minha unidade".
+- "Meu cadastro" sai do menu lateral do Food Truck.
+
 ## Tela inicial da administração = painel administrativo
 - Contas da administração que entram em /portal vão para o painel administrativo (/admin/painel), o mesmo dashboard do Gestor do sistema, com saudação, dia e data.
 

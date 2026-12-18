@@ -22,6 +22,7 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
   { href: '/portal/reservas', titulo: 'Reservas', grupo: 'Portal', icone: 'calendario', permissao: 'reservas.solicitar' },
   { href: '/portal/restaurante', titulo: 'Restaurante', grupo: 'Portal', icone: 'calendario', permissao: 'restaurante.gerenciar' },
   { href: '/portal/food-truck', titulo: 'Food trucks', grupo: 'Portal', icone: 'pacote', permissao: 'food_truck.agendar' },
+  { href: '/admin/cadastros', titulo: 'Cadastros', grupo: 'Administração', icone: 'predio', permissao: 'cadastro.gerenciar' },
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', grupo: 'Administração', icone: 'pessoas', permissao: 'usuarios.ver' },
   { href: '/admin/configuracoes/conteudo', titulo: 'Conteúdo do site', grupo: 'Administração', icone: 'site', permissao: 'conteudo.ver' },
   { href: '/admin/comunicados', titulo: 'Comunicados', grupo: 'Administração', icone: 'megafone', permissao: 'comunicados.editar' },
@@ -37,5 +38,7 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
 
 /** Itens do menu lateral para um conjunto de permissões efetivas. */
 export function itensDoMenu(permissoes: ReadonlySet<string>): AreaLogada[] {
-  return AREAS_LOGADAS.filter((a) => !a.permissao || permissoes.has(a.permissao));
+  // Quem gerencia cadastros usa "Cadastros" (ficha de qualquer unidade) no lugar de "Minha unidade".
+  const gerencia = permissoes.has('cadastro.gerenciar');
+  return AREAS_LOGADAS.filter((a) => (!a.permissao || permissoes.has(a.permissao)) && !(gerencia && a.href === '/portal/unidade'));
 }
