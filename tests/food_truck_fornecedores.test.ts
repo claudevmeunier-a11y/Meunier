@@ -67,6 +67,8 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     const f = await fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: gestor.id }, alfa.id, HOJE);
     expect(f?.visitas.map((v) => v.estado)).toEqual(['agendada', 'falta', 'confirmada']);
     expect(f?.faltasRegistradas).toBe(1);
+    const email = (await bancos.dono.query('SELECT email FROM identidade.usuarios WHERE id = $1', [alfa.id])).rows[0].email;
+    expect(f?.email).toBe(email);
     // Endereço é dado pessoal: só aparece com food_truck.documentos, que o administrador comum não tem.
     expect(f?.endereco).toBeNull();
     expect(await fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: gestor.id }, gestor.id, HOJE)).toBeNull();

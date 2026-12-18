@@ -91,6 +91,8 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
 export type VisitaDoFornecedor = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string; solicitadoEm: string };
 
 export type FichaFornecedorAdmin = FornecedorResumo & {
+  /** E-mail da conta do fornecedor (login). */
+  email: string | null;
   descricao: string;
   cardapioUrl: string | null;
   /** Só com food_truck.documentos (dado pessoal). */
@@ -115,7 +117,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
     await exigir(c, ctx, 'food_truck.gerenciar');
     const podeDadosPessoais = (await permissoesEfetivas(c, ctx)).has('food_truck.documentos');
     const r = await c.query(
-      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
+      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
@@ -149,6 +151,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       categoria: l.tipo_comida as CategoriaFoodTruck,
       responsavel: (l.responsavel_nome as string | null) ?? null,
       whatsapp: l.whatsapp as string,
+      email: (l.email as string | null) ?? null,
       placa: (l.placa as string | null) ?? null,
       temDocumento: Boolean(l.tem_documento),
       cadastroCompleto: Boolean(l.completo),

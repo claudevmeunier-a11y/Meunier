@@ -97,6 +97,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Categoria</dt><dd>{CATEGORIA_FT[f.categoria]}</dd></div>
             <div><dt>Responsável</dt><dd>{f.responsavel ?? 'Não informado'}</dd></div>
             <div><dt>WhatsApp</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
+            <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Não informado'}</dd></div>
             {podeDocumento && <div><dt>Endereço</dt><dd>{f.endereco ?? 'Não informado'}</dd></div>}
             <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
