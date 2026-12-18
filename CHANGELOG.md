@@ -1,5 +1,8 @@
 # Changelog
 
+## Ficha do Food truck — textos à esquerda
+- Rótulos e textos dos quadros (Identificação, Divulgação, Responsável) alinhados à esquerda.
+
 ## Ficha do Food truck — grupos no formulário
 - Sai o campo "Especialidade" (já existe "O que vende"; a agenda usa "O que vende" para o emoji).
 - Campos agrupados como na Divulgação: "Identificação do Food Truck" e "Responsável" (com "Nome" e "CPF", sem "do responsável").
