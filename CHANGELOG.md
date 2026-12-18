@@ -1,5 +1,9 @@
 # Changelog
 
+## Agendar visita (Food truck) simplificado
+- Saem a barra "Agendar visita" e a "Categoria cadastrada" do topo; entra a instrução "Selecione a data pretendida".
+- Com a data escolhida e vaga livre: botões "Confirmar agendamento" (agenda direto) e "Cancelar" em vermelho (limpa a escolha).
+
 ## Início do Fornecedor Food truck — cores
 - Sai "Golden Park Ecolazer Residence" da linha da data. Indicadores com cor: visitas agendadas em verde, faltas em vermelho, em espera em amarelo.
 
