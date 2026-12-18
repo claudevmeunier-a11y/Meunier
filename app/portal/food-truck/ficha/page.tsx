@@ -8,6 +8,7 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
 import { emailDoUsuario } from '@/src/identidade/servico';
 import { EditarFicha } from './editar-ficha';
+import { formatarTelefone } from '@/src/site/telefone';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
@@ -21,7 +22,7 @@ function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null 
     ['E-mail', email || '—'],
     ['Tipo de comida', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
     ['O que vende', ficha.descricao],
-    ['WhatsApp', ficha.whatsapp],
+    ['Número de telefone (WhatsApp)', formatarTelefone(ficha.whatsapp)],
     ['Cardápio', ficha.cardapioUrl || '—'],
     ['Responsável', ficha.responsavelNome],
     ['CPF do responsável', ficha.cpfMascarado || `***.***.***-${ficha.cpfFinal}`],

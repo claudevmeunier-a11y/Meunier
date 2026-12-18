@@ -1,5 +1,9 @@
 # Changelog
 
+## Ficha do Food truck — telefone formatado
+- Campo "Número de telefone (WhatsApp)" formata enquanto digita (ex.: 17 9 96022503) e a ficha mostra no mesmo formato; o servidor continua guardando só os números.
+- Responsável: linha 1 Nome (2/3) e CPF (1/3); linha 2 CEP (1/4), Rua (2/4) e Número (1/4); linha 3 Bairro e Cidade (1/2 cada). O CEP busca o endereço assim que tem 8 dígitos e preenche Rua, Bairro e Cidade.
+
 ## Ficha do Food truck — grade dos quadros
 - Rótulos alinhados à margem esquerda das caixas (o padrão de listas de marcar centralizava). Campos na largura do quadro.
 - Responsável: Nome (2/3) e CPF (1/3) na primeira linha; CEP e Rua; Número, Bairro e Cidade.

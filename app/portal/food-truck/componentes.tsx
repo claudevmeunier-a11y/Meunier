@@ -2,6 +2,7 @@ import { aceitarRegulamentoAcao, salvarFichaAcao, removerDocumentoFichaAcao } fr
 import { CampoArquivo } from './campo-arquivo';
 import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
+import { CampoTelefone } from './campo-telefone';
 import { CampoCpf } from './campo-cpf';
 import { CampoCep } from './campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
@@ -75,8 +76,8 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
           </label>
           <label className="perfis-campo ft-c3">
-            <span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span>
-            <input type="tel" name="whatsapp" required maxLength={20} placeholder="19999990000" defaultValue={ficha?.whatsapp} />
+            <span className="perfis-campo-rotulo">Número de telefone (WhatsApp)</span>
+            <CampoTelefone name="whatsapp" required valorInicial={ficha?.whatsapp} />
           </label>
           <label className="perfis-campo ft-c6">
             <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
@@ -129,23 +130,23 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <span className="perfis-campo-rotulo">CPF</span>
             <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-q1">
             <span className="perfis-campo-rotulo">CEP</span>
             <CampoCep />
           </label>
-          <label className="perfis-campo ft-c4">
+          <label className="perfis-campo ft-q2">
             <span className="perfis-campo-rotulo">Rua</span>
             <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-q1">
             <span className="perfis-campo-rotulo">Número</span>
             <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Bairro</span>
             <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Cidade</span>
             <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
           </label>
