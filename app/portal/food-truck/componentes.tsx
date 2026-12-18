@@ -56,7 +56,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
   return (
     <form action={salvarFichaAcao} className="perfis-form" id="form-ficha">
       <div className="perfis-novo-campos">
-        <fieldset className="ft-divulgacao ft-grupo">
+        <fieldset className="ft-divulgacao ft-quadro-campos">
           <legend>Identificação do Food Truck</legend>
           <label className="perfis-campo">
             <span className="perfis-campo-rotulo">Nome do Food Truck</span>
@@ -110,7 +110,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
               <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
             </select>
           </label>
-          <label className="perfis-campo">
+          <label className="perfis-campo ft-obs-comercial">
             <span className="perfis-campo-rotulo">Observação sobre encomendas e entrega</span>
             <input type="text" name="observacaoComercial" maxLength={200} defaultValue={ficha?.comercial.observacaoComercial ?? ''} />
           </label>
@@ -119,7 +119,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <span>Autorizo divulgar meu WhatsApp na Agenda Oficial, com um link para os moradores fazerem pedidos.</span>
           </label>
         </fieldset>
-        <fieldset className="ft-divulgacao ft-grupo">
+        <fieldset className="ft-divulgacao ft-quadro-campos">
           <legend>Responsável</legend>
           <label className="perfis-campo">
             <span className="perfis-campo-rotulo">Nome</span>
