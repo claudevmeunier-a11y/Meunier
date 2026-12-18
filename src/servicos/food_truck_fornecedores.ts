@@ -8,9 +8,9 @@ import type { CategoriaFoodTruck } from './food_truck';
  * As situações são derivadas dos dados existentes; nenhuma regra nova é criada:
  * - cadastral: completo quando responsável, CPF, endereço, placa e documento estão preenchidos;
  * - documental: pendente quando não há documento enviado;
- * - operacional: bloqueado (bloqueado_ate no futuro), com falta pendente (faltas_pendentes > 0) ou liberado.
+ * - operacional: bloqueado (bloqueado_ate no futuro) ou liberado.
  */
-export type SituacaoOperacional = 'liberado' | 'bloqueado' | 'falta_pendente';
+export type SituacaoOperacional = 'liberado' | 'bloqueado';
 
 export type FiltrosFornecedores = {
   busca?: string;
@@ -37,8 +37,7 @@ export type FornecedorResumo = {
   situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
 };
 
-const SITUACAO_SQL = `CASE WHEN f.bloqueado_ate IS NOT NULL AND f.bloqueado_ate >= $1::date THEN 'bloqueado'
-                           WHEN f.faltas_pendentes > 0 THEN 'falta_pendente' ELSE 'liberado' END`;
+const SITUACAO_SQL = `CASE WHEN f.bloqueado_ate IS NOT NULL AND f.bloqueado_ate >= $1::date THEN 'bloqueado' ELSE 'liberado' END`;
 const COMPLETO_SQL = `(f.responsavel_nome IS NOT NULL AND f.cpf_cifrado IS NOT NULL AND f.endereco IS NOT NULL
                        AND f.placa IS NOT NULL AND f.documento IS NOT NULL)`;
 
@@ -92,16 +91,19 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
 export type VisitaDoFornecedor = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string; solicitadoEm: string };
 
 export type FichaFornecedorAdmin = FornecedorResumo & {
+  /** E-mail da conta do fornecedor (login). */
+  email: string | null;
   descricao: string;
   cardapioUrl: string | null;
   /** Só com food_truck.documentos (dado pessoal). */
   endereco: string | null;
-  veiculo: { tipo: string | null; marca: string | null; modelo: string | null };
+  veiculo: { tipo: string | null; marca: string | null; modelo: string | null; cor: string | null };
   documentoNome: string | null;
   documentoTipo: string | null;
   regulamentoAceitoEm: string | null;
+  /** O PDF foi trocado depois do último aceite (ou nunca houve aceite). */
+  regulamentoPendente: boolean;
   atualizadoEm: string;
-  faltasPendentes: number;
   bloqueiosAplicados: number;
   faltasRegistradas: number;
   motivoCorrecao: string | null;
@@ -115,11 +117,13 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
     await exigir(c, ctx, 'food_truck.gerenciar');
     const podeDadosPessoais = (await permissoesEfetivas(c, ctx)).has('food_truck.documentos');
     const r = await c.query(
-      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
-              f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.documento_nome, f.documento_tipo,
+      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
+              f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
-              f.faltas_pendentes, f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
+              f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
+              EXISTS (SELECT 1 FROM servicos.regulamentos r WHERE r.organizacao_id = f.organizacao_id AND r.chave = 'food_truck'
+                        AND (f.regulamento_aceito_em IS NULL OR f.regulamento_aceito_em < r.atualizado_em)) AS regulamento_pendente,
               f.situacao_cadastro, f.motivo_correcao, f.analisado_em
          FROM servicos.fichas_food_truck f WHERE f.usuario_id = $2`,
       [hoje, usuarioId],
@@ -147,6 +151,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       categoria: l.tipo_comida as CategoriaFoodTruck,
       responsavel: (l.responsavel_nome as string | null) ?? null,
       whatsapp: l.whatsapp as string,
+      email: (l.email as string | null) ?? null,
       placa: (l.placa as string | null) ?? null,
       temDocumento: Boolean(l.tem_documento),
       cadastroCompleto: Boolean(l.completo),
@@ -157,12 +162,12 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       descricao: l.descricao as string,
       cardapioUrl: (l.cardapio_url as string | null) ?? null,
       endereco: podeDadosPessoais ? ((l.endereco as string | null) ?? null) : null,
-      veiculo: { tipo: l.tipo_veiculo ?? null, marca: l.marca_veiculo ?? null, modelo: l.modelo_veiculo ?? null },
+      veiculo: { tipo: l.tipo_veiculo ?? null, marca: l.marca_veiculo ?? null, modelo: l.modelo_veiculo ?? null, cor: l.cor_veiculo ?? null },
       documentoNome: (l.documento_nome as string | null) ?? null,
       documentoTipo: (l.documento_tipo as string | null) ?? null,
       regulamentoAceitoEm: l.regulamento_aceito_em ? (l.regulamento_aceito_em as Date).toISOString() : null,
+      regulamentoPendente: Boolean(l.regulamento_pendente),
       atualizadoEm: (l.atualizado_em as Date).toISOString(),
-      faltasPendentes: Number(l.faltas_pendentes),
       bloqueiosAplicados: Number(l.bloqueios_aplicados),
       faltasRegistradas: visitas.filter((x) => x.estado === 'falta').length,
       situacaoCadastro: l.situacao_cadastro,

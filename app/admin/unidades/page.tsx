@@ -1,5 +1,5 @@
 import { listarUnidadesAdmin, ROTULO_VINCULO, TIPOS_VINCULO } from '@/src/cadastro/servico';
-import { resumoMoradores } from '@/src/cadastro/ficha';
+import { perfilMoradores, percentual } from '@/src/cadastro/perfil_moradores';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -11,6 +11,29 @@ export const metadata = { title: 'Unidades · Administração' };
 
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
+const numero = (v: number) => v.toLocaleString('pt-BR');
+
+/** Barras na escala de 0 a 100%. Quantidade e percentual ficam escritos; a barra é só apoio visual. */
+function Barras({ titulo, total, itens }: { titulo: string; total: number; itens: { rotulo: string; valor: number }[] }) {
+  return (
+    <div>
+      <h3>{titulo}</h3>
+      <ul className="perfil-barras">
+        {itens.map((i) => {
+          const pct = percentual(i.valor, total);
+          return (
+            <li key={i.rotulo} title={`${i.rotulo}: ${numero(i.valor)} de ${numero(total)} moradores`}>
+              <span>{i.rotulo}</span>
+              <span className="perfil-barra-valor"><strong>{numero(i.valor)}</strong> · {pct.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}%</span>
+              <span className="perfil-barra" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
@@ -20,7 +43,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
   const { ok, erro } = await searchParams;
   const unidades = await listarUnidadesAdmin(pool, ctx);
-  const resumo = await resumoMoradores(pool, ctx);
+  const perfil = await perfilMoradores(pool, ctx);
+  const { geral } = perfil;
+  const semDados = perfil.incompletos.reduce((t, u) => t + u.quantidade, 0);
   const podeDados = permissoes.has('unidades.dados');
 
   return (
@@ -39,19 +64,29 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <section className="perfis-bloco" aria-labelledby="estatisticas">
         <header className="perfis-faixa">
           <svg {...ICONE}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.4 3.1-5.5 6.5-5.5s5.9 2.1 6.5 5.5" /></svg>
-          <span id="estatisticas">Moradores no condomínio</span>
+          <span id="estatisticas">Perfil dos moradores</span>
         </header>
         <div className="perfis-conteudo">
-          {resumo.total === 0 ? (
+          {geral.total === 0 ? (
             <p>Nenhum morador validado em ocupação aberta.</p>
           ) : (
-            <ul>
-              <li>Total de moradores: {resumo.total}</li>
-              <li>Idade média: {resumo.idadeMedia} anos</li>
-              <li>Homens: {resumo.homens} · Mulheres: {resumo.mulheres} · Outros ou não informado: {resumo.outrosOuNaoInformado}</li>
-              <li>Crianças (menores de 12 anos): {resumo.criancas}</li>
-            </ul>
+            <>
+              <dl className="perfil-numeros">
+                <div><dt>Moradores</dt><dd>{numero(geral.total)}</dd></div>
+                <div><dt>Idade média</dt><dd>{numero(perfil.idadeMedia ?? 0)} anos</dd></div>
+              </dl>
+              <div className="perfil-graficos">
+                <Barras titulo="Por sexo" total={geral.total} itens={[
+                  { rotulo: 'Homens', valor: geral.homens },
+                  { rotulo: 'Mulheres', valor: geral.mulheres },
+                  { rotulo: 'Outro ou não informado', valor: geral.naoInformado },
+                ]} />
+                <Barras titulo="Por faixa etária" total={geral.total} itens={perfil.faixas.map((f) => ({ rotulo: f.rotulo, valor: f.total }))} />
+              </div>
+            </>
           )}
+          {semDados > 0 && <p>{semDados === 1 ? '1 cadastro sem data de nascimento válida não entra' : `${numero(semDados)} cadastros sem data de nascimento válida não entram`} nestes números.</p>}
+          <p><a href="/admin/unidades/perfil">Ver detalhes por quadra e pendências de cadastro</a></p>
         </div>
       </section>
 
@@ -81,7 +116,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p><label>Unidade (quadra e lote, permanente e único)<br /><input name="identificador" required maxLength={40} /></label></p>
           <p><label>Número<br /><input name="numero" maxLength={20} /></label></p>
           <p><label>Logradouro<br /><input name="logradouro" maxLength={200} /></label></p>
-          <p><label>CEP<br /><input name="cep" maxLength={9} placeholder="00000-000" /></label></p>
+          <p><label>CEP<br /><input name="cep" maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" /></label></p>
           <button className="botao" type="submit">Cadastrar unidade</button>
         </form>
       </details>

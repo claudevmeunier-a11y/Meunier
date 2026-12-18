@@ -5,8 +5,11 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
+import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
+import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
 import { TIPOS_VEICULO } from '@/src/servicos/food_truck_ficha';
-import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
@@ -31,10 +34,11 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const f = await fichaFornecedorAdmin(pool, ctx, usuarioId, hoje);
   if (!f) notFound();
+  const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
   const podeDocumento = permissoes.has('food_truck.documentos');
   const urlDoc = `/admin/food-truck/documento/${f.usuarioId}`;
   const op = OPERACIONAL_FT[f.operacional];
-  const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo].filter(Boolean).join(' · ');
+  const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo, f.veiculo.cor].filter(Boolean).join(' · ');
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -93,11 +97,12 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Categoria</dt><dd>{CATEGORIA_FT[f.categoria]}</dd></div>
             <div><dt>Responsável</dt><dd>{f.responsavel ?? 'Não informado'}</dd></div>
             <div><dt>WhatsApp</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
+            <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Não informado'}</dd></div>
             {podeDocumento && <div><dt>Endereço</dt><dd>{f.endereco ?? 'Não informado'}</dd></div>}
             <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             {f.cardapioUrl && <div><dt>Cardápio</dt><dd><a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir cardápio</a></dd></div>}
-            <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}</dd></div>
+            <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
         </div>
@@ -127,7 +132,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <div className="ft-central-corpo">
           <dl className="ft-central-dados">
             <div><dt>Faltas registradas</dt><dd>{f.faltasRegistradas}</dd></div>
-            <div><dt>Falta aguardando a próxima</dt><dd>{f.faltasPendentes > 0 ? 'Sim (a próxima gera bloqueio)' : 'Não'}</dd></div>
+            <div><dt>Se houver nova falta</dt><dd>{`${mesesDeBloqueio(f.bloqueiosAplicados, parametros)} ${mesesDeBloqueio(f.bloqueiosAplicados, parametros) === 1 ? 'mês' : 'meses'} de bloqueio${cancelaVisitasMarcadas(f.bloqueiosAplicados, parametros) ? ', com cancelamento das visitas do período' : ', mantendo as visitas marcadas'}`}</dd></div>
             <div><dt>Bloqueios já aplicados</dt><dd>{f.bloqueiosAplicados}</dd></div>
             <div><dt>Bloqueio atual</dt><dd>{f.operacional === 'bloqueado' && f.bloqueadoAte ? `Até ${dataBrFt(f.bloqueadoAte)}` : 'Nenhum'}</dd></div>
           </dl>

@@ -4,7 +4,7 @@ import { decidirItemFicha, incluirItemFicha, outrasUnidadesDoCpf } from '@/src/c
 import { atualizarUnidade } from '@/src/cadastro/historico_unidade';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
-import { lerCamposFicha } from '@/src/site/campos-ficha';
+import { TIPOS_ADMIN, lerPessoaFicha } from '@/src/site/tipos-pessoa';
 
 function voltar(unidadeId: string, tipo: 'ok' | 'erro', msg: string): never {
   redirect(`/admin/unidades/${unidadeId}?${tipo}=${encodeURIComponent(msg)}`);
@@ -13,10 +13,10 @@ function voltar(unidadeId: string, tipo: 'ok' | 'erro', msg: string): never {
 export async function incluirFichaAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   const unidadeId = String(fd.get('unidadeId'));
-  const { categoria, dados } = lerCamposFicha(fd);
-  let msg = 'Item incluído. Outra pessoa da administração precisa validar.';
+  let msg = 'Pessoa incluída. Outra pessoa da administração precisa validar.';
   let tipo: 'ok' | 'erro' = 'ok';
   try {
+    const { categoria, dados } = lerPessoaFicha(fd, [...TIPOS_ADMIN, 'inquilino']);
     await incluirItemFicha(obterPool(), ctx, unidadeId, categoria, dados);
     if (categoria === 'morador') {
       const cpf = String(fd.get('cpf') ?? '').replace(/\D/g, '');

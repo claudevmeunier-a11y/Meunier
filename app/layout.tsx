@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Cabecalho, Rodape } from '@/src/site/componentes';
 import { marcaDoSite } from '@/src/site/marca';
 import { RegistroServiceWorker } from '@/src/site/registro-sw';
-import { BarraInferior } from '@/src/site/barra-inferior';
 import { sessaoBase } from '@/src/site/sessao';
+import { cookies } from 'next/headers';
+import { COOKIE_TEMA, lerTema } from '@/src/site/tema';
 import './globals.css';
+import './tema-escuro.css';
 
-const titulos = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--fonte-titulos', display: 'swap' });
 const corpo = Inter({ subsets: ['latin'], variable: '--fonte-corpo', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -23,16 +24,16 @@ export const viewport = { themeColor: '#1f3d2b', width: 'device-width', initialS
 
 export default async function RaizLayout({ children }: { children: ReactNode }) {
   const logado = Boolean(await sessaoBase());
+  const tema = logado ? lerTema((await cookies()).get(COOKIE_TEMA)?.value) : 'claro';
   const marca = await marcaDoSite();
   const cssMarca = marca ? `:root{--verde-escuro:${marca.corPrincipal};--dourado:${marca.corDestaque};}` : null;
   return (
-    <html lang="pt-BR" className={`${titulos.variable} ${corpo.variable}`}>
-      <body className={logado ? 'com-barra-inferior' : undefined}>
+    <html lang="pt-BR" className={corpo.variable} data-tema={tema} suppressHydrationWarning>
+      <body>
         {cssMarca && <style dangerouslySetInnerHTML={{ __html: cssMarca }} />}
         {!logado && <Cabecalho />}
         <main id="conteudo">{children}</main>
         {!logado && <Rodape />}
-        {logado && <BarraInferior />}
         <RegistroServiceWorker />
       </body>
     </html>

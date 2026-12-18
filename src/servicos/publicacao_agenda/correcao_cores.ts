@@ -61,7 +61,7 @@ export async function simularCorrecao(itens: ItemCorrecao[], google: GoogleCores
   for (const it of itens) {
     const ev = await comTentativas(() => google.obter(it.calendarId, it.eventoId));
     if (!ev) { linhas.push({ ...it, corAtual: null, situacao: 'nao_encontrado' }); continue; }
-    if (it.pendencia || !it.corEsperada) { linhas.push({ ...it, corAtual: ev.colorId, situacao: 'pendente' }); continue; }
+    if (it.pendencia) { linhas.push({ ...it, corAtual: ev.colorId, situacao: 'pendente' }); continue; }
     linhas.push({ ...it, corAtual: ev.colorId, situacao: ev.colorId === it.corEsperada ? 'correta' : 'corrigir' });
   }
   return linhas;

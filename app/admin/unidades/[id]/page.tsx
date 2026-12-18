@@ -6,6 +6,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { CamposFicha } from '@/src/site/campos-ficha';
+import { TIPOS_ADMIN, tituloItemFicha } from '@/src/site/tipos-pessoa';
 import { atualizarUnidadeAcao, decidirFichaAcao, incluirFichaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -62,7 +63,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <p>Unidade (fixa, quadra e lote): <strong>{unidade.identificador}</strong></p>
           <p><label>Número<br /><input name="numero" defaultValue={unidade.numero ?? ''} maxLength={20} /></label></p>
           <p><label>Rua<br /><input name="logradouro" defaultValue={unidade.logradouro ?? ''} maxLength={200} /></label></p>
-          <p><label>CEP<br /><input name="cep" defaultValue={unidade.cep ?? ''} maxLength={9} placeholder="00000-000" /></label></p>
+          <p><label>CEP<br /><input name="cep" defaultValue={unidade.cep ?? ''} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" /></label></p>
           <p><label>Empreendimento<br /><input name="empreendimento" defaultValue={unidade.empreendimento ?? ''} maxLength={100} /></label></p>
           <p><label>Situação<br /><input name="situacao" defaultValue={unidade.situacao ?? ''} maxLength={60} /></label></p>
           <button className="botao" type="submit">Salvar alterações</button>
@@ -102,8 +103,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           {itens.map((i) => (
             <li key={i.id} className="perfis-linha perfis-linha-coluna">
               <div className="perfis-dados">
-                <span className="perfis-nome">{ROTULOS_CATEGORIA[i.categoria]}</span>
-                <span className="perfis-papel">{Object.entries(i.dados).map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>
+                <span className="perfis-nome">{tituloItemFicha(i.categoria, i.dados, ROTULOS_CATEGORIA[i.categoria])}</span>
+                <span className="perfis-papel">{Object.entries(i.dados).filter(([k]) => k !== 'papel' && k !== 'proprietario').map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>
                 {dadosMoradores[i.id] && (
                   <span className="perfis-data">
                     Documento: {dadosMoradores[i.id].cpfMascarado} · nascimento {new Date(`${dadosMoradores[i.id].nascimento}T00:00:00`).toLocaleDateString('pt-BR')} ({idadeEm(dadosMoradores[i.id].nascimento)} anos) · {rotuloSexo[dadosMoradores[i.id].sexo]}
@@ -130,9 +131,22 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </ul>
         <form action={incluirFichaAcao} className="perfis-conteudo">
           <input type="hidden" name="unidadeId" value={id} />
-          <h3>Incluir item na ficha</h3>
-          <CamposFicha />
+          <h3>Incluir pessoa na ficha</h3>
+          <CamposFicha tipos={TIPOS_ADMIN} />
           <button className="botao" type="submit">Incluir (validação por outra pessoa)</button>
+        </form>
+      </section>
+
+      <section className="perfis-bloco" aria-labelledby="inquilino">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M16 7l3 3" /></svg>
+          <span id="inquilino">Inquilino</span>
+        </header>
+        <form action={incluirFichaAcao} className="perfis-conteudo">
+          <input type="hidden" name="unidadeId" value={id} />
+          <p>Preencha só se a unidade estiver alugada.</p>
+          <CamposFicha tipos={['inquilino']} />
+          <button className="botao" type="submit">Incluir inquilino (validação por outra pessoa)</button>
         </form>
       </section>
 

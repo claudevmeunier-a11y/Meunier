@@ -105,7 +105,7 @@ describe('dados comerciais no cadastro', () => {
     expect(() => validarComercial({ instagram: 'nome com espaço' })).toThrow('Instagram');
     const org = await novaOrganizacao();
     const u = await novoUsuario('comercial');
-    const base = { nome: 'Truck', tipoComida: 'doce', descricao: 'Doces', whatsapp: '17999990000', responsavelNome: 'Pessoa Sintética', cpf: '52998224725', endereco: 'Rua Sintética, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Marca', modeloVeiculo: 'Modelo', aceiteRegulamento: true };
+    const base = { nome: 'Truck', tipoComida: 'doce', descricao: 'Doces', whatsapp: '17999990000', responsavelNome: 'Pessoa Sintética', cpf: '52998224725', endereco: 'Rua Sintética, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Marca', modeloVeiculo: 'Modelo', corVeiculo: 'Branco', aceiteRegulamento: true };
     await salvarFicha(bancos.app, org.id, u.id, { ...base, comercial: validarComercial({ especialidade: 'Sobremesas', formasPagamento: ['pix'], fazEntrega: 'nao', whatsappDivulgacao: true }) });
     expect((await lerFicha(bancos.app, org.id, u.id))!.comercial).toEqual({ especialidade: 'Sobremesas', instagram: null, formasPagamento: ['pix'], aceitaEncomendas: null, fazEntrega: false, observacaoComercial: null, whatsappDivulgacao: true });
   });

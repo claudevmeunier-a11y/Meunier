@@ -19,21 +19,21 @@ describe('ficha do Food Truck', () => {
   afterAll(fecharBancos);
 
   it('valida os campos da ficha', () => {
-    expect(() => validarFicha({ nome: '', tipoComida: 'doce', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' })).toThrow('nome');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'outra', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' })).toThrow('tipo');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: '', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' })).toThrow('vende');
-    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: 'x', whatsapp: '123', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' })).toThrow('WhatsApp');
+    expect(() => validarFicha({ nome: '', tipoComida: 'doce', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' })).toThrow('nome');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'outra', descricao: 'x', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' })).toThrow('tipo');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: '', whatsapp: '19999999999', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' })).toThrow('vende');
+    expect(() => validarFicha({ nome: 'A', tipoComida: 'doce', descricao: 'x', whatsapp: '123', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' })).toThrow('WhatsApp');
   });
 
   it('salva, atualiza e lê a ficha da própria pessoa', async () => {
     expect(await lerFicha(app, org.id, pessoa.id)).toBeNull();
-    const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' };
+    const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
     await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Coxinha', aceiteRegulamento: true });
     await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Brigadeiro', aceiteRegulamento: true });
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
-      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
+      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
     // WhatsApp só é publicado com autorização expressa do fornecedor.
@@ -41,9 +41,17 @@ describe('ficha do Food Truck', () => {
     expect(descricaoEvento({ ...f!, comercial: { ...f!.comercial, whatsappDivulgacao: true } })).toContain('https://wa.me/5519999990000?text=');
   });
 
+  it('a cor do veículo é obrigatória e fica gravada na ficha', async () => {
+    const p = await novoUsuario('ficha_cor');
+    const base = { nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
+    await expect(salvarFicha(app, org.id, p.id, { ...base, corVeiculo: ' ', aceiteRegulamento: true })).rejects.toThrow('cor do veículo');
+    await salvarFicha(app, org.id, p.id, { ...base, corVeiculo: ' Azul ', aceiteRegulamento: true });
+    expect((await lerFicha(app, org.id, p.id))?.corVeiculo).toBe('Azul');
+  });
+
   it('não cria ficha sem aceitar o regulamento; atualizar não exige o aceite de novo', async () => {
     const outra = await novoUsuario('aceite');
-    const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' };
+    const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
     await expect(salvarFicha(app, org.id, outra.id, base)).rejects.toThrow('aceite o regulamento');
     expect(await lerFicha(app, org.id, outra.id)).toBeNull();
     await salvarFicha(app, org.id, outra.id, { ...base, aceiteRegulamento: true });
@@ -66,12 +74,12 @@ describe('ficha do Food Truck', () => {
 });
 
 describe('veículo do Food Truck (portaria)', () => {
-  const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415' };
+  const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
 
   it('exige tipo, marca e modelo do veículo', () => {
     expect(() => validarFicha({ ...base, tipoVeiculo: '' })).toThrow('tipo do veículo');
     expect(() => validarFicha({ ...base, marcaVeiculo: ' ' })).toThrow('marca');
-    expect(() => validarFicha({ ...base, modeloVeiculo: '' })).toThrow('modelo');
+    expect(() => validarFicha({ ...base, modeloVeiculo: '', corVeiculo: 'Branco' })).toThrow('modelo');
   });
 
   it('aceita apenas os tipos de veículo listados', () => {

@@ -7,7 +7,7 @@ import { novaSaidaAcao, novaSolicitacaoAcao } from './acoes';
 import { vinculosAtivosDaUnidade } from '@/src/painel/saida';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Nova solicitação · Administração · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Registrar pedido · Administração · Golden Park Ecolazer Residence' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ erro?: string; tipo?: string; unidade?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -18,8 +18,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const vinculos = tipo === 'saida' && unidade ? await vinculosAtivosDaUnidade(obterPool(), ctx, unidade) : [];
   return (
     <>
-      <p className="processo-voltar"><Link href="/admin/solicitacoes">‹ Voltar às solicitações</Link></p>
-      <h1 className="painel-titulo">Nova solicitação</h1>
+      <p className="processo-voltar"><Link href="/admin/painel#ocorrencias">‹ Voltar às ocorrências</Link></p>
+      <h1 className="painel-titulo">Registrar pedido</h1>
       <p className="painel-data">Registre um pedido em nome do solicitante. Ele fica identificado como aberto pela administração, com o seu nome.</p>
       {erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erro}</p>}
       <nav className="lista-filtros" aria-label="Tipo de solicitação">

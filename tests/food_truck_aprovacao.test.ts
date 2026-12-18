@@ -7,7 +7,7 @@ import { agendarFoodTruck } from '../src/servicos/food_truck.js';
 import { decidirCadastro, bloqueioPorCadastro, type Aviso } from '../src/servicos/food_truck_aprovacao.js';
 
 const app = bancos.app;
-const base = { nome: 'Truck Análise', tipoComida: 'salgado', descricao: 'Lanches', whatsapp: '17999990000', responsavelNome: 'Pessoa Sintética', cpf: '52998224725', endereco: 'Rua Sintética, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Marca', modeloVeiculo: 'Modelo', aceiteRegulamento: true };
+const base = { nome: 'Truck Análise', tipoComida: 'salgado', descricao: 'Lanches', whatsapp: '17999990000', responsavelNome: 'Pessoa Sintética', cpf: '52998224725', endereco: 'Rua Sintética, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Marca', modeloVeiculo: 'Modelo', corVeiculo: 'Branco', aceiteRegulamento: true };
 
 describe('Food Truck: aprovação do cadastro', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;

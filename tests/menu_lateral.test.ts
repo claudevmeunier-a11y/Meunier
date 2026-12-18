@@ -4,8 +4,13 @@ import { itensDoMenu } from '../src/site/areas.js';
 const caminhos = (p: Set<string>) => itensDoMenu(p).map((i) => i.href);
 
 describe('menu lateral das áreas logadas', () => {
-  it('conta sem permissões vê só as áreas livres do portal', () => {
-    expect(caminhos(new Set())).toEqual(['/portal', '/portal/unidade', '/portal/saida', '/portal/encomendas', '/portal/reservas']);
+  it('conta sem permissões vê só o início; áreas do morador exigem o portal', () => {
+    expect(caminhos(new Set())).toEqual(['/portal']);
+    expect(caminhos(new Set(['portal.acessar', 'reservas.solicitar']))).toEqual(['/portal', '/portal/unidade', '/portal/saida', '/portal/encomendas', '/portal/reservas']);
+  });
+
+  it('perfil Food Truck não vê as áreas do morador nem a agenda da associação', () => {
+    expect(caminhos(new Set(['food_truck.agendar']))).toEqual(['/portal', '/portal/food-truck']);
   });
 
   it('mostra cada área só com a permissão correspondente', () => {
@@ -20,7 +25,7 @@ describe('menu lateral das áreas logadas', () => {
   it('a administradora (só posse.verificar) não vê perfis nem conteúdo', () => {
     const visto = caminhos(new Set(['posse.verificar']));
     expect(visto).not.toContain('/admin/usuarios');
-    expect(visto).not.toContain('/admin/conteudo');
+    expect(visto).not.toContain('/admin/configuracoes/conteudo');
     expect(visto).not.toContain('/admin/servicos');
   });
 

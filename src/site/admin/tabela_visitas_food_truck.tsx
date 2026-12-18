@@ -34,7 +34,7 @@ export function TabelaVisitasFoodTruck({ itens, retorno }: { itens: VisitaAcompa
                   <form action={marcarFaltaAdminAcao}>
                     <input type="hidden" name="id" value={v.id} />
                     <input type="hidden" name="retorno" value={retorno} />
-                    <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBrFt(v.data)}? A regra de bloqueios será aplicada.`}>Registrar falta</BotaoConfirmar>
+                    <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBrFt(v.data)}? O fornecedor fica bloqueado; conforme as regras em Parametrização, as visitas do período podem ser canceladas.`}>Registrar falta</BotaoConfirmar>
                   </form>
                 )}
               </td>

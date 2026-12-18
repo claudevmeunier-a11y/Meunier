@@ -4,8 +4,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
 import { indicadoresFoodTruck, programacaoDoDia, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
-import { LIMITE_DIARIO, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { BarraVagasFoodTruck, CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
 import { IndicadorGerencial } from '@/src/site/admin/indicador';
@@ -48,6 +49,7 @@ export default async function Pagina({ searchParams }: {
   const visao: Visao | null = (VISOES as readonly string[]).includes(sp.ver ?? '') ? (sp.ver as Visao) : null;
   const podeDocumento = permissoes.has('food_truck.documentos');
 
+  const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
   const [ind, vagasMes, fichas] = await Promise.all([
     indicadoresFoodTruck(pool, ctx, hoje),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
@@ -59,8 +61,8 @@ export default async function Pagina({ searchParams }: {
   const ativos = prog?.agendamentos.filter((a) => a.estado === 'agendada' || a.estado === 'confirmada') ?? [];
   const inativos = prog?.agendamentos.filter((a) => !ativos.includes(a)) ?? [];
   const ocupadas = Object.fromEntries(CATEGORIAS_FT.map((c) => [c, ativos.filter((a) => a.categoria === c).length])) as Record<CategoriaFoodTruck, number>;
-  const capacidade = CATEGORIAS_FT.reduce((t, c) => t + LIMITE_DIARIO[c], 0);
-  const livres = dataSel ? CATEGORIAS_FT.reduce((t, c) => t + (vagasMes[dataSel]?.[c] ?? Math.max(0, LIMITE_DIARIO[c] - ocupadas[c] - reservas[c])), 0) : 0;
+  const capacidade = capacidadeDiaria(parametros);
+  const livres = dataSel ? CATEGORIAS_FT.reduce((t, c) => t + (vagasMes[dataSel]?.[c] ?? Math.max(0, parametros.vagas[c] - ocupadas[c] - reservas[c])), 0) : 0;
   const selecionada = prog?.agendamentos.find((a) => a.id === sp.visita) ?? null;
   const tituloBruto = dataSel ? new Date(`${dataSel}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const titulo = tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1);
@@ -96,7 +98,7 @@ export default async function Pagina({ searchParams }: {
           <h2 id="agenda-ft">Agenda</h2>
         </header>
         <div className="ft-central-corpo">
-          <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho={CAMINHO} diaSelecionado={dataSel} />
+          <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho={CAMINHO} diaSelecionado={dataSel} />
         </div>
       </section>
 
@@ -105,25 +107,25 @@ export default async function Pagina({ searchParams }: {
         <section className="ft-data-card" aria-labelledby="dia-ft">
           <header className="ft-data-faixa">
             <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-            <h2 id="dia-ft"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">18h às 22h</span></h2>
+            <h2 id="dia-ft"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">{textoHorario(parametros)}</span></h2>
           </header>
           <div className="ft-data-corpo">
             <p className="ft-data-resumo"><span>Ocupação</span><strong>{capacidade - livres} ocupadas · {livres} de {capacidade} livres</strong></p>
-            <BarraVagasFoodTruck livres={vagasMes[dataSel]} ocupadas={ocupadas} reservas={reservas} />
+            <BarraVagasFoodTruck limites={parametros.vagas} livres={vagasMes[dataSel]} ocupadas={ocupadas} reservas={reservas} />
 
             <div className="ft-vagas-grupos">
               {CATEGORIAS_FT.map((c) => {
                 const doGrupo = ativos.filter((a) => a.categoria === c);
                 return (
                   <section className="ft-vagas-grupo" key={c} aria-labelledby={`adm-grupo-${c}`}>
-                    <h3 className="ft-vagas-grupo-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                    <h3 className="ft-vagas-grupo-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
                     <ul className="ft-vagas">
-                      {Array.from({ length: LIMITE_DIARIO[c] }, (_, i) => {
+                      {Array.from({ length: parametros.vagas[c] }, (_, i) => {
                         const a = doGrupo[i];
                         const reservada = !a && i < doGrupo.length + reservas[c];
                         return (
                           <li key={i} className={`ft-vaga ft-vaga-${a ? 'ocupada' : reservada ? 'reservada' : 'livre'}${a && a.id === selecionada?.id ? ' ft-vaga-selecionada' : ''}`}>
-                            {LIMITE_DIARIO[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
+                            {parametros.vagas[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
                             {a ? (
                               <a className="ft-vaga-nome ft-vaga-link" href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
                             ) : (
@@ -186,7 +188,7 @@ export default async function Pagina({ searchParams }: {
               <div><dt>Categoria</dt><dd>{ROTULO[selecionada.categoria]}</dd></div>
               <div><dt>Responsável</dt><dd>{selecionada.responsavel ?? 'Não informado'}</dd></div>
               <div><dt>Contato</dt><dd>{selecionada.whatsapp ?? 'Não informado'}</dd></div>
-              <div><dt>Data e horário</dt><dd>{dataBr(dataSel)} · 18h às 22h</dd></div>
+              <div><dt>Data e horário</dt><dd>{dataBr(dataSel)} · {textoHorario(parametros)}</dd></div>
               <div><dt>Solicitado em</dt><dd>{dataHoraBr(selecionada.solicitadoEm)}</dd></div>
               <div><dt>Situação</dt><dd>{SITUACAO_VISITA[selecionada.estado] ?? selecionada.estado}</dd></div>
               {selecionada.estadoEm && <div><dt>Última alteração</dt><dd>{dataHoraBr(selecionada.estadoEm)}</dd></div>}
@@ -207,7 +209,7 @@ export default async function Pagina({ searchParams }: {
                 <form action={marcarFaltaAdminAcao}>
                   <input type="hidden" name="id" value={selecionada.id} />
                   <input type="hidden" name="retorno" value={retornoDia} />
-                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${selecionada.nome} em ${dataBr(dataSel)}? A regra de bloqueios será aplicada.`}>Registrar falta</BotaoConfirmar>
+                  <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${selecionada.nome} em ${dataBr(dataSel)}? O fornecedor fica bloqueado; conforme as regras em Parametrização, as visitas do período podem ser canceladas.`}>Registrar falta</BotaoConfirmar>
                 </form>
               )}
             </div>
@@ -252,7 +254,7 @@ async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao
               <form action={marcarFaltaAdminAcao}>
                 <input type="hidden" name="id" value={v.id} />
                 <input type="hidden" name="retorno" value={retorno} />
-                <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBr(v.data)}?`}>Registrar falta</BotaoConfirmar>
+                <BotaoConfirmar className="botao botao-perigo" mensagem={`Registrar falta de ${v.nome} em ${dataBr(v.data)}? O fornecedor fica bloqueado; conforme as regras em Parametrização, as visitas do período podem ser canceladas.`}>Registrar falta</BotaoConfirmar>
               </form>
             )}
           </li>

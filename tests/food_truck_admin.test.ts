@@ -12,7 +12,7 @@ describe('administração do Food Truck', () => {
 
   it('o perfil Food truck (terceirizado) não gerencia a administração nem vê documentos de outros', () => {
     const permissoes = perfil('food_truck');
-    expect(permissoes).toEqual(['food_truck.agendar', 'agenda.ver']);
+    expect(permissoes).toEqual(['food_truck.agendar']);
     expect(permissoes).not.toContain('food_truck.gerenciar');
     expect(permissoes).not.toContain('food_truck.documentos');
     expect(permissoes).not.toContain('portal.acessar');

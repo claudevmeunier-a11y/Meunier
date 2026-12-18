@@ -85,7 +85,7 @@ export async function publicarEventoAgenda(
     extendedProperties: { private: { origem: 'meunier', tipo: p.marcador.tipo, referencia: p.marcador.referencia } },
   };
   if (pub.local) corpo.location = pub.local;
-  if (pub.colorId) corpo.colorId = pub.colorId;
+  corpo.colorId = pub.colorId ?? null; // null: cor padrão da agenda
   const base = `${API}/calendars/${encodeURIComponent(p.calendarId)}/events`;
   if (p.eventoId) {
     const r = await buscar(`${base}/${encodeURIComponent(p.eventoId)}`, {
@@ -224,4 +224,52 @@ export async function excluirEventoAgenda(
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!r.ok && r.status !== 404 && r.status !== 410) throw new Error(`Falha ao remover evento da agenda (${r.status})`);
+}
+
+export type EventoGoogleDetalhado = {
+  id: string; titulo: string; data: string; horaInicio: string | null; horaFim: string | null;
+  local: string | null; descricao: string | null; origem: string | null; colorId: string | null;
+};
+
+/** Converte um instante do Google para data e hora em São Paulo. */
+function emSaoPaulo(dt: string): { data: string; hora: string } {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(dt));
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? '';
+  return { data: `${v('year')}-${v('month')}-${v('day')}`, hora: `${v('hour')}:${v('minute')}` };
+}
+
+/** Eventos do período com horário, recorrências expandidas, para exibir na agenda da administração. */
+export async function listarEventosDetalhados(
+  p: { calendarId: string; de: string; ate: string }, opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar; token?: string } = {},
+): Promise<EventoGoogleDetalhado[]> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = opcoes.token ?? await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const eventos: EventoGoogleDetalhado[] = [];
+  let pagina: string | undefined;
+  for (let i = 0; i < 20; i++) {
+    const q = new URLSearchParams({
+      timeMin: `${p.de}T00:00:00-03:00`, timeMax: `${p.ate}T23:59:59-03:00`, singleEvents: 'true', orderBy: 'startTime', maxResults: '250', showDeleted: 'false',
+      fields: 'nextPageToken,items(id,recurringEventId,status,summary,description,location,start,end,colorId,extendedProperties)',
+    });
+    if (pagina) q.set('pageToken', pagina);
+    const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) throw Object.assign(new Error(`Falha ao listar eventos da agenda (${r.status})`), { status: r.status });
+    const j = (await r.json()) as { nextPageToken?: string; items?: Array<{ id: string; recurringEventId?: string; colorId?: string; status?: string; summary?: string; description?: string; location?: string; start?: { date?: string; dateTime?: string }; end?: { date?: string; dateTime?: string }; extendedProperties?: { private?: Record<string, string> } }> };
+    for (const e of j.items ?? []) {
+      if (e.status === 'cancelled') continue;
+      const origem = e.extendedProperties?.private?.origem ?? null;
+      const base = { id: e.id, titulo: e.summary || '(sem título)', local: e.location || null, descricao: e.description || null, origem, colorId: e.colorId ?? null };
+      if (e.start?.dateTime) {
+        const ini = emSaoPaulo(e.start.dateTime);
+        const fim = e.end?.dateTime ? emSaoPaulo(e.end.dateTime) : null;
+        eventos.push({ ...base, data: ini.data, horaInicio: ini.hora, horaFim: fim && fim.data === ini.data ? fim.hora : null });
+      } else if (e.start?.date) {
+        eventos.push({ ...base, data: e.start.date, horaInicio: null, horaFim: null });
+      }
+    }
+    pagina = j.nextPageToken;
+    if (!pagina) break;
+  }
+  return eventos;
 }

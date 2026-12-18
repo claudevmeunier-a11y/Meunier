@@ -49,7 +49,7 @@ Cada campo de documento mostra: ícone, nome do documento, descrição dos aceit
 - Status sempre vindo dos dados reais, sem valores simulados em produção.
 
 ## 7. Botões
-- **Verde institucional:** salvar, confirmar, enviar, aprovar, finalizar.
+- **Dourado com texto escuro:** ação principal (salvar, confirmar, enviar, aprovar, agendar).
 - **Branco com contorno:** voltar, cancelar, ações secundárias.
 - **Vermelho:** excluir, reprovar, ações críticas.
 - **Cinza:** indisponível.
@@ -94,11 +94,15 @@ Ordem aprovada. Cada fase só começa após aprovação da anterior.
 Critério de aceite visual: usa os componentes compartilhados; respeita tipografia, paleta e espaçamentos; sem cabeçalhos repetidos; estados de carregamento e erro; respeita permissões; sem regressão funcional.
 
 ## 15. Padrão de tela logada (regra obrigatória)
-Toda tela depois do login segue o mesmo modelo da página de **Perfis e acessos** (`app/admin/usuarios`):
-- Envolver a tela em `perfis-tela`, com título em `perfis-titulo` (h1, linha dourada e ícone).
+A referência visual aprovada pelo proprietário é o **Painel administrativo** (`app/admin/painel`): cores, faixas, cartões e botões seguem essa tela, pelos tokens `--ds-*`. A estrutura das telas segue a página de **Perfis e acessos** (`app/admin/usuarios`):
+- Envolver a tela em `perfis-tela`, com título em `perfis-titulo` (h1 e ícone, sem linha).
 - Cada bloco é uma `perfis-bloco` com cabeçalho `perfis-faixa` (ícone e título da seção).
 - Conteúdo de formulários em `perfis-conteudo`; listas em `perfis-lista` / `perfis-linha` / `perfis-dados`; vazio em `perfis-vazio`.
 - Mensagens de sucesso e erro em `perfis-aviso` (erro: `perfis-aviso-erro`), com `role="status"` ou `role="alert"`.
 - Não criar classes ou cores soltas por página. Qualquer necessidade nova entra no `globals.css` como padrão reutilizável.
 - Telas públicas (site institucional, entrada, acompanhamento de pedido) seguem o layout próprio do site.
 - A página inicial logada (`/portal`) é a referência dos cartões de navegação.
+
+## 16. Modo claro e escuro
+- O tema escuro é gerado a partir de `app/globals.css`. Depois de mudar cores ou criar estilos, rodar `npm run tema-escuro` e versionar o resultado.
+- Não usar cores em `style` nas páginas (exceto cores vindas do banco): elas não têm versão escura.

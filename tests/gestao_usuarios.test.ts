@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
-import { cadastrarPessoa, definirPapeis, listarPessoas } from '../src/identidade/gestao_usuarios.js';
+import { entrar } from '../src/identidade/servico.js';
+import { cadastrarPessoa, definirPapeis, editarPessoa, listarPessoas, novaSenhaTemporaria, pessoaParaEdicao } from '../src/identidade/gestao_usuarios.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 
@@ -34,6 +35,35 @@ describe('gestão de pessoas e permissões', () => {
     const lista = await listarPessoas(app, admin);
     const nova = lista.find((p) => p.email === 'nova.pessoa.teste@example.com');
     expect(nova?.papeis).toEqual(['morador']);
+  });
+
+  it('só o gestor do sistema edita nome, e-mail e senha', async () => {
+    const r = await cadastrarPessoa(app, admin, { email: 'editar.teste@example.com', nome: 'Antes', papeis: ['morador'] });
+    const id = (await listarPessoas(app, admin)).find((p) => p.email === 'editar.teste@example.com')!.participacao_id as string;
+    // Administrador comum (sem gestor_sistema) e morador não editam.
+    const adm = await novoUsuario('gestao-adm');
+    await adicionarParticipante(app, admin, { email: adm.email, papeis: ['administrador'] });
+    for (const ctx of [{ organizacaoId: org.id, usuarioId: adm.id }, morador]) {
+      await expect(pessoaParaEdicao(app, ctx, id)).rejects.toBeInstanceOf(ErroAutorizacao);
+      await expect(editarPessoa(app, ctx, id, { nome: 'X Y', email: 'x@example.com' })).rejects.toBeInstanceOf(ErroAutorizacao);
+      await expect(novaSenhaTemporaria(app, ctx, id)).rejects.toBeInstanceOf(ErroAutorizacao);
+    }
+    await expect(editarPessoa(app, admin, id, { nome: 'Depois', email: adm.email })).rejects.toThrow('outra conta');
+    await expect(editarPessoa(app, admin, id, { nome: 'Depois', email: 'invalido' })).rejects.toBeInstanceOf(ErroValidacao);
+
+    await editarPessoa(app, admin, id, { nome: 'Depois', email: 'Editar.Novo@example.com' });
+    expect(await pessoaParaEdicao(app, admin, id)).toMatchObject({ nome: 'Depois', email: 'editar.novo@example.com', propria: false });
+    expect((await entrar(app, { email: 'editar.novo@example.com', senha: r.senhaTemporaria! })).status).toBe('ok');
+
+    const nova = await novaSenhaTemporaria(app, admin, id);
+    await expect(entrar(app, { email: 'editar.novo@example.com', senha: r.senhaTemporaria! })).rejects.toThrow();
+    expect(await entrar(app, { email: 'editar.novo@example.com', senha: nova })).toMatchObject({ trocaObrigatoria: true });
+    const aud = await bancos.dono.query("SELECT dados::text AS d FROM auditoria.eventos WHERE organizacao_id = $1 AND acao IN ('pessoa_editada','senha_temporaria_emitida')", [org.id]);
+    expect(aud.rows.some((l) => l.d.includes('editar.novo@example.com'))).toBe(true);
+    expect(aud.rows.some((l) => l.d.includes(nova))).toBe(false);
+
+    const minha = (await listarPessoas(app, admin)).find((p) => p.email === org.admin.email)!.participacao_id as string;
+    await expect(novaSenhaTemporaria(app, admin, minha)).rejects.toThrow('Meu perfil');
   });
 
   it('não cadastra a mesma pessoa duas vezes', async () => {

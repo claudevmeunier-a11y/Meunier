@@ -4,7 +4,8 @@ import { ehResponsavelDeUnidade, meusPedidos, ROTULOS_CATEGORIA, ROTULOS_TIPO, C
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAcessoPortal, sessaoBase } from '@/src/site/sessao';
 import { registrarAcao } from './acoes';
-import { BotaoVisualizarDocumento, ehPdf } from '@/src/site/document-viewer';
+import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { ehPdf } from '@/src/site/tipo_documento';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços online · Golden Park Ecolazer Residence' };

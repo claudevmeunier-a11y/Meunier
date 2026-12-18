@@ -6,7 +6,7 @@ import { comOrganizacao } from '../src/nucleo/db.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 import { agendarFoodTruck } from '../src/servicos/food_truck.js';
 import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
-import { confirmarVisita, marcarFaltaDaAdministracao, processarPrazos } from '../src/servicos/food_truck_automacao.js';
+import { confirmarVisita, marcarFaltaDaAdministracao, podeConfirmarPresenca, processarPrazos } from '../src/servicos/food_truck_automacao.js';
 
 const app = bancos.app;
 /** Hora de Brasília (UTC-3) convertida para Date. */
@@ -16,7 +16,7 @@ const naoEnvia = async () => {};
 describe('faltas e bloqueios do Food Truck', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;
   let ft: { id: string; email: string };
-  const base = { nome: 'Truck Azul', tipoComida: 'salgado', descricao: 'Coxinha', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816' };
+  const base = { nome: 'Truck Azul', tipoComida: 'salgado', descricao: 'Coxinha', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'caminhao', marcaVeiculo: 'Ford', modeloVeiculo: 'Cargo 816', corVeiculo: 'Branco' };
 
   async function visita(data: string, estado = 'agendada') {
     return comOrganizacao(app, org.id, async (c) => {
@@ -30,8 +30,8 @@ describe('faltas e bloqueios do Food Truck', () => {
   }
   async function ficha() {
     return comOrganizacao(app, org.id, async (c) => {
-      const r = await c.query("SELECT faltas_pendentes, bloqueios_aplicados, to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck WHERE usuario_id = $1", [ft.id]);
-      return r.rows[0] as { faltas_pendentes: number; bloqueios_aplicados: number; ate: string | null };
+      const r = await c.query("SELECT bloqueios_aplicados, to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck WHERE usuario_id = $1", [ft.id]);
+      return r.rows[0] as { bloqueios_aplicados: number; ate: string | null };
     });
   }
   async function estado(id: string) {
@@ -50,40 +50,65 @@ describe('faltas e bloqueios do Food Truck', () => {
   });
   afterAll(fecharBancos);
 
-  it('não cancelou até 16h: falta automática; a 2ª falta bloqueia por 1 mês', async () => {
+  const agendar = (data: string, agora: Date) => agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck', agendadoPor: ft.id, agora });
+
+  it('1ª falta: bloqueia 1 mês para novos agendamentos e mantém as visitas marcadas', async () => {
     const v1 = await visita('2030-04-01');
+    const marcada = await visita('2030-04-10');
     await processarPrazos(app, org.id, brasilia(2030, 4, 1, 16, 1), naoEnvia);
     expect(await estado(v1)).toBe('falta');
-    expect((await ficha()).faltas_pendentes).toBe(1);
-
-    await visita('2030-04-02');
-    await processarPrazos(app, org.id, brasilia(2030, 4, 2, 16, 1), naoEnvia);
+    expect(await estado(marcada)).toBe('agendada');
     const f = await ficha();
-    expect(f.ate).toBe('2030-05-02');
+    expect(f.ate).toBe('2030-05-01');
     expect(f.bloqueios_aplicados).toBe(1);
+    await expect(agendar('2030-04-20', brasilia(2030, 4, 2, 9))).rejects.toBeInstanceOf(ErroValidacao);
+    // Nem para data depois do fim do bloqueio, enquanto ele estiver em vigor.
+    await expect(agendar('2030-06-01', brasilia(2030, 4, 2, 9))).rejects.toThrow('01/05/2030');
+    // A visita mantida pode ser confirmada normalmente.
+    await confirmarVisita(app, org.id, marcada, ft.id, brasilia(2030, 4, 10, 10));
+  });
 
-    await expect(agendarFoodTruck(app, org.id, { data: '2030-04-20', categoria: 'salgado', nome: 'Truck', agendadoPor: ft.id })).rejects.toBeInstanceOf(ErroValidacao);
+  it('o portal oferece a confirmação da véspera até as 16h do dia, só para visita ainda não confirmada', () => {
+    const d = '2030-04-10';
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 8, 23, 59), 16)).toBe(false);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 9, 0, 1), 16)).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 15, 59), 16)).toBe(true);
+    expect(podeConfirmarPresenca(d, 'agendada', brasilia(2030, 4, 10, 16), 16)).toBe(false);
+    expect(podeConfirmarPresenca(d, 'confirmada', brasilia(2030, 4, 10, 10), 16)).toBe(false);
   });
 
   it('depois do bloqueio, o food truck volta a poder marcar', async () => {
-    await agendarFoodTruck(app, org.id, { data: '2030-06-01', categoria: 'salgado', nome: 'Truck', agendadoPor: ft.id });
+    await agendar('2030-06-01', brasilia(2030, 5, 2, 9));
   });
 
-  it('a próxima escada de bloqueio é de 3 meses', async () => {
+  it('2ª falta: 3 meses e cancela só as visitas do período bloqueado', async () => {
     await visita('2030-06-10');
-    await processarPrazos(app, org.id, brasilia(2030, 6, 10, 16, 1), naoEnvia);
-    await visita('2030-06-11');
-    await processarPrazos(app, org.id, brasilia(2030, 6, 11, 16, 1), naoEnvia);
-    expect((await ficha()).ate).toBe('2030-09-11');
+    const dentro = await visita('2030-07-15');
+    const limite = await visita('2030-09-10');
+    const depois = await visita('2030-09-20');
+    await comOrganizacao(app, org.id, (c) => c.query("UPDATE servicos.agendamentos_food_truck SET evento_id = 'ev-dentro' WHERE id = $1", [dentro]));
+    const textos: string[] = [];
+    const r = await processarPrazos(app, org.id, brasilia(2030, 6, 10, 16, 1), async (a) => { textos.push(a.texto); });
+    expect((await ficha()).ate).toBe('2030-09-10');
+    expect(await estado(dentro)).toBe('cancelada');
+    expect(await estado(limite)).toBe('cancelada');
+    expect(await estado(depois)).toBe('agendada');
+    expect(r.eventosParaRemover).toEqual(['ev-dentro']);
+    expect(textos.some((t) => t.includes('15/07/2030, 10/09/2030'))).toBe(true);
+    const aud = await bancos.dono.query("SELECT dados FROM auditoria.eventos WHERE organizacao_id = $1 AND acao = 'food_truck.falta_punida' ORDER BY (dados->>'ordem')::int DESC LIMIT 1", [org.id]);
+    expect(aud.rows[0].dados.visitasCanceladas).toEqual(['2030-07-15', '2030-09-10']);
   });
 
-  it('confirmou e não compareceu: não é falta automática; a administração marca', async () => {
-    const id = await visita('2030-07-01');
-    await confirmarVisita(app, org.id, id, ft.id, brasilia(2030, 7, 1, 10));
-    await processarPrazos(app, org.id, brasilia(2030, 7, 1, 16, 1), naoEnvia);
+  it('confirmou e não compareceu: a administração marca; 3ª falta dá 6 meses', async () => {
+    const id = await visita('2030-10-01');
+    const proxima = await visita('2030-10-20');
+    await confirmarVisita(app, org.id, id, ft.id, brasilia(2030, 10, 1, 10));
+    await processarPrazos(app, org.id, brasilia(2030, 10, 1, 16, 1), naoEnvia);
     expect(await estado(id)).toBe('confirmada');
-    await marcarFaltaDaAdministracao(app, { organizacaoId: org.id, usuarioId: org.admin.id }, id, brasilia(2030, 7, 2, 10), naoEnvia);
+    const r = await marcarFaltaDaAdministracao(app, { organizacaoId: org.id, usuarioId: org.admin.id }, id, brasilia(2030, 10, 2, 10), naoEnvia);
+    expect(r.visitasCanceladas).toBe(1);
     expect(await estado(id)).toBe('falta');
-    expect((await ficha()).faltas_pendentes).toBe(1);
+    expect(await estado(proxima)).toBe('cancelada');
+    expect((await ficha()).ate).toBe('2031-04-01');
   });
 });

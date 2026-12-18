@@ -12,8 +12,8 @@ export function FormularioRedefinir({ token }: { token: string }) {
       <input type="hidden" name="token" value={token} />
       <CampoSenha name="novaSenha" rotulo="Nova senha (mínimo 12 caracteres)" autoComplete="new-password" minLength={12} />
       <CampoSenha name="confirmacao" rotulo="Confirme a nova senha" autoComplete="new-password" minLength={12} />
-      {estado.erro && <p role="alert">{estado.erro}</p>}
-      <p><button className="botao" type="submit" disabled={pendente}>Salvar nova senha</button></p>
+      {estado.erro && <p role="alert" className="entrar-erro">{estado.erro}</p>}
+      <p><button className="botao entrar-botao" type="submit" disabled={pendente}>Salvar nova senha</button></p>
     </form>
   );
 }

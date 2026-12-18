@@ -27,6 +27,24 @@ describe('padronização das cores dos eventos existentes', () => {
     expect(classificarEvento(ev({ titulo: 'Festa Junina' }), fornecedores, cores)).toMatchObject({ tipoCor: 'associacao', corNova: '9', motivo: 'Evento da Associação' });
   });
 
+  it('usa o telefone cadastrado como segunda opção de vínculo com o fornecedor', () => {
+    const comTel = [
+      { nome: 'Pastel Sintético', categoria: 'salgado' as const, telefone: '11999990001' },
+      { nome: 'Gelato Fictício', categoria: 'doce' as const, telefone: '5511988880002' },
+      { nome: 'Dup A', categoria: 'salgado' as const, telefone: '11977770003' },
+      { nome: 'Dup B', categoria: 'doce' as const, telefone: '11977770003' },
+    ];
+    // Título abreviado, telefone na descrição (com +55, espaços e traço) → doce.
+    expect(classificarEvento(ev({ titulo: '🚚 Gela…', descricao: 'Contato: +55 (11) 98888-0002' }), comTel, cores)).toMatchObject({ tipoCor: 'food_truck_doce', motivo: 'Fornecedor do Food Truck pelo telefone: Gelato Fictício' });
+    // Sem o 9 na frente ainda vincula (mesmo DDD e 8 últimos dígitos).
+    expect(classificarEvento(ev({ titulo: '🚚 Nossa', descricao: '11 9999-0001' }), comTel, cores)).toMatchObject({ tipoCor: 'food_truck_salgado' });
+    // O nome tem prioridade sobre o telefone.
+    expect(classificarEvento(ev({ titulo: 'Pastel Sintético', descricao: '11988880002' }), comTel, cores)).toMatchObject({ tipoCor: 'food_truck_salgado' });
+    // Telefone de mais de um fornecedor ou desconhecido → não vincula (fica pendente).
+    expect(classificarEvento(ev({ titulo: '🚚 X', descricao: '11977770003' }), comTel, cores)).toMatchObject({ pendente: true });
+    expect(classificarEvento(ev({ titulo: '🚚 X', descricao: '11911112222' }), comTel, cores)).toMatchObject({ pendente: true });
+  });
+
   it('lista eventos paginando e ignorando cancelados', async () => {
     const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     const credenciais = { client_email: 'a@b.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(), token_uri: 'https://oauth.exemplo/token' };

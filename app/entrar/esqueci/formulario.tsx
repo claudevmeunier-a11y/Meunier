@@ -11,9 +11,9 @@ export function FormularioEsqueci() {
   }
   return (
     <form action={acao} className="cartao">
-      <p><label>E-mail cadastrado<br /><input name="email" type="email" required autoComplete="username" /></label></p>
-      {estado.erro && <p role="alert">{estado.erro}</p>}
-      <p><button className="botao" type="submit" disabled={pendente}>Enviar link</button></p>
+      <p className="campo"><label>E-mail cadastrado<br /><input name="email" type="email" required autoComplete="username" /></label></p>
+      {estado.erro && <p role="alert" className="entrar-erro">{estado.erro}</p>}
+      <p><button className="botao entrar-botao" type="submit" disabled={pendente}>Enviar link</button></p>
     </form>
   );
 }

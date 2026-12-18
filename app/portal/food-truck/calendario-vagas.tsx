@@ -1,12 +1,9 @@
 import Link from 'next/link';
-import { LIMITE_DIARIO, situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
+import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { capacidadeDiaria, textoHorario, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const h = (x: string) => (x.endsWith(':00') ? `${Number(x.slice(0, 2))}h` : x.replace(':', 'h'));
-const HORARIO = `${h(HORARIO_FOOD_TRUCK.inicio)} às ${h(HORARIO_FOOD_TRUCK.fim)}`;
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-const CAPACIDADE_DIARIA = Object.values(LIMITE_DIARIO).reduce((t, n) => t + n, 0);
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -14,8 +11,9 @@ const CLASSE: Record<string, string> = { livre: 'cal-livre', parcial: 'cal-parci
 const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Parcialmente ocupado', lotado: 'Lotado', sem_visita: 'Indisponível' };
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas,
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas, parametros,
 }: {
+  parametros: ParametrosFoodTruck;
   ano: number;
   mes: number;
   vagas: Record<string, Record<CategoriaFoodTruck, number>>;
@@ -48,7 +46,7 @@ export function CalendarioVagas({
           const data = `${mesDoLink}-${String(dia).padStart(2, '0')}`;
           const v = vagas[data];
           const passado = data < hoje;
-          const situacao = passado ? 'sem_visita' : situacaoDoDia(data, v);
+          const situacao = passado ? 'sem_visita' : situacaoDoDia(v!, parametros);
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
           const minha = minhas.has(data);
@@ -57,7 +55,7 @@ export function CalendarioVagas({
           const conteudo = (
             <>
               <span className="cal-numero">{dia}{minha && <span className="cal-minha-marca" aria-hidden="true" />}</span>
-              {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{CAPACIDADE_DIARIA}</span>}
+              {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{capacidadeDiaria(parametros)}</span>}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
             </>
           );
@@ -86,7 +84,7 @@ export function CalendarioVagas({
         {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
-      <p className="cal-info">Visitas das {HORARIO} · {plural(LIMITE_DIARIO.salgado, 'salgado', 'salgados')}, {plural(LIMITE_DIARIO.doce, 'doce', 'doces')} e {plural(LIMITE_DIARIO.livre, 'livre', 'livres')} por dia</p>
+      <p className="cal-info">Visitas das {textoHorario(parametros)} · {plural(parametros.vagas.salgado, 'salgado', 'salgados')}, {plural(parametros.vagas.doce, 'doce', 'doces')} e {plural(parametros.vagas.livre, 'livre', 'livres')} por dia</p>
     </div>
   );
 }

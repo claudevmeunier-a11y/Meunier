@@ -52,7 +52,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     return `/admin/agenda?${q}`;
   };
   const Item = ({ i }: { i: ItemAgenda }) => (
-    <Link href={link({ evento: i.id })} className={`agenda-item agenda-cal-${i.calendario}`} aria-current={selecionado?.id === i.id ? 'true' : undefined}>
+    <Link href={link({ evento: i.id })} className={`agenda-item agenda-cal-${i.calendario}`} style={i.cor ? { borderLeftColor: i.cor, background: `${i.cor}26` } : undefined} aria-current={selecionado?.id === i.id ? 'true' : undefined}>
       <time>{i.horaInicio ? `${i.horaInicio}${i.horaFim ? `–${i.horaFim}` : ''}` : 'Dia todo'}</time>
       <span>{i.titulo}</span>
     </Link>
@@ -176,7 +176,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
               </dl>
             )}
             {selecionado && !selecionado.editavel && (
-              <p className="perfis-conteudo"><small>{selecionado.origem === 'food_truck' ? 'Visita gerida no módulo Food Truck.' : selecionado.calendario === 'restaurante' ? 'Evento gerido pelo Restaurante.' : 'Sua conta só consulta este compromisso.'}</small></p>
+              <p className="perfis-conteudo"><small>{selecionado.origem === 'food_truck' ? 'Visita gerida no módulo Food Truck.' : selecionado.origem === 'google' ? 'Lançado direto no Google Agenda. Para alterar, edite lá.' : selecionado.calendario === 'restaurante' ? 'Evento gerido pelo Restaurante.' : 'Sua conta só consulta este compromisso.'}</small></p>
             )}
             {(b.novo || selecionado?.editavel) && agenda && (
               <form action={selecionado ? editarCompromissoAcao : criarCompromissoAcao} className="perfis-conteudo processo-form">

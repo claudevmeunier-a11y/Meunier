@@ -48,7 +48,7 @@ export default async function Pagina() {
               return (
                 <li className="ft-linha" key={v.id}>
                   <span className="ft-linha-texto">
-                    <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h
+                    <strong>{new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong> · {ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria}
                   </span>
                   <span className="perfis-papel">
                     {passada && v.estado !== 'cancelada' ? 'Realizada' : situacao}

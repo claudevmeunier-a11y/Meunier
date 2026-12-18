@@ -3,14 +3,14 @@ import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { aceitarConvocacao, cancelarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
+import { aceitarConvocacao, cancelarVisita, confirmarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
 import { enviarEmail } from '@/src/seguranca/email';
 import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
-import { lerFicha, salvarFicha, removerDocumentoFicha, montarEndereco, validarComercial, dadosPublicacaoDaFicha, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
-import { publicarEventoAgenda, excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
-import { publicacaoFoodTruck } from '@/src/servicos/publicacao_agenda/food_truck';
-import { contextoFoodTruck } from '@/src/servicos/publicacao_agenda/contexto';
-import { lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
+import { lerFicha, salvarFicha, removerDocumentoFicha, montarEndereco, validarComercial, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { publicarVisitaFoodTruck } from '@/src/servicos/publicacao_agenda/visita';
+import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
+import { aceitarRegulamentoFoodTruck } from '@/src/servicos/regulamentos';
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -20,12 +20,7 @@ const CAMINHO = '/portal/food-truck';
 
 /** Publica a visita na Agenda Oficial com o modelo padronizado do Food Truck (mesmo modelo em todos os fluxos). */
 async function publicarVisita(ficha: FichaFoodTruck, data: string, usuarioId: string, organizacaoId: string): Promise<string> {
-  const cores = await lerCoresAgenda(obterPool(), organizacaoId);
-  return publicarEventoAgenda({
-    calendarId: AGENDA_ASSOCIACAO_ID,
-    publicacao: publicacaoFoodTruck(dadosPublicacaoDaFicha(ficha, data), contextoFoodTruck(cores)),
-    marcador: { tipo: 'food_truck', referencia: `${usuarioId}:${data}` },
-  });
+  return publicarVisitaFoodTruck(obterPool(), organizacaoId, { ficha, data, usuarioId });
 }
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
@@ -60,6 +55,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       placa: String(fd.get('placa') ?? ''),
       tipoVeiculo: String(fd.get('tipoVeiculo') ?? ''),
       ...veiculoDoFormulario(fd),
+      corVeiculo: String(fd.get('corVeiculo') ?? ''),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
       comercial: validarComercial({
         especialidade: String(fd.get('especialidade') ?? ''),
@@ -89,6 +85,19 @@ export async function removerDocumentoFichaAcao(): Promise<void> {
   voltar('ok', 'Documento excluído da ficha. Anexe outro para salvar.');
 }
 
+/** Aceite da versão atual do regulamento, depois que a Administração troca o PDF. */
+export async function aceitarRegulamentoAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  try {
+    if (fd.get('aceite') !== 'on') throw new ErroValidacao('Marque que leu e concorda com o regulamento.');
+    await aceitarRegulamentoFoodTruck(obterPool(), sessao.ctx, String(fd.get('versao') ?? ''));
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível registrar o aceite.');
+  }
+  voltar('ok', 'Aceite do regulamento registrado.');
+}
+
 export async function agendarAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
@@ -108,6 +117,22 @@ export async function agendarAcao(fd: FormData): Promise<void> {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
   }
   voltar('ok', 'Visita agendada. Ela já aparece na agenda da associação.');
+}
+
+/** A pessoa confirma a presença na própria visita, até a hora limite do dia. */
+export async function confirmarVisitaAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
+  const pool = obterPool();
+  let horario = '';
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    horario = textoHorario(await parametrosFoodTruck(pool, sessao.ctx.organizacaoId));
+    await confirmarVisita(pool, sessao.ctx.organizacaoId, String(fd.get('id') ?? ''), sessao.ctx.usuarioId, new Date());
+  } catch (erro) {
+    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível confirmar a visita.');
+  }
+  voltar('ok', `Presença confirmada. Esperamos você das ${horario}.`);
 }
 
 /** A pessoa cancela somente a própria visita. A vaga é liberada e o evento sai da agenda. */

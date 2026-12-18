@@ -145,6 +145,16 @@ export async function filaOcorrencias(pool: pg.Pool, ctx: Contexto): Promise<Oco
   });
 }
 
+/** Uma ocorrência para a administração. Exige ocorrencias.administrar. */
+export async function detalheOcorrencia(pool: pg.Pool, ctx: Contexto, id: string): Promise<OcorrenciaLista | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'ocorrencias.administrar');
+    const r = await c.query(`${SELECT_LISTA} WHERE o.organizacao_id = $1 AND o.id = $2`, [ctx.organizacaoId, id]);
+    return r.rows[0] ? linha(r.rows[0], true) : null;
+  });
+}
+
 /** Responde um pedido. Exige ocorrencias.administrar. */
 export async function responderOcorrencia(pool: pg.Pool, ctx: Contexto, id: string, resposta: string): Promise<void> {
   const texto = resposta.trim();

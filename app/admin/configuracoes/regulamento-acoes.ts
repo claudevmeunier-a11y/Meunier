@@ -25,5 +25,5 @@ export async function enviarRegulamentoAcao(fd: FormData): Promise<void> {
     throw erro;
   }
   revalidatePath(CAMINHO);
-  voltar('ok', 'Regulamento enviado.');
+  voltar('ok', fd.get('chave') === 'food_truck' ? 'Regulamento enviado. Os fornecedores precisam aceitar a nova versão para fazer novos agendamentos.' : 'Regulamento enviado.');
 }

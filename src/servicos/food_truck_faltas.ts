@@ -1,11 +1,15 @@
-/** Regras de falta e bloqueio do Food Truck (pura, sem banco). */
+import type { ParametrosFoodTruck } from './food_truck_parametros';
 
-export const FALTAS_PARA_BLOQUEIO = 2;
-/** Duração do bloqueio, em meses, por ordem do bloqueio. Depois do último, repete o último. */
-export const MESES_DE_BLOQUEIO = [1, 3, 6] as const;
+/** Regras de falta e bloqueio do Food Truck (pura, sem banco). Os valores vêm da Parametrização. */
 
-export function mesesDeBloqueio(bloqueiosAnteriores: number): number {
-  return MESES_DE_BLOQUEIO[Math.min(bloqueiosAnteriores, MESES_DE_BLOQUEIO.length - 1)];
+/** Meses de bloqueio conforme quantas punições já houve. Depois da 3ª, repete a 3ª. */
+export function mesesDeBloqueio(bloqueiosAnteriores: number, p: Pick<ParametrosFoodTruck, 'mesesBloqueio'>): number {
+  return p.mesesBloqueio[Math.min(bloqueiosAnteriores, 2)]!;
+}
+
+/** Se esta falta cancela as visitas já marcadas no período bloqueado. */
+export function cancelaVisitasMarcadas(bloqueiosAnteriores: number, p: Pick<ParametrosFoodTruck, 'cancelaApartir'>): boolean {
+  return p.cancelaApartir > 0 && bloqueiosAnteriores + 1 >= p.cancelaApartir;
 }
 
 /** Soma meses a uma data YYYY-MM-DD (em UTC, sem horário). */

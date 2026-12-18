@@ -7,10 +7,13 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
+import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
+import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { cancelarVisitaAcao } from './acoes';
-import { FormularioFicha, ICONE, ROTULO } from './componentes';
+import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
+import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
+import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { AgendaMes } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
 
@@ -39,6 +42,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       ))).rows[0]
     : undefined;
 
+  const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
+
   const avisos = (
     <>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
@@ -54,6 +59,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </span>
         </div>
       )}
+      {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
     </>
   );
 
@@ -62,6 +68,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
   const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
   const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
+  const parametros = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
   const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
   const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
@@ -77,8 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <div className="perfis-corpo">
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
-            <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
-            <p><a className="botao" href="/portal/food-truck/agendar">Agendar visita</a> <a className="botao" href="/portal/food-truck/historico">Histórico</a></p>
+            <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
           </div>
         </section>
       </div>
@@ -96,11 +102,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const regularidade = passadas.total === 0 ? 100 : Math.round((passadas.sem_falta / passadas.total) * 100);
   const emEspera = (await minhasInscricoesFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje)).length;
   const faltas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
-    `SELECT faltas_pendentes FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2`,
+    `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND agendado_por = $2 AND estado = 'falta'`,
     [sessao.ctx.organizacaoId, sessao.ctx.usuarioId],
-  ))).rows[0]?.faltas_pendentes ?? 0;
-  const proxima = visitas[0];
-  const dataProxima = proxima ? new Date(`${proxima.data}T00:00:00Z`) : null;
+  ))).rows[0]?.total ?? 0;
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
@@ -120,28 +124,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </span>
         </section>
       )}
-
-      <section className="ft-proxima" aria-labelledby="proxima-visita">
-        <header className="ft-proxima-faixa">
-          <h2 id="proxima-visita">Próxima visita</h2>
-          <a href="#agenda-mes">Ver agenda</a>
-        </header>
-        {dataProxima ? (
-          <div className="ft-proxima-corpo">
-            <div className="ft-proxima-data">
-              <span>{dataProxima.toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
-              <strong>{dataProxima.getUTCDate()}</strong>
-              <span>{dataProxima.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase()}</span>
-            </div>
-            <ul className="ft-proxima-info">
-              <li>Categoria: {ROTULO[proxima!.categoria as keyof typeof ROTULO] ?? proxima!.categoria}</li>
-              <li>Horário: 18h às 22h</li>
-            </ul>
-          </div>
-        ) : (
-          <p className="ft-proxima-vazio">Você não tem visita agendada. <a href="/portal/food-truck/agendar">Agendar visita</a></p>
-        )}
-      </section>
 
       <div className="ft-indicadores">
         <div className="ft-indicador">
@@ -169,7 +151,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </header>
         <div className="perfis-corpo">
           {visitas.length === 0 && (
-            <p className="perfis-vazio">Você não tem visitas marcadas. Use <a href="/portal/food-truck/agendar">Agendar visita</a> para escolher uma data.</p>
+            <p className="perfis-vazio">Você não tem visitas marcadas.</p>
           )}
           {visitas.length > 0 && (
             <ul className="ft-agendamentos">
@@ -178,8 +160,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   key={v.id}
                   id={v.id}
                   data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · 18h às 22h`}
+                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · ${textoHorario(parametros)}${v.estado === 'confirmada' ? ' · Presença confirmada' : ''}`}
+                  horaLimite={parametros.horaLimite}
                   acao={cancelarVisitaAcao}
+                  confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date(), parametros.horaLimite) ? confirmarVisitaAcao : undefined}
                 />
               ))}
             </ul>
@@ -194,19 +178,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
         <div className="perfis-corpo">
-          <AgendaMes ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
+          <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} bloqueado={Boolean(bloqueioRow)} />
         </div>
       </section>
-      {bloqueioRow ? (
-        <p className="ft-agendar-nova" aria-disabled="true"><span>Agendar nova visita</span><small>Indisponível enquanto o Food Truck estiver bloqueado.</small></p>
-      ) : (
-        <a className="ft-agendar-nova" href="/portal/food-truck/agendar">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M12 12v5M9.5 14.5h5" /></svg>
-          <span>Agendar nova visita</span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-        </a>
-      )}
-      <p><a className="botao" href="/portal/food-truck/historico">Histórico</a></p>
+      {bloqueioRow && <p className="perfis-aviso" role="status">Agendamento indisponível enquanto o Food Truck estiver bloqueado.</p>}
     </div>
   );
 }

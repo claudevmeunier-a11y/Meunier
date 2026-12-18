@@ -4,22 +4,22 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, LIMITE_DIARIO, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
-import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
+import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, confirmarVisitaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
-import { HORARIO_FOOD_TRUCK } from '@/src/servicos/agenda_google';
+import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { CalendarioVagas } from '../calendario-vagas';
-import { ICONE, ROTULO } from '../componentes';
+import { AceiteRegulamento, ICONE, ROTULO } from '../componentes';
 import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
 const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Livre' };
 const ROTULO_CURTO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
-const h = (x: string) => (x.endsWith(':00') ? `${Number(x.slice(0, 2))}h` : x.replace(':', 'h'));
-const HORARIO_TEXTO = `${h(HORARIO_FOOD_TRUCK.inicio)} às ${h(HORARIO_FOOD_TRUCK.fim)}`;
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
@@ -46,11 +46,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     );
   }
 
+  const versaoPendente = await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const mesPedido = /^\d{4}-\d{2}$/.test(mesParam ?? '') ? mesParam!.split('-').map(Number) : null;
   const ano = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[0] : anoAtual;
   const mes = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[1] : mesAtual;
+  const parametros = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
+  const HORARIO_TEXTO = textoHorario(parametros);
   const vagasMes = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
   const tipo = ficha.tipoComida;
@@ -70,7 +73,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
   const situacaoDaFila = dataSelecionada ? await situacaoFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, tipo) : null;
   const livres = CATEGORIAS.reduce((t, c) => t + (vagasDoDiaSel?.[c] ?? 0), 0);
-  const capacidade = CATEGORIAS.reduce((t, c) => t + LIMITE_DIARIO[c], 0);
+  const capacidade = capacidadeDiaria(parametros);
 
   return (
     <div className="ft-agenda-unica ft-campos">
@@ -86,9 +89,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </p>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
+      {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
 
       <div className="ft-agenda-calendario">
-        <CalendarioVagas ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasDatas={minhasDatas} />
+        <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasDatas={minhasDatas} />
       </div>
 
       <div className="ft-agenda-detalhes">
@@ -101,6 +105,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <div className="ft-data-corpo">
               <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
               <BarraVagasFoodTruck
+                limites={parametros.vagas}
                 livres={vagasDoDiaSel}
                 ocupadas={{ salgado: trucksDoDia.filter((t) => t.categoria === 'salgado').length, doce: trucksDoDia.filter((t) => t.categoria === 'doce').length, livre: trucksDoDia.filter((t) => t.categoria === 'livre').length }}
                 reservas={reservas}
@@ -113,15 +118,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, situacao: t.minha ? 'Minha visita' : t.estado === 'confirmada' ? 'Confirmado' : 'Agendado' })),
                     ...Array.from({ length: reservas[c] }, (): Linha => ({ nome: 'Reservada pela fila de espera', estado: 'reservada', minha: false, situacao: null })),
                   ];
-                  while (linhas.length < LIMITE_DIARIO[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, situacao: null });
+                  while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, situacao: null });
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
-                      <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{LIMITE_DIARIO[c]} {LIMITE_DIARIO[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                      <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
                       <ul className="ft-vagas">
-                        {linhas.slice(0, LIMITE_DIARIO[c]).map((l, i) => (
+                        {linhas.slice(0, parametros.vagas[c]).map((l, i) => (
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
                             <svg {...ICONE} className="ft-vaga-icone">{l.estado === 'livre' ? <><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></> : <><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></>}</svg>
-                            <span className="ft-vaga-numero">{ROTULO_CURTO[c]}{LIMITE_DIARIO[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
+                            <span className="ft-vaga-numero">{ROTULO_CURTO[c]}{parametros.vagas[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}</span>
                             <span className="ft-vaga-nome">{l.nome}</span>
                             {l.situacao && <span className={`ft-vaga-situacao${l.minha ? ' ft-vaga-minha' : ''}`}>{l.situacao}</span>}
                           </li>
@@ -139,6 +144,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               ) : minhaVisita ? (
                 <div className="ft-acao-dia">
                   <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
+                  {minhaVisita.id && podeConfirmarPresenca(minhaVisita.data, minhaVisita.estado, new Date(), parametros.horaLimite) && (
+                    <form action={confirmarVisitaAcao}>
+                      <input type="hidden" name="id" value={minhaVisita.id} />
+                      <button className="ft-agendar-minha" type="submit">Confirmar presença</button>
+                    </form>
+                  )}
                   {minhaVisita.id && (
                     <AcaoConfirmada rotulo="Cancelar visita" secundario perigo titulo="Cancelar visita" confirmar="Confirmar cancelamento"
                       linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}

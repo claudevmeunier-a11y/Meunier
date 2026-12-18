@@ -14,7 +14,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - A busca no topo mostra sugestões enquanto você digita: unidades, quadras, moradores, proprietários e protocolos que a sua conta pode ver. Use as setas e Enter para abrir, ou Esc para fechar.
 - Em "Analisar", a tela do pedido mostra dados, documentos, histórico e etapas. Ali você registra observações (internas ou para o solicitante) e pede complementação ao morador; quando ele resolver, marque como resolvida.
 - No bloco Atendimento do pedido, use "Assumir atendimento" para ficar responsável ou "Atribuir a" para passar a um colega. Ele recebe uma notificação. Na lista, o filtro "Minhas" mostra os pedidos sob sua responsabilidade.
-- "＋ Nova solicitação" registra uma autorização de mudança em nome do solicitante (por exemplo, atendimento no balcão). Ele recebe um código no e-mail para confirmar e enviar os documentos. O pedido fica marcado como aberto pela administração, com o seu nome.
+- O registro em nome do solicitante não tem botão no painel. Pelo endereço `/admin/solicitacoes/nova`, a administração registra uma autorização de mudança em nome do solicitante (por exemplo, atendimento no balcão). Ele recebe um código no e-mail para confirmar e enviar os documentos. O pedido fica marcado como aberto pela administração, com o seu nome.
 - No bloco Setores do pedido, o setor atual registra o parecer (conferido ou pendência) e encaminha ao próximo: Administradora externa → Administração → Setor de Obras. O parecer não aprova o pedido; a decisão final é do Setor de Obras.
 - Os prazos ficam em Configurações › Prazos das solicitações (`/admin/prazos`). Só o Gestor do Sistema altera. O prazo conta em dias corridos desde a abertura; campo vazio remove o prazo.
 
@@ -171,3 +171,12 @@ O carimbo do Setor de Obras foi substituído pela aprovação digital. Só a con
 
 Os avisos trazem só o protocolo e a unidade, sem nome nem CPF. Se o envio falhar, a ação continua e o pedido aparece normalmente na fila de serviços online.
 
+
+## Perfil dos moradores
+- A tela Unidades abre com um dashboard: total, idade média e barras por sexo e por faixa etária, com quantidade e percentual.
+Em **Unidades**, abra **Ver detalhes por quadra e pendências de cadastro**. A tela mostra só totais: idade, sexo e quadra. Traz também os cadastros incompletos e as unidades sem morador cadastrado, com link para a ficha. Quadras com menos de 5 cadastros não são detalhadas. Os números são do Meunier, e não do Sentinel; quem está cadastrado em duas unidades conta duas vezes.
+
+## FAQ do morador
+- Fica no último cartão do início do portal. O morador toca na pergunta para ver a resposta.
+- Entram só dúvidas comuns a qualquer morador, sem nomes nem unidades. Para mudar um texto, é preciso atualizar o sistema (`src/site/faq.ts`).
+- A caixa de busca no topo do portal encontra a resposta pelas palavras digitadas.

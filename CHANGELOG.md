@@ -1,5 +1,163 @@
 # Changelog
 
+## Food Truck — e-mail na ficha do fornecedor
+- A ficha do fornecedor na administração mostra o e-mail cadastrado da conta (com link para escrever).
+
+## Configurações — aba Conteúdo do site
+- "Conteúdo do site" sai do menu lateral e vira uma aba dentro de Configurações (abas "Configurações gerais" e "Conteúdo do site"). Novo endereço: /admin/configuracoes/conteudo; o antigo /admin/conteudo redireciona.
+
+## Visão geral — ocorrências dentro do painel
+- A página Ocorrências sai do menu: a lista única de ocorrências (filtros, busca e paginação) fica na Visão geral, abaixo dos indicadores, no lugar da antiga "Fila de atendimento". Os indicadores filtram a lista. Endereços antigos (/admin/solicitacoes, /admin/ocorrencias) levam à Visão geral.
+
+## Ocorrências — lista única
+- Sai o quadro separado "Reclamações, sugestões e pedidos dos moradores": tudo fica na mesma lista de Ocorrências, com os tipos Reclamação, Sugestão, Pedido de manutenção e Elogio no filtro, ao lado de Autorização de mudança e Comunicado de saída. A unidade é a de quem registrou.
+- Nova situação "Respondida" e tela de detalhe /admin/servicos/ocorrencia/[id] para responder.
+- O painel administrativo (indicadores e fila de atendimento) passa a contar também as ocorrências dos moradores para quem as responde.
+
+## Agenda — mesma cor do Google Agenda
+- Os eventos da agenda da administração aparecem com a cor que têm no Google Agenda: visitas de Food Truck pela cor do evento publicado, eventos lançados à mão pela cor escolhida no Google, e os demais pela identidade visual configurada. Sem cor própria, vale a cor padrão da tela.
+
+## Biblioteca — leitura por perfil em tabela
+- A tela de leitura por perfil virou uma tabela com cabeçalho verde, linhas alternadas, primeira coluna fixa ao rolar e caixas de seleção maiores (22 px, com área de clique ampliada).
+
+## Administração — Ocorrências unificadas e nomes do menu
+- "Solicitações" passa a se chamar "Ocorrências" e reúne, na mesma tela, a lista de serviços online e a fila de reclamações, sugestões e pedidos dos moradores (com resposta). A janela "Ocorrências" antiga sai do menu; o endereço /admin/ocorrencias leva à nova tela.
+- A tela abre para quem tem `servicos.decidir` ou `ocorrencias.administrar`; cada parte continua exigindo a sua permissão no servidor.
+- Menu: "Obras" vira "Setor de Obras" e "Estoque" vira "Controle de estoque".
+
+## Painel administrativo — sem a agenda do dia
+- O quadro "Agenda do dia" sai da Visão geral; a agenda fica só no menu Agenda. A fila de atendimento passa a ocupar a largura toda.
+
+## Perfis e acessos — recadastrar pessoa excluída
+- Quem teve o perfil excluído pode ser cadastrado de novo: o vínculo é reaberto com os papéis escolhidos (antes aparecia "Esta pessoa já faz parte da organização"). O histórico continua na auditoria.
+
+## Perfis e acessos — janela "Ver perfil" sem corte
+- O quadro da lista deixa de cortar a janela de perfil (e a de exclusão) quando ela está aberta, inclusive na última pessoa da lista.
+
+## Meu perfil — foto do perfil
+- Nova seção "Foto do perfil": enviar, trocar ou remover a foto (JPEG, PNG ou WebP, até 5 MB, tipo conferido pelo conteúdo). Sem foto, mostra as iniciais.
+- Migração 0101: colunas `foto_perfil` e `foto_perfil_tipo` em `identidade.usuarios`. O papel de plataforma continua sem acesso. Envio e remoção ficam na auditoria.
+
+## Agenda Oficial — cor padrão da agenda e ajustes visuais
+- O seletor de cores ganhou "Cor padrão da agenda": o evento vai ao Google sem cor própria e usa a cor da agenda. Migração 0100 (código interno '0').
+- O seletor agora é controlado: a pré-visualização muda na hora e, após salvar, mostra a cor gravada.
+- A agenda da administração também mostra, só para consulta, os eventos lançados direto no Google Agenda.
+- Aviso de conclusão alinhado à margem esquerda; botão "Desfazer esta padronização" com texto visível.
+
+## Agenda Oficial — vínculo de eventos existentes pelo telefone
+- Na padronização dos eventos já lançados no Google Agenda, quando o título não traz o nome do fornecedor, o sistema procura o telefone (WhatsApp) cadastrado no título ou na descrição do evento. O vínculo só vale quando o telefone aponta para um único fornecedor. Aceita +55, espaços, traços, parênteses e número sem o 9.
+- Ordem: vínculo do portal → nome → telefone → emoji → restaurante → Associação. Continua mudando só a cor.
+
+## Food Truck (portal) — confirmar o agendamento direto no dia
+- Ao tocar num dia com vaga, o quadro do dia mostra data, horário e o botão "Confirmar agendamento" (envio único, bloqueado enquanto processa). As regras continuam validadas no servidor.
+- Saem da página inicial os botões "Agendar nova visita" e "Histórico" (o histórico está no menu lateral).
+
+## Perfil Food Truck — só a própria área
+- Menu lateral do fornecedor: Visão geral, Agenda (agendar visita) e Histórico de visitas. O cadastro fica no menu da conta (iniciais), sem a busca do morador.
+- Minha unidade, Encomendas, Aviso de saída e Reservas passam a exigir permissão do portal (antes apareciam para qualquer conta; as páginas já bloqueavam no servidor).
+- Migração 0099: o papel Food truck deixa de ver a agenda da associação (`agenda.ver`).
+
+## Central de Food Trucks — mais compacta no celular
+- Título menor, áreas do módulo em uma linha com rolagem lateral e indicadores em cartões baixos (número abaixo do título), só em telas pequenas.
+## Ficha da unidade — ficha completa para cônjuge e dependentes; CEP com teclado numérico
+- Cônjuge: nome, CPF (digitado duas vezes), nascimento, sexo, telefone e e-mail. Dependente: ganha CPF e telefone opcionais. Contato de emergência: e-mail opcional.
+- Migração 0098: CPF cifrado de cônjuge e dependentes em `cadastro.dependente_dados` (só os 2 últimos dígitos em claro); CPF não se repete na mesma unidade.
+- Perfil dos moradores (sexo e faixa etária) passa a contar o cônjuge.
+- Campos de CEP abrem o teclado numérico no celular.
+- Menu lateral do portal: "Minha unidade" sempre na segunda posição, logo após o Início.
+- Início do morador vira visão geral no padrão do Painel administrativo, só com os dados da própria unidade e conta: indicadores (solicitações em andamento, próximas reservas, ocorrências abertas, ficha em análise), minhas solicitações, próximas reservas, agenda da associação e acesso rápido.
+
+## Menu lateral único em todas as telas (sem barra de rodapé)
+- A barra fixa de rodapé (Início, Meu perfil, tema, Sair) foi removida de todas as telas logadas.
+- Portal do morador, Food Truck, Restaurante e Meu perfil passam a usar o menu lateral da Administração (no celular, aberto pelo botão ☰), com Meu perfil, tema e Sair no topo. Food Truck e Restaurante ganham seus itens no menu (Agendar visita, Histórico, Meu cadastro; Novo evento, Histórico, Minha ficha).
+
+## Portal — FAQ
+- Cartão FAQ como último item do início do portal e tela `/portal/faq` com perguntas que abrem e fecham, separadas por assunto. Exige `portal.acessar`. Textos em `src/site/faq.ts`; sem migração.
+- Caixa de busca no início do portal e no FAQ: compara as palavras digitadas com as perguntas e abre a resposta mais provável. Não usa IA nem serviço externo e não guarda o que foi digitado.
+- Início do portal do morador e FAQ com a estrutura do Painel administrativo (`LayoutPortal`): menu lateral, barra superior com a busca e cartões. O menu mostra só as áreas liberadas para a conta.
+- Pergunta sobre multa e juros fica oculta (`pendente`) até a revisão do jurídico.
+
+## Food Truck — regras editáveis pelo Gestor do sistema
+- Parametrização com caixas de seleção: vagas por categoria, horário, limite para confirmar ou cancelar, visitas por semana e por mês, meses de bloqueio e cancelamento das visitas marcadas. Só `sistema.configurar` altera; os demais consultam. Migração 0097 (aplicada em produção).
+- Todas as telas, e-mails, faltas, fila e Agenda Oficial leem os valores salvos. Sem nada salvo, valem os padrões anteriores. Mudança de horário atualiza os eventos futuros já publicados.
+- Não permite reduzir vagas abaixo do que já está marcado numa data futura. Alterações ficam na auditoria.
+
+## Unidades — dashboard do perfil dos moradores
+- A tela `/admin/unidades` mostra total, idade média e barras por sexo e por faixa etária, com quantidade e percentual. Substitui a lista de números anterior. Mesma fonte do `/admin/unidades/perfil`; sem migração.
+- Data de nascimento futura passa a contar como cadastro a corrigir, fora dos totais.
+
+## Ficha da unidade — tipos de pessoa
+- "Incluir pessoa na ficha" com Proprietário, Morador responsável, Cônjuge, Dependente e Contato de emergência; o formulário mostra só os campos do tipo. Inquilino em quadro próprio.
+- Veículos e pets saem dos formulários e do portal do morador até a integração por API. Registros existentes continuam guardados.
+
+## Modo claro e escuro, login do gestor e telas de senha
+- Botão de modo claro/escuro na barra superior da administração e na barra inferior do portal. A escolha fica no navegador (cookie `gp-tema`). O site público continua claro.
+- `app/tema-escuro.css` é gerado de `globals.css` por `npm run tema-escuro`; um teste acusa quando está desatualizado.
+- Depois do login, o Gestor do sistema vai direto para a Visão geral.
+- Esqueci minha senha, Redefinir e Criar senha com campos e botões no mesmo padrão da tela Entrar. Campos sem estilo das páginas públicas também seguem o padrão.
+
+## Painel administrativo — indicadores mais diretos
+- Ícone e número na mesma linha, com o texto embaixo. Título único "Solicitações" e rótulos curtos (Novas, Em análise, Fora do prazo, Concluídas hoje). Sem prazos cadastrados, o cartão leva a "Definir prazos".
+- Botão "Nova solicitação" retirado do painel e da lista. A tela `/admin/solicitacoes/nova` continua no sistema, sem atalho no menu.
+
+## Padrão visual único das telas logadas (referência: Painel administrativo)
+- Títulos, faixas, cartões, bordas, sombras, fundo e cores do portal e da administração seguem o painel, pelos tokens `--ds-*`. Botão principal sempre dourado com texto escuro. Campos sem estilo ganham o padrão.
+- Início do Gestor do sistema com menu lateral, barra superior e atalhos separados em Administração e Portal. O topo mostra "Gestor do sistema" no lugar de "Administração" e só as iniciais da conta; a logomarca leva ao início do gestor.
+- Corrigidos: botão cortado no painel em celular e texto espremido no cartão do Restaurante. Só visual: regras e permissões não mudam.
+
+## Perfil dos moradores
+- Nova tela `/admin/unidades/perfil`: moradores por faixa etária (0 a 11, 12 a 17, 18 a 59, 60 ou mais) e por sexo, totais por quadra, cadastros incompletos e unidades sem morador cadastrado.
+- Só totais, sem nomes. Quadra com menos de 5 cadastros mostra "menos de 5", sem detalhar, para não expor famílias. Exige `cadastro.gerenciar`, conferido no servidor. Sem migração.
+- No cadastro, a opção de sexo não informado passa de "prefiro não opinar" para "prefiro não informar".
+
+## Perfis e permissões — edição pelo Gestor do sistema
+- O lápis da lista abre a edição de nome e e-mail de acesso e permite gerar nova senha temporária (mostrada uma vez). Exige `usuarios.gerenciar` e `sistema.configurar`, validados no servidor; os demais perfis não veem o lápis.
+- Trocar o e-mail encerra as sessões da pessoa e invalida links de redefinição enviados ao endereço antigo. Tudo registrado na auditoria (sem a senha).
+
+## Design System — nova fonte dos títulos (escolha do proprietário)
+- Títulos passam de Cormorant Garamond (serifada) para Inter, a mesma dos textos, em todo o site. Fonte e proporção definidas num só lugar (`--fonte-titulos` e `--ajuste-titulos`).
+
+## Food Truck — calendário do início do portal
+- Nome do mês maior. Data selecionada em amarelo com o número visível (antes ficava branco sobre branco).
+- Dias com a cor de fundo da legenda (estavam todos brancos). "Minha visita" passa a verde-escuro, para não confundir com a data selecionada.
+- Um só botão por vez: com um dia disponível selecionado, aparece "Agendar neste dia"; sem seleção, "Agendar nova visita". Fornecedor bloqueado não vê "Agendar neste dia".
+
+## Food Truck — início do portal sem quadro repetido
+- Retirado o quadro "Próxima visita": as visitas ficam só em "Próximos agendamentos".
+- Sem visitas, o quadro mostra só "Você não tem visitas marcadas."; o agendamento fica no botão "Agendar nova visita".
+
+## Food Truck — cor do veículo no cadastro
+- Campo obrigatório "Cor do veículo", com sugestões e digitação livre (até 30 caracteres). Aparece em Meu cadastro e na ficha da Administração. Fichas antigas ficam sem cor até a próxima edição. Migração 0096 (aplicada em produção).
+
+## Food Truck — confirmação de presença no portal
+- Correção: o portal não tinha o botão para confirmar a visita, embora o lembrete o pedisse. Sem ele, toda visita marcada com antecedência viraria falta às 16h.
+- Botão "Confirmar presença" no início do portal e em Agendar visita, da véspera até as 16h do dia. A lista mostra "Presença confirmada".
+
+## Food Truck — novo aceite quando o regulamento muda
+- Trocar o PDF passa a exigir novo aceite. Enquanto estiver pendente, o fornecedor não agenda, não entra na fila nem aceita vaga (validado no servidor). Visitas já marcadas continuam valendo.
+- Pedido de aceite no início do portal, em Agendar visita e em Meu cadastro. Quem nunca teve aceite registrado também precisa aceitar. Sem migração.
+- Auditoria guarda arquivo, versão e código de verificação (SHA-256) do PDF aceito. A ficha na Administração mostra quando falta o aceite.
+
+## Food Truck — punição por falta (regra nova definida pela diretoria)
+- A punição começa na 1ª falta e aumenta: 1 mês, 3 meses e 6 meses (3ª em diante). Antes era a cada 2 faltas.
+- 1ª falta mantém as visitas já marcadas. Da 2ª em diante, as visitas dentro do período bloqueado são canceladas, saem da Agenda Oficial e a vaga vai para a fila.
+- Durante o bloqueio não há novos agendamentos, nem para datas posteriores ao fim dele. Falta lançada com atraso não encurta bloqueio em vigor.
+- Faltas antigas que ainda não tinham gerado bloqueio não são punidas retroativamente. A situação "Com falta pendente" deixou de existir.
+- Punição registrada na auditoria (`food_truck.falta_punida`). O indicador "Faltas" do portal mostra o total de faltas.
+
+## Food Truck — faltas automáticas e bloqueio
+- Rotina de prazos ligada (`/api/cron/food-truck`), de hora em hora, das 10h às 18h: lembrete do dia, falta de quem não confirmou nem cancelou até as 16h (com retirada da Agenda Oficial) e prazo das vagas da fila. Vale só para visitas do dia; visitas anteriores não viram falta. No plano Hobby a execução ocorre em algum momento dentro de cada hora. Exige CRON_SECRET no Vercel.
+- Visita marcada, ou vaga da fila aceita, no próprio dia já nasce confirmada.
+- Fornecedor bloqueado não é chamado pela fila nem pode aceitar vaga.
+- Falta registrada pela Administração avisa o fornecedor por e-mail; cancelamento pela Administração avisa o próximo da fila.
+
+## Correção — telas com documento anexado não carregavam
+- `ehPdf` saiu do visualizador (módulo do navegador) para `src/site/tipo_documento.ts`, que o servidor pode executar. Afetava Ficha do fornecedor, Ocorrências, Documentos da unidade (Administração), Minha unidade e Serviços (Portal).
+- Teste novo impede que páginas do servidor importem funções comuns de módulos `use client`.
+
+## Food Truck — alinhamento em Minha ficha
+- Campos e botão "Trocar senha" na mesma margem esquerda do botão "Salvar ficha". O Meu perfil não muda.
+
 ## Administração — novo visual do painel
 - Topo claro com a logomarca, menu lateral verde em bloco arredondado com busca no menu (Ctrl+K) e conteúdo em painel branco. Vale para todas as telas de /admin.
 - Painel: saudação, seções "Precisa da sua atenção" e "Hoje no Golden Park" com contagens reais. Novas contagens (`src/painel/resumo_dia.ts`): reservas para aprovar, ocorrências abertas, reservas e food trucks do dia, cada uma conforme a permissão. Sem mudança no banco.

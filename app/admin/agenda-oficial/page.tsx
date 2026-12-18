@@ -2,8 +2,9 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { DESCRICAO_TIPO_COR, PALETA_GOOGLE, TIPOS_COR, lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
+import { DESCRICAO_TIPO_COR, OPCOES_COR_AGENDA, PALETA_GOOGLE, TIPOS_COR, lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
 import { aplicarPadronizacaoAcao, desfazerPadronizacaoAcao, periodoPadronizacao, salvarCoresAcao } from './acoes';
+import { ItemCorAgenda } from '@/src/site/admin/seletor-cor-agenda';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { AGENDA_ASSOCIACAO_ID, listarEventosAgenda } from '@/src/servicos/agenda_google';
 import { classificarEvento, dadosParaClassificar, type Proposta } from '@/src/servicos/publicacao_agenda/padronizacao_cores';
@@ -35,7 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <>
       <h1 className="painel-titulo">Agenda Oficial</h1>
       <p className="painel-data">Configurações das publicações automáticas no Google Agenda da associação.</p>
-      {ok && <p className="perfis-aviso" role="status">{ok}</p>}
+      {ok && <p className="perfis-aviso cores-agenda-aviso" role="status">{ok}</p>}
       {erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erro}</p>}
 
       <section className="painel-cartao" aria-labelledby="identidade-eventos">
@@ -43,34 +44,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <form action={salvarCoresAcao} className="cores-agenda">
           <p className="cores-agenda-nota">A cor é aplicada automaticamente conforme o módulo de origem e a categoria. No Food Truck, vale a categoria cadastrada do fornecedor, mesmo quando ele ocupa a vaga livre.</p>
           <ul className="cores-agenda-lista">
-            {TIPOS_COR.map((t) => {
-              const d = DESCRICAO_TIPO_COR[t];
-              const cor = PALETA_GOOGLE[cores[t]]!;
-              return (
-                <li key={t} className="cores-agenda-item">
-                  <div className="cores-agenda-origem">
-                    <strong>{d.modulo}</strong>
-                    <span>{d.categoria}</span>
-                    {!d.publica && <small>Ainda não publica na Agenda Oficial. A cor será usada quando o módulo publicar.</small>}
-                  </div>
-                  <div className="cores-agenda-previa" style={{ borderLeftColor: cor.hex, background: `${cor.hex}1f` }} aria-label={`Pré-visualização em ${cor.nome}`}>
-                    <span className="cores-agenda-hora">18:00</span>
-                    <span>{d.exemplo}</span>
-                  </div>
-                  {podeEditar ? (
-                    <label className="cores-agenda-escolha">
-                      <span className="sr-only">Cor de {d.modulo} · {d.categoria}</span>
-                      <span className="cores-agenda-amostra" style={{ background: cor.hex }} aria-hidden="true" />
-                      <select name={t} defaultValue={cores[t]}>
-                        {Object.entries(PALETA_GOOGLE).map(([id, c]) => <option key={id} value={id}>{c.nome}</option>)}
-                      </select>
-                    </label>
-                  ) : (
-                    <span className="cores-agenda-escolha"><span className="cores-agenda-amostra" style={{ background: cor.hex }} aria-hidden="true" />{cor.nome}</span>
-                  )}
-                </li>
-              );
-            })}
+            {TIPOS_COR.map((t) => (
+              <ItemCorAgenda key={t} tipo={t} corSalva={cores[t]} descricao={DESCRICAO_TIPO_COR[t]} paleta={OPCOES_COR_AGENDA} podeEditar={podeEditar} />
+            ))}
           </ul>
           {podeEditar
             ? <div className="cores-agenda-rodape"><small>Somente o Gestor do Sistema altera as cores. Toda alteração fica registrada na auditoria.</small><button type="submit" className="botao">Salvar cores</button></div>
@@ -87,7 +63,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <form action={desfazerPadronizacaoAcao} className="cores-agenda-rodape">
                 <input type="hidden" name="lote" value={lote} />
                 <small>Se algo não ficou como esperado, dá para voltar às cores anteriores.</small>
-                <BotaoConfirmar className="botao botao-secundario" mensagem="Restaurar as cores anteriores dos eventos alterados nesta padronização?">Desfazer esta padronização</BotaoConfirmar>
+                <BotaoConfirmar className="botao botao-secundario-contorno" mensagem="Restaurar as cores anteriores dos eventos alterados nesta padronização?">Desfazer esta padronização</BotaoConfirmar>
               </form>
             )}
             {erroPrevia && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erroPrevia}</p>}

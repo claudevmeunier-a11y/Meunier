@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { permissoesEfetivas } from '../src/autorizacao/permissoes.js';
 import { adicionarParticipante, excluirParticipante, reativarParticipante } from '../src/identidade/participacoes.js';
-import { listarPessoas } from '../src/identidade/gestao_usuarios.js';
+import { cadastrarPessoa, listarPessoas } from '../src/identidade/gestao_usuarios.js';
 
 const app = bancos.app;
 
@@ -56,5 +56,17 @@ describe('exclusão de perfil', () => {
 
     await excluirParticipante(app, ctxAdmin(), participacao);
     await expect(reativarParticipante(app, ctxAdmin(), participacao)).rejects.toThrow('não encontrada');
+  });
+
+  it('pessoa excluída pode ser cadastrada de novo, com os novos papéis', async () => {
+    const u = await novoUsuario('recadastro');
+    const participacao = await adicionarParticipante(app, ctxAdmin(), { email: u.email, papeis: ['gestor_sistema'] });
+    await excluirParticipante(app, ctxAdmin(), participacao);
+    await cadastrarPessoa(app, ctxAdmin(), { email: u.email, nome: '', papeis: ['administrador'] });
+
+    const lista = await listarPessoas(app, ctxAdmin());
+    const volta = lista.find((p) => p.participacao_id === participacao);
+    expect(volta?.papeis).toEqual(['administrador']);
+    await expect(cadastrarPessoa(app, ctxAdmin(), { email: u.email, nome: '', papeis: ['administrador'] })).rejects.toThrow('já faz parte');
   });
 });

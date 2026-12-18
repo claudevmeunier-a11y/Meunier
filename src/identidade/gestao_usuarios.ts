@@ -55,7 +55,7 @@ export async function cadastrarPessoa(
   const existente = (await pool.query('SELECT id FROM identidade.usuarios WHERE email = $1', [email])).rows[0];
   if (existente) {
     const ja = await comOrganizacao(pool, ctx.organizacaoId, async (c) =>
-      (await c.query('SELECT 1 FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, existente.id])).rowCount,
+      (await c.query('SELECT 1 FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2 AND excluido_em IS NULL', [ctx.organizacaoId, existente.id])).rowCount,
     );
     if (ja) throw new ErroValidacao('Esta pessoa já faz parte da organização. Altere os papéis dela na lista.');
   }
@@ -97,4 +97,75 @@ export async function definirPapeis(pool: pg.Pool, ctx: Contexto, participacaoId
     }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'papeis_alterados', alvoTipo: 'participacao', alvoId: participacaoId, dados: { papeis } });
   });
+}
+
+/** Editar dados de acesso de outra pessoa é só do Gestor do sistema. */
+async function exigirGestor(c: pg.PoolClient, ctx: Contexto): Promise<void> {
+  await exigir(c, ctx, 'usuarios.gerenciar');
+  await exigir(c, ctx, 'sistema.configurar');
+}
+
+export type PessoaEditavel = { participacaoId: string; usuarioId: string; nome: string; email: string; ativo: boolean; papeis: string[]; propria: boolean };
+
+async function buscarPessoa(c: pg.PoolClient, ctx: Contexto, participacaoId: string, travar = false): Promise<Omit<PessoaEditavel, 'papeis'> | null> {
+  const l = (await c.query(
+    `SELECT pa.id, pa.ativo, u.id AS usuario_id, u.nome, u.email FROM identidade.participacoes pa
+       JOIN identidade.usuarios u ON u.id = pa.usuario_id
+      WHERE pa.organizacao_id = $1 AND pa.id = $2 AND pa.excluido_em IS NULL ${travar ? 'FOR UPDATE OF u' : ''}`,
+    [ctx.organizacaoId, participacaoId],
+  )).rows[0];
+  return l ? { participacaoId: l.id, usuarioId: l.usuario_id, nome: l.nome, email: l.email, ativo: l.ativo, propria: l.usuario_id === ctx.usuarioId } : null;
+}
+
+/** Dados para a tela de edição. Null quando a pessoa não é desta organização. */
+export async function pessoaParaEdicao(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<PessoaEditavel | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigirGestor(c, ctx);
+    const p = await buscarPessoa(c, ctx, participacaoId);
+    if (!p) return null;
+    const papeis = (await c.query(
+      `SELECT p.nome FROM identidade.participacao_papeis pr JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
+        WHERE pr.organizacao_id = $1 AND pr.participacao_id = $2 ORDER BY p.nome`, [ctx.organizacaoId, participacaoId])).rows.map((r) => r.nome as string);
+    return { ...p, papeis };
+  });
+}
+
+/**
+ * Corrige nome e e-mail de acesso. Trocar o e-mail encerra as sessões da pessoa (menos as do próprio gestor)
+ * e invalida links de redefinição já enviados ao endereço antigo.
+ */
+export async function editarPessoa(pool: pg.Pool, ctx: Contexto, participacaoId: string, dados: { nome: string; email: string }): Promise<void> {
+  const nome = dados.nome.trim();
+  const email = dados.email.trim().toLowerCase();
+  if (nome.length < 2 || nome.length > 120) throw new ErroValidacao('Informe o nome (de 2 a 120 caracteres)');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErroValidacao('Informe um e-mail válido');
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigirGestor(c, ctx);
+    const p = await buscarPessoa(c, ctx, participacaoId, true);
+    if (!p) throw new ErroValidacao('Pessoa não encontrada nesta organização');
+    if (p.nome === nome && p.email === email) return;
+    if (p.email !== email) {
+      if ((await c.query('SELECT 1 FROM identidade.usuarios WHERE email = $1 AND id <> $2', [email, p.usuarioId])).rowCount) {
+        throw new ErroValidacao('Este e-mail já é usado por outra conta');
+      }
+      await c.query('UPDATE identidade.redefinicoes_senha SET usado_em = now() WHERE usuario_id = $1 AND usado_em IS NULL', [p.usuarioId]);
+      if (!p.propria) await c.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE usuario_id = $1 AND revogada_em IS NULL', [p.usuarioId]);
+    }
+    await c.query('UPDATE identidade.usuarios SET nome = $2, email = $3 WHERE id = $1', [p.usuarioId, nome, email]);
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'pessoa_editada', alvoTipo: 'participacao', alvoId: participacaoId,
+      dados: { anterior: { nome: p.nome, email: p.email }, novo: { nome, email } },
+    });
+  });
+}
+
+/** Gera nova senha temporária, devolvida UMA vez. A senha atual deixa de valer. Não vale para a própria conta. */
+export async function novaSenhaTemporaria(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<string> {
+  const p = await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigirGestor(c, ctx);
+    return buscarPessoa(c, ctx, participacaoId);
+  });
+  if (!p) throw new ErroValidacao('Pessoa não encontrada nesta organização');
+  if (p.propria) throw new ErroValidacao('Para trocar a sua própria senha, use Meu perfil');
+  return emitirSenhaTemporaria(pool, ctx, p.usuarioId);
 }

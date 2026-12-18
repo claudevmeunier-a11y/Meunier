@@ -1,11 +1,13 @@
 import type pg from 'pg';
 import { exigirCadastroAprovado } from './food_truck_aprovacao';
+import { exigirRegulamentoAceito } from './regulamentos';
+import { capacidadeDiaria, lerParametros, textoHorario, type ParametrosFoodTruck } from './food_truck_parametros';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 
-/** Limite por dia e por categoria: no máximo 4 Food Trucks por dia (2 salgados, 1 doce, 1 livre). */
-export const LIMITE_DIARIO = { salgado: 2, doce: 1, livre: 1 } as const;
-export type CategoriaFoodTruck = keyof typeof LIMITE_DIARIO;
+export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
+export type CategoriaFoodTruck = (typeof CATEGORIAS_FOOD_TRUCK)[number];
+export const categoriaValida = (c: string): c is CategoriaFoodTruck => (CATEGORIAS_FOOD_TRUCK as readonly string[]).includes(c);
 
 /** Emoji do evento na agenda, por categoria. */
 export const EMOJI_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: '🥟', doce: '🍩', livre: '🛍️' };
@@ -13,9 +15,6 @@ export const EMOJI_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: '�
 const CATEGORIA_ROTULO: Record<CategoriaFoodTruck, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
 
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Limite por pessoa: 1 visita por semana (domingo a sábado) e 4 por mês. Todas as visitas marcadas contam, inclusive canceladas e faltas. */
-export const LIMITE_VISITAS_MES = 4;
 
 /** Datas (YYYY-MM-DD) do domingo e do sábado da semana, e do primeiro e último dia do mês. */
 export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim: string; mesIni: string; mesFim: string } {
@@ -33,7 +32,8 @@ export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim
   };
 }
 
-async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<void> {
+/** Limites por pessoa: por semana (domingo a sábado) e por mês, conforme a Parametrização. */
+async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<void> {
   const mesmoDia = (await c.query(
     `SELECT 1 FROM servicos.agendamentos_food_truck
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data = $3 AND estado IN ('agendada','confirmada')`,
@@ -48,13 +48,17 @@ async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, 
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.semanaIni, i.semanaFim],
   )).rows[0].total as number;
-  if (semana >= 1) throw new ErroValidacao('Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.');
+  if (semana >= p.visitasSemana) {
+    throw new ErroValidacao(p.visitasSemana === 1
+      ? 'Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.'
+      : `Você já atingiu o limite de ${p.visitasSemana} visitas por semana (domingo a sábado).`);
+  }
   const mes = (await c.query(
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.mesIni, i.mesFim],
   )).rows[0].total as number;
-  if (mes >= LIMITE_VISITAS_MES) throw new ErroValidacao(`Você já atingiu o limite de ${LIMITE_VISITAS_MES} visitas neste mês.`);
+  if (mes >= p.visitasMes) throw new ErroValidacao(`Você já atingiu o limite de ${p.visitasMes} ${p.visitasMes === 1 ? 'visita' : 'visitas'} neste mês.`);
 }
 
 /**
@@ -69,12 +73,14 @@ export async function agendarFoodTruck(
     categoria: CategoriaFoodTruck;
     nome: string;
     agendadoPor: string;
+    /** Momento do pedido (padrão: agora). */
+    agora?: Date;
     /** Cria o evento na agenda; se falhar, a marcação inteira é desfeita. */
     criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string>;
   },
 ): Promise<string> {
   if (!DATA_VALIDA.test(p.data)) throw new ErroValidacao('Data inválida');
-  if (!(p.categoria in LIMITE_DIARIO)) throw new ErroValidacao('Categoria inválida');
+  if (!categoriaValida(p.categoria)) throw new ErroValidacao('Categoria inválida');
   const nome = p.nome.trim();
   if (nome.length < 1 || nome.length > 200) throw new ErroValidacao('Informe o nome do Food Truck');
 
@@ -83,11 +89,14 @@ export async function agendarFoodTruck(
     const bloqueio = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
         WHERE organizacao_id = $1 AND usuario_id = $2 AND bloqueado_ate >= $3::date`,
-      [organizacaoId, p.agendadoPor, p.data],
+      // Durante o bloqueio não há novos agendamentos, nem para datas depois do fim dele.
+      [organizacaoId, p.agendadoPor, (p.agora ?? new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })],
     )).rows[0];
-    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para visitas até ${bloqueio.ate}, por faltas.`);
+    if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${String(bloqueio.ate).split('-').reverse().join('/')}, por faltas.`);
     await exigirCadastroAprovado(c, organizacaoId, p.agendadoPor);
-    await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data);
+    await exigirRegulamentoAceito(c, organizacaoId, p.agendadoPor);
+    const parametros = await lerParametros(c, organizacaoId);
+    await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data, parametros);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await c.query(
       `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $3 AND data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada'))
@@ -95,15 +104,18 @@ export async function agendarFoodTruck(
               AS total`,
       [p.data, p.categoria, organizacaoId],
     )).rows[0].total as number;
-    if (ocupadas >= LIMITE_DIARIO[p.categoria]) {
+    if (ocupadas >= parametros.vagas[p.categoria]) {
       throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
     }
     const eventoId = p.criarEvento
-      ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das 18h às 22h` })
+      ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das ${textoHorario(parametros)}` })
       : null;
     const r = await c.query(
-      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado)
+       VALUES ($1, $2, $3, $4, $5, $6,
+               -- Marcada no próprio dia já vale como confirmação: não pode virar falta automática.
+               CASE WHEN $2::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date THEN 'confirmada' ELSE 'agendada' END)
+       RETURNING id`,
       [organizacaoId, p.data, p.categoria, nome, p.agendadoPor, eventoId],
     );
     return r.rows[0].id as string;
@@ -112,32 +124,33 @@ export async function agendarFoodTruck(
 
 /** Quantas vagas ainda existem em cada categoria no dia. */
 export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
-  const r = await comOrganizacao(pool, organizacaoId, (c) =>
-    c.query("SELECT categoria, count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND estado IN ('agendada','confirmada') GROUP BY categoria", [data]),
-  );
+  const { r, vagas } = await comOrganizacao(pool, organizacaoId, async (c) => ({
+    r: await c.query("SELECT categoria, count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND estado IN ('agendada','confirmada') GROUP BY categoria", [data]),
+    vagas: (await lerParametros(c, organizacaoId)).vagas,
+  }));
   const usadas: Record<string, number> = {};
   for (const linha of r.rows) usadas[linha.categoria] = linha.total;
   return {
-    salgado: LIMITE_DIARIO.salgado - (usadas.salgado ?? 0),
-    doce: LIMITE_DIARIO.doce - (usadas.doce ?? 0),
-    livre: LIMITE_DIARIO.livre - (usadas.livre ?? 0),
+    salgado: vagas.salgado - (usadas.salgado ?? 0),
+    doce: vagas.doce - (usadas.doce ?? 0),
+    livre: vagas.livre - (usadas.livre ?? 0),
   };
 }
 
-export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; eventoId: string | null };
+export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; estado: 'agendada' | 'confirmada'; eventoId: string | null };
 
 /** Visitas futuras da própria pessoa. Nunca lista visitas de outras pessoas. */
 export async function minhasVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string, hoje: string): Promise<MinhaVisita[]> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, evento_id
+      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, estado, evento_id
          FROM servicos.agendamentos_food_truck
         WHERE organizacao_id = $1 AND agendado_por = $2 AND estado IN ('agendada','confirmada') AND data >= $3
         ORDER BY data`,
       [organizacaoId, usuarioId, hoje],
     ),
   );
-  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, eventoId: (l.evento_id as string | null) ?? null }));
+  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as 'agendada' | 'confirmada', eventoId: (l.evento_id as string | null) ?? null }));
 }
 
 export type SituacaoDia = 'livre' | 'parcial' | 'lotado' | 'sem_visita';
@@ -150,8 +163,9 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
-  const r = await comOrganizacao(pool, organizacaoId, (c) =>
-    c.query(
+  const { r, vagas } = await comOrganizacao(pool, organizacaoId, async (c) => ({
+    vagas: (await lerParametros(c, organizacaoId)).vagas,
+    r: await c.query(
       `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
          FROM servicos.agendamentos_food_truck
         WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
@@ -163,7 +177,7 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
         GROUP BY 1, 2`,
       [inicio, fim],
     ),
-  );
+  }));
   const usadas: Record<string, Record<string, number>> = {};
   for (const linha of r.rows) {
     usadas[linha.data] ??= {};
@@ -174,19 +188,19 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
     const data = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const u = usadas[data] ?? {};
     dias[data] = {
-      salgado: LIMITE_DIARIO.salgado - (u.salgado ?? 0),
-      doce: LIMITE_DIARIO.doce - (u.doce ?? 0),
-      livre: LIMITE_DIARIO.livre - (u.livre ?? 0),
+      salgado: vagas.salgado - (u.salgado ?? 0),
+      doce: vagas.doce - (u.doce ?? 0),
+      livre: vagas.livre - (u.livre ?? 0),
     };
   }
   return dias;
 }
 
 /** Classifica o dia para a cor do calendário. */
-export function situacaoDoDia(data: string, vagas: Record<CategoriaFoodTruck, number>): SituacaoDia {
+export function situacaoDoDia(vagas: Record<CategoriaFoodTruck, number>, p: ParametrosFoodTruck): SituacaoDia {
   const total = vagas.salgado + vagas.doce + vagas.livre;
   if (total <= 0) return 'lotado';
-  if (total < LIMITE_DIARIO.salgado + LIMITE_DIARIO.doce + LIMITE_DIARIO.livre) return 'parcial';
+  if (total < capacidadeDiaria(p)) return 'parcial';
   return 'livre';
 }
 

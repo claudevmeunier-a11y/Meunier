@@ -5,9 +5,9 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { infoRegulamento } from '@/src/servicos/regulamentos';
+import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
-import { FormularioFicha, ICONE, ROTULO } from '../componentes';
+import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
@@ -27,6 +27,7 @@ function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
     ['Endereço', ficha.endereco.split(' | ').join(', ')],
     ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
     ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
+    ['Cor do veículo', ficha.corVeiculo || '—'],
     ['Placa do veículo', ficha.placa],
     ['Documento', ficha.documentoNome || 'não anexado'],
   ];
@@ -57,12 +58,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
       {ficha ? (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">

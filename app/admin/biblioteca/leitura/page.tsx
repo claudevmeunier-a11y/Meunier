@@ -27,9 +27,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <p className="perfis-corpo">Marque quais perfis podem ler cada tipo de documento. Administração e gestor leem tudo.</p>
-      <form action={salvarLeituraAcao} className="perfis-bloco">
+      <form action={salvarLeituraAcao} className="perfis-bloco leitura-bloco">
         <div className="perfis-rolagem-x">
-          <table className="perfis-tabela">
+          <table className="perfis-tabela leitura-tabela">
             <thead>
               <tr>
                 <th scope="col">Tipo de documento</th>
@@ -54,7 +54,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </tbody>
           </table>
         </div>
-        <p><button className="botao-verde" type="submit">Salvar leitura</button></p>
+        <p className="leitura-rodape"><button className="botao-verde" type="submit">Salvar leitura</button></p>
       </form>
     </div>
   );
