@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu — Central do Food
+- O botão do menu do Administrativo passa a se chamar "Central do Food".
+
 ## Fornecedor — acesso ao portal na ficha
 - A ficha do fornecedor na Central ganha o quadro "Acesso ao portal": trocar o e-mail de login e gerar a senha temporária, com as mesmas regras de Perfis e acessos (validadas no servidor).
 
