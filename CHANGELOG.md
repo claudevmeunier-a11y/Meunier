@@ -1,5 +1,8 @@
 # Changelog
 
+## Início do Administrativo — só Food Trucks
+- Primeiro módulo em implantação: o Início da administração mostra só a saudação e o painel de controle dos Food Trucks (fornecedores, visitas agendadas, fila e faltas pendentes, com link para a gestão completa). Os demais quadros voltam ao ligar `OUTROS_MODULOS_NO_INICIO`.
+
 ## Menu do Administrativo reduzido
 - Por enquanto, o menu lateral das contas da administração mostra só Início, Agenda e Perfis e acessos (`MENU_ADMINISTRATIVO_LIBERADO`). O Gestor do sistema mantém o menu completo. As outras telas continuam existindo e protegidas por permissão.
 
