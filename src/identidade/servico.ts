@@ -34,7 +34,7 @@ export async function criarUsuario(pool: pg.Pool, p: { email: string; nome: stri
 }
 
 function validarSenha(senha: string): void {
-  if (senha.length < 12) throw new ErroValidacao('A senha deve ter pelo menos 12 caracteres');
+  if (senha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
 }
 
 /**
