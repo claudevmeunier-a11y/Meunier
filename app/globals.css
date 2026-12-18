@@ -1202,6 +1202,10 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-fila-faixa { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5efe0; border: 1px solid var(--ds-borda); font-size: 0.88rem; color: #292d2a; }
 .ft-fila-faixa span { font-weight: 600; color: #7a5a1f; }
 .ft-agendar-secundario { background: #fbf8ee; color: var(--ds-verde-escuro); border: 1px solid var(--ds-dourado); }
+.ft-agendar-perigo { background: var(--ds-status-pendencia); color: #fff; }
+.ft-acao-par { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ft-acao-par > form, .ft-acao-par > a { flex: 1 1 200px; }
+.ft-agenda-instrucao { font-size: 1.15rem; margin: 0 0 12px; color: var(--ds-verde-escuro); }
 
 /* Cartão da data selecionada (nome próprio, para não herdar a regra das células do calendário). */
 .ft-data-card { background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; overflow: visible; height: auto; min-height: 0; margin: 12px 0; }

@@ -77,16 +77,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="ft-agenda-unica ft-campos">
-      <header className="ft-agenda-cabecalho">
-        <a className="ft-agenda-cabecalho-voltar" href="/portal/food-truck" aria-label="Voltar para o início do Food Truck">
-          <svg {...ICONE}><path d="M15 18l-6-6 6-6" /></svg>
-        </a>
-        <h1>Agendar visita</h1>
-      </header>
-      <p className="ft-categoria ft-categoria-cadastrada">
-        <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
-        <span>Categoria cadastrada: <strong>{ROTULO_CURTO[tipo]}</strong></span>
-      </p>
+      <h1 className="ft-agenda-instrucao">Selecione a data pretendida</h1>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
       {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
@@ -172,10 +163,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </form>
                 </div>
               ) : livresCategoria > 0 ? (
-                <AcaoConfirmada rotulo="Agendar minha visita" icone={<svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4" /></svg>}
-                  titulo="Confirmar agendamento" confirmar="Confirmar agendamento"
-                  linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}
-                  campos={{ data: dataSelecionada }} acao={agendarAcao} />
+                <div className="ft-acao-dia ft-acao-par">
+                  <form action={agendarAcao}>
+                    <input type="hidden" name="data" value={dataSelecionada} />
+                    <button className="ft-agendar-minha" type="submit">Confirmar agendamento</button>
+                  </form>
+                  <a className="ft-agendar-minha ft-agendar-perigo" href="/portal/food-truck/agendar">Cancelar</a>
+                </div>
               ) : situacaoDaFila ? (
                 <div className="ft-fila">
                   {situacaoDaFila.minha ? (
@@ -204,7 +198,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </section>
         )}
         {!dataSelecionada && (
-          <p className="ft-dica">Toque em um dia do calendário para ver as vagas e agendar sua visita.</p>
+          <p className="ft-dica">Toque em um dia do calendário. Depois confirme o agendamento ou cancele para escolher outra data.</p>
         )}
       </div>
     </div>

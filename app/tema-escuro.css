@@ -1652,6 +1652,13 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: hsl(144 33% 77%);
     border: 1px solid var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .ft-agendar-perigo {
+    background: var(--ds-status-pendencia);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-agenda-instrucao {
+    color: hsl(144 33% 77%)
+}
 :where(html[data-tema="escuro"]) .ft-data-card {
     background: #18211c;
     border: 1px solid hsl(43 15% 28%)
