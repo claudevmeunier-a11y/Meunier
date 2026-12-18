@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { trocarSenha } from '@/src/identidade/servico';
 import { salvarApelido } from '@/src/identidade/nomes';
+import { removerFotoPerfil, salvarFotoPerfil } from '@/src/identidade/foto_perfil';
 import { obterPool } from '@/src/nucleo/pool';
 import { ErroAutenticacao, ErroValidacao } from '@/src/nucleo/erros';
 import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
@@ -50,4 +51,27 @@ export async function trocarSenhaAcao(fd: FormData): Promise<void> {
   }
   (await cookies()).delete(NOME_COOKIE);
   redirect('/entrar?senha=trocada');
+}
+
+/** Envia ou troca a foto do perfil. */
+export async function salvarFotoPerfilAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const foto = fd.get('foto');
+  try {
+    if (!(foto instanceof File) || foto.size === 0) throw new ErroValidacao('Escolha a foto do perfil');
+    await salvarFotoPerfil(obterPool(), sessao.ctx, Buffer.from(await foto.arrayBuffer()));
+  } catch (erro) {
+    if (erro instanceof ErroValidacao) redirect(`${CAMINHO}?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  redirect(`${CAMINHO}?ok=${encodeURIComponent('Foto do perfil salva.')}`);
+}
+
+/** Remove a foto do perfil. */
+export async function removerFotoPerfilAcao(): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  await removerFotoPerfil(obterPool(), sessao.ctx);
+  redirect(`${CAMINHO}?ok=${encodeURIComponent('Foto do perfil removida.')}`);
 }

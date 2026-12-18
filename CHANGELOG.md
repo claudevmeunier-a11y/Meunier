@@ -1,5 +1,9 @@
 # Changelog
 
+## Meu perfil — foto do perfil
+- Nova seção "Foto do perfil": enviar, trocar ou remover a foto (JPEG, PNG ou WebP, até 5 MB, tipo conferido pelo conteúdo). Sem foto, mostra as iniciais.
+- Migração 0101: colunas `foto_perfil` e `foto_perfil_tipo` em `identidade.usuarios`. O papel de plataforma continua sem acesso. Envio e remoção ficam na auditoria.
+
 ## Agenda Oficial — cor padrão da agenda e ajustes visuais
 - O seletor de cores ganhou "Cor padrão da agenda": o evento vai ao Google sem cor própria e usa a cor da agenda. Migração 0100 (código interno '0').
 - O seletor agora é controlado: a pré-visualização muda na hora e, após salvar, mostra a cor gravada.

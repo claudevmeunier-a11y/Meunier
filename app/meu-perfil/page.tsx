@@ -4,7 +4,7 @@ import { sessaoBase } from '@/src/site/sessao';
 import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { trocarSenhaAcao } from './acoes';
+import { removerFotoPerfilAcao, salvarFotoPerfilAcao, trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu perfil · Golden Park Ecolazer Residence' };
@@ -30,8 +30,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       redirect(`/portal/food-truck/ficha${aviso ? `?${aviso}` : ''}`);
     }
   }
-  const r = await obterPool().query('SELECT nome, email FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
-  const conta = r.rows[0] as { nome: string; email: string } | undefined;
+  const r = await obterPool().query('SELECT nome, email, foto_perfil IS NOT NULL AS tem_foto FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
+  const conta = r.rows[0] as { nome: string; email: string; tem_foto: boolean } | undefined;
+
+  const iniciais = (conta?.nome ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
   return (
     <div className="perfis-tela perfil-compacto">
@@ -42,6 +44,33 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {pessoal && doFoodTruck && <p><a className="botao" href="/portal/food-truck/ficha">Voltar para Meu cadastro</a></p>}
+
+      <h2 className="gp-rotulo-secao">Foto do perfil</h2>
+      <ul className="gp-lista">
+        <li className="gp-editor">
+          <details>
+            <summary className="gp-item">
+              <span className="perfil-foto" aria-hidden="true">
+                {conta?.tem_foto ? <img src={`/meu-perfil/foto?v=${Date.now()}`} alt="" /> : iniciais}
+              </span>
+              <span className="gp-item-texto">
+                <span className="gp-item-descricao">Foto</span>
+                <span className="gp-item-titulo">{conta?.tem_foto ? 'Trocar foto' : 'Adicionar foto'}</span>
+              </span>
+              <span className="gp-lapis"><IconeLapis /></span>
+            </summary>
+            <form action={salvarFotoPerfilAcao} className="gp-formulario">
+              <label>Escolha a foto (JPEG, PNG ou WebP, até 5 MB)<input name="foto" type="file" accept="image/jpeg,image/png,image/webp" required /></label>
+              <button className="botao-verde" type="submit">Salvar foto</button>
+            </form>
+            {conta?.tem_foto && (
+              <form action={removerFotoPerfilAcao} className="gp-formulario">
+                <button className="botao botao-secundario-contorno" type="submit">Remover foto</button>
+              </form>
+            )}
+          </details>
+        </li>
+      </ul>
 
       <h2 className="gp-rotulo-secao">Dados da conta</h2>
       <ul className="gp-lista">
