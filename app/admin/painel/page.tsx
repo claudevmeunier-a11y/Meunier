@@ -37,7 +37,7 @@ export default async function Pagina() {
 
       {verFila && (
         <>
-        <h2 className="painel-subtitulo" id="ind-titulo">Solicitações</h2>
+        <h2 className="painel-subtitulo" id="ind-titulo">Ocorrências</h2>
         <section className="painel-indicadores" aria-labelledby="ind-titulo">
           {erroFila && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores. Atualize a página para tentar de novo.</p>}
           {ind && <>

@@ -5,10 +5,11 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`/admin/ocorrencias?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`/admin/solicitacoes?${tipo}=${encodeURIComponent(msg)}#ocorrencias-moradores`);
 }
 
-export async function responderAcao(fd: FormData): Promise<void> {
+/** Responde a uma ocorrência do morador (reclamação, sugestão ou pedido de serviço). */
+export async function responderOcorrenciaAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   try {
     await responderOcorrencia(obterPool(), ctx, String(fd.get('id') ?? ''), String(fd.get('resposta') ?? ''));
