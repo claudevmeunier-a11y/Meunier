@@ -1,5 +1,8 @@
 # Changelog
 
+## Meu perfil — ficha da administração
+- Contas da administração (gerenciam usuários ou o Food Truck) abrem a própria ficha de cadastro em "Meu perfil", e não mais a ficha do food truck. A ficha mostra nome, e-mail, perfil de acesso, foto e troca de senha.
+
 ## Menu — Central do Food
 - O botão do menu do Administrativo passa a se chamar "Central do Food".
 

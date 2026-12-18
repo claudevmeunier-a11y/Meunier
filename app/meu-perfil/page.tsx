@@ -24,7 +24,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!sessao) notFound();
   const { erro, ok, pessoal } = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
-  const doFoodTruck = permissoes.has('food_truck.agendar');
+  // Só o fornecedor de Food Truck vai para a ficha do food truck; contas da administração ficam na própria ficha.
+  const doFoodTruck = permissoes.has('food_truck.agendar') && !permissoes.has('food_truck.gerenciar') && !permissoes.has('usuarios.gerenciar');
   if (!pessoal) {
     if (doFoodTruck) {
       const aviso = erro ? `erro=${encodeURIComponent(erro)}` : ok ? `ok=${encodeURIComponent(ok)}` : '';
@@ -33,6 +34,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
   const r = await obterPool().query('SELECT nome, email, foto_perfil IS NOT NULL AS tem_foto FROM identidade.usuarios WHERE id = $1', [sessao.ctx.usuarioId]);
   const conta = r.rows[0] as { nome: string; email: string; tem_foto: boolean } | undefined;
+  const papeis = await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, async (c) => (await c.query(
+    `SELECT p.nome FROM identidade.participacoes pa
+       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
+      WHERE pa.usuario_id = $1 AND pa.excluido_em IS NULL ORDER BY p.nome`, [sessao.ctx.usuarioId])).rows.map((l) => l.nome as string));
 
   const iniciais = (conta?.nome ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
@@ -62,6 +68,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <span className="gp-item-titulo">{conta?.email ?? '—'}</span>
           </span>
         </li>
+        {papeis.length > 0 && (
+          <li className="gp-item">
+            <span className="gp-item-texto">
+              <span className="gp-item-descricao">Perfil de acesso</span>
+              <span className="gp-item-titulo">{papeis.join(', ')}</span>
+            </span>
+          </li>
+        )}
       </ul>
 
       <h2 className="gp-rotulo-secao">Segurança</h2>
