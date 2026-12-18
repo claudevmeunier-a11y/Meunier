@@ -1,5 +1,9 @@
 # Changelog
 
+## Início do Fornecedor Food truck
+- Saudação no padrão do Administrativo (saudação + nome, dia e data); sai a frase "Gerencie seu cadastro...".
+- Sai o calendário do mês do Início (continua em Agendar visita); ficam os indicadores e os próximos agendamentos.
+
 ## Cabeçalho padrão em todas as telas
 - Telas sem a busca do topo (ex.: Fornecedor Food truck) mantêm o mesmo cabeçalho do Administrativo: logomarca e área à esquerda, conta (avatar, nome e menu) alinhada à direita.
 
