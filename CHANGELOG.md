@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck — e-mail na ficha do fornecedor
+- A ficha do fornecedor na administração mostra o e-mail cadastrado da conta (com link para escrever).
+
 ## Configurações — aba Conteúdo do site
 - "Conteúdo do site" sai do menu lateral e vira uma aba dentro de Configurações (abas "Configurações gerais" e "Conteúdo do site"). Novo endereço: /admin/configuracoes/conteudo; o antigo /admin/conteudo redireciona.
 
