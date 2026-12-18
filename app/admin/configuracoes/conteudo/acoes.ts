@@ -18,7 +18,7 @@ async function executar(fd: FormData, acao: Acao, rotulo: string): Promise<never
     tipo = 'erro';
     msg = erro instanceof Error ? erro.message : 'Falha inesperada.';
   }
-  redirect(`/admin/conteudo?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`/admin/configuracoes/conteudo?${tipo}=${encodeURIComponent(msg)}`);
 }
 
 export async function salvarAcao(fd: FormData): Promise<void> {

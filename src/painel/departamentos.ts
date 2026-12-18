@@ -46,7 +46,6 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'posse', rotulo: 'Documentação de posse', href: '/admin/posse', icone: 'escudo', permissoes: ['posse.verificar'] },
       { id: 'veiculos', rotulo: 'Controle de veículos', href: '/admin/veiculos', icone: 'caixa', permissoes: ['veiculos.ver'] },
       { id: 'estoque', rotulo: 'Controle de estoque', href: '/admin/estoque', icone: 'pacote', permissoes: ['estoque.ver'] },
-      { id: 'site', rotulo: 'Conteúdo do site', href: '/admin/conteudo', icone: 'site', permissoes: ['conteudo.ver'] },
       { id: 'configuracoes', rotulo: 'Configurações', href: '/admin/configuracoes', icone: 'ajustes', permissoes: ['usuarios.gerenciar', 'cadastro.gerenciar', 'conteudo.ver'] },
     ],
     indicadores: [

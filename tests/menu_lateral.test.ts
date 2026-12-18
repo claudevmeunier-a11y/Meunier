@@ -25,7 +25,7 @@ describe('menu lateral das áreas logadas', () => {
   it('a administradora (só posse.verificar) não vê perfis nem conteúdo', () => {
     const visto = caminhos(new Set(['posse.verificar']));
     expect(visto).not.toContain('/admin/usuarios');
-    expect(visto).not.toContain('/admin/conteudo');
+    expect(visto).not.toContain('/admin/configuracoes/conteudo');
     expect(visto).not.toContain('/admin/servicos');
   });
 

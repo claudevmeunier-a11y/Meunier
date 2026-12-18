@@ -1,5 +1,8 @@
 # Changelog
 
+## Configurações — aba Conteúdo do site
+- "Conteúdo do site" sai do menu lateral e vira uma aba dentro de Configurações (abas "Configurações gerais" e "Conteúdo do site"). Novo endereço: /admin/configuracoes/conteudo; o antigo /admin/conteudo redireciona.
+
 ## Visão geral — ocorrências dentro do painel
 - A página Ocorrências sai do menu: a lista única de ocorrências (filtros, busca e paginação) fica na Visão geral, abaixo dos indicadores, no lugar da antiga "Fila de atendimento". Os indicadores filtram a lista. Endereços antigos (/admin/solicitacoes, /admin/ocorrencias) levam à Visão geral.
 
