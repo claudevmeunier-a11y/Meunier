@@ -718,6 +718,9 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .perfis-excluir[open] > form {
     border-color: #b3261e
 }
+:where(html[data-tema="escuro"]) .perfis-ficha {
+    border: 1px solid hsl(44 15% 28%)
+}
 :where(html[data-tema="escuro"]) .perfis-campo-rotulo {
     color: hsl(147 15% 78%)
 }

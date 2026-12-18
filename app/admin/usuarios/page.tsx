@@ -54,6 +54,21 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <summary aria-label={`Ver perfil de ${p.nome}`} title="Ver perfil">
                       <svg {...ICONE} width={20} height={20}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
                     </summary>
+                    <dl className="perfis-ficha" aria-label={`Ficha de ${p.nome}`}>
+                      <dt>Nome</dt><dd>{p.nome}</dd>
+                      <dt>E-mail</dt><dd><a href={`mailto:${p.email}`}>{p.email}</a></dd>
+                      <dt>Perfis</dt><dd>{p.papeis.map((c: string) => papeis.find((r) => r.codigo === c)?.nome ?? c).join(', ') || 'Sem perfil'}</dd>
+                      <dt>Situação</dt><dd>{p.ativo ? 'Ativa' : 'Inativa'}</dd>
+                      <dt>Incluído em</dt><dd>{new Date(p.criado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</dd>
+                      {(p.unidades as { id: string; identificador: string; tipo: string }[]).length > 0 && (
+                        <><dt>Unidades</dt><dd>{(p.unidades as { id: string; identificador: string; tipo: string }[]).map((u, i) => (
+                          <span key={u.id}>{i > 0 && ', '}<Link href={`/admin/unidades/${u.id}`}>{u.identificador}</Link> ({u.tipo})</span>
+                        ))}</dd></>
+                      )}
+                      {p.papeis.includes('food_truck') && (
+                        <><dt>Food Truck</dt><dd><Link href={`/admin/food-truck/fornecedores/${p.usuario_id}`}>Ver ficha do fornecedor</Link></dd></>
+                      )}
+                    </dl>
                     <form action={papeisAcao} className="perfis-form">
                       <input type="hidden" name="participacao" value={p.participacao_id} />
                       <fieldset>
