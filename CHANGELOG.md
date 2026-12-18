@@ -1,5 +1,8 @@
 # Changelog
 
+## Perfis e acessos — janela "Ver perfil" sem corte
+- O quadro da lista deixa de cortar a janela de perfil (e a de exclusão) quando ela está aberta, inclusive na última pessoa da lista.
+
 ## Meu perfil — foto do perfil
 - Nova seção "Foto do perfil": enviar, trocar ou remover a foto (JPEG, PNG ou WebP, até 5 MB, tipo conferido pelo conteúdo). Sem foto, mostra as iniciais.
 - Migração 0101: colunas `foto_perfil` e `foto_perfil_tipo` em `identidade.usuarios`. O papel de plataforma continua sem acesso. Envio e remoção ficam na auditoria.

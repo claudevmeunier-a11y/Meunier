@@ -495,6 +495,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-aviso { padding: 10px 14px; border-radius: 8px; }
 .perfis-aviso-erro { background: #fbeaea; color: #7a1d17; }
 .perfis-bloco { background: #fff; border: 1px solid var(--ds-borda); border-radius: 14px; overflow: hidden; margin: 0 0 24px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+/* Quadro com janela aberta (ver perfil / excluir): não corta a janela; a faixa mantém os cantos arredondados. */
+.perfis-bloco:has(.perfis-ver[open], .perfis-excluir[open]) { overflow: visible; }
+.perfis-bloco:has(.perfis-ver[open], .perfis-excluir[open]) > .perfis-faixa { border-radius: 13px 13px 0 0; }
 .perfis-faixa { display: flex; align-items: center; gap: 12px; background: var(--ds-verde-escuro); color: #f5efe0; padding: 14px 18px; min-height: 52px; }
 .perfis-faixa h2, .perfis-faixa span { margin: 0; font-family: var(--fonte-titulos); font-size-adjust: var(--ajuste-titulos); font-size: 1.3rem; font-weight: 500; color: #f5efe0; }
 .perfis-faixa svg { color: var(--ds-dourado); flex: 0 0 auto; }
