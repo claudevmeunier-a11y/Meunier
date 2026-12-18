@@ -16,6 +16,8 @@ export type FichaFoodTruck = {
   cardapioUrl: string | null;
   responsavelNome: string;
   cpfFinal: string;
+  /** CPF mascarado para exibição: 3 primeiros e 2 últimos dígitos (286.***.***-55). */
+  cpfMascarado: string;
   endereco: string;
   placa: string;
   tipoVeiculo: TipoVeiculo | null;
@@ -170,6 +172,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     cardapioUrl: l.cardapio_url,
     responsavelNome: l.responsavel_nome ?? '',
     cpfFinal: cpf.slice(-2),
+    cpfMascarado: cpf.replace(/\D/g, '').length === 11 ? `${cpf.replace(/\D/g, '').slice(0, 3)}.***.***-${cpf.replace(/\D/g, '').slice(-2)}` : '',
     endereco: l.endereco ?? '',
     placa: l.placa ?? '',
     tipoVeiculo: (l.tipo_veiculo as TipoVeiculo | null) ?? null,

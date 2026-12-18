@@ -2093,3 +2093,6 @@ button.botao { font-size: 1rem; cursor: pointer; }
 
 /* Nome da área ao lado da logomarca (padrão para todas as telas logadas). */
 .admin-topo .admin-departamento { font-size: 1.3rem; }
+
+/* Ficha de cadastro do Food Truck: link do regulamento alinhado com a margem esquerda das linhas da ficha. */
+.ft-ficha-regulamento { padding: 0 18px; }

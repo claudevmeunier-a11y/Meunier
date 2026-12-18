@@ -1,5 +1,8 @@
 # Changelog
 
+## Ficha de cadastro do Food truck
+- Título "Ficha de cadastro"; e-mail cadastrado logo após o nome; CPF exibido como 286.***.***-55; link do regulamento alinhado à margem esquerda da ficha.
+
 ## Food truck — nome do food truck; título da área maior
 - Nome da área ao lado da logomarca maior em todas as telas.
 - Fornecedor Food truck: saudação e menu da conta (canto superior direito) usam o nome do food truck da ficha.
