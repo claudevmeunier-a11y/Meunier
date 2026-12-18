@@ -5,6 +5,9 @@
 - Nova situação "Respondida" e tela de detalhe /admin/servicos/ocorrencia/[id] para responder.
 - O painel administrativo (indicadores e fila de atendimento) passa a contar também as ocorrências dos moradores para quem as responde.
 
+## Agenda — mesma cor do Google Agenda
+- Os eventos da agenda da administração aparecem com a cor que têm no Google Agenda: visitas de Food Truck pela cor do evento publicado, eventos lançados à mão pela cor escolhida no Google, e os demais pela identidade visual configurada. Sem cor própria, vale a cor padrão da tela.
+
 ## Biblioteca — leitura por perfil em tabela
 - A tela de leitura por perfil virou uma tabela com cabeçalho verde, linhas alternadas, primeira coluna fixa ao rolar e caixas de seleção maiores (22 px, com área de clique ampliada).
 

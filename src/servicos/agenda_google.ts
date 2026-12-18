@@ -228,7 +228,7 @@ export async function excluirEventoAgenda(
 
 export type EventoGoogleDetalhado = {
   id: string; titulo: string; data: string; horaInicio: string | null; horaFim: string | null;
-  local: string | null; descricao: string | null; origem: string | null;
+  local: string | null; descricao: string | null; origem: string | null; colorId: string | null;
 };
 
 /** Converte um instante do Google para data e hora em São Paulo. */
@@ -250,16 +250,16 @@ export async function listarEventosDetalhados(
   for (let i = 0; i < 20; i++) {
     const q = new URLSearchParams({
       timeMin: `${p.de}T00:00:00-03:00`, timeMax: `${p.ate}T23:59:59-03:00`, singleEvents: 'true', orderBy: 'startTime', maxResults: '250', showDeleted: 'false',
-      fields: 'nextPageToken,items(id,status,summary,description,location,start,end,extendedProperties)',
+      fields: 'nextPageToken,items(id,recurringEventId,status,summary,description,location,start,end,colorId,extendedProperties)',
     });
     if (pagina) q.set('pageToken', pagina);
     const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events?${q}`, { headers: { Authorization: `Bearer ${token}` } });
     if (!r.ok) throw Object.assign(new Error(`Falha ao listar eventos da agenda (${r.status})`), { status: r.status });
-    const j = (await r.json()) as { nextPageToken?: string; items?: Array<{ id: string; status?: string; summary?: string; description?: string; location?: string; start?: { date?: string; dateTime?: string }; end?: { date?: string; dateTime?: string }; extendedProperties?: { private?: Record<string, string> } }> };
+    const j = (await r.json()) as { nextPageToken?: string; items?: Array<{ id: string; recurringEventId?: string; colorId?: string; status?: string; summary?: string; description?: string; location?: string; start?: { date?: string; dateTime?: string }; end?: { date?: string; dateTime?: string }; extendedProperties?: { private?: Record<string, string> } }> };
     for (const e of j.items ?? []) {
       if (e.status === 'cancelled') continue;
       const origem = e.extendedProperties?.private?.origem ?? null;
-      const base = { id: e.id, titulo: e.summary || '(sem título)', local: e.location || null, descricao: e.description || null, origem };
+      const base = { id: e.id, titulo: e.summary || '(sem título)', local: e.location || null, descricao: e.description || null, origem, colorId: e.colorId ?? null };
       if (e.start?.dateTime) {
         const ini = emSaoPaulo(e.start.dateTime);
         const fim = e.end?.dateTime ? emSaoPaulo(e.end.dateTime) : null;
