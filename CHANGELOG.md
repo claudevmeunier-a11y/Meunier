@@ -158,6 +158,10 @@
 ## Food Truck — alinhamento em Minha ficha
 - Campos e botão "Trocar senha" na mesma margem esquerda do botão "Salvar ficha". O Meu perfil não muda.
 
+## Administração — novo visual do painel
+- Topo claro com a logomarca, menu lateral verde em bloco arredondado com busca no menu (Ctrl+K) e conteúdo em painel branco. Vale para todas as telas de /admin.
+- Painel: saudação, seções "Precisa da sua atenção" e "Hoje no Golden Park" com contagens reais. Novas contagens (`src/painel/resumo_dia.ts`): reservas para aprovar, ocorrências abertas, reservas e food trucks do dia, cada uma conforme a permissão. Sem mudança no banco.
+
 ## Gestão de Food Trucks — indicadores compactos
 - Número na mesma linha e com a mesma fonte do título, ícone e espaçamento menores. O Painel Administrativo não muda.
 
