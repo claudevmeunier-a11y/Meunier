@@ -1973,3 +1973,7 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-confirmar-dia { display: grid; gap: 8px; margin-top: 12px; }
 .ft-confirmar-resumo { margin: 0; text-align: center; color: #5e6963; font-size: 0.9rem; }
 .ft-confirmar-dia .ft-agendar-minha { width: 100%; min-height: 48px; }
+/* Foto do perfil (Meu perfil) */
+.perfil-foto { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; margin-right: 12px; background: var(--ds-verde-escuro); color: #f5efe0; font-weight: 700; }
+.perfil-foto img { width: 100%; height: 100%; object-fit: cover; }
+.gp-formulario label input[type="file"] { display: block; margin-top: 6px; font: inherit; }
