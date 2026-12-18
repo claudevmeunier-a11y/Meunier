@@ -76,7 +76,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
             <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={indFt.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
               icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
           </div>
-          <p><Link className="botao" href="/admin/food-truck">Abrir a gestão de Food Trucks</Link></p>
         </section>
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
