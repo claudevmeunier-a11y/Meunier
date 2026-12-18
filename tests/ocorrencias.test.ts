@@ -93,4 +93,17 @@ describe('serviços online do morador', () => {
     expect(meu?.estado).toBe('respondido');
     expect(meu?.resposta).toBe('Equipe enviada.');
   });
+
+  it('aparece na lista única de Ocorrências, com a unidade, e sai das abertas depois de respondida', async () => {
+    const { listarSolicitacoes } = await import('../src/painel/solicitacoes.js');
+    const r = await registrarOcorrencia(app, morador, { tipo: 'sugestao', categoria: 'limpeza', titulo: 'Lixeiras', descricao: 'Mais lixeiras na praça.' });
+    const hoje = new Date().toISOString().slice(0, 10);
+    const abertas = await listarSolicitacoes(app, admin, { tipo: 'sugestao' }, hoje);
+    const linha = abertas.itens.find((i) => i.id === r.id);
+    expect(linha?.unidade).toBe('OC-1');
+    expect(linha?.situacao).toBe('nova');
+    await responderOcorrencia(app, admin, r.id, 'Vamos instalar.');
+    const decididas = await listarSolicitacoes(app, admin, { filtro: 'decididas', tipo: 'sugestao' }, hoje);
+    expect(decididas.itens.find((i) => i.id === r.id)?.situacao).toBe('respondida');
+  });
 });
