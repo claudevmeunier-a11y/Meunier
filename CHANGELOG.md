@@ -1,5 +1,8 @@
 # Changelog
 
+## Agendar visita — faixa do dia sem horário
+- A faixa da data escolhida mostra só o dia da semana e a data (sai "Atendimento das …").
+
 ## Food truck — "Cadastro atualizado"
 - Ao salvar alterações numa ficha que já existia, o Início mostra "Cadastro atualizado" (sem a frase "Ficha salva. Agora escolha a data da visita."). O primeiro envio continua como "Cadastro enviado".
 - Agendar visita: legenda distribuída por toda a largura da agenda e informação de horário alinhada à esquerda.

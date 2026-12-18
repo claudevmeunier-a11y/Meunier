@@ -91,7 +91,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <section className="ft-data-card" aria-labelledby="dia-food">
             <header className="ft-data-faixa">
               <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-              <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">Atendimento das {HORARIO_TEXTO}</span></h2>
+              <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span></h2>
             </header>
             <div className="ft-data-corpo">
               <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
