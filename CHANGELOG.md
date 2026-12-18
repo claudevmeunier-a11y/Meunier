@@ -2,6 +2,9 @@
 
 ## Agendar visita — instrução maior
 - "Selecione a data pretendida" passa a 1,5rem.
+## Ficha do Food truck — botões e quadro de senha
+- Ao clicar em "Editar dados", o botão vira "Salvar" (verde, salva a ficha), com "Cancelar" (vermelho) e "Trocar senha" (dourado) ao lado.
+- O quadro "Trocar senha" deixa de cortar os campos.
 
 ## Food truck — ciência das regras no agendamento
 - Sai o link do regulamento da ficha de cadastro.
