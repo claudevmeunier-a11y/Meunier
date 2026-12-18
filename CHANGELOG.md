@@ -2,6 +2,8 @@
 
 ## Ficha do Food truck — textos à esquerda
 - Rótulos e textos dos quadros (Identificação, Divulgação, Responsável) alinhados à esquerda.
+- Quadros "Identificação" e "Responsável" em duas colunas (corrige conflito de nome de classe com os cartões da central), reduzindo a altura da tela.
+- Divulgação: o campo "Observação sobre encomendas e entrega" vai até a margem direita do quadro.
 
 ## Ficha do Food truck — grupos no formulário
 - Sai o campo "Especialidade" (já existe "O que vende"; a agenda usa "O que vende" para o emoji).

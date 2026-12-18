@@ -2176,10 +2176,13 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-ficha-editar > .ft-editar-acoes { margin: 16px 0 0; }
 
 /* Ficha do Food Truck: grupos "Identificação do Food Truck" e "Responsável" no mesmo padrão da Divulgação. */
-.ft-grupo { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
-.ft-grupo > legend { grid-column: 1 / -1; }
-@media (max-width: 760px) { .ft-grupo { grid-template-columns: 1fr; } }
+.ft-divulgacao.ft-quadro-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 12px 16px 16px; background: transparent; font-size: inherit; }
+.ft-quadro-campos > legend { grid-column: 1 / -1; }
+@media (max-width: 560px) { .ft-quadro-campos { grid-template-columns: 1fr; } }
 
 /* Ficha do Food Truck: textos de todos os quadros alinhados à esquerda. */
 .ft-divulgacao, .ft-divulgacao .perfis-campo, .ft-divulgacao .perfis-campo-rotulo, .ft-divulgacao legend, .ft-divulgacao-nota { text-align: left; justify-items: start; }
 .ft-divulgacao .perfis-campo { justify-items: stretch; }
+/* Divulgação: observação vai até a margem direita do quadro. */
+.ft-divulgacao .ft-obs-comercial { grid-column-end: -1; flex: 1 1 260px; }
+.ft-divulgacao .ft-obs-comercial input { width: 100%; box-sizing: border-box; }
