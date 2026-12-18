@@ -130,23 +130,23 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <span className="perfis-campo-rotulo">CPF</span>
             <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-q1">
             <span className="perfis-campo-rotulo">CEP</span>
             <CampoCep />
           </label>
-          <label className="perfis-campo ft-c4">
+          <label className="perfis-campo ft-q2">
             <span className="perfis-campo-rotulo">Rua</span>
             <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-q1">
             <span className="perfis-campo-rotulo">Número</span>
             <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Bairro</span>
             <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
           </label>
-          <label className="perfis-campo ft-c2">
+          <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Cidade</span>
             <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
           </label>

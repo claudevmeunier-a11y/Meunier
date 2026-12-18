@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-/** CEP com máscara. Ao sair do campo com 8 dígitos, preenche rua, bairro e cidade (ViaCEP). */
+/** CEP com máscara. Ao completar 8 dígitos (ou ao sair do campo), preenche rua, bairro e cidade (ViaCEP). */
 export function CampoCep() {
   const [valor, setValor] = useState('');
   const [aviso, setAviso] = useState('');
@@ -11,10 +11,10 @@ export function CampoCep() {
     return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
   }
 
-  async function buscar(e: React.FocusEvent<HTMLInputElement>) {
-    const digitos = e.currentTarget.value.replace(/\D/g, '');
+  async function buscar(campo: HTMLInputElement) {
+    const digitos = campo.value.replace(/\D/g, '');
     if (digitos.length !== 8) return;
-    const formulario = e.currentTarget.form;
+    const formulario = campo.form;
     if (!formulario) return;
     setAviso('Buscando endereço...');
     try {
@@ -44,8 +44,13 @@ export function CampoCep() {
         maxLength={9}
         placeholder="00000-000"
         value={valor}
-        onChange={(e) => setValor(formatar(e.target.value))}
-        onBlur={buscar}
+        onChange={(e) => {
+          const novo = formatar(e.target.value);
+          setValor(novo);
+          // Busca assim que o CEP fica completo (8 dígitos), sem precisar sair do campo.
+          if (novo.replace(/\D/g, '').length === 8 && novo !== valor) { const campo = e.currentTarget; setTimeout(() => buscar(campo), 0); }
+        }}
+        onBlur={(e) => buscar(e.currentTarget)}
       />
       {aviso && <span className="perfis-campo-ajuda" role="status">{aviso}</span>}
     </>
