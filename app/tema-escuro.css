@@ -3038,7 +3038,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
     outline: 3px solid var(--ds-dourado)
 }
 :where(html[data-tema="escuro"]) .ft-btn-cancelar-edicao {
-    border: 0;
+    border: 1.5px solid transparent;
     background: var(--ds-status-pendencia);
     color: #fff
 }
