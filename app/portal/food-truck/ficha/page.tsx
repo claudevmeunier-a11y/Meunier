@@ -8,6 +8,9 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
 import { emailDoUsuario } from '@/src/identidade/servico';
 import { EditarFicha } from './editar-ficha';
+import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
+import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
+import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
@@ -80,12 +83,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p>Use “Editar dados” para corrigir. Depois de salvar, o cadastro volta para análise.</p>
               </div>
             )}
+            <EditorFotoPerfil fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
             <Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />
             {regulamento && (
               <p className="ft-ficha-regulamento">
                 <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Consultar o Regulamento do Food Truck</BotaoVisualizarDocumento>
               </p>
             )}
+            <p className="ft-ficha-regulamento"><a href="/meu-perfil?pessoal=1">Senha e dados da conta</a></p>
             <EditarFicha>
               <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
             </EditarFicha>

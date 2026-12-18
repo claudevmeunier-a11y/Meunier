@@ -3,6 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas, type Contexto } from '@/src/autorizacao/permissoes';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
+import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, navegacaoPermitida } from '@/src/painel/departamentos';
 import { EstruturaAdmin } from './estrutura-admin';
 import { notificacoesAdministracao } from '@/src/painel/notificacoes';
@@ -29,5 +30,5 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
   const itens = navegacaoPermitida(dep, permissoes)
     .filter((i) => gestor || MENU_ADMINISTRATIVO_LIBERADO.includes(i.id))
     .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
-  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor}>{children}</EstruturaAdmin>;
+  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
 }

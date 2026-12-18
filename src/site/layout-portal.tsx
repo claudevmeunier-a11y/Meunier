@@ -3,6 +3,7 @@ import type { Contexto } from '@/src/autorizacao/permissoes';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { EstruturaAdmin, type ItemMenuAdmin } from './admin/estrutura-admin';
 import { LayoutAdmin } from './admin/layout-admin';
 import { itensDoMenu, type ChaveIcone } from './areas';
@@ -43,7 +44,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     const fichaFt = await lerFicha(obterPool(), ctx.organizacaoId, ctx.usuarioId).catch(() => null);
     const nomeFt = fichaFt?.nome || await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
     return (
-      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" semBuscaMenu inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
+      <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento="Food Truck" rotuloMenu="Menu do Food Truck" semBuscaMenu inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
         {children}
       </EstruturaAdmin>
     );
@@ -59,7 +60,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
   ];
   return (
-    <EstruturaAdmin departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
+    <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );

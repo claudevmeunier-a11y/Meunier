@@ -33,3 +33,9 @@ export async function lerFotoPerfil(pool: pg.Pool, usuarioId: string): Promise<{
   const l = r.rows[0];
   return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
 }
+
+/** Endereço da foto do perfil para o cabeçalho (com versão para não reaproveitar cache antigo), ou null sem foto. */
+export async function urlFotoPerfil(pool: pg.Pool, usuarioId: string): Promise<string | null> {
+  const r = await pool.query('SELECT foto_perfil IS NOT NULL AS tem FROM identidade.usuarios WHERE id = $1', [usuarioId]);
+  return r.rows[0]?.tem ? `/meu-perfil/foto?v=${Date.now()}` : null;
+}
