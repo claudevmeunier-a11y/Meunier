@@ -17,7 +17,7 @@ const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 
 
 export type BuscaOcorrencias = { filtro?: string; tipo?: string; q?: string; pagina?: string; ok?: string; erro?: string };
 
-const CAMINHO = '/admin/painel';
+const CAMINHO = '/admin/ocorrencias';
 
 function url(b: BuscaOcorrencias): string {
   const p = new URLSearchParams(Object.entries(b).filter(([, v]) => v) as [string, string][]);

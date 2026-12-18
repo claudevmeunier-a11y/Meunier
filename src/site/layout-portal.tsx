@@ -23,7 +23,7 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
 
 /** Menu do perfil Food Truck: visão geral, agenda (agendar) e histórico. O cadastro fica no menu da conta (iniciais). */
 const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
-  { id: 'ft-visao', rotulo: 'Visão geral', href: '/portal/food-truck', icone: 'grafico' },
+  { id: 'ft-visao', rotulo: 'Início', href: '/portal/food-truck', icone: 'grafico' },
   { id: 'ft-agendar', rotulo: 'Agenda', href: '/portal/food-truck/agendar', icone: 'calendario' },
   { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
 ];

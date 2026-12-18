@@ -32,7 +32,7 @@ export async function novaSolicitacaoAcao(fd: FormData): Promise<void> {
     redirect(`/admin/solicitacoes/nova?erro=${encodeURIComponent(msg)}`);
   }
   revalidatePath('/admin', 'layout');
-  redirect(`/admin/painel?filtro=novas&q=${encodeURIComponent(protocolo)}&ok=${encodeURIComponent(`Solicitação ${protocolo} registrada. O código de confirmação foi enviado ao e-mail do solicitante.`)}`);
+  redirect(`/admin/ocorrencias?filtro=novas&q=${encodeURIComponent(protocolo)}&ok=${encodeURIComponent(`Solicitação ${protocolo} registrada. O código de confirmação foi enviado ao e-mail do solicitante.`)}`);
 }
 
 /** Comunicado de saída em nome da pessoa do vínculo escolhido. */

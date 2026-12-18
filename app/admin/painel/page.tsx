@@ -6,7 +6,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { Icone } from '@/src/site/icones';
 import { painelAdministrativo, type PainelAdministrativo } from '@/src/painel/administrativo';
 import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
-import { ListaOcorrencias, type BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
+import type { BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import type { ChaveIcone } from '@/src/site/areas';
@@ -45,15 +45,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       </div>
 
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
-      {!verFila && !verOcorrencias && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver as ocorrências. A agenda está no menu Agenda.</p>}
+      {!verFila && !verOcorrencias && <p className="perfis-aviso" role="status">A agenda está no menu Agenda.</p>}
       {(erroFila || erroResumo) && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar todos os indicadores. Atualize a página para tentar de novo.</p>}
 
       {temAtencao && (
         <section aria-labelledby="atencao-titulo">
           <h2 id="atencao-titulo" className="resumo-secao">Precisa da sua atenção</h2>
           <div className="resumo-grade">
-            {ind && <Cartao href="/admin/painel?filtro=novas#ocorrencias" rotulo="Ocorrências novas" valor={ind.novas} icone="doc" tom="verde" atencao />}
-            {ind && <Cartao href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/painel?filtro=vencidas#ocorrencias'} rotulo={ind.prazoVencido === null ? 'Prazos não cadastrados' : 'Fora do prazo'} valor={ind.prazoVencido} icone="relogio" tom="verde" atencao critico />}
+            {ind && <Cartao href="/admin/ocorrencias?filtro=novas" rotulo="Ocorrências novas" valor={ind.novas} icone="doc" tom="verde" atencao />}
+            {ind && <Cartao href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/ocorrencias?filtro=vencidas'} rotulo={ind.prazoVencido === null ? 'Prazos não cadastrados' : 'Fora do prazo'} valor={ind.prazoVencido} icone="relogio" tom="verde" atencao critico />}
             {resumo?.reservasPendentes != null && <Cartao href="/admin/reservas" rotulo="Reservas para aprovar" valor={resumo.reservasPendentes} icone="calendario" tom="verde" atencao />}
           </div>
         </section>
@@ -62,8 +62,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <section aria-labelledby="hoje-titulo">
           <h2 id="hoje-titulo" className="resumo-secao">Hoje no Golden Park</h2>
           <div className="resumo-grade">
-            {ind && <Cartao href="/admin/painel?filtro=em_analise#ocorrencias" rotulo="Ocorrências em análise" valor={ind.emAnalise} icone="doc" tom="info" />}
-            {ind && <Cartao href="/admin/painel?filtro=concluidas_hoje#ocorrencias" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />}
+            {ind && <Cartao href="/admin/ocorrencias?filtro=em_analise" rotulo="Ocorrências em análise" valor={ind.emAnalise} icone="doc" tom="info" />}
+            {ind && <Cartao href="/admin/ocorrencias?filtro=concluidas_hoje" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />}
             {resumo?.reservasHoje != null && <Cartao href="/admin/reservas" rotulo="Reservas hoje" valor={resumo.reservasHoje} icone="calendario" tom="info" />}
             {resumo?.visitasFoodTruckHoje != null && <Cartao href="/admin/food-truck" rotulo="Food Trucks hoje" valor={resumo.visitasFoodTruckHoje} icone="pacote" tom="dourado" />}
           </div>
@@ -86,7 +86,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </section>
       )}
 
-      {(verFila || verOcorrencias) && <ListaOcorrencias ctx={ctx} busca={busca} verSolicitacoes={verFila} verOcorrencias={verOcorrencias} />}
     </>
   );
 }

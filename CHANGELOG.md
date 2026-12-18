@@ -1,5 +1,9 @@
 # Changelog
 
+## Painel só com ícones; menu "Início"
+- A lista de ocorrências sai do painel inicial e passa para /admin/ocorrencias (novo item "Ocorrências" no menu). Os cartões do painel levam à lista já filtrada.
+- No menu lateral, "Visão geral" passa a se chamar "Início".
+
 ## Movimentação de unidades
 - "Aviso de saída" fica só no menu do morador; sai do menu de quem tem acesso à administração.
 - O painel administrativo ganha o quadro "Movimentação de unidades", com os ícones "Aviso de saída" e "Autorização de mudança" (levam aos pedidos em Serviços online).
