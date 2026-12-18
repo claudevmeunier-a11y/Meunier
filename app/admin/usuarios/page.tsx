@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { listarPapeis, listarPessoas } from '@/src/identidade/gestao_usuarios';
+import { listarPapeis, listarPessoas, usuariosGestores } from '@/src/identidade/gestao_usuarios';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -15,11 +15,12 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
-  const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  const [permissoes, gestores] = await comOrganizacao(pool, ctx.organizacaoId, async (c) => [await permissoesEfetivas(c, ctx), await usuariosGestores(c, ctx.organizacaoId)] as const);
   if (!permissoes.has('usuarios.ver')) return <p role="alert">Sua conta não tem permissão para ver as pessoas da organização.</p>;
   const podeGerenciar = permissoes.has('usuarios.gerenciar');
-  // Só o Gestor do sistema edita nome, e-mail e senha de outras pessoas.
-  const podeEditar = podeGerenciar && permissoes.has('sistema.configurar');
+  // Administrativo edita nome, e-mail e senha temporária; conta de Gestor do sistema só outro Gestor edita.
+  const ehGestor = permissoes.has('sistema.configurar');
+  const podeEditar = (usuarioId: string) => podeGerenciar && (ehGestor || !gestores.has(usuarioId));
   const { ok, erro } = await searchParams;
   const pessoas = await listarPessoas(pool, ctx);
   const papeis = await listarPapeis(pool, ctx);
@@ -83,7 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     </form>
                   </details>
                   <span className="perfis-divisor" aria-hidden="true" />
-                  {podeEditar && (
+                  {podeEditar(p.usuario_id) && (
                     <Link className="perfis-lapis" href={`/admin/usuarios/${p.participacao_id}`} aria-label={`Editar ${p.nome}`} title="Editar">
                       <svg {...ICONE} width={18} height={18}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                     </Link>

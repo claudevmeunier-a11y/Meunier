@@ -21,7 +21,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   try {
     pessoa = await pessoaParaEdicao(obterPool(), ctx, participacao);
   } catch (e) {
-    if (e instanceof ErroAutorizacao) return <p role="alert">Só o Gestor do sistema pode editar perfis.</p>;
+    if (e instanceof ErroAutorizacao) return <p role="alert">Sua conta não pode editar este perfil.</p>;
     throw e;
   }
   if (!pessoa) notFound();

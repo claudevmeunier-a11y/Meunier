@@ -4,6 +4,7 @@ import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { entrar } from '../src/identidade/servico.js';
 import { cadastrarPessoa, definirPapeis, editarPessoa, listarPessoas, novaSenhaTemporaria, pessoaParaEdicao } from '../src/identidade/gestao_usuarios.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { comOrganizacao } from '../src/nucleo/db.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
@@ -37,13 +38,26 @@ describe('gestão de pessoas e permissões', () => {
     expect(nova?.papeis).toEqual(['morador']);
   });
 
-  it('só o gestor do sistema edita nome, e-mail e senha', async () => {
+  it('administrativo edita perfis comuns; conta de gestor só outro gestor edita', async () => {
     const r = await cadastrarPessoa(app, admin, { email: 'editar.teste@example.com', nome: 'Antes', papeis: ['morador'] });
     const id = (await listarPessoas(app, admin)).find((p) => p.email === 'editar.teste@example.com')!.participacao_id as string;
-    // Administrador comum (sem gestor_sistema) e morador não editam.
     const adm = await novoUsuario('gestao-adm');
     await adicionarParticipante(app, admin, { email: adm.email, papeis: ['administrador'] });
-    for (const ctx of [{ organizacaoId: org.id, usuarioId: adm.id }, morador]) {
+    const ctxAdm = { organizacaoId: org.id, usuarioId: adm.id };
+    // Em produção o papel Administrador tem usuarios.gerenciar (configurado na organização).
+    await comOrganizacao(app, org.id, (c) => c.query(
+      `INSERT INTO identidade.papel_permissoes (organizacao_id, papel_id, permissao)
+       SELECT organizacao_id, id, 'usuarios.gerenciar' FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = 'administrador' ON CONFLICT DO NOTHING`, [org.id]));
+    // Administrador comum edita e gera senha de um perfil comum…
+    expect(await pessoaParaEdicao(app, ctxAdm, id)).toMatchObject({ nome: 'Antes' });
+    const senhaDoAdm = await novaSenhaTemporaria(app, ctxAdm, id);
+    expect(senhaDoAdm).toBeTruthy();
+    // …mas não mexe na conta do Gestor do sistema.
+    const idGestor = (await listarPessoas(app, admin)).find((p) => p.usuario_id === admin.usuarioId)!.participacao_id as string;
+    await expect(pessoaParaEdicao(app, ctxAdm, idGestor)).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(editarPessoa(app, ctxAdm, idGestor, { nome: 'X Y', email: 'x@example.com' })).rejects.toBeInstanceOf(ErroAutorizacao);
+    await expect(novaSenhaTemporaria(app, ctxAdm, idGestor)).rejects.toBeInstanceOf(ErroAutorizacao);
+    for (const ctx of [morador]) {
       await expect(pessoaParaEdicao(app, ctx, id)).rejects.toBeInstanceOf(ErroAutorizacao);
       await expect(editarPessoa(app, ctx, id, { nome: 'X Y', email: 'x@example.com' })).rejects.toBeInstanceOf(ErroAutorizacao);
       await expect(novaSenhaTemporaria(app, ctx, id)).rejects.toBeInstanceOf(ErroAutorizacao);
@@ -53,10 +67,10 @@ describe('gestão de pessoas e permissões', () => {
 
     await editarPessoa(app, admin, id, { nome: 'Depois', email: 'Editar.Novo@example.com' });
     expect(await pessoaParaEdicao(app, admin, id)).toMatchObject({ nome: 'Depois', email: 'editar.novo@example.com', propria: false });
-    expect((await entrar(app, { email: 'editar.novo@example.com', senha: r.senhaTemporaria! })).status).toBe('ok');
+    expect((await entrar(app, { email: 'editar.novo@example.com', senha: senhaDoAdm })).status).toBe('ok');
 
     const nova = await novaSenhaTemporaria(app, admin, id);
-    await expect(entrar(app, { email: 'editar.novo@example.com', senha: r.senhaTemporaria! })).rejects.toThrow();
+    await expect(entrar(app, { email: 'editar.novo@example.com', senha: senhaDoAdm })).rejects.toThrow();
     expect(await entrar(app, { email: 'editar.novo@example.com', senha: nova })).toMatchObject({ trocaObrigatoria: true });
     const aud = await bancos.dono.query("SELECT dados::text AS d FROM auditoria.eventos WHERE organizacao_id = $1 AND acao IN ('pessoa_editada','senha_temporaria_emitida')", [org.id]);
     expect(aud.rows.some((l) => l.d.includes('editar.novo@example.com'))).toBe(true);
