@@ -33,9 +33,8 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
     id: 'administracao',
     nome: 'Administração',
     navegacao: [
-      { id: 'visao_geral', rotulo: 'Visão geral', href: '/admin/painel', icone: 'grafico', permissoes: ['servicos.decidir', 'agenda.ver'] },
+      { id: 'visao_geral', rotulo: 'Visão geral', href: '/admin/painel', icone: 'grafico', permissoes: ['servicos.decidir', 'ocorrencias.administrar', 'agenda.ver'] },
       { id: 'agenda', rotulo: 'Agenda', href: '/admin/agenda', icone: 'calendario', permissoes: ['agenda.ver'] },
-      { id: 'solicitacoes', rotulo: 'Ocorrências', href: '/admin/solicitacoes', icone: 'doc', permissoes: ['servicos.decidir', 'ocorrencias.administrar'] },
       { id: 'unidades', rotulo: 'Unidades', href: '/admin/unidades', icone: 'predio', permissoes: ['cadastro.gerenciar', 'unidades.dados'] },
       { id: 'comunicados', rotulo: 'Comunicados', href: '/admin/comunicados', icone: 'megafone', permissoes: ['comunicados.editar'] },
       { id: 'reservas', rotulo: 'Reservas', href: '/admin/reservas', icone: 'calendario', permissoes: ['reservas.gerenciar'] },
