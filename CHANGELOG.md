@@ -3,6 +3,7 @@
 ## Food truck — ciência das regras no agendamento
 - Sai o link do regulamento da ficha de cadastro.
 - Antes de "Confirmar agendamento", é obrigatório marcar "Estou ciente das regras e políticas para agendamento de visitas" (com link para o regulamento); o servidor também confere.
+- Ficha do Food Truck: "Trocar senha" (vermelho) ao lado de "Editar dados" (amarelo); abre o quadro "Trocar senha" (antes "Alterar senha"). Sai o link "Senha e dados da conta".
 
 ## Fichas de cadastro — respostas em caixas de texto
 - Na ficha do Food Truck e na Ficha de cadastro dos demais perfis, cada resposta aparece dentro de uma caixa de texto (só leitura), com o rótulo ao lado (embaixo no celular).
