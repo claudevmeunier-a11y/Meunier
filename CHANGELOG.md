@@ -1,5 +1,7 @@
 # Changelog
 
+## Perfil "Fornecedor Food truck"
+- O perfil "Food truck" passa a se chamar "Fornecedor Food truck" em Perfis e acessos (migração 0102; código e permissões iguais).
 ## Busca do menu — Enter abre o resultado
 - Na caixa "Buscar no menu", Enter abre o primeiro item encontrado (antes só filtrava a lista).
 
