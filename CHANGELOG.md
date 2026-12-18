@@ -2,6 +2,10 @@
 
 ## Biblioteca — leitura por perfil em tabela
 - A tela de leitura por perfil virou uma tabela com cabeçalho verde, linhas alternadas, primeira coluna fixa ao rolar e caixas de seleção maiores (22 px, com área de clique ampliada).
+## Administração — Ocorrências unificadas e nomes do menu
+- "Solicitações" passa a se chamar "Ocorrências" e reúne, na mesma tela, a lista de serviços online e a fila de reclamações, sugestões e pedidos dos moradores (com resposta). A janela "Ocorrências" antiga sai do menu; o endereço /admin/ocorrencias leva à nova tela.
+- A tela abre para quem tem `servicos.decidir` ou `ocorrencias.administrar`; cada parte continua exigindo a sua permissão no servidor.
+- Menu: "Obras" vira "Setor de Obras" e "Estoque" vira "Controle de estoque".
 
 ## Painel administrativo — sem a agenda do dia
 - O quadro "Agenda do dia" sai da Visão geral; a agenda fica só no menu Agenda. A fila de atendimento passa a ocupar a largura toda.

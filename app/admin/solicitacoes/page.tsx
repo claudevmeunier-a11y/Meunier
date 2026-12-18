@@ -6,9 +6,11 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { FILTROS, POR_PAGINA, TIPOS, listarSolicitacoes, type Filtro, type LinhaSolicitacao } from '@/src/painel/solicitacoes';
 import { situacaoPrazo, type SituacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
+import { FilaOcorrenciasMoradores } from '@/src/site/admin/fila-ocorrencias';
+import { responderOcorrenciaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Solicitações · Administração · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Ocorrências · Administração · Golden Park Ecolazer Residence' };
 
 const SITUACAO: Record<LinhaSolicitacao['situacao'], { rotulo: string; classe: string }> = {
   nova: { rotulo: 'Nova', classe: 'status-inicio' },
@@ -18,7 +20,7 @@ const SITUACAO: Record<LinhaSolicitacao['situacao'], { rotulo: string; classe: s
 };
 const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 'Hoje', amanha: 'Amanhã', futuro: '', sem_prazo: 'Sem prazo' };
 
-type Busca = { filtro?: string; tipo?: string; q?: string; pagina?: string; ok?: string };
+type Busca = { filtro?: string; tipo?: string; q?: string; pagina?: string; ok?: string; erro?: string };
 
 function url(b: Busca): string {
   const p = new URLSearchParams(Object.entries(b).filter(([, v]) => v) as [string, string][]);
@@ -30,12 +32,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const { ctx } = await exigirAdministracao();
   const busca = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('servicos.decidir')) {
-    return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver as solicitações.</p></>;
+  const verSolicitacoes = permissoes.has('servicos.decidir');
+  const verOcorrencias = permissoes.has('ocorrencias.administrar');
+  if (!verSolicitacoes && !verOcorrencias) {
+    return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver as ocorrências.</p></>;
   }
   const hoje = hojeSaoPaulo();
   let dados: Awaited<ReturnType<typeof listarSolicitacoes>> | null = null;
-  try {
+  if (verSolicitacoes) try {
     dados = await listarSolicitacoes(obterPool(), ctx, { filtro: busca.filtro, tipo: busca.tipo, termo: busca.q, pagina: Number(busca.pagina) || 1 }, hoje);
   } catch { /* mostrado abaixo */ }
   const filtro: Filtro = dados?.filtro ?? 'abertas';
@@ -46,11 +50,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     <>
       <div className="painel-topo">
         <div>
-          <h1 className="painel-titulo">Solicitações</h1>
-          <p className="painel-data">Serviços online abertos pelo portal, pelo site e pela administração.</p>
+          <h1 className="painel-titulo">Ocorrências</h1>
+          <p className="painel-data">Serviços online e pedidos dos moradores abertos pelo portal, pelo site e pela administração.</p>
         </div>
       </div>
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
+      {busca.erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{busca.erro}</p>}
+
+      {verSolicitacoes && (<>
 
       <nav className="lista-filtros" aria-label="Filtrar por situação">
         {(Object.keys(FILTROS) as Filtro[]).map((f) => (
@@ -106,6 +113,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           </nav>
         )}
       </section>
+      </>)}
+
+      {verOcorrencias && <FilaOcorrenciasMoradores ctx={ctx} responder={responderOcorrenciaAcao} />}
     </>
   );
 }
