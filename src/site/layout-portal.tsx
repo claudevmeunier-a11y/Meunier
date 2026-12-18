@@ -13,7 +13,6 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
   '/portal/food-truck': [
     { id: 'ft-agendar', rotulo: 'Agendar visita', href: '/portal/food-truck/agendar', icone: 'calendario' },
     { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
-    { id: 'ft-ficha', rotulo: 'Meu cadastro', href: '/portal/food-truck/ficha', icone: 'doc' },
   ],
   '/portal/restaurante': [
     { id: 'rest-novo', rotulo: 'Novo evento', href: '/portal/restaurante/novo', icone: 'calendario' },
