@@ -1,5 +1,8 @@
 # Changelog
 
+## Cabeçalho padrão em todas as telas
+- Telas sem a busca do topo (ex.: Fornecedor Food truck) mantêm o mesmo cabeçalho do Administrativo: logomarca e área à esquerda, conta (avatar, nome e menu) alinhada à direita.
+
 ## Menu lateral igual em todas as telas do login administrativo
 - Contas da administração veem o mesmo menu lateral do Início em todas as telas logadas (inclusive Meu perfil).
 - "Food truck" entra no menu da administração (antes "Controle de Food Trucks") e sai o botão "Abrir a gestão de Food Trucks" do Início.

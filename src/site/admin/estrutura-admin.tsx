@@ -132,7 +132,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
           <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" />
         </Link>
         <span className="admin-departamento">{departamento}</span>
-        {busca === null ? null : busca ?? <BuscaGlobal />}
+        {busca === null ? <span className="admin-topo-espaco" aria-hidden="true" /> : busca ?? <BuscaGlobal />}
         <BotaoTema className="botao-tema admin-tema" />
         {avisos && <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
