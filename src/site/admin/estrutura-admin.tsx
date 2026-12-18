@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ordenarMenu } from './ordenar-menu';
 import { Icone } from '../icones';
 import type { ChaveIcone } from '../areas';
 import { sairAcao } from '../acoes-sessao';
@@ -71,7 +72,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
     return () => document.removeEventListener('keydown', tecla);
   }, []);
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const visiveis = itens.filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
+  const visiveis = ordenarMenu(itens, inicio).filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
 
   function alternar() {
     if (window.matchMedia('(max-width: 767px)').matches) { setAberto((v) => !v); return; }
