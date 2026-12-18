@@ -85,7 +85,7 @@ export async function publicarEventoAgenda(
     extendedProperties: { private: { origem: 'meunier', tipo: p.marcador.tipo, referencia: p.marcador.referencia } },
   };
   if (pub.local) corpo.location = pub.local;
-  if (pub.colorId) corpo.colorId = pub.colorId;
+  corpo.colorId = pub.colorId ?? null; // null: cor padrão da agenda
   const base = `${API}/calendars/${encodeURIComponent(p.calendarId)}/events`;
   if (p.eventoId) {
     const r = await buscar(`${base}/${encodeURIComponent(p.eventoId)}`, {
