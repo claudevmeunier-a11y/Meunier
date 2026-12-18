@@ -21,7 +21,9 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, children }: {
+  /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
+  semBuscaMenu?: boolean;
   departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string;
   /** Sem avisos, o sino não aparece (portal do morador). */
   avisos?: AvisosAdmin;
@@ -63,7 +65,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   // Ctrl+K (ou ⌘K) leva à busca no menu; com o menu recolhido, expande antes.
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+      if (semBuscaMenu || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
       e.preventDefault();
       setRecolhido(false);
       if (window.matchMedia('(max-width: 767px)').matches) setAberto(true);
@@ -94,7 +96,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
           </button>
         </div>
-        <label className="admin-menu-busca">
+        {!semBuscaMenu && <label className="admin-menu-busca">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input ref={campoMenu} type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar no menu…" aria-label="Buscar no menu" autoComplete="off"
             onKeyDown={(e) => {
@@ -103,7 +105,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
               if (e.key === 'Enter' && filtro.trim() && visiveis[0]) { e.preventDefault(); router.push(visiveis[0].href); }
             }} />
           <kbd aria-hidden="true">Ctrl K</kbd>
-        </label>
+        </label>}
         <nav>
           <ul className="admin-menu">
             {visiveis.map((i) => {

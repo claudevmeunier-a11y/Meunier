@@ -40,7 +40,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) {
     const nomeFt = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
     return (
-      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
+      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" semBuscaMenu inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
         {children}
       </EstruturaAdmin>
     );
