@@ -1,6 +1,6 @@
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { Saudacao } from '@/src/site/saudacao';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -28,6 +28,8 @@ export default async function Pagina() {
   // Food truck é terceirizado, não é morador: sem portal do morador, a página mostra só os cartões das áreas dele.
   // Cartões: só as áreas que este perfil pode usar (o servidor confere de novo em cada tela).
   const atalhos = await atalhosDaConta(pool, permissoes);
+  // Contas da administração: a tela inicial é o painel administrativo (mesmo dashboard do Gestor do sistema).
+  if (atalhos.some((a) => a.grupo === 'Administração')) redirect('/admin/painel');
 
   // Dados do portal só para quem tem acesso ao portal do morador.
   let temPortal = permissoes.has('portal.acessar');
