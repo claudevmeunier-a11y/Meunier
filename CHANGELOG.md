@@ -1,5 +1,9 @@
 # Changelog
 
+## Ficha do Food truck — ficha única
+- Ao editar, o formulário entra no lugar dos dados (sem repetir o nome do food truck) e os botões ficam no final da ficha.
+- Botões: Salvar em azul; Trocar senha em amarelo (dourado).
+
 ## Agendar visita — instrução maior
 - "Selecione a data pretendida" passa a 1,5rem.
 ## Ficha do Food truck — botões e quadro de senha
