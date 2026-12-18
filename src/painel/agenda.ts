@@ -6,6 +6,7 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { lerParametros } from '../servicos/food_truck_parametros';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
 import { dataValida } from './datas';
+import { AGENDA_ASSOCIACAO_ID, listarEventosDetalhados } from '../servicos/agenda_google';
 
 /**
  * Agenda completa da administração. Fonte única: servicos.eventos_associacao e as visitas de food truck.
@@ -15,7 +16,7 @@ import { dataValida } from './datas';
 
 export interface ItemAgenda {
   id: string;
-  origem: 'evento' | 'food_truck';
+  origem: 'evento' | 'food_truck' | 'google';
   data: string;
   horaInicio: string | null;
   horaFim: string | null;
@@ -103,6 +104,19 @@ export async function listarAgenda(
       for (const l of ft.rows) {
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
           titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null, editavel: false });
+      }
+    }
+    if (!cal || cal === 'associacao') {
+      // Eventos lançados direto no Google Agenda (os publicados pelo sistema já vêm do banco).
+      try {
+        const g = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
+        for (const e of g) {
+          if (e.origem === 'meunier' || e.data < de || e.data > ate) continue;
+          itens.push({ id: `g_${e.id}`, origem: 'google', data: e.data, horaInicio: e.horaInicio, horaFim: e.horaFim, titulo: e.titulo,
+            calendario: 'associacao', tipo: null, local: e.local, responsavel: null, descricao: e.descricao, editavel: false });
+        }
+      } catch (erro) {
+        console.error('Agenda: não foi possível ler o Google Agenda', erro);
       }
     }
     itens.sort((a, b) => a.data.localeCompare(b.data) || (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '') || a.titulo.localeCompare(b.titulo));

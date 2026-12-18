@@ -176,7 +176,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
               </dl>
             )}
             {selecionado && !selecionado.editavel && (
-              <p className="perfis-conteudo"><small>{selecionado.origem === 'food_truck' ? 'Visita gerida no módulo Food Truck.' : selecionado.calendario === 'restaurante' ? 'Evento gerido pelo Restaurante.' : 'Sua conta só consulta este compromisso.'}</small></p>
+              <p className="perfis-conteudo"><small>{selecionado.origem === 'food_truck' ? 'Visita gerida no módulo Food Truck.' : selecionado.origem === 'google' ? 'Lançado direto no Google Agenda. Para alterar, edite lá.' : selecionado.calendario === 'restaurante' ? 'Evento gerido pelo Restaurante.' : 'Sua conta só consulta este compromisso.'}</small></p>
             )}
             {(b.novo || selecionado?.editavel) && agenda && (
               <form action={selecionado ? editarCompromissoAcao : criarCompromissoAcao} className="perfis-conteudo processo-form">
