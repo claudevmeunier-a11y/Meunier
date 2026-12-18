@@ -164,10 +164,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </div>
               ) : livresCategoria > 0 ? (
                 <div className="ft-acao-dia ft-acao-par">
-                  <form action={agendarAcao}>
+                  <form action={agendarAcao} id="form-agendar" className="ft-ciente-form">
                     <input type="hidden" name="data" value={dataSelecionada} />
-                    <button className="ft-btn-par ft-btn-confirmar" type="submit">Confirmar agendamento</button>
+                    <label className="ft-ciente">
+                      <input type="checkbox" name="cienteRegras" required />
+                      <span>Estou ciente das <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">regras e políticas para agendamento de visitas</a>.</span>
+                    </label>
                   </form>
+                  <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Confirmar agendamento</button>
                   <a className="ft-btn-par ft-btn-cancelar" href="/portal/food-truck/agendar">Cancelar</a>
                 </div>
               ) : situacaoDaFila ? (

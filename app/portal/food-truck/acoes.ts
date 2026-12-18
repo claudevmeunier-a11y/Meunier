@@ -110,6 +110,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
     if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de escolher a data.');
+    if (fd.get('cienteRegras') !== 'on') throw new ErroValidacao('Confirme que está ciente das regras e políticas para agendamento de visitas.');
     await agendarFoodTruck(pool, sessao.ctx.organizacaoId, {
       data: String(fd.get('data') ?? ''),
       categoria: ficha.tipoComida as CategoriaFoodTruck,
