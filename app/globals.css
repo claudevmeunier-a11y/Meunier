@@ -2154,3 +2154,6 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-acao-par > .ft-ciente-form { grid-column: 1 / -1; display: block; }
 .ft-ciente { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--ds-borda); border-radius: 8px; background: #fff; text-align: left; max-width: none; }
 .ft-ciente input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
+
+/* Agendar visita: instrução "Selecione a data pretendida" em destaque. */
+.ft-agenda-unica h1.ft-agenda-instrucao { font-size: 1.5rem; line-height: 1.25; }

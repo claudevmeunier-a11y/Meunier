@@ -1,5 +1,8 @@
 # Changelog
 
+## Agendar visita — instrução maior
+- "Selecione a data pretendida" passa a 1,5rem.
+
 ## Food truck — ciência das regras no agendamento
 - Sai o link do regulamento da ficha de cadastro.
 - Antes de "Confirmar agendamento", é obrigatório marcar "Estou ciente das regras e políticas para agendamento de visitas" (com link para o regulamento); o servidor também confere.
