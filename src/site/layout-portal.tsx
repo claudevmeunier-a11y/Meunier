@@ -39,7 +39,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) {
     const nomeFt = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
     return (
-      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} perfilHref="/portal/food-truck/ficha" perfilRotulo="Meu cadastro" busca={null}>
+      <EstruturaAdmin departamento="Food Truck" rotuloMenu="Menu do Food Truck" inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
         {children}
       </EstruturaAdmin>
     );
@@ -55,7 +55,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
   ];
   return (
-    <EstruturaAdmin departamento="Portal" rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
+    <EstruturaAdmin departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );

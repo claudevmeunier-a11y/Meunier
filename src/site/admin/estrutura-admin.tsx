@@ -44,6 +44,19 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   }, []);
   useEffect(() => { setAberto(false); setFiltro(''); }, [caminho]);
   const [filtro, setFiltro] = useState('');
+  // Menu da conta: fecha ao clicar fora dele, ao apertar Esc ou ao trocar de página.
+  const contaRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (contaRef.current) contaRef.current.open = false; }, [caminho]);
+  useEffect(() => {
+    const fora = (e: PointerEvent) => {
+      const el = contaRef.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && contaRef.current) contaRef.current.open = false; };
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc); };
+  }, []);
   const campoMenu = useRef<HTMLInputElement>(null);
   // Ctrl+K (ou ⌘K) leva à busca no menu; com o menu recolhido, expande antes.
   useEffect(() => {
@@ -139,7 +152,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        <details className="admin-conta">
+        <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}

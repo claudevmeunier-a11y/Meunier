@@ -58,7 +58,7 @@ export async function registrarEntregaSenha(pool: pg.Pool, ctx: Contexto, usuari
 
 /** O morador cria a própria senha no primeiro acesso. Só vale se houver troca pendente. Encerra todas as sessões. */
 export async function definirSenhaPropria(pool: pg.Pool, usuarioId: string, novaSenha: string): Promise<void> {
-  if (novaSenha.length < 12) throw new ErroValidacao('A senha deve ter pelo menos 12 caracteres');
+  if (novaSenha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
   const hash = await hashSenha(novaSenha);
   const r = await pool.query(
     `UPDATE identidade.usuarios

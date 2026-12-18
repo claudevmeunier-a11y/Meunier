@@ -67,6 +67,6 @@ describe('senha temporária aleatória', () => {
     const email = await moradorNaOrganizacao(org.id);
     const uid = (await bancos.dono.query('SELECT id FROM identidade.usuarios WHERE email = $1', [email])).rows[0].id;
     await emitirSenhaTemporaria(bancos.dono, { organizacaoId: org.id, usuarioId: org.admin.id }, uid);
-    await expect(definirSenhaPropria(bancos.dono, uid, 'curta')).rejects.toThrow(/12 caracteres/);
+    await expect(definirSenhaPropria(bancos.dono, uid, 'curta')).rejects.toThrow(/8 caracteres/);
   });
 });
