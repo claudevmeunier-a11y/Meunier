@@ -1,5 +1,8 @@
 # Changelog
 
+## Busca do menu — Enter abre o resultado
+- Na caixa "Buscar no menu", Enter abre o primeiro item encontrado (antes só filtrava a lista).
+
 ## Menu lateral em ordem alfabética
 - Regra para todos os perfis: os itens do menu lateral aparecem em ordem alfabética (a tela inicial do perfil fica no topo).
 

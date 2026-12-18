@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ordenarMenu } from './ordenar-menu';
 import { Icone } from '../icones';
@@ -38,6 +38,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   children: ReactNode;
 }) {
   const caminho = usePathname() ?? '';
+  const router = useRouter();
   const [recolhido, setRecolhido] = useState(false);
   const [aberto, setAberto] = useState(false); // gaveta no celular
   useEffect(() => {
@@ -96,7 +97,11 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
         <label className="admin-menu-busca">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input ref={campoMenu} type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar no menu…" aria-label="Buscar no menu" autoComplete="off"
-            onKeyDown={(e) => { if (e.key === 'Escape') setFiltro(''); }} />
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setFiltro('');
+              // Enter abre o primeiro item encontrado.
+              if (e.key === 'Enter' && filtro.trim() && visiveis[0]) { e.preventDefault(); router.push(visiveis[0].href); }
+            }} />
           <kbd aria-hidden="true">Ctrl K</kbd>
         </label>
         <nav>
