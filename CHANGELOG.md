@@ -1,5 +1,9 @@
 # Changelog
 
+## Ficha de cadastro com foto do perfil (todos os perfis)
+- Regra 19: "Meu perfil" abre sempre a ficha de cadastro do perfil. A tela /meu-perfil passa a se chamar "Ficha de cadastro"; no Fornecedor Food truck, a ficha do Food Truck.
+- Novo editor de foto dentro da ficha: adicionar, trocar, editar/recortar (arrastar e aproximar, recorte quadrado) e remover; a ficha do Food Truck ganha também o link "Senha e dados da conta".
+
 ## Foto do perfil no cabeçalho
 - A foto adicionada em Meu perfil aparece no círculo da conta, no canto superior direito de todas as telas logadas (sem foto, continuam as iniciais).
 

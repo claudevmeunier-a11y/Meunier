@@ -9,6 +9,9 @@ import { ErroAutenticacao, ErroValidacao } from '@/src/nucleo/erros';
 import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
 
 const CAMINHO = '/meu-perfil';
+/** Telas de ficha de cadastro que podem receber de volta o resultado da foto (lista fechada). */
+const DESTINOS_FOTO = ['/meu-perfil', '/portal/food-truck/ficha'];
+const destinoFoto = (fd: FormData) => { const v = String(fd.get('voltar') ?? ''); return DESTINOS_FOTO.includes(v) ? v : CAMINHO; };
 
 /** Liga ou desliga o aviso de aniversário enviado aos moradores da unidade. */
 export async function salvarAvisoAniversarioAcao(fd: FormData): Promise<void> {
@@ -62,16 +65,16 @@ export async function salvarFotoPerfilAcao(fd: FormData): Promise<void> {
     if (!(foto instanceof File) || foto.size === 0) throw new ErroValidacao('Escolha a foto do perfil');
     await salvarFotoPerfil(obterPool(), sessao.ctx, Buffer.from(await foto.arrayBuffer()));
   } catch (erro) {
-    if (erro instanceof ErroValidacao) redirect(`${CAMINHO}?erro=${encodeURIComponent(erro.message)}`);
+    if (erro instanceof ErroValidacao) redirect(`${destinoFoto(fd)}?erro=${encodeURIComponent(erro.message)}`);
     throw erro;
   }
-  redirect(`${CAMINHO}?ok=${encodeURIComponent('Foto do perfil salva.')}`);
+  redirect(`${destinoFoto(fd)}?ok=${encodeURIComponent('Foto do perfil salva.')}`);
 }
 
 /** Remove a foto do perfil. */
-export async function removerFotoPerfilAcao(): Promise<void> {
+export async function removerFotoPerfilAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar');
   await removerFotoPerfil(obterPool(), sessao.ctx);
-  redirect(`${CAMINHO}?ok=${encodeURIComponent('Foto do perfil removida.')}`);
+  redirect(`${destinoFoto(fd)}?ok=${encodeURIComponent('Foto do perfil removida.')}`);
 }

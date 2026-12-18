@@ -3045,6 +3045,24 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-btn-cancelar-edicao:focus-visible {
     outline: 3px solid var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .foto-perfil-titulo {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .foto-perfil-circulo {
+    background: hsl(120 31% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .foto-perfil-remover {
+    border: 0;
+    background: var(--ds-status-pendencia);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .foto-perfil-tela {
+    background: hsl(43 30% 20%)
+}
+:where(html[data-tema="escuro"]) .foto-perfil-dica {
+    color: hsl(120 5% 75%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

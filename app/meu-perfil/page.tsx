@@ -4,6 +4,7 @@ import { sessaoBase } from '@/src/site/sessao';
 import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
+import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao, trocarSenhaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -38,39 +39,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela perfil-compacto">
       <div className="perfis-titulo">
-        <h1>{pessoal && doFoodTruck ? 'Dados da conta' : 'Meu perfil'}</h1>
+        <h1>{pessoal && doFoodTruck ? 'Dados da conta' : 'Ficha de cadastro'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {pessoal && doFoodTruck && <p><a className="botao" href="/portal/food-truck/ficha">Voltar para Meu cadastro</a></p>}
 
-      <h2 className="gp-rotulo-secao">Foto do perfil</h2>
-      <ul className="gp-lista">
-        <li className="gp-editor">
-          <details>
-            <summary className="gp-item">
-              <span className="perfil-foto" aria-hidden="true">
-                {conta?.tem_foto ? <img src={`/meu-perfil/foto?v=${Date.now()}`} alt="" /> : iniciais}
-              </span>
-              <span className="gp-item-texto">
-                <span className="gp-item-descricao">Foto</span>
-                <span className="gp-item-titulo">{conta?.tem_foto ? 'Trocar foto' : 'Adicionar foto'}</span>
-              </span>
-              <span className="gp-lapis"><IconeLapis /></span>
-            </summary>
-            <form action={salvarFotoPerfilAcao} className="gp-formulario">
-              <label>Escolha a foto (JPEG, PNG ou WebP, até 5 MB)<input name="foto" type="file" accept="image/jpeg,image/png,image/webp" required /></label>
-              <button className="botao-verde" type="submit">Salvar foto</button>
-            </form>
-            {conta?.tem_foto && (
-              <form action={removerFotoPerfilAcao} className="gp-formulario">
-                <button className="botao botao-secundario-contorno" type="submit">Remover foto</button>
-              </form>
-            )}
-          </details>
-        </li>
-      </ul>
+      <EditorFotoPerfil fotoUrl={conta?.tem_foto ? `/meu-perfil/foto?v=${Date.now()}` : null} iniciais={iniciais} voltar="/meu-perfil" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
 
       <h2 className="gp-rotulo-secao">Dados da conta</h2>
       <ul className="gp-lista">

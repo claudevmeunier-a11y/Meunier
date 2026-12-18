@@ -2129,3 +2129,19 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Foto do perfil no círculo da conta (cabeçalho). */
 .admin-avatar { overflow: hidden; }
 .admin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Foto do perfil dentro da ficha de cadastro (todos os perfis). */
+.foto-perfil-editor { margin: 0 0 16px; }
+.foto-perfil-titulo { font-size: 1rem; margin: 0 0 10px; color: var(--ds-verde-escuro); }
+.foto-perfil-linha { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.foto-perfil-circulo { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--ds-status-ok-fundo); color: var(--ds-verde-escuro); font-weight: 700; font-size: 1.6rem; flex: 0 0 auto; }
+.foto-perfil-circulo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-perfil-botoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.foto-perfil-botoes form { margin: 0; }
+.foto-perfil-remover { border: 0; border-radius: 8px; padding: 8px 14px; background: var(--ds-status-pendencia); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.foto-perfil-recorte { display: grid; gap: 10px; justify-items: start; }
+.foto-perfil-tela { width: 280px; height: 280px; border-radius: 50%; cursor: grab; touch-action: none; background: var(--ds-borda); box-shadow: 0 0 0 1px var(--ds-borda); }
+.foto-perfil-zoom { display: grid; gap: 4px; width: 280px; }
+.foto-perfil-dica { margin: 0; font-size: 0.85rem; color: #68716b; }
+.foto-perfil-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 280px; }
+.foto-perfil-par > button { min-height: 44px; }
