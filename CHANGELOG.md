@@ -1,5 +1,8 @@
 # Changelog
 
+## Food Truck — Confirmar ao lado de Cancelar
+- Em "Próximos agendamentos", botão verde "Confirmar" ao lado do vermelho "Cancelar". Fica desabilitado até a véspera e vira "Confirmado" depois de confirmada a presença.
+
 ## E-mail da associação configurado
 - Envio pelo Resend com o domínio goldenpark.eco.br verificado (DKIM, SPF e DMARC no Registro.br). Remetente: nao-responda@goldenpark.eco.br; avisos internos para adm@goldenpark.eco.br.
 

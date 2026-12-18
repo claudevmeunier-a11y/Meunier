@@ -2221,3 +2221,14 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-vagas-legenda-status { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 0; font-size: .8rem; color: var(--ds-texto-suave, #666); }
 .ft-vagas-legenda-status span { display: inline-flex; align-items: center; gap: 6px; }
 .ft-vagas-legenda-status .ft-status-bola { margin: 0; }
+
+/* Próximos agendamentos: Confirmar (verde) ao lado de Cancelar (vermelho) */
+.ft-agendamento-acoes { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+.ft-agendamento-acoes form { margin: 0; }
+.ft-btn-confirmar-visita, .ft-btn-cancelar-visita { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; color: #fff; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ft-btn-confirmar-visita { background: var(--ds-verde); }
+.ft-btn-cancelar-visita { background: var(--ds-status-pendencia); }
+.ft-btn-confirmar-visita:hover:not(:disabled):not([aria-disabled]), .ft-btn-cancelar-visita:hover { filter: brightness(0.92); }
+.ft-btn-confirmar-visita:disabled { opacity: .45; cursor: not-allowed; }
+.ft-btn-confirmar-visita[aria-disabled] { cursor: default; opacity: .85; }
+@media (max-width: 520px) { .ft-agendamento-acoes { flex-direction: column; align-items: stretch; } }

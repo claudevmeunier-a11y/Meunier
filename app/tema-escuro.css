@@ -3134,6 +3134,16 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-vagas-legenda-status {
     color: hsl(120 5% 76%)
 }
+:where(html[data-tema="escuro"]) .ft-btn-confirmar-visita, :where(html[data-tema="escuro"]) .ft-btn-cancelar-visita {
+    border: 0;
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-btn-confirmar-visita {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .ft-btn-cancelar-visita {
+    background: var(--ds-status-pendencia)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
