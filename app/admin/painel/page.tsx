@@ -5,32 +5,24 @@ import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { Icone } from '@/src/site/icones';
 import { painelAdministrativo, situacaoPrazo, type PainelAdministrativo, type SituacaoPrazo } from '@/src/painel/administrativo';
-import { compromissosDoDia, type Compromisso } from '@/src/painel/agenda_dia';
-import { dataCurta, dataPorExtenso, dataValida, hojeSaoPaulo, semanaDe, somarDias } from '@/src/painel/datas';
+import { dataCurta, dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Painel administrativo · Golden Park Ecolazer Residence' };
 
-const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 'Hoje', amanha: 'Amanhã', futuro: '', sem_prazo: 'Sem prazo' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {
+export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
   const hoje = hojeSaoPaulo();
-  const dia = dataValida((await searchParams).dia) ?? hoje;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   const verFila = permissoes.has('servicos.decidir');
-  const verAgenda = permissoes.has('agenda.ver');
 
   let painel: PainelAdministrativo | null = null;
-  let compromissos: Compromisso[] | null = null;
   let erroFila = false;
-  let erroAgenda = false;
   if (verFila) { try { painel = await painelAdministrativo(obterPool(), ctx, hoje); } catch { erroFila = true; } }
-  if (verAgenda) { try { compromissos = await compromissosDoDia(obterPool(), ctx, dia); } catch { erroAgenda = true; } }
 
   const ind = painel?.indicadores;
-  const semana = semanaDe(dia);
 
   return (
     <>
@@ -41,7 +33,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      {!verFila && !verAgenda && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver os indicadores, a fila ou a agenda.</p>}
+      {!verFila && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver os indicadores e a fila. A agenda está no menu Agenda.</p>}
 
       {verFila && (
         <>
@@ -86,35 +78,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </tbody>
               </table>
             )}
-          </section>
-        )}
-
-        {verAgenda && (
-          <section className="painel-cartao painel-agenda" aria-labelledby="agenda-titulo">
-            <header className="painel-faixa">
-              <Icone chave="calendario" />
-              <h2 id="agenda-titulo">Agenda do dia</h2>
-              {permissoes.has('agenda.criar') && <Link href={`/admin/agenda?modo=dia&data=${dia}&novo=1`} className="painel-faixa-acao" aria-label="Adicionar compromisso">＋</Link>}
-            </header>
-            <nav className="painel-semana" aria-label="Dias da semana">
-              <Link href={`/admin/painel?dia=${somarDias(dia, -7)}`} className="painel-semana-seta" aria-label="Semana anterior">‹</Link>
-              {semana.map((d, i) => (
-                <Link key={d} href={`/admin/painel?dia=${d}`} className={`painel-dia${d === hoje ? ' is-hoje' : ''}`} aria-current={d === dia ? 'date' : undefined} aria-label={dataPorExtenso(d)}>
-                  <span>{LETRAS[i]}</span><strong>{Number(d.slice(8))}</strong>
-                </Link>
-              ))}
-              <Link href={`/admin/painel?dia=${somarDias(dia, 7)}`} className="painel-semana-seta" aria-label="Próxima semana">›</Link>
-            </nav>
-            {erroAgenda && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda.</p>}
-            {compromissos && compromissos.length === 0 && <p className="perfis-vazio">Nenhum compromisso neste dia.</p>}
-            {compromissos && compromissos.length > 0 && (
-              <ol className="painel-linha">
-                {compromissos.map((c, i) => (
-                  <li key={i}><time>{c.horario ?? 'Dia todo'}</time><span>{c.titulo}<small>{c.categoria}{c.local ? ` · ${c.local}` : ''}</small></span></li>
-                ))}
-              </ol>
-            )}
-            <Link href={`/admin/agenda?data=${dia}`} className="painel-agenda-completa">Abrir agenda completa ›</Link>
           </section>
         )}
       </div>
