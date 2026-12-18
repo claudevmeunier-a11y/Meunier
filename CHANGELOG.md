@@ -1,5 +1,8 @@
 # Changelog
 
+## Ficha do Food truck — Editar dados no padrão do Trocar senha
+- O botão "Editar dados" usa o mesmo estilo do botão "Trocar senha" (botao-verde).
+
 ## Ficha do Food truck — Editar dados
 - "Editar dados" vira botão no padrão de "Salvar ficha"; ao abrir, aparece "Cancelar" em vermelho ao lado, ambos na largura da ficha.
 
