@@ -105,7 +105,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
       <div className="painel-topo">
         <div>
-          <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
+          <h1 className="resumo-saudacao">{saudacao()}, {ficha.nome}</h1>
           <p className="painel-data">{dataPorExtenso(hoje)}</p>
         </div>
       </div>
