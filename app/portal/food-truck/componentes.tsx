@@ -54,7 +54,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
   const novo = !ficha;
   const end0 = partesEndereco(ficha?.endereco);
   return (
-    <form action={salvarFichaAcao} className="perfis-form">
+    <form action={salvarFichaAcao} className="perfis-form" id="form-ficha">
       <div className="perfis-novo-campos">
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Nome do Food Truck</span>

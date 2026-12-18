@@ -84,23 +84,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             )}
             <EditorFotoPerfil fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
             <Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />
-            <EditarFicha senha={<section className="perfis-bloco portal-bloco" aria-labelledby="seguranca-ficha">
-                <header className="perfis-faixa">
-                  <svg {...ICONE}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                  <h2 id="seguranca-ficha">Trocar senha</h2>
-                </header>
-                <div className="perfis-corpo">
-                  <form action={trocarSenhaAcao} className="gp-formulario">
-                    <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
-                    <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
-                    <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
-                    <div className="acao-com-nota">
-                      <button className="botao-verde" type="submit">Trocar senha</button>
-                      <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
-                    </div>
-                  </form>
-                </div>
-              </section>}>
+            <EditarFicha senha={<div className="ft-senha-quadro">
+                <h3 className="ft-senha-titulo">Trocar senha</h3>
+                <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">
+                  <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
+                  <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
+                  <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
+                  <div className="acao-com-nota">
+                    <button className="ft-acao-btn ft-acao-verde" type="submit">Trocar senha</button>
+                    <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
+                  </div>
+                </form>
+              </div>}>
               <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
             </EditarFicha>
           </div>

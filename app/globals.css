@@ -2157,3 +2157,15 @@ button.botao { font-size: 1rem; cursor: pointer; }
 
 /* Agendar visita: instrução "Selecione a data pretendida" em destaque. */
 .ft-agenda-unica h1.ft-agenda-instrucao { font-size: 1.5rem; line-height: 1.25; }
+/* Ficha do Food Truck: botões de ação (dourado, verde, vermelho) no tamanho do Trocar senha. */
+.ft-editar-acoes .ft-acao-btn, .ft-senha-form .ft-acao-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.ft-acao-ouro { background: var(--ds-dourado); color: #1c1c1c; }
+.ft-acao-verde { background: var(--ds-verde); color: #fff; }
+.ft-acao-vermelho { background: var(--ds-status-pendencia); color: #fff; }
+.ft-acao-btn:hover { filter: brightness(0.92); }
+.ft-acao-btn:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+/* Quadro de troca de senha dentro da ficha: sem recortar os campos. */
+.ft-senha-quadro { box-sizing: border-box; width: 100%; padding: 16px; border: 1px solid var(--ds-borda); border-radius: 12px; background: #fff; }
+.ft-senha-titulo { margin: 0 0 12px; font-size: 1.1rem; color: var(--ds-verde-escuro); }
+.ft-senha-form label { display: grid; gap: 4px; max-width: none; }
+.ft-senha-form input { box-sizing: border-box; width: 100%; }
