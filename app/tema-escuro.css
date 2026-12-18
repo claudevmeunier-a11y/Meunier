@@ -1488,6 +1488,15 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-indicador span {
     color: hsl(120 5% 75%)
 }
+:where(html[data-tema="escuro"]) .ft-indicador-verde strong {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-indicador-vermelho strong {
+    color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-indicador-amarelo strong {
+    color: hsl(36 55% 74%)
+}
 :where(html[data-tema="escuro"]) .ft-titulo-compacto {
     color: hsl(144 33% 77%)
 }

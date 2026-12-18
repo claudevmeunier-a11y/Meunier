@@ -1,5 +1,8 @@
 # Changelog
 
+## Início do Fornecedor Food truck — cores
+- Sai "Golden Park Ecolazer Residence" da linha da data. Indicadores com cor: visitas agendadas em verde, faltas em vermelho, em espera em amarelo.
+
 ## Início do Fornecedor Food truck
 - Saudação no padrão do Administrativo (saudação + nome, dia e data); sai a frase "Gerencie seu cadastro...".
 - Sai o calendário do mês do Início (continua em Agendar visita); ficam os indicadores e os próximos agendamentos.
