@@ -1,5 +1,8 @@
 # Changelog
 
+## Agendar visita — dica justificada
+- A dica "Toque em um dia do calendário…" fica justificada, com as margens alinhadas à agenda.
+
 ## Ficha de cadastro do Food truck
 - Título "Ficha de cadastro"; e-mail cadastrado logo após o nome; CPF exibido como 286.***.***-55; link do regulamento alinhado à margem esquerda da ficha.
 - Meu perfil: a nota "Ao trocar, você sai de todos os dispositivos…" fica ao lado direito do botão "Trocar senha".
