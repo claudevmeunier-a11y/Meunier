@@ -1652,10 +1652,6 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: hsl(144 33% 77%);
     border: 1px solid var(--ds-dourado)
 }
-:where(html[data-tema="escuro"]) .ft-agendar-perigo {
-    background: var(--ds-status-pendencia);
-    color: #fff
-}
 :where(html[data-tema="escuro"]) .ft-agenda-instrucao {
     color: hsl(144 33% 77%)
 }
@@ -3019,6 +3015,19 @@ html[data-tema="escuro"] { color-scheme: dark; }
 }
 :where(html[data-tema="escuro"]) .resumo-pendente-vermelho strong {
     color: hsl(4 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ft-btn-par {
+    border: 0;
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-btn-confirmar {
+    background: var(--ds-status-info)
+}
+:where(html[data-tema="escuro"]) .ft-btn-cancelar {
+    background: var(--ds-status-pendencia)
+}
+:where(html[data-tema="escuro"]) .ft-btn-par:focus-visible {
+    outline: 3px solid var(--ds-dourado)
 }
 
 /* Ajustes que a conversão automática não resolve */

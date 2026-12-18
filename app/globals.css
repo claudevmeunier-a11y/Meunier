@@ -1202,9 +1202,6 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-fila-faixa { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f5efe0; border: 1px solid var(--ds-borda); font-size: 0.88rem; color: #292d2a; }
 .ft-fila-faixa span { font-weight: 600; color: #7a5a1f; }
 .ft-agendar-secundario { background: #fbf8ee; color: var(--ds-verde-escuro); border: 1px solid var(--ds-dourado); }
-.ft-agendar-perigo { background: var(--ds-status-pendencia); color: #fff; }
-.ft-acao-par { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.ft-acao-par > form, .ft-acao-par > a { flex: 1 1 200px; }
 .ft-agenda-instrucao { font-size: 1.15rem; margin: 0 0 12px; color: var(--ds-verde-escuro); }
 
 /* Cartão da data selecionada (nome próprio, para não herdar a regra das células do calendário). */
@@ -2079,3 +2076,13 @@ button.botao { font-size: 1rem; cursor: pointer; }
 @media (max-width: 480px) {
   .painel-indicador-compacto .painel-ind-texto { font-size: 0.88rem; line-height: 1.35; }
 }
+
+/* Agendar visita: Confirmar (azul) e Cancelar (vermelho) lado a lado, ocupando todo o quadro. */
+.ft-acao-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.ft-acao-par > form { display: flex; margin: 0; }
+.ft-btn-par { flex: 1; width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; font: inherit; font-weight: 600; font-size: 1rem; color: #fff; text-decoration: none; cursor: pointer; }
+.ft-btn-confirmar { background: var(--ds-status-info); }
+.ft-btn-confirmar:hover { filter: brightness(0.92); }
+.ft-btn-cancelar { background: var(--ds-status-pendencia); }
+.ft-btn-cancelar:hover { filter: brightness(0.92); }
+.ft-btn-par:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
