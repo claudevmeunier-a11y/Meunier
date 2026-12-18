@@ -115,7 +115,7 @@ export async function listarAgenda(
     {
       const ft = await c.query(
         `SELECT a.id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
-                coalesce(f.tipo_comida, a.categoria) AS categoria, coalesce(f.descricao, '') AS descricao, f.especialidade
+                coalesce(f.tipo_comida, a.categoria) AS categoria, to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf, coalesce(f.descricao, '') AS descricao, f.especialidade
            FROM servicos.agendamentos_food_truck a
            LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
           WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3`,
@@ -124,7 +124,7 @@ export async function listarAgenda(
       for (const l of ft.rows) if (l.evento_id) eventosDeVisitas.add(l.evento_id as string);
       const par = await lerParametros(c, ctx.organizacaoId);
       for (const l of cal && cal !== 'food_truck' ? [] : ft.rows) {
-        itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
+        itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: l.hi ? `${l.hi}:00` : `${par.horaInicio}:00`, horaFim: l.hf ? `${l.hf}:00` : `${par.horaFim}:00`,
           titulo: tituloFoodTruck({ nome: l.nome, categoria: l.categoria, descricao: l.descricao, especialidade: l.especialidade ?? null }), calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
           cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
       }
