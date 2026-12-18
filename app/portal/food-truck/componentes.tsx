@@ -168,13 +168,15 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <span className="perfis-campo-rotulo">Placa do veículo (usada na portaria)</span>
           <input type="text" name="placa" required maxLength={8} placeholder="ABC1D23" defaultValue={ficha?.placa} />
         </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</span>
-          <CampoArquivo anexado={ficha?.documentoNome ?? undefined} />
-        </label>
-        {ficha?.documentoNome && (
-          <button className="botao-discreto" type="submit" formAction={removerDocumentoFichaAcao} formNoValidate>Excluir documento anexado</button>
-        )}
+        <div className="perfis-campo ft-documento">
+          <label htmlFor="ft-documento" className="perfis-campo-rotulo ft-documento-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</label>
+          <div className="ft-documento-acoes">
+            <CampoArquivo anexado={ficha?.documentoNome ?? undefined} />
+            {ficha?.documentoNome && (
+              <button className="ft-documento-excluir" type="submit" formAction={removerDocumentoFichaAcao} formNoValidate>Excluir documento anexado</button>
+            )}
+          </div>
+        </div>
       </div>
       {novo && (
         <div className="ft-aceite">

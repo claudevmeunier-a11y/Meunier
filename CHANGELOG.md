@@ -1,5 +1,8 @@
 # Changelog
 
+## Ficha do Food truck — documento anexado
+- Texto do documento de identificação justificado na largura da ficha; "Escolher arquivo" e "Excluir documento anexado" lado a lado, do mesmo tamanho; excluir em vermelho.
+
 ## Agendar visita — dica na largura da agenda
 - Corrige a largura da dica (limite global de 75ch em parágrafos), que passa a acompanhar a agenda inteira.
 
