@@ -29,5 +29,5 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
   const itens = navegacaoPermitida(dep, permissoes)
     .filter((i) => gestor || MENU_ADMINISTRATIVO_LIBERADO.includes(i.id))
     .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
-  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos}>{children}</EstruturaAdmin>;
+  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor}>{children}</EstruturaAdmin>;
 }

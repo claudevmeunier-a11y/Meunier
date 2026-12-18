@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu lateral sem "Buscar no menu"
+- A caixa de busca do menu lateral sai dos perfis Administrativo e Fornecedor Food truck (o Gestor do sistema mantém).
+
 ## Início do Food truck — sem link de histórico
 - Sai "Ver histórico de visitas" do Início; o histórico fica no menu lateral.
 - Agendar visita: "Confirmar agendamento" (azul) e "Cancelar" (vermelho) lado a lado, ocupando toda a largura do quadro.
