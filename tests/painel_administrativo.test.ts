@@ -60,7 +60,7 @@ describe('fila de atendimento: prazos e ordenação', () => {
 describe('navegação do departamento', () => {
   it('mostra só os itens permitidos e nenhum item sem tela', () => {
     const itens = navegacaoPermitida(DEPARTAMENTOS.administracao!, new Set(['servicos.decidir']));
-    expect(itens.map((i) => i.id)).toEqual(['visao_geral', 'solicitacoes']);
+    expect(itens.map((i) => i.id)).toEqual(['visao_geral']);
     expect(DEPARTAMENTOS.administracao!.navegacao.every((i) => i.href.startsWith('/'))).toBe(true);
   });
   it('escapa curingas na busca', () => {

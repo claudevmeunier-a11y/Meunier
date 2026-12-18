@@ -28,7 +28,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
 
   return (
     <>
-      <p className="processo-voltar"><Link href="/admin/solicitacoes">‹ Voltar às ocorrências</Link></p>
+      <p className="processo-voltar"><Link href="/admin/painel#ocorrencias">‹ Voltar às ocorrências</Link></p>
       <div className="painel-topo">
         <div>
           <h1 className="painel-titulo">{ROTULOS_TIPO[o.tipo]}</h1>
