@@ -2,6 +2,7 @@
 
 ## Menu lateral igual em todas as telas do login administrativo
 - Contas da administração veem o mesmo menu lateral do Início em todas as telas logadas (inclusive Meu perfil).
+- "Food truck" entra no menu da administração (antes "Controle de Food Trucks") e sai o botão "Abrir a gestão de Food Trucks" do Início.
 
 ## Perfis e acessos — e-mail que já tinha conta
 - Ao incluir um e-mail que já tinha conta (ex.: acesso excluído e incluído de novo), a tela avisa que nenhuma senha foi gerada e indica "Gerar senha temporária" na ficha da pessoa.

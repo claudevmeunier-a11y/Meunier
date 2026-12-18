@@ -39,7 +39,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'unidades', rotulo: 'Unidades', href: '/admin/unidades', icone: 'predio', permissoes: ['cadastro.gerenciar', 'unidades.dados'] },
       { id: 'comunicados', rotulo: 'Comunicados', href: '/admin/comunicados', icone: 'megafone', permissoes: ['comunicados.editar'] },
       { id: 'reservas', rotulo: 'Reservas', href: '/admin/reservas', icone: 'calendario', permissoes: ['reservas.gerenciar'] },
-      { id: 'food_trucks', rotulo: 'Controle de Food Trucks', href: '/admin/food-truck', icone: 'pacote', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
+      { id: 'food_trucks', rotulo: 'Food truck', href: '/admin/food-truck', icone: 'pacote', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
       { id: 'obras', rotulo: 'Setor de Obras', href: '/admin/projetos', icone: 'escudo', permissoes: ['projetos.ver'] },
       { id: 'perfis', rotulo: 'Perfis e acessos', href: '/admin/usuarios', icone: 'pessoas', permissoes: ['usuarios.ver'] },
       { id: 'contratos', rotulo: 'Contratos', href: '/admin/contratos', icone: 'doc', permissoes: ['contratos.ver'] },
@@ -66,7 +66,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
  * para as contas da administração. O Gestor do sistema continua com o menu completo. As demais telas seguem
  * existindo e protegidas por permissão; para liberar de novo, inclua o id aqui.
  */
-export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['visao_geral', 'agenda', 'perfis'];
+export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['visao_geral', 'agenda', 'perfis', 'food_trucks'];
 
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));
