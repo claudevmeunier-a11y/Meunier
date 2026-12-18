@@ -4,6 +4,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { DESCRICAO_TIPO_COR, PALETA_GOOGLE, TIPOS_COR, lerCoresAgenda } from '@/src/servicos/publicacao_agenda/cores';
 import { aplicarPadronizacaoAcao, desfazerPadronizacaoAcao, periodoPadronizacao, salvarCoresAcao } from './acoes';
+import { ItemCorAgenda } from '@/src/site/admin/seletor-cor-agenda';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { AGENDA_ASSOCIACAO_ID, listarEventosAgenda } from '@/src/servicos/agenda_google';
 import { classificarEvento, dadosParaClassificar, type Proposta } from '@/src/servicos/publicacao_agenda/padronizacao_cores';
@@ -43,34 +44,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <form action={salvarCoresAcao} className="cores-agenda">
           <p className="cores-agenda-nota">A cor é aplicada automaticamente conforme o módulo de origem e a categoria. No Food Truck, vale a categoria cadastrada do fornecedor, mesmo quando ele ocupa a vaga livre.</p>
           <ul className="cores-agenda-lista">
-            {TIPOS_COR.map((t) => {
-              const d = DESCRICAO_TIPO_COR[t];
-              const cor = PALETA_GOOGLE[cores[t]]!;
-              return (
-                <li key={t} className="cores-agenda-item">
-                  <div className="cores-agenda-origem">
-                    <strong>{d.modulo}</strong>
-                    <span>{d.categoria}</span>
-                    {!d.publica && <small>Ainda não publica na Agenda Oficial. A cor será usada quando o módulo publicar.</small>}
-                  </div>
-                  <div className="cores-agenda-previa" style={{ borderLeftColor: cor.hex, background: `${cor.hex}1f` }} aria-label={`Pré-visualização em ${cor.nome}`}>
-                    <span className="cores-agenda-hora">18:00</span>
-                    <span>{d.exemplo}</span>
-                  </div>
-                  {podeEditar ? (
-                    <label className="cores-agenda-escolha">
-                      <span className="sr-only">Cor de {d.modulo} · {d.categoria}</span>
-                      <span className="cores-agenda-amostra" style={{ background: cor.hex }} aria-hidden="true" />
-                      <select name={t} defaultValue={cores[t]}>
-                        {Object.entries(PALETA_GOOGLE).map(([id, c]) => <option key={id} value={id}>{c.nome}</option>)}
-                      </select>
-                    </label>
-                  ) : (
-                    <span className="cores-agenda-escolha"><span className="cores-agenda-amostra" style={{ background: cor.hex }} aria-hidden="true" />{cor.nome}</span>
-                  )}
-                </li>
-              );
-            })}
+            {TIPOS_COR.map((t) => (
+              <ItemCorAgenda key={t} tipo={t} corSalva={cores[t]} descricao={DESCRICAO_TIPO_COR[t]} paleta={PALETA_GOOGLE} podeEditar={podeEditar} />
+            ))}
           </ul>
           {podeEditar
             ? <div className="cores-agenda-rodape"><small>Somente o Gestor do Sistema altera as cores. Toda alteração fica registrada na auditoria.</small><button type="submit" className="botao">Salvar cores</button></div>
