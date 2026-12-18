@@ -1067,6 +1067,9 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-indicador { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ds-borda); border-radius: 14px; padding: 12px 14px; }
 .ft-indicador strong { font-size: 1.6rem; color: var(--ds-verde-escuro); line-height: 1.1; }
 .ft-indicador span { font-size: 0.85rem; color: #68716b; }
+.ft-indicador-verde strong { color: var(--ds-verde); }
+.ft-indicador-vermelho strong { color: var(--ds-status-pendencia); }
+.ft-indicador-amarelo strong { color: var(--ds-status-andamento); }
 
 /* Título compacto das subpáginas do Food Truck (sem ícone nem linha decorativa). */
 .ft-titulo-compacto { margin: 4px 0 12px; font-family: var(--fonte-titulos); font-size-adjust: var(--ajuste-titulos); font-size: 1.6rem; font-weight: 600; color: var(--ds-verde-escuro); }

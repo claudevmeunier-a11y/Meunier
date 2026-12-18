@@ -72,7 +72,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <div className="painel-topo">
           <div>
             <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
-            <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
+            <p className="painel-data">{dataPorExtenso(hoje)}</p>
           </div>
         </div>
         {avisos}
@@ -106,7 +106,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <div className="painel-topo">
         <div>
           <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
-          <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
+          <p className="painel-data">{dataPorExtenso(hoje)}</p>
         </div>
       </div>
       {avisos}
@@ -124,15 +124,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       )}
 
       <div className="ft-indicadores">
-        <div className="ft-indicador">
+        <div className="ft-indicador ft-indicador-verde">
           <strong>{visitas.length}</strong>
           <span>Visitas agendadas</span>
         </div>
-        <div className="ft-indicador">
+        <div className="ft-indicador ft-indicador-vermelho">
           <strong>{faltas}</strong>
           <span>Faltas</span>
         </div>
-        <div className="ft-indicador">
+        <div className="ft-indicador ft-indicador-amarelo">
           <strong>{emEspera}</strong>
           <span>Em espera</span>
         </div>
