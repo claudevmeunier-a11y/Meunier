@@ -109,14 +109,17 @@ export async function listarAgenda(
       cor: hexDe(colorIdGoogle(cores[l.agenda === 'restaurante' ? 'restaurante' : 'associacao'])),
       editavel: gravaveis.includes(l.agenda),
     }));
-    if (!cal || cal === 'food_truck') {
+    // Eventos do Google já ligados a uma visita de food truck: aparecem só como visita (sem duplicar).
+    const eventosDeVisitas = new Set<string>();
+    {
       const ft = await c.query(
         `SELECT id, nome, evento_id, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck
           WHERE organizacao_id = $1 AND estado IN ('agendada','confirmada') AND data BETWEEN $2 AND $3`,
         [ctx.organizacaoId, de, ate],
       );
+      for (const l of ft.rows) if (l.evento_id) eventosDeVisitas.add(l.evento_id as string);
       const par = await lerParametros(c, ctx.organizacaoId);
-      for (const l of ft.rows) {
+      for (const l of cal && cal !== 'food_truck' ? [] : ft.rows) {
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
           titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
           cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
@@ -127,6 +130,7 @@ export async function listarAgenda(
       {
         for (const e of google ?? []) {
           if (e.origem === 'meunier' || e.data < de || e.data > ate) continue;
+          if (eventosDeVisitas.has(e.id) || eventosDeVisitas.has(e.id.replace(/T\d{6}Z$/, ''))) continue;
           itens.push({ id: `g_${e.id}`, origem: 'google', data: e.data, horaInicio: e.horaInicio, horaFim: e.horaFim, titulo: e.titulo,
             calendario: 'associacao', tipo: null, local: e.local, responsavel: null, descricao: e.descricao, cor: hexDe(e.colorId), editavel: false });
         }
