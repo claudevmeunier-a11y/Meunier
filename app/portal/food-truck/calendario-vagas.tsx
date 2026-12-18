@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { capacidadeDiaria, textoHorario, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
+import { capacidadeDiaria, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -84,7 +84,7 @@ export function CalendarioVagas({
         {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
-      <p className="cal-info">Visitas das {textoHorario(parametros)} · {plural(parametros.vagas.salgado, 'salgado', 'salgados')}, {plural(parametros.vagas.doce, 'doce', 'doces')} e {plural(parametros.vagas.livre, 'livre', 'livres')} por dia</p>
+      <p className="cal-info">Vagas por dia: {plural(parametros.vagas.salgado, 'salgado', 'salgados')}, {plural(parametros.vagas.doce, 'doce', 'doces')} e {plural(parametros.vagas.livre, 'livre', 'livres')}</p>
     </div>
   );
 }

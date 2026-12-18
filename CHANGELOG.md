@@ -1,5 +1,8 @@
 # Changelog
 
+## Calendário do Food truck — sem horário
+- A linha abaixo do calendário passa a mostrar só as vagas por dia (sai "Visitas das …").
+
 ## Agendar visita — faixa do dia sem horário
 - A faixa da data escolhida mostra só o dia da semana e a data (sai "Atendimento das …").
 
