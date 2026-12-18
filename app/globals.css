@@ -2143,3 +2143,9 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .foto-perfil-dica { margin: 0; font-size: 0.85rem; color: #68716b; }
 .foto-perfil-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 280px; }
 .foto-perfil-par > button { min-height: 44px; }
+
+/* Fichas de cadastro (todos os perfis): respostas dentro de caixas de texto (só leitura). */
+.ficha-caixa, .ficha-cadastro .gp-item-titulo { display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; background: #fff; border: 1px solid var(--ds-borda); border-radius: 8px; font-weight: 600; color: var(--ds-texto); text-align: left; overflow-wrap: anywhere; }
+.ficha-respostas .perfis-linha { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; align-items: center; gap: 12px; border-top: 0; padding: 6px 0; }
+@media (max-width: 600px) { .ficha-respostas .perfis-linha { grid-template-columns: 1fr; gap: 4px; } }
+.ficha-cadastro .gp-item-texto { flex: 1; display: grid; gap: 4px; }

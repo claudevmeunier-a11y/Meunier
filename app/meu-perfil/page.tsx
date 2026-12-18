@@ -37,7 +37,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const iniciais = (conta?.nome ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
   return (
-    <div className="perfis-tela perfil-compacto">
+    <div className="perfis-tela perfil-compacto ficha-cadastro">
       <div className="perfis-titulo">
         <h1>{pessoal && doFoodTruck ? 'Dados da conta' : 'Ficha de cadastro'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />

@@ -3063,6 +3063,14 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .foto-perfil-dica {
     color: hsl(120 5% 75%)
 }
+:where(html[data-tema="escuro"]) .ficha-caixa, :where(html[data-tema="escuro"]) .ficha-cadastro .gp-item-titulo {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .ficha-respostas .perfis-linha {
+    border-top: 0
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
