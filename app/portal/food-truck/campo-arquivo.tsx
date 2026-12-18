@@ -9,6 +9,7 @@ export function CampoArquivo({ anexado }: { anexado?: string }) {
     <span className="ft-arquivo">
       <input
         ref={ref}
+        id="ft-documento"
         type="file"
         name="documento"
         accept="application/pdf,image/jpeg,image/png"

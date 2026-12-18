@@ -2106,3 +2106,14 @@ button.botao { font-size: 1rem; cursor: pointer; }
 
 /* Linhas de listas em quadro (ex.: Ficha de cadastro) ocupam toda a largura, alinhadas às margens do quadro. */
 .perfis-lista > .perfis-linha { max-width: none; }
+
+/* Ficha do Food Truck: documento de identificação na largura da ficha; anexar e excluir lado a lado, do mesmo tamanho. */
+.ft-documento { grid-column: 1 / -1; }
+.ft-documento-rotulo { display: block; max-width: none; text-align: justify; }
+.ft-documento-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.ft-documento-acoes .ft-arquivo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; }
+.ft-documento-acoes .ft-arquivo input[type="file"] { flex: 1 1 100%; width: 100%; min-height: 48px; box-sizing: border-box; }
+.ft-documento-excluir { min-height: 48px; width: 100%; border: 0; border-radius: 8px; background: var(--ds-status-pendencia); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.ft-documento-excluir:hover { filter: brightness(0.92); }
+.ft-documento-excluir:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+@media (max-width: 600px) { .ft-documento-acoes { grid-template-columns: 1fr; } }
