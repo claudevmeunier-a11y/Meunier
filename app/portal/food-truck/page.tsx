@@ -158,9 +158,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   key={v.id}
                   id={v.id}
                   data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · ${textoHorario(parametros)}${v.estado === 'confirmada' ? ' · Presença confirmada' : ''}`}
+                  detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · ${textoHorario(parametros)}`}
                   horaLimite={parametros.horaLimite}
                   acao={cancelarVisitaAcao}
+                  confirmada={v.estado === 'confirmada'}
                   confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date(), parametros.horaLimite) ? confirmarVisitaAcao : undefined}
                 />
               ))}
