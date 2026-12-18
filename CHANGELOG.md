@@ -1,5 +1,9 @@
 # Changelog
 
+## Fornecedores — etiqueta do cadastro
+- Início do Administrativo: a linha da data não mostra mais "Golden Park Ecolazer Residence".
+- "Em análise" (e demais situações) em etiqueta quadrada de cantos arredondados, amarela quando em análise, alinhada à esquerda com "Dados incompletos" e "Documento pendente".
+
 ## Food Truck — confirmação de presença a partir de uma data
 - Menu do Administrativo: "Food truck" passa a se chamar "Central do Food Truck".
 - Parametrização ganha "Confirmação de presença vale a partir de". Antes dessa data não há lembrete, falta automática nem falta pendente de tratamento. Migração 0104.

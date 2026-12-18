@@ -55,7 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       <div className="painel-topo">
         <div>
           <h1 className="resumo-saudacao">{saudacao()}{primeiroNome ? `, ${primeiroNome}` : ''}</h1>
-          <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
+          <p className="painel-data">{dataPorExtenso(hoje)}</p>
         </div>
       </div>
 
