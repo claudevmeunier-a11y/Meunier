@@ -1323,6 +1323,7 @@ a.painel-indicador:focus-visible { outline: 3px solid var(--ds-dourado); }
 .painel-ind-texto strong.painel-ind-alerta { color: var(--ds-status-pendencia); }
 .painel-ind-texto small { color: #5e6963; font-size: 0.8rem; }
 .painel-conteudo { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.painel-conteudo:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .painel-cartao { background: #fff; border: 1px solid var(--ds-borda); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 45, 25, 0.06); }
 .painel-faixa { display: flex; align-items: center; gap: 12px; background: var(--ds-verde-escuro); color: #fff; padding: 14px 20px; }
 .painel-faixa svg { color: var(--ds-dourado); width: 26px; height: 26px; }

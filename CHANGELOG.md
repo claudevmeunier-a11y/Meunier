@@ -1,5 +1,8 @@
 # Changelog
 
+## Painel administrativo — sem a agenda do dia
+- O quadro "Agenda do dia" sai da Visão geral; a agenda fica só no menu Agenda. A fila de atendimento passa a ocupar a largura toda.
+
 ## Perfis e acessos — recadastrar pessoa excluída
 - Quem teve o perfil excluído pode ser cadastrado de novo: o vínculo é reaberto com os papéis escolhidos (antes aparecia "Esta pessoa já faz parte da organização"). O histórico continua na auditoria.
 
