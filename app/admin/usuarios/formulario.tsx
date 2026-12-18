@@ -39,6 +39,9 @@ export function FormularioCadastro({ papeis }: { papeis: { codigo: string; nome:
           <p><code className="perfis-codigo-destaque">{estado.senhaTemporaria}</code></p>
         </div>
       )}
+      {estado.contaExistente && (
+        <p role="status">Acesso incluído para <strong>{estado.email}</strong>. Este e-mail já tinha conta no sistema, por isso nenhuma senha nova foi gerada. Para entregar uma senha temporária, abra a pessoa na lista (ícone de editar) e use “Gerar senha temporária”.</p>
+      )}
     </form>
   );
 }

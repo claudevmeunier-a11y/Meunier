@@ -12,14 +12,17 @@ export async function listarPessoas(pool: pg.Pool, ctx: Contexto) {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'usuarios.ver');
     return (await c.query(
-      `SELECT pa.id AS participacao_id, u.email, u.nome, pa.ativo, pa.criado_em,
-              COALESCE(array_agg(p.codigo ORDER BY p.codigo) FILTER (WHERE p.codigo IS NOT NULL), '{}') AS papeis
+      `SELECT pa.id AS participacao_id, u.id AS usuario_id, u.email, u.nome, pa.ativo, pa.criado_em,
+              COALESCE(array_agg(p.codigo ORDER BY p.codigo) FILTER (WHERE p.codigo IS NOT NULL), '{}') AS papeis,
+              COALESCE((SELECT json_agg(json_build_object('id', un.id, 'identificador', un.identificador, 'tipo', v.tipo) ORDER BY un.identificador)
+                          FROM cadastro.vinculos v JOIN cadastro.unidades un ON un.organizacao_id = v.organizacao_id AND un.id = v.unidade_id
+                         WHERE v.organizacao_id = $1 AND v.usuario_id = u.id AND v.fim IS NULL), '[]') AS unidades
          FROM identidade.participacoes pa
          JOIN identidade.usuarios u ON u.id = pa.usuario_id
          LEFT JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
          LEFT JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
         WHERE pa.organizacao_id = $1 AND pa.excluido_em IS NULL
-        GROUP BY pa.id, u.email, u.nome, pa.ativo, pa.criado_em
+        GROUP BY pa.id, u.id, u.email, u.nome, pa.ativo, pa.criado_em
         -- Quem está só no processo de entrada (papel candidato) ainda não tem perfil na associação
         HAVING NOT (COUNT(p.codigo) > 0 AND COUNT(p.codigo) FILTER (WHERE p.codigo <> 'candidato') = 0)
         ORDER BY u.nome`,

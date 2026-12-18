@@ -522,6 +522,9 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-form p { margin: 0 0 10px; }
 .perfis-form fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; padding: 8px 10px; }
 .perfis-form fieldset label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.perfis-ficha { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--borda, #e5dcc3); border-radius: 8px; }
+.perfis-ficha dt { font-weight: 600; }
+.perfis-ficha dd { margin: 0; overflow-wrap: anywhere; }
 .perfis-corpo { padding: 18px; }
 .perfis-novo-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin-bottom: 16px; }
 .perfis-campo { display: flex; flex-direction: column; gap: 6px; }
