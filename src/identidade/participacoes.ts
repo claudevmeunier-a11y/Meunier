@@ -17,12 +17,24 @@ export async function adicionarParticipante(
     ).rows[0];
     if (!usuario) throw new ErroValidacao('Usuário não encontrado');
 
-    const participacaoId = (
-      await c.query(
-        'INSERT INTO identidade.participacoes (organizacao_id, usuario_id) VALUES ($1, $2) RETURNING id',
-        [ctx.organizacaoId, usuario.id],
-      )
-    ).rows[0].id as string;
+    // Perfil excluído antes: o vínculo é reaberto com os novos papéis (o histórico continua na auditoria).
+    const excluida = (await c.query(
+      'SELECT id FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2 AND excluido_em IS NOT NULL',
+      [ctx.organizacaoId, usuario.id],
+    )).rows[0] as { id: string } | undefined;
+    let participacaoId: string;
+    if (excluida) {
+      participacaoId = excluida.id;
+      await c.query('UPDATE identidade.participacoes SET ativo = true, excluido_em = NULL WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, participacaoId]);
+      await c.query('DELETE FROM identidade.participacao_papeis WHERE organizacao_id = $1 AND participacao_id = $2', [ctx.organizacaoId, participacaoId]);
+    } else {
+      participacaoId = (
+        await c.query(
+          'INSERT INTO identidade.participacoes (organizacao_id, usuario_id) VALUES ($1, $2) RETURNING id',
+          [ctx.organizacaoId, usuario.id],
+        )
+      ).rows[0].id as string;
+    }
 
     for (const codigo of p.papeis) {
       const papel = (await c.query('SELECT id FROM identidade.papeis WHERE codigo = $1', [codigo])).rows[0];
@@ -40,7 +52,7 @@ export async function adicionarParticipante(
       acao: 'participante_adicionado',
       alvoTipo: 'participacao',
       alvoId: participacaoId,
-      dados: { papeis: p.papeis },
+      dados: { papeis: p.papeis, ...(excluida ? { reincluido: true } : {}) },
     });
     return participacaoId;
   });

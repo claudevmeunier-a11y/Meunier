@@ -55,7 +55,7 @@ export async function cadastrarPessoa(
   const existente = (await pool.query('SELECT id FROM identidade.usuarios WHERE email = $1', [email])).rows[0];
   if (existente) {
     const ja = await comOrganizacao(pool, ctx.organizacaoId, async (c) =>
-      (await c.query('SELECT 1 FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, existente.id])).rowCount,
+      (await c.query('SELECT 1 FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2 AND excluido_em IS NULL', [ctx.organizacaoId, existente.id])).rowCount,
     );
     if (ja) throw new ErroValidacao('Esta pessoa já faz parte da organização. Altere os papéis dela na lista.');
   }
