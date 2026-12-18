@@ -1,5 +1,10 @@
 # Changelog
 
+## Ficha do Food truck — grade dos quadros
+- Rótulos alinhados à margem esquerda das caixas (o padrão de listas de marcar centralizava). Campos na largura do quadro.
+- Responsável: Nome (2/3) e CPF (1/3) na primeira linha; CEP e Rua; Número, Bairro e Cidade.
+- Novo quadro Veículo: Tipo e Marca; Modelo, Cor e Placa na mesma linha (1/3 cada).
+
 ## Ficha do Food truck — textos à esquerda
 - Rótulos e textos dos quadros (Identificação, Divulgação, Responsável) alinhados à esquerda.
 - Quadros "Identificação" e "Responsável" em duas colunas (corrige conflito de nome de classe com os cartões da central), reduzindo a altura da tela.
