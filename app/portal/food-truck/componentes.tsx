@@ -56,37 +56,36 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
   return (
     <form action={salvarFichaAcao} className="perfis-form" id="form-ficha">
       <div className="perfis-novo-campos">
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Nome do Food Truck</span>
-          <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Tipo de comida</span>
-          <select name="tipoComida" required defaultValue={ficha?.tipoComida ?? 'salgado'}>
-            {(Object.keys(ROTULO) as Array<keyof typeof ROTULO>).map((k) => (
-              <option key={k} value={k}>{ROTULO[k]}</option>
-            ))}
-          </select>
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">O que vende</span>
-          <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span>
-          <input type="tel" name="whatsapp" required maxLength={20} placeholder="19999990000" defaultValue={ficha?.whatsapp} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
-          <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
-        </label>
+        <fieldset className="ft-divulgacao ft-grupo">
+          <legend>Identificação do Food Truck</legend>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Nome do Food Truck</span>
+            <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Tipo de comida</span>
+            <select name="tipoComida" required defaultValue={ficha?.tipoComida ?? 'salgado'}>
+              {(Object.keys(ROTULO) as Array<keyof typeof ROTULO>).map((k) => (
+                <option key={k} value={k}>{ROTULO[k]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">O que vende</span>
+            <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span>
+            <input type="tel" name="whatsapp" required maxLength={20} placeholder="19999990000" defaultValue={ficha?.whatsapp} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
+            <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
+          </label>
+        </fieldset>
         <fieldset className="ft-divulgacao">
           <legend>Divulgação na Agenda Oficial (opcional)</legend>
           <p className="ft-divulgacao-nota">Essas informações aparecem no evento da sua visita na agenda dos moradores. Deixe em branco o que não quiser divulgar.</p>
-          <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Especialidade</span>
-            <input type="text" name="especialidade" maxLength={60} placeholder="Ex.: Hambúrguer artesanal" defaultValue={ficha?.comercial.especialidade ?? ''} />
-          </label>
           <label className="perfis-campo">
             <span className="perfis-campo-rotulo">Instagram</span>
             <input type="text" name="instagram" maxLength={60} placeholder="@meufoodtruck" defaultValue={ficha?.comercial.instagram ? `@${ficha.comercial.instagram}` : ''} />
@@ -120,34 +119,37 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <span>Autorizo divulgar meu WhatsApp na Agenda Oficial, com um link para os moradores fazerem pedidos.</span>
           </label>
         </fieldset>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Nome do responsável</span>
-          <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">CPF do responsável</span>
-          <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">CEP</span>
-          <CampoCep />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Rua</span>
-          <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Número</span>
-          <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Bairro</span>
-          <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
-        </label>
-        <label className="perfis-campo">
-          <span className="perfis-campo-rotulo">Cidade</span>
-          <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
-        </label>
+        <fieldset className="ft-divulgacao ft-grupo">
+          <legend>Responsável</legend>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Nome</span>
+            <input type="text" name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">CPF</span>
+            <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">CEP</span>
+            <CampoCep />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Rua</span>
+            <input type="text" name="rua" required maxLength={150} defaultValue={end0.rua} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Número</span>
+            <input type="text" name="numero" required maxLength={20} defaultValue={end0.numero} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Bairro</span>
+            <input type="text" name="bairro" required maxLength={100} defaultValue={end0.bairro} />
+          </label>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Cidade</span>
+            <input type="text" name="cidade" required maxLength={100} defaultValue={end0.cidade} />
+          </label>
+        </fieldset>
         
         <label className="perfis-campo">
           <span className="perfis-campo-rotulo">Tipo de veículo</span>

@@ -2174,3 +2174,8 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Ficha do Food Truck: ao editar, os botões do final (Salvar/Cancelar) substituem o "Salvar ficha" do formulário. */
 #ft-editar-form .perfis-form > .perfis-cadastrar { display: none; }
 .ft-ficha-editar > .ft-editar-acoes { margin: 16px 0 0; }
+
+/* Ficha do Food Truck: grupos "Identificação do Food Truck" e "Responsável" no mesmo padrão da Divulgação. */
+.ft-grupo { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.ft-grupo > legend { grid-column: 1 / -1; }
+@media (max-width: 760px) { .ft-grupo { grid-template-columns: 1fr; } }

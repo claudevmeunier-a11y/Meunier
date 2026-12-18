@@ -1,5 +1,9 @@
 # Changelog
 
+## Ficha do Food truck — grupos no formulário
+- Sai o campo "Especialidade" (já existe "O que vende"; a agenda usa "O que vende" para o emoji).
+- Campos agrupados como na Divulgação: "Identificação do Food Truck" e "Responsável" (com "Nome" e "CPF", sem "do responsável").
+
 ## Ficha do Food truck — ficha única
 - Ao editar, o formulário entra no lugar dos dados (sem repetir o nome do food truck) e os botões ficam no final da ficha.
 - Botões: Salvar em azul; Trocar senha em amarelo (dourado).
