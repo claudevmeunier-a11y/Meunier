@@ -249,6 +249,22 @@ export async function historicoVisitas(pool: pg.Pool, organizacaoId: string, usu
 }
 
 /** Vagas reservadas temporariamente para convocados da fila (prazo aberto), por categoria, num dia. */
+/** Nomes dos food trucks na fila de espera do dia, por categoria (convocados primeiro, depois na ordem da fila). */
+export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, { nome: string; convocada: boolean }[]>> {
+  const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
+    `SELECT f.categoria, coalesce(fi.nome, 'Food truck') AS nome, (f.estado = 'convocada') AS convocada
+       FROM servicos.fila_espera_food_truck f
+       LEFT JOIN servicos.fichas_food_truck fi ON fi.organizacao_id = f.organizacao_id AND fi.usuario_id = f.usuario_id
+      WHERE f.organizacao_id = $1 AND f.data = $2
+        AND (f.estado = 'aguardando' OR (f.estado = 'convocada' AND f.prazo_em > now()))
+      ORDER BY (f.estado = 'convocada') DESC, f.criado_em, f.id`,
+    [organizacaoId, data],
+  ));
+  const res: Record<CategoriaFoodTruck, { nome: string; convocada: boolean }[]> = { salgado: [], doce: [], livre: [] };
+  for (const l of r.rows) res[l.categoria as CategoriaFoodTruck].push({ nome: l.nome as string, convocada: Boolean(l.convocada) });
+  return res;
+}
+
 export async function reservasDaFilaNoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
   const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
     `SELECT categoria, count(*)::int AS total FROM servicos.fila_espera_food_truck

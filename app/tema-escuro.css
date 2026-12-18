@@ -3119,6 +3119,21 @@ html[data-tema="escuro"] { color-scheme: dark; }
     border-color: var(--ds-status-pendencia);
     color: #fff
 }
+:where(html[data-tema="escuro"]) .ft-status-confirmada {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .ft-status-agendada {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-status-cancelada {
+    background: var(--ds-status-pendencia)
+}
+:where(html[data-tema="escuro"]) .ft-status-fila {
+    background: var(--ds-status-info)
+}
+:where(html[data-tema="escuro"]) .ft-vagas-legenda-status {
+    color: hsl(120 5% 76%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

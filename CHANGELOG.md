@@ -2,6 +2,7 @@
 
 ## Agendar — botões da minha visita
 - Food Truck (agendar): "Minha visita confirmada" (verde) e "Cancelar visita" (vermelho) lado a lado, metade da largura cada.
+- Vagas do dia: a palavra "Confirmado" virou bolinha colorida — verde confirmado, amarela aguardando confirmação, vermelha cancelado, azul fila de espera (com o nome do food truck). Legenda abaixo dos grupos; quem aguarda na fila aparece listado como "Fila".
 
 ## Ficha do Food truck — telefone formatado
 - Campo "Número de telefone (WhatsApp)" formata enquanto digita (ex.: 17 9 96022503) e a ficha mostra no mesmo formato; o servidor continua guardando só os números.
