@@ -1,5 +1,10 @@
 # Changelog
 
+## Food Truck — confirmação de presença a partir de uma data
+- Menu do Administrativo: "Food truck" passa a se chamar "Central do Food Truck".
+- Parametrização ganha "Confirmação de presença vale a partir de". Antes dessa data não há lembrete, falta automática nem falta pendente de tratamento. Migração 0104.
+- Comparecimento: botão verde "Confirmar presença" ao lado de "Registrar falta"; a visita vai para "Realizada". A situação aparece em etiqueta quadrada de cantos arredondados (amarela quando aguarda tratamento).
+
 ## Food Truck — vagas fixas semanais e horário próprio
 - Nova área "Vagas fixas" na Central de Food Trucks: reserva o mesmo dia da semana para um fornecedor, com horário próprio opcional (ex.: Cido 10h–20h30, Cícero 14h–18h).
 - A rotina diária marca as visitas das próximas 8 semanas, já confirmadas; data cancelada pelo fornecedor não é marcada de novo. Com evento recorrente do Google, a visita é ligada à ocorrência do dia.

@@ -66,7 +66,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <Caixa rotulo="Início" nome="horaInicio" valor={p.horaInicio} opcoes={OPCOES_PARAMETROS.horaInicio} texto={hora} />
                   <Caixa rotulo="Fim" nome="horaFim" valor={p.horaFim} opcoes={OPCOES_PARAMETROS.horaFim} texto={hora} />
                   <Caixa rotulo="Confirmar ou cancelar até" nome="horaLimite" valor={p.horaLimite} opcoes={OPCOES_PARAMETROS.horaLimite} texto={(n) => `${n}h do dia da visita`} />
+                  <label>Confirmação de presença vale a partir de<input type="date" name="confirmacaoDesde" defaultValue={p.confirmacaoDesde ?? ''} /></label>
                 </div>
+                <p className="ft-param-nota">Antes desta data não há lembrete, falta automática nem falta pendente. Em branco: vale sempre.</p>
               </fieldset>
               <fieldset>
                 <legend>Limites por fornecedor</legend>
@@ -95,7 +97,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <div><dt>Capacidade diária</dt><dd>{plural(capacidadeDiaria(p), 'vaga', 'vagas')}: {plural(p.vagas.salgado, 'salgado', 'salgados')}, {plural(p.vagas.doce, 'doce', 'doces')} e {plural(p.vagas.livre, 'livre', 'livres')}</dd></div>
                 <div><dt>Horário de atendimento</dt><dd>{textoHorario(p)}</dd></div>
                 <div><dt>Limites por fornecedor</dt><dd>{plural(p.visitasSemana, 'visita', 'visitas')} por semana (domingo a sábado) e até {p.visitasMes} por mês; canceladas não contam</dd></div>
-                <div><dt>Confirmação e cancelamento</dt><dd>Até as {p.horaLimite}h do dia da visita</dd></div>
+                <div><dt>Confirmação e cancelamento</dt><dd>Até as {p.horaLimite}h do dia da visita{p.confirmacaoDesde ? `, a partir de ${p.confirmacaoDesde.split('-').reverse().join('/')}` : ''}</dd></div>
                 <div className="ft-dado-largo"><dt>Faltas e penalidades</dt><dd>{textoRegraFaltas(p)}</dd></div>
               </dl>
             </>

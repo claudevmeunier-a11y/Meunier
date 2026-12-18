@@ -21,6 +21,7 @@ export async function salvarParametrosAcao(fd: FormData): Promise<void> {
       visitasSemana: n('visitasSemana'), visitasMes: n('visitasMes'),
       horaInicio: n('horaInicio'), horaFim: n('horaFim'), horaLimite: n('horaLimite'),
       mesesBloqueio: [n('meses1'), n('meses2'), n('meses3')], cancelaApartir: n('cancelaApartir'),
+      confirmacaoDesde: String(fd.get('confirmacaoDesde') ?? '').trim() || null,
     }, hoje);
     if (horarioMudou) {
       const r = await republicarVisitasFuturas(obterPool(), ctx.organizacaoId, hoje);

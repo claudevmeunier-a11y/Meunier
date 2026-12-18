@@ -64,7 +64,8 @@ export async function visitasParaFaltaAdmin(pool: pg.Pool, ctx: Contexto, hoje: 
     const r = await c.query(
       `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, evento_id
          FROM servicos.agendamentos_food_truck
-        WHERE estado = 'confirmada' AND data <= $1::date AND data >= ($1::date - 14)
+        WHERE estado = 'confirmada' AND data <= $1::date AND data >= ($1::date - 14) AND presenca_registrada_em IS NULL
+          AND data >= coalesce((SELECT confirmacao_desde FROM servicos.parametros_food_truck), '-infinity'::date)
         ORDER BY data, criado_em
         LIMIT 200`,
       [hoje],

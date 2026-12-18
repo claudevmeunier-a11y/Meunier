@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { cancelarVisitaDaAdministracao, marcarFaltaDaAdministracao, type Envio } from '@/src/servicos/food_truck_automacao';
+import { cancelarVisitaDaAdministracao, marcarFaltaDaAdministracao, registrarPresencaAdmin, type Envio } from '@/src/servicos/food_truck_automacao';
 import { excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
@@ -65,4 +65,16 @@ export async function marcarFaltaAdminAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(CAMINHO);
   voltar('ok', `${aviso} ${email.falhou() ? 'Algum aviso por e-mail não pôde ser enviado.' : 'O fornecedor foi avisado por e-mail.'}`, fd.get('retorno'));
+}
+
+export async function registrarPresencaAdminAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  try {
+    await registrarPresencaAdmin(obterPool(), ctx, String(fd.get('id') ?? ''), new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }));
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message, fd.get('retorno'));
+    throw erro;
+  }
+  revalidatePath(CAMINHO);
+  voltar('ok', 'Presença registrada.', fd.get('retorno'));
 }
