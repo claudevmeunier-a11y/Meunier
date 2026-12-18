@@ -1,11 +1,12 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cadastrarPessoa, definirPapeis } from '@/src/identidade/gestao_usuarios';
 import { desativarParticipante, excluirParticipante, reativarParticipante } from '@/src/identidade/participacoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
-export type EstadoCadastro = { erro?: string; senhaTemporaria?: string; email?: string };
+export type EstadoCadastro = { erro?: string; senhaTemporaria?: string; email?: string; contaExistente?: boolean };
 
 export async function cadastrarAcao(_anterior: EstadoCadastro, fd: FormData): Promise<EstadoCadastro> {
   const { ctx } = await exigirAdministracao();
@@ -16,7 +17,9 @@ export async function cadastrarAcao(_anterior: EstadoCadastro, fd: FormData): Pr
       nome: String(fd.get('nome') ?? ''),
       papeis,
     });
-    return { senhaTemporaria: r.senhaTemporaria, email: String(fd.get('email') ?? '') };
+    revalidatePath('/admin/usuarios');
+    // E-mail que já tinha conta (por exemplo, acesso excluído e incluído de novo): não gera senha nova sozinho.
+    return { senhaTemporaria: r.senhaTemporaria, email: String(fd.get('email') ?? ''), contaExistente: !r.senhaTemporaria };
   } catch (erro) {
     return { erro: erro instanceof Error ? erro.message : 'Falha ao cadastrar.' };
   }

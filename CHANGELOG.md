@@ -1,5 +1,9 @@
 # Changelog
 
+## Perfis e acessos — e-mail que já tinha conta
+- Ao incluir um e-mail que já tinha conta (ex.: acesso excluído e incluído de novo), a tela avisa que nenhuma senha foi gerada e indica "Gerar senha temporária" na ficha da pessoa.
+- A lista de perfis passa a se atualizar logo após o cadastro.
+
 ## Início do Administrativo — só Food Trucks
 - Primeiro módulo em implantação: o Início da administração mostra só a saudação e o painel de controle dos Food Trucks (fornecedores, visitas agendadas, fila e faltas pendentes, com link para a gestão completa). Os demais quadros voltam ao ligar `OUTROS_MODULOS_NO_INICIO`.
 
