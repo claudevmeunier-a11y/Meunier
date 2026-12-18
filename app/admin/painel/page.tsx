@@ -70,6 +70,22 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </section>
       )}
 
+      {verFila && (
+        <section className="painel-cartao painel-atalhos" aria-labelledby="mov-titulo">
+          <header className="painel-faixa"><Icone chave="predio" /><h2 id="mov-titulo">Movimentação de unidades</h2></header>
+          <nav className="inicio-grade" aria-labelledby="mov-titulo">
+            <Link className="inicio-cartao" href="/admin/servicos#saidas">
+              <span className="inicio-cartao-icone"><Icone chave="saida" /></span>
+              <span className="inicio-cartao-titulo">Aviso de saída</span>
+            </Link>
+            <Link className="inicio-cartao" href="/admin/servicos#mudancas">
+              <span className="inicio-cartao-icone"><Icone chave="caixa" /></span>
+              <span className="inicio-cartao-titulo">Autorização de mudança</span>
+            </Link>
+          </nav>
+        </section>
+      )}
+
       {(verFila || verOcorrencias) && <ListaOcorrencias ctx={ctx} busca={busca} verSolicitacoes={verFila} verOcorrencias={verOcorrencias} />}
     </>
   );
