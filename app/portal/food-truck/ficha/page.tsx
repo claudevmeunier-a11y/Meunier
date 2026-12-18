@@ -7,14 +7,11 @@ import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
 import { emailDoUsuario } from '@/src/identidade/servico';
+import { EditarFicha } from './editar-ficha';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
-
-const LAPIS = (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></svg>
-);
 
 function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null }) {
   const linhas: Array<[string, string]> = [
@@ -89,13 +86,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Consultar o Regulamento do Food Truck</BotaoVisualizarDocumento>
               </p>
             )}
-            <details className="ft-ficha-editar">
-              <summary>
-                <span>Editar dados</span>
-                {LAPIS}
-              </summary>
+            <EditarFicha>
               <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
-            </details>
+            </EditarFicha>
           </div>
         </section>
       ) : (
