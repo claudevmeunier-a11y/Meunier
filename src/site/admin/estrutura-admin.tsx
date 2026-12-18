@@ -21,7 +21,9 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, children }: {
+  /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
+  fotoUrl?: string | null;
   /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
   semBuscaMenu?: boolean;
   departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string;
@@ -162,7 +164,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
         </details>}
         <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
-            <span className="admin-avatar" aria-hidden="true">{iniciais}</span>
+            <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
