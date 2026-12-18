@@ -11,7 +11,6 @@ import { EditarFicha } from './editar-ficha';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
-import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
@@ -85,13 +84,23 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             )}
             <EditorFotoPerfil fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
             <Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />
-            {regulamento && (
-              <p className="ft-ficha-regulamento">
-                <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Consultar o Regulamento do Food Truck</BotaoVisualizarDocumento>
-              </p>
-            )}
-            <p className="ft-ficha-regulamento"><a href="/meu-perfil?pessoal=1">Senha e dados da conta</a></p>
-            <EditarFicha>
+            <EditarFicha senha={<section className="perfis-bloco portal-bloco" aria-labelledby="seguranca-ficha">
+                <header className="perfis-faixa">
+                  <svg {...ICONE}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                  <h2 id="seguranca-ficha">Trocar senha</h2>
+                </header>
+                <div className="perfis-corpo">
+                  <form action={trocarSenhaAcao} className="gp-formulario">
+                    <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
+                    <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
+                    <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
+                    <div className="acao-com-nota">
+                      <button className="botao-verde" type="submit">Trocar senha</button>
+                      <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
+                    </div>
+                  </form>
+                </div>
+              </section>}>
               <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
             </EditarFicha>
           </div>
@@ -107,21 +116,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </div>
         </section>
       )}
-      <section className="perfis-bloco portal-bloco" aria-labelledby="seguranca-ficha">
-        <header className="perfis-faixa">
-          <svg {...ICONE}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-          <h2 id="seguranca-ficha">Alterar senha</h2>
-        </header>
-        <div className="perfis-corpo">
-          <form action={trocarSenhaAcao} className="gp-formulario">
-            <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
-            <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
-            <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
-            <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
-            <button className="perfis-cadastrar" type="submit">Trocar senha</button>
-          </form>
-        </div>
-      </section>
     </div>
   );
 }

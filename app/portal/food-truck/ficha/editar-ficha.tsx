@@ -1,16 +1,21 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 
-/** "Editar dados" no padrão do botão Salvar ficha; aberto, mostra "Cancelar" (vermelho) ao lado e o formulário abaixo. */
-export function EditarFicha({ children }: { children: ReactNode }) {
-  const [aberto, setAberto] = useState(false);
+/**
+ * Ações da ficha: "Editar dados" (amarelo) e "Trocar senha" (vermelho) lado a lado.
+ * Cada um abre o seu quadro abaixo; "Cancelar" fecha sem salvar.
+ */
+export function EditarFicha({ children, senha }: { children: ReactNode; senha?: ReactNode }) {
+  const [aberto, setAberto] = useState<'dados' | 'senha' | null>(null);
   return (
     <div className="ft-ficha-editar">
-      <div className={`ft-editar-acoes${aberto ? ' is-aberto' : ''}`}>
-        <button type="button" className="botao-verde" aria-expanded={aberto} aria-controls="ft-editar-form" onClick={() => setAberto(true)}>Editar dados</button>
-        {aberto && <button type="button" className="ft-btn-cancelar-edicao" onClick={() => setAberto(false)}>Cancelar</button>}
+      <div className="ft-editar-acoes">
+        <button type="button" className="botao-verde" aria-expanded={aberto === 'dados'} aria-controls="ft-editar-form" onClick={() => setAberto('dados')}>Editar dados</button>
+        {senha && <button type="button" className="ft-btn-cancelar-edicao" aria-expanded={aberto === 'senha'} aria-controls="ft-trocar-senha" onClick={() => setAberto('senha')}>Trocar senha</button>}
+        {aberto && <button type="button" className="botao-discreto" onClick={() => setAberto(null)}>Cancelar</button>}
       </div>
-      {aberto && <div id="ft-editar-form">{children}</div>}
+      {aberto === 'dados' && <div id="ft-editar-form">{children}</div>}
+      {aberto === 'senha' && <div id="ft-trocar-senha">{senha}</div>}
     </div>
   );
 }
