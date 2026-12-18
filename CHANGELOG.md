@@ -1,5 +1,8 @@
 # Changelog
 
+## Ficha do Food truck — Editar dados
+- "Editar dados" vira botão no padrão de "Salvar ficha"; ao abrir, aparece "Cancelar" em vermelho ao lado, ambos na largura da ficha.
+
 ## Ficha do Food truck — documento anexado
 - Texto do documento de identificação justificado na largura da ficha; "Escolher arquivo" e "Excluir documento anexado" lado a lado, do mesmo tamanho; excluir em vermelho.
 
