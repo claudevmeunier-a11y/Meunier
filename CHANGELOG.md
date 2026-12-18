@@ -1,5 +1,8 @@
 # Changelog
 
+## Biblioteca — leitura por perfil em tabela
+- A tela de leitura por perfil virou uma tabela com cabeçalho verde, linhas alternadas, primeira coluna fixa ao rolar e caixas de seleção maiores (22 px, com área de clique ampliada).
+
 ## Painel administrativo — sem a agenda do dia
 - O quadro "Agenda do dia" sai da Visão geral; a agenda fica só no menu Agenda. A fila de atendimento passa a ocupar a largura toda.
 
