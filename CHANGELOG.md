@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu lateral em ordem alfabética
+- Regra para todos os perfis: os itens do menu lateral aparecem em ordem alfabética (a tela inicial do perfil fica no topo).
+
 ## Painel só com ícones; menu "Início"
 - A lista de ocorrências sai do painel inicial e passa para /admin/ocorrencias (novo item "Ocorrências" no menu). Os cartões do painel levam à lista já filtrada.
 - No menu lateral, "Visão geral" passa a se chamar "Início".

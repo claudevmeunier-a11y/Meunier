@@ -46,6 +46,7 @@ Hierarquia recomendada (ver [ARQUITETURA.md](ARQUITETURA.md)):
 14. Dependência nova exige justificativa técnica.
 15. Referências visuais aprovadas não são descartadas sem justificativa.
 16. Cada implementação contribui para a evolução sustentável do produto.
+17. O menu lateral de todos os perfis fica em ordem alfabética (a tela inicial do perfil no topo), aplicado em `ordenarMenu`.
 
 Padronização (fases e critérios): ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), seção 14.
 
