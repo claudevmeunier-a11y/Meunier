@@ -2086,3 +2086,7 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-btn-cancelar { background: var(--ds-status-pendencia); }
 .ft-btn-cancelar:hover { filter: brightness(0.92); }
 .ft-btn-par:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+
+/* Agendar visita: legenda distribuída por toda a largura da agenda; informação de horário alinhada à esquerda. */
+.ft-agenda-unica .cal-legenda { justify-content: space-between; width: 100%; }
+.ft-agenda-unica .cal-info { text-align: left; }

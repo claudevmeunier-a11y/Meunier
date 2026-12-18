@@ -111,14 +111,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </div>
       {avisos}
 
-      {(bloqueioRow || enviado === '1') && (
+      {(bloqueioRow || enviado === '1' || enviado === 'atualizado') && (
         <section className={`ft-status ${bloqueioRow ? 'ft-status-bloqueado' : 'ft-status-ok'}`} aria-labelledby="status-ft">
           <span className="ft-status-icone" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d={bloqueioRow ? 'M12 7v6M12 16h.01' : 'M8 12l3 3 5-6'} /></svg>
           </span>
           <span className="ft-status-texto">
-            <strong id="status-ft">{bloqueioRow ? 'Bloqueado para novos agendamentos' : 'Cadastro enviado'}</strong>
-            <span>{bloqueioRow ? `Bloqueio até ${String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.` : 'Seu Food Truck está cadastrado para agendar visitas.'}</span>
+            <strong id="status-ft">{bloqueioRow ? 'Bloqueado para novos agendamentos' : enviado === 'atualizado' ? 'Cadastro atualizado' : 'Cadastro enviado'}</strong>
+            <span>{bloqueioRow ? `Bloqueio até ${String(bloqueioRow.ate).split('-').reverse().join('/')}, por faltas.` : enviado === 'atualizado' ? 'As alterações do seu cadastro foram salvas.' : 'Seu Food Truck está cadastrado para agendar visitas.'}</span>
           </span>
         </section>
       )}

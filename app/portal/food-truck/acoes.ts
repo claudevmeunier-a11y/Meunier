@@ -31,6 +31,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
   const pool = obterPool();
+  let atualizacao = false;
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const arquivo = fd.get('documento');
@@ -38,6 +39,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
     if (arquivo instanceof File && arquivo.size > 0) {
       documento = { nome: arquivo.name, dados: Buffer.from(await arquivo.arrayBuffer()) };
     }
+    atualizacao = Boolean(await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId));
     await salvarFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, {
       nome: String(fd.get('nome') ?? ''),
       tipoComida: String(fd.get('tipoComida') ?? ''),
@@ -70,6 +72,8 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
   }
+  // Primeiro envio: "Cadastro enviado". Alteração de uma ficha existente: "Cadastro atualizado".
+  if (atualizacao) redirect(`${CAMINHO}?enviado=atualizado`);
   redirect(`${CAMINHO}?ok=${encodeURIComponent('Ficha salva. Agora escolha a data da visita.')}&enviado=1`);
 }
 
