@@ -40,5 +40,9 @@ export const AREAS_LOGADAS: readonly AreaLogada[] = [
 export function itensDoMenu(permissoes: ReadonlySet<string>): AreaLogada[] {
   // Quem gerencia cadastros usa "Cadastros" (ficha de qualquer unidade) no lugar de "Minha unidade".
   const gerencia = permissoes.has('cadastro.gerenciar');
-  return AREAS_LOGADAS.filter((a) => (!a.permissao || permissoes.has(a.permissao)) && !(gerencia && a.href === '/portal/unidade'));
+  const visiveis = AREAS_LOGADAS.filter((a) => (!a.permissao || permissoes.has(a.permissao)) && !(gerencia && a.href === '/portal/unidade'));
+  // Aviso de saída é ferramenta do morador: some do menu de quem tem acesso à administração
+  // (lá, saídas e mudanças ficam no painel, em "Movimentação de unidades").
+  const administracao = visiveis.some((a) => a.grupo === 'Administração');
+  return administracao ? visiveis.filter((a) => a.href !== '/portal/saida') : visiveis;
 }

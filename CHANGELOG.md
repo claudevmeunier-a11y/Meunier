@@ -1,5 +1,9 @@
 # Changelog
 
+## Movimentação de unidades
+- "Aviso de saída" fica só no menu do morador; sai do menu de quem tem acesso à administração.
+- O painel administrativo ganha o quadro "Movimentação de unidades", com os ícones "Aviso de saída" e "Autorização de mudança" (levam aos pedidos em Serviços online).
+
 ## Menu — Cadastros
 - Nova tela "Cadastros" (/admin/cadastros): escolhe a unidade num dropdown e mostra a ficha de cadastro dela (permissão cadastro.gerenciar).
 - Para quem gerencia cadastros, "Cadastros" substitui "Minha unidade" no menu lateral. Moradores continuam com "Minha unidade".
