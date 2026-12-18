@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu — Controle de Food Trucks
+- No menu da administração, "Food Trucks" passa a se chamar "Controle de Food Trucks".
+
 ## Food Truck — e-mail na ficha do fornecedor
 - A ficha do fornecedor na administração mostra o e-mail cadastrado da conta (com link para escrever).
 
