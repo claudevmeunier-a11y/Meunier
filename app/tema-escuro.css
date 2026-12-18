@@ -2852,6 +2852,155 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-confirmar-resumo {
     color: hsl(120 5% 76%)
 }
+:where(html[data-tema="escuro"]) .perfil-foto {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .leitura-tabela thead th {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .leitura-tabela tbody th {
+    color: hsl(144 33% 77%);
+    background: #18211c;
+    border-right: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .leitura-tabela td {
+    border-left: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .leitura-tabela tbody tr > * {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .leitura-tabela tbody tr:nth-child(even) > td, :where(html[data-tema="escuro"]) .leitura-tabela tbody tr:nth-child(even) > th {
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .leitura-tabela tbody tr:hover > td, :where(html[data-tema="escuro"]) .leitura-tabela tbody tr:hover > th {
+    background: rgba(199, 166, 107, 0.15)
+}
+:where(html[data-tema="escuro"]) .leitura-tabela input[type="checkbox"] {
+    accent-color: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .leitura-rodape {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-estrutura {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .admin-topo {
+    background: #18211c;
+    color: hsl(120 5% 89%);
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-alternar {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-departamento {
+    color: hsl(144 33% 77%);
+    border-left: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-busca {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .admin-notif-contador {
+    background: var(--ds-status-pendencia);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-lateral {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-titulo {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-recolher {
+    background: none;
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-recolher:hover {
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .admin-recolher:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-menu-busca {
+    background: #101713;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-busca:focus-within {
+    outline: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-menu-busca input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-busca input::placeholder {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-busca kbd {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-vazio {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item svg {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item:hover, :where(html[data-tema="escuro"]) .admin-menu-item:focus-visible {
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .admin-menu-item[aria-current="page"] {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-menu-item[aria-current="page"] svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .admin-conteudo {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .resumo-saudacao {
+    border: 0;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .resumo-secao {
+    border: 0;
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .resumo-cartao {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .resumo-cartao:hover {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .resumo-cartao:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-ind-info {
+    background: hsl(212 35% 17%);
+    color: hsl(211 55% 74%)
+}
+:where(html[data-tema="escuro"]) .resumo-texto > span {
+    color: hsl(120 5% 80%)
+}
+:where(html[data-tema="escuro"]) .resumo-pendente-dourado strong {
+    color: hsl(36 55% 75%)
+}
+:where(html[data-tema="escuro"]) .resumo-pendente-vermelho strong {
+    color: hsl(4 55% 74%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

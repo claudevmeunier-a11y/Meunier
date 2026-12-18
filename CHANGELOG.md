@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu lateral — fundo branco
+- O menu lateral da administração volta ao fundo branco como padrão (bordas e sombra leves, item ativo em verde-escuro com destaque dourado). Tema escuro regenerado.
+
 ## Menu — Controle de Food Trucks
 - No menu da administração, "Food Trucks" passa a se chamar "Controle de Food Trucks".
 
