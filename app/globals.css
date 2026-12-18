@@ -1967,3 +1967,8 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .painel-morador-lista li:last-child { border-bottom: 0; }
 .painel-morador-lista span { color: #5e6963; font-size: 0.85rem; }
 @media (max-width: 700px) { .painel-morador-colunas { grid-template-columns: 1fr; } }
+
+/* Food Truck (portal): confirmar o agendamento direto no dia escolhido */
+.ft-confirmar-dia { display: grid; gap: 8px; margin-top: 12px; }
+.ft-confirmar-resumo { margin: 0; text-align: center; color: #5e6963; font-size: 0.9rem; }
+.ft-confirmar-dia .ft-agendar-minha { width: 100%; min-height: 48px; }

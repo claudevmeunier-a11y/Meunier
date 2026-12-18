@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { agendarAcao } from './acoes';
+import { BotaoEnviar } from './acao-confirmada';
 import { textoHorario, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { situacaoDoDia, type AgendaDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 
@@ -89,8 +91,12 @@ export function AgendaMes({
             <p className="ft-detalhe-vagas">Vagas: salgado {detalhe.vagas.salgado} · doce {detalhe.vagas.doce} · livre {detalhe.vagas.livre}</p>
           )}
           {detalhe.mensagem && <p className="ft-detalhe-vazio">{detalhe.mensagem}</p>}
-          {detalhe.podeAgendar && !bloqueado && (
-            <a className="ft-agendar" href={`${CAMINHO}/agendar?data=${diaSelecionado}`}>Agendar neste dia</a>
+          {detalhe.podeAgendar && !bloqueado && diaSelecionado && (
+            <form action={agendarAcao} className="ft-confirmar-dia">
+              <input type="hidden" name="data" value={diaSelecionado} />
+              <p className="ft-confirmar-resumo">{diaSelecionado.split('-').reverse().join('/')} · {textoHorario(parametros)}</p>
+              <BotaoEnviar rotulo="Confirmar agendamento" />
+            </form>
           )}
         </section>
       )}

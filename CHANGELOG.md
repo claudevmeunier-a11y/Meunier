@@ -1,5 +1,9 @@
 # Changelog
 
+## Food Truck (portal) — confirmar o agendamento direto no dia
+- Ao tocar num dia com vaga, o quadro do dia mostra data, horário e o botão "Confirmar agendamento" (envio único, bloqueado enquanto processa). As regras continuam validadas no servidor.
+- Saem da página inicial os botões "Agendar nova visita" e "Histórico" (o histórico está no menu lateral).
+
 ## Perfil Food Truck — só a própria área
 - Menu lateral do fornecedor: Visão geral, Agenda (agendar visita) e Histórico de visitas. O cadastro fica no menu da conta (iniciais), sem a busca do morador.
 - Minha unidade, Encomendas, Aviso de saída e Reservas passam a exigir permissão do portal (antes apareciam para qualquer conta; as páginas já bloqueavam no servidor).

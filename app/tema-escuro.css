@@ -2849,6 +2849,9 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .painel-morador-lista span {
     color: hsl(120 5% 76%)
 }
+:where(html[data-tema="escuro"]) .ft-confirmar-resumo {
+    color: hsl(120 5% 76%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
