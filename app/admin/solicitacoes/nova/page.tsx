@@ -18,7 +18,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const vinculos = tipo === 'saida' && unidade ? await vinculosAtivosDaUnidade(obterPool(), ctx, unidade) : [];
   return (
     <>
-      <p className="processo-voltar"><Link href="/admin/painel#ocorrencias">‹ Voltar às ocorrências</Link></p>
+      <p className="processo-voltar"><Link href="/admin/ocorrencias">‹ Voltar às ocorrências</Link></p>
       <h1 className="painel-titulo">Registrar pedido</h1>
       <p className="painel-data">Registre um pedido em nome do solicitante. Ele fica identificado como aberto pela administração, com o seu nome.</p>
       {erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erro}</p>}
