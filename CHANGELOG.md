@@ -1,5 +1,8 @@
 # Changelog
 
+## Fornecedor — acesso ao portal na ficha
+- A ficha do fornecedor na Central ganha o quadro "Acesso ao portal": trocar o e-mail de login e gerar a senha temporária, com as mesmas regras de Perfis e acessos (validadas no servidor).
+
 ## Fornecedores — etiqueta do cadastro
 - Início do Administrativo: a linha da data não mostra mais "Golden Park Ecolazer Residence".
 - "Em análise" (e demais situações) em etiqueta quadrada de cantos arredondados, amarela quando em análise, alinhada à esquerda com "Dados incompletos" e "Documento pendente".

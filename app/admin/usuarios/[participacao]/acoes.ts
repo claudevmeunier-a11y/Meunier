@@ -21,7 +21,10 @@ export async function editarPessoaAcao(fd: FormData): Promise<void> {
     erroMsg = erro.message;
   }
   revalidatePath('/admin/usuarios');
-  redirect(`/admin/usuarios/${id}?${erroMsg ? `erro=${encodeURIComponent(erroMsg)}` : `ok=${encodeURIComponent('Dados atualizados.')}`}`);
+  const voltar = String(fd.get('voltar') ?? '');
+  const destino = /^\/admin\/food-truck\/fornecedores\/[0-9a-f-]{36}$/i.test(voltar) ? voltar : `/admin/usuarios/${id}`;
+  if (destino !== `/admin/usuarios/${id}`) revalidatePath(destino);
+  redirect(`${destino}?${erroMsg ? `erro=${encodeURIComponent(erroMsg)}` : `ok=${encodeURIComponent('Dados atualizados.')}`}`);
 }
 
 export async function novaSenhaAcao(_anterior: EstadoSenha, fd: FormData): Promise<EstadoSenha> {
