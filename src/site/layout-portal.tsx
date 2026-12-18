@@ -4,7 +4,7 @@ import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { obterPool } from '@/src/nucleo/pool';
 import { EstruturaAdmin, type ItemMenuAdmin } from './admin/estrutura-admin';
 import { LayoutAdmin } from './admin/layout-admin';
-import type { ChaveIcone } from './areas';
+import { itensDoMenu, type ChaveIcone } from './areas';
 import { atalhosDaConta } from './atalhos_portal';
 import { BuscaFaq } from './busca-faq';
 
@@ -34,6 +34,8 @@ const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
  */
 export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: Contexto; permissoes: ReadonlySet<string>; termo?: string; children: ReactNode }) {
   if (permissoes.has('sistema.configurar')) return <LayoutAdmin ctx={ctx}>{children}</LayoutAdmin>;
+  // Login administrativo: em qualquer tela logada (Meu perfil, portal…) o menu lateral é o mesmo do Início da administração.
+  if (itensDoMenu(permissoes).some((a) => a.grupo === 'Administração')) return <LayoutAdmin ctx={ctx}>{children}</LayoutAdmin>;
   // Conta de Food Truck (sem portal do morador): menu só com a área dela.
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) {
     const nomeFt = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);

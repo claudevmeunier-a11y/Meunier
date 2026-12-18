@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu lateral igual em todas as telas do login administrativo
+- Contas da administração veem o mesmo menu lateral do Início em todas as telas logadas (inclusive Meu perfil).
+
 ## Perfis e acessos — e-mail que já tinha conta
 - Ao incluir um e-mail que já tinha conta (ex.: acesso excluído e incluído de novo), a tela avisa que nenhuma senha foi gerada e indica "Gerar senha temporária" na ficha da pessoa.
 - A lista de perfis passa a se atualizar logo após o cadastro.
