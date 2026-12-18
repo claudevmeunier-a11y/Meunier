@@ -2247,3 +2247,8 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .painel-tabela td.ft-celula-etiqueta .ft-situacao { display: inline-flex; margin: 0 0 4px; padding-left: 8px; padding-right: 8px; }
 .painel-tabela td.ft-celula-etiqueta small { display: block; margin: 0; padding: 0; }
 .ft-acesso-sub { margin: 20px 0 8px; font-size: 1rem; }
+
+/* Início do Administrativo: indicadores em 2 linhas x 2 colunas, do mesmo tamanho, até as margens */
+.painel-indicadores.painel-indicadores-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+.painel-indicadores.painel-indicadores-2x2 > * { width: 100%; height: 100%; }
+@media (max-width: 359px) { .painel-indicadores.painel-indicadores-2x2 { grid-template-columns: minmax(0, 1fr); } }
