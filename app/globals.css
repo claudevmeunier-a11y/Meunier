@@ -2100,3 +2100,9 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Botão com nota explicativa ao lado direito (ex.: Trocar senha em Meu perfil). */
 .acao-com-nota { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .acao-com-nota small { flex: 1 1 200px; }
+
+/* Agendar visita: dica com texto justificado e mesma largura da agenda. */
+.ft-agenda-unica .ft-dica { width: 100%; box-sizing: border-box; text-align: justify; }
+
+/* Linhas de listas em quadro (ex.: Ficha de cadastro) ocupam toda a largura, alinhadas às margens do quadro. */
+.perfis-lista > .perfis-linha { max-width: none; }
