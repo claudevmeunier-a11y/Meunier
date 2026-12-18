@@ -83,8 +83,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>
             )}
             <EditorFotoPerfil fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
-            <Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />
-            <EditarFicha senha={<div className="ft-senha-quadro">
+            <EditarFicha leitura={<Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />} senha={<div className="ft-senha-quadro">
                 <h3 className="ft-senha-titulo">Trocar senha</h3>
                 <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">
                   <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>

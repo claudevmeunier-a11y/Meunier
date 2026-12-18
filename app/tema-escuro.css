@@ -3086,6 +3086,10 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: var(--ds-verde);
     color: #fff
 }
+:where(html[data-tema="escuro"]) .ft-acao-azul {
+    background: var(--ds-status-info);
+    color: #fff
+}
 :where(html[data-tema="escuro"]) .ft-acao-vermelho {
     background: var(--ds-status-pendencia);
     color: #fff
