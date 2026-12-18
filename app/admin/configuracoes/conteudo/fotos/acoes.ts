@@ -5,7 +5,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`/admin/conteudo/fotos?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`/admin/configuracoes/conteudo/fotos?${tipo}=${encodeURIComponent(msg)}`);
 }
 
 export async function enviarFotoAcao(fd: FormData): Promise<void> {

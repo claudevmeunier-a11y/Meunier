@@ -1,5 +1,8 @@
 # Changelog
 
+## Configurações — aba Conteúdo do site
+- "Conteúdo do site" sai do menu lateral e vira uma aba dentro de Configurações (abas "Configurações gerais" e "Conteúdo do site"). Novo endereço: /admin/configuracoes/conteudo; o antigo /admin/conteudo redireciona.
+
 ## Ocorrências — lista única
 - Sai o quadro separado "Reclamações, sugestões e pedidos dos moradores": tudo fica na mesma lista de Ocorrências, com os tipos Reclamação, Sugestão, Pedido de manutenção e Elogio no filtro, ao lado de Autorização de mudança e Comunicado de saída. A unidade é a de quem registrou.
 - Nova situação "Respondida" e tela de detalhe /admin/servicos/ocorrencia/[id] para responder.

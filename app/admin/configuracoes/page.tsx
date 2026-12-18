@@ -10,6 +10,7 @@ import { matrizDeControle, PERFIL_GESTOR } from '@/src/identidade/controle_perfi
 import { salvarPerfisAcao } from './perfis-acoes';
 import { FormularioControlePerfis } from './formulario-controle-perfis';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
+import { AbasConfiguracoes } from '@/src/site/admin/abas-configuracoes';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
       </div>
 
+      <AbasConfiguracoes atual="geral" podeSite={podeSite} />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {podeUnidades && (
@@ -87,14 +89,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <p><a href="/admin/mfa">Autenticação em dois fatores (MFA)</a>: código do aplicativo autenticador para acessar a administração.</p>
             </div>
           </section>
-            {podeSite && (
-              <section className="perfis-bloco" aria-labelledby="cfg-site">
-                <header className="perfis-faixa"><span id="cfg-site">Conteúdo do site</span></header>
-                <div className="perfis-conteudo">
-                  <p><a href="/admin/conteudo">Abrir o conteúdo do site</a>: textos, fotos e contatos do site público.</p>
-                </div>
-              </section>
-            )}
             <section className="perfis-bloco" aria-labelledby="cfg-prazos">
               <header className="perfis-faixa"><span id="cfg-prazos">Prazos das solicitações</span></header>
               <div className="perfis-conteudo">
