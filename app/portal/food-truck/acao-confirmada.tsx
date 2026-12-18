@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 
-function BotaoEnviar({ rotulo, perigo }: { rotulo: string; perigo?: boolean }) {
+export function BotaoEnviar({ rotulo, perigo }: { rotulo: string; perigo?: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={perigo ? 'ft-cancelar ft-cancelar-sim' : 'ft-agendar-minha'} disabled={pending} aria-busy={pending}>
