@@ -25,7 +25,7 @@ export async function indicadoresFoodTruck(pool: pg.Pool, ctx: Contexto, hoje: s
          (SELECT count(*) FROM servicos.fila_espera_food_truck
            WHERE estado IN ('aguardando','convocada') AND data >= $1::date) AS fila,
          (SELECT count(*) FROM servicos.agendamentos_food_truck
-           WHERE estado = 'confirmada' AND data <= $1::date AND data >= ($1::date - $2::int)
+           WHERE estado = 'confirmada' AND data <= $1::date AND data >= ($1::date - $2::int) AND presenca_registrada_em IS NULL
              AND data >= coalesce((SELECT confirmacao_desde FROM servicos.parametros_food_truck), '-infinity'::date)) AS faltas`,
       [hoje, JANELA_FALTAS_DIAS],
     );

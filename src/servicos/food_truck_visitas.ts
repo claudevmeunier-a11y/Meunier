@@ -9,7 +9,7 @@ import { JANELA_FALTAS_DIAS } from './food_truck_central';
  * - agendada: marcada, ainda sem confirmação do fornecedor;
  * - confirmada: confirmada para uma data futura;
  * - aguardando: confirmada, data já chegou e dentro da janela em que a Administração trata faltas;
- * - realizada: confirmada, fora da janela e sem falta registrada (o sistema não registra presença);
+ * - realizada: presença registrada pela Administração, ou confirmada fora da janela / antes do início da confirmação, sem falta;
  * - falta: falta registrada;
  * - cancelada: cancelada pelo fornecedor ou pela Administração, ou vaga liberada.
  * Nenhuma visita vira falta automaticamente por ter passado do horário.
@@ -20,7 +20,8 @@ export type SituacaoVisita = (typeof SITUACOES_VISITA)[number];
 const SITUACAO_SQL = `CASE
   WHEN a.estado = 'agendada' THEN 'agendada'
   WHEN a.estado = 'confirmada' AND a.data > $1::date THEN 'confirmada'
-  WHEN a.estado = 'confirmada' AND a.data >= ($1::date - $2::int) THEN 'aguardando'
+  WHEN a.estado = 'confirmada' AND a.presenca_registrada_em IS NULL AND a.data >= ($1::date - $2::int)
+       AND a.data >= coalesce((SELECT p.confirmacao_desde FROM servicos.parametros_food_truck p), '-infinity'::date) THEN 'aguardando'
   WHEN a.estado = 'confirmada' THEN 'realizada'
   WHEN a.estado = 'falta' THEN 'falta'
   ELSE 'cancelada' END`;

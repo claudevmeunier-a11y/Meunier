@@ -45,9 +45,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <p className="ft-param-nota">
         {situacao === 'aguardando'
-          ? `Visitas confirmadas cuja data já chegou, nos últimos ${JANELA_FALTAS_DIAS} dias. Registre a falta quando o fornecedor não tiver comparecido; o sistema não marca falta automaticamente.`
+          ? `Visitas confirmadas cuja data já chegou, nos últimos ${JANELA_FALTAS_DIAS} dias. Confirme a presença de quem compareceu ou registre a falta de quem não veio.`
           : situacao === 'realizada'
-            ? `Visitas confirmadas há mais de ${JANELA_FALTAS_DIAS} dias sem falta registrada. O sistema ainda não registra presença.`
+            ? `Visitas confirmadas há mais de ${JANELA_FALTAS_DIAS} dias com presença registrada ou sem falta registrada.`
             : 'Selecione um grupo para ver as visitas correspondentes.'}
       </p>
 

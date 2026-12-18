@@ -2232,3 +2232,12 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-btn-confirmar-visita:disabled { opacity: .45; cursor: not-allowed; }
 .ft-btn-confirmar-visita[aria-disabled] { cursor: default; opacity: .85; }
 @media (max-width: 520px) { .ft-agendamento-acoes { flex-direction: column; align-items: stretch; } }
+
+/* Comparecimento: situação em etiqueta quadrada de cantos arredondados; Confirmar presença (verde) ao lado de Registrar falta */
+.painel-tabela .ft-situacao { border-radius: 8px; white-space: nowrap; }
+.painel-tabela .ft-situacao.status-andamento { background: #fde68a; color: #7a4f00; }
+.ft-comparecimento-acoes { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.ft-comparecimento-acoes form { margin: 0; }
+.ft-comparecimento-acoes .botao { min-width: 120px; white-space: nowrap; }
+.ft-btn-presenca { background: var(--ds-verde); border-color: var(--ds-verde); color: #fff; }
+.ft-btn-presenca:hover { filter: brightness(0.92); }

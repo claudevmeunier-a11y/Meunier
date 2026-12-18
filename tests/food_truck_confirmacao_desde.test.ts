@@ -5,6 +5,8 @@ import { processarPrazos } from '../src/servicos/food_truck_automacao.js';
 import { parametrosFoodTruck, PARAMETROS_PADRAO, salvarParametros } from '../src/servicos/food_truck_parametros.js';
 import { indicadoresFoodTruck } from '../src/servicos/food_truck_central.js';
 import { visitasParaFaltaAdmin } from '../src/servicos/food_truck_admin.js';
+import { registrarPresencaAdmin } from '../src/servicos/food_truck_automacao.js';
+import { listarVisitasAdmin } from '../src/servicos/food_truck_visitas.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 
 const app = bancos.app;
@@ -55,5 +57,19 @@ describe('confirmação de presença só a partir da data configurada', () => {
     await visita('2031-02-02', 'confirmada');
     expect((await indicadoresFoodTruck(app, admin, '2031-02-04')).faltasPendentes).toBe(1);
     expect((await visitasParaFaltaAdmin(app, admin, '2031-02-04')).map((v) => v.data)).toEqual(['2031-02-02']);
+  });
+
+  it('presença registrada tira a visita de Aguardando tratamento', async () => {
+    const id = await visita('2031-02-05', 'confirmada');
+    await expect(registrarPresencaAdmin(app, admin, id, '2031-02-04')).rejects.toThrow('não está aguardando');
+    const antes = await listarVisitasAdmin(app, admin, '2031-02-06', { situacao: 'aguardando' });
+    expect(antes.itens.some((v) => v.id === id)).toBe(true);
+    await registrarPresencaAdmin(app, admin, id, '2031-02-06');
+    const depois = await listarVisitasAdmin(app, admin, '2031-02-06', { situacao: 'realizada' });
+    expect(depois.itens.some((v) => v.id === id)).toBe(true);
+    await expect(registrarPresencaAdmin(app, admin, id, '2031-02-06')).rejects.toThrow();
+    // Antes do início da confirmação, a visita já conta como realizada.
+    const jan = await listarVisitasAdmin(app, admin, '2031-02-04', { situacao: 'aguardando' });
+    expect(jan.itens.every((v) => v.data >= '2031-02-01')).toBe(true);
   });
 });

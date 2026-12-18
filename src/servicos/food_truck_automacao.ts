@@ -570,3 +570,21 @@ export async function cancelarInscricaoAdmin(
   });
   for (const aviso of envios) await enviar(aviso);
 }
+
+/** Administração registra que o food truck compareceu (food_truck.gerenciar). Só visita confirmada cuja data já chegou. */
+export async function registrarPresencaAdmin(pool: pg.Pool, ctx: { organizacaoId: string; usuarioId: string }, visitaId: string, hoje: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `UPDATE servicos.agendamentos_food_truck SET presenca_registrada_em = now(), presenca_registrada_por = $3
+        WHERE organizacao_id = $1 AND id = $2 AND estado = 'confirmada' AND data <= $4::date AND presenca_registrada_em IS NULL
+        RETURNING nome, to_char(data, 'YYYY-MM-DD') AS data`,
+      [ctx.organizacaoId, visitaId, ctx.usuarioId, hoje],
+    );
+    if (!r.rowCount) throw new ErroValidacao('Visita não encontrada ou não está aguardando tratamento.');
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck_presenca_registrada', alvoTipo: 'agendamento_food_truck', alvoId: visitaId,
+      dados: { data: r.rows[0].data },
+    });
+  });
+}

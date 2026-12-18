@@ -3144,6 +3144,15 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-btn-cancelar-visita {
     background: var(--ds-status-pendencia)
 }
+:where(html[data-tema="escuro"]) .painel-tabela .ft-situacao.status-andamento {
+    background: #fde68a;
+    color: #7a4f00
+}
+:where(html[data-tema="escuro"]) .ft-btn-presenca {
+    background: var(--ds-verde);
+    border-color: hsl(141 30% 45%);
+    color: #fff
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
