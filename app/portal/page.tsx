@@ -51,6 +51,8 @@ export default async function Pagina() {
       { id: 'grupo-admin', titulo: 'Administração', icone: 'escudo' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Administração') },
       { id: 'grupo-portal', titulo: 'Portal', icone: 'casa' as ChaveIcone, itens: atalhos.filter((a) => a.grupo === 'Portal') },
     ].filter((g) => g.itens.length > 0);
+    // Contas da administração usam o menu lateral: a tela inicial não repete os quadros de atalhos.
+    const mostrarAtalhos = !grupos.some((g) => g.id === 'grupo-admin');
     const hoje = hojeSaoPaulo();
     const visao = temPortal ? await painelDoMorador(pool, sessao.ctx, { email: await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null), unidadeId, hoje }) : null;
     const emAndamento = visao?.solicitacoes?.filter((x) => x.andamento).length ?? 0;
@@ -119,7 +121,7 @@ export default async function Pagina() {
             </div>
           </>
         )}
-        {grupos.map((g) => (
+        {mostrarAtalhos && grupos.map((g) => (
           <section className="painel-cartao painel-atalhos" aria-labelledby={g.id} key={g.id}>
             <header className="painel-faixa"><Icone chave={g.icone} /><h2 id={g.id}>{visao && g.id === 'grupo-portal' ? 'Acesso rápido' : g.titulo}</h2></header>
             <nav className="inicio-grade" aria-labelledby={g.id}>

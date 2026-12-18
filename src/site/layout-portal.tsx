@@ -55,7 +55,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
   ];
   return (
-    <EstruturaAdmin departamento="Portal" rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
+    <EstruturaAdmin departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );

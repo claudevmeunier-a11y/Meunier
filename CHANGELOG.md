@@ -1,5 +1,12 @@
 # Changelog
 
+## Conta, senha e tela inicial
+- "Meu perfil" leva sempre à tela de perfil de quem está logado (/meu-perfil), inclusive nas contas de Food Truck.
+- O menu da conta fecha ao clicar fora dele, com Esc ou ao trocar de página.
+- Senha mínima passa de 12 para 8 caracteres.
+- Nas contas da administração, o cabeçalho mostra "Administrativo" em vez de "Portal".
+- A tela inicial das contas da administração não mostra mais os quadros "Administração" e "Acesso rápido" (o menu lateral já dá acesso).
+
 ## Menu lateral — fundo branco
 - O menu lateral da administração volta ao fundo branco como padrão (bordas e sombra leves, item ativo em verde-escuro com destaque dourado). Tema escuro regenerado.
 
