@@ -22,6 +22,20 @@ export const PALETA_GOOGLE: Record<string, { nome: string; hex: string }> = Obje
   '11': { nome: 'Tomate', hex: '#d50000' },
 });
 
+/** Código interno de "Cor padrão da agenda": o evento vai ao Google sem colorId. */
+export const COR_PADRAO_AGENDA = '0';
+
+/** Opções do seletor: a cor padrão da agenda e as 11 cores de evento do Google. */
+export const OPCOES_COR_AGENDA: Record<string, { nome: string; hex: string }> = Object.freeze({
+  [COR_PADRAO_AGENDA]: { nome: 'Cor padrão da agenda', hex: '#ffffff' },
+  ...PALETA_GOOGLE,
+});
+
+/** colorId a enviar ao Google (null = cor da agenda). */
+export function colorIdGoogle(cor: string): string | null {
+  return cor === COR_PADRAO_AGENDA ? null : cor;
+}
+
 export const TIPOS_COR = ['food_truck_salgado', 'food_truck_doce', 'food_truck_livre', 'restaurante', 'associacao'] as const;
 export type TipoCor = (typeof TIPOS_COR)[number];
 
@@ -58,7 +72,7 @@ export async function lerCoresAgenda(pool: pg.Pool, organizacaoId: string): Prom
 export async function definirCoresAgenda(pool: pg.Pool, ctx: Contexto, novas: Partial<Record<string, string>>): Promise<number> {
   for (const [k, v] of Object.entries(novas)) {
     if (!(TIPOS_COR as readonly string[]).includes(k)) throw new ErroValidacao('Tipo de evento inválido.');
-    if (!v || !(v in PALETA_GOOGLE)) throw new ErroValidacao('Cor inválida.');
+    if (!v || !(v in OPCOES_COR_AGENDA)) throw new ErroValidacao('Cor inválida.');
   }
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'sistema.configurar');
@@ -81,12 +95,12 @@ export async function definirCoresAgenda(pool: pg.Pool, ctx: Contexto, novas: Pa
 }
 
 /** Cor do Food Truck pela categoria cadastrada (não pela vaga ocupada). */
-export function corFoodTruckDe(cores: Record<TipoCor, string>, categoria: 'salgado' | 'doce' | 'livre'): string {
-  return cores[`food_truck_${categoria}` as TipoCor];
+export function corFoodTruckDe(cores: Record<TipoCor, string>, categoria: 'salgado' | 'doce' | 'livre'): string | null {
+  return colorIdGoogle(cores[`food_truck_${categoria}` as TipoCor]);
 }
 
 /** Confere na API (colors.get) se os colorId configurados existem na paleta de eventos da conta. */
 export async function validarCoresNaApi(cores: Record<TipoCor, string>, obterPaleta: () => Promise<Record<string, unknown>>): Promise<TipoCor[]> {
   const paleta = await obterPaleta();
-  return TIPOS_COR.filter((t) => !(cores[t] in paleta));
+  return TIPOS_COR.filter((t) => cores[t] !== COR_PADRAO_AGENDA && !(cores[t] in paleta));
 }

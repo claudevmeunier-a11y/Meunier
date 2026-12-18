@@ -1,5 +1,11 @@
 # Changelog
 
+## Agenda Oficial — cor padrão da agenda e ajustes visuais
+- O seletor de cores ganhou "Cor padrão da agenda": o evento vai ao Google sem cor própria e usa a cor da agenda. Migração 0100 (código interno '0').
+- O seletor agora é controlado: a pré-visualização muda na hora e, após salvar, mostra a cor gravada.
+- A agenda da administração também mostra, só para consulta, os eventos lançados direto no Google Agenda.
+- Aviso de conclusão alinhado à margem esquerda; botão "Desfazer esta padronização" com texto visível.
+
 ## Agenda Oficial — vínculo de eventos existentes pelo telefone
 - Na padronização dos eventos já lançados no Google Agenda, quando o título não traz o nome do fornecedor, o sistema procura o telefone (WhatsApp) cadastrado no título ou na descrição do evento. O vínculo só vale quando o telefone aponta para um único fornecedor. Aceita +55, espaços, traços, parênteses e número sem o 9.
 - Ordem: vínculo do portal → nome → telefone → emoji → restaurante → Associação. Continua mudando só a cor.

@@ -4,7 +4,7 @@ import { exigir, type Contexto } from '../../autorizacao/permissoes';
 import { registrar } from '../../auditoria/registro';
 import type { EventoListado } from '../agenda_google';
 import { emojiDoFoodTruck } from '../food_truck_emoji';
-import { coresDaOrganizacao, type TipoCor } from './cores';
+import { colorIdGoogle, coresDaOrganizacao, type TipoCor } from './cores';
 import { comTentativas } from './correcao_cores';
 
 /**
@@ -49,7 +49,7 @@ export function fornecedorPeloTelefone(texto: string, fornecedores: Fornecedor[]
   });
   return achados.length === 1 ? achados[0] : null;
 }
-export type Proposta = EventoListado & { tipoCor: TipoCor; corNova: string; motivo: string; mudar: boolean; pendente?: boolean };
+export type Proposta = EventoListado & { tipoCor: TipoCor; corNova: string | null; motivo: string; mudar: boolean; pendente?: boolean };
 
 /** Emojis de comida usados nos títulos da agenda: doces e salgados. */
 const EMOJIS_DOCE = ['🍧', '🍨', '🍦', '🍩', '🍰', '🧁', '🍫', '🍬', '🍭', '🥞', '🍪', '🍮', '🎂', '🥧', '🍓'];
@@ -91,7 +91,7 @@ export function classificarEvento(e: EventoListado, fornecedores: Fornecedor[], 
     const { categoria } = categoriaPeloTitulo(e.titulo);
     if (!categoria) {
       // Food Truck sem categoria identificável: não adivinha, fica como está para ajuste manual.
-      return { ...e, tipoCor: 'food_truck_livre', corNova: e.colorId ?? '', motivo: 'Food Truck sem categoria identificável (manter)', mudar: false, pendente: true };
+      return { ...e, tipoCor: 'food_truck_livre', corNova: e.colorId, motivo: 'Food Truck sem categoria identificável (manter)', mudar: false, pendente: true };
     }
     tipoCor = `food_truck_${categoria}`; motivo = `Food Truck (${categoria}, pelo título)`;
   } else if (/restaurante/.test(titulo) || /restaurante/.test(sem(e.descricao))) {
@@ -99,7 +99,7 @@ export function classificarEvento(e: EventoListado, fornecedores: Fornecedor[], 
   } else {
     tipoCor = 'associacao'; motivo = 'Evento da Associação';
   }
-  const corNova = cores[tipoCor];
+  const corNova = colorIdGoogle(cores[tipoCor]);
   return { ...e, tipoCor, corNova, motivo, mudar: e.colorId !== corNova };
 }
 
