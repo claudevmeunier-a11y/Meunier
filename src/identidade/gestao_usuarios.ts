@@ -103,9 +103,23 @@ export async function definirPapeis(pool: pg.Pool, ctx: Contexto, participacaoId
 }
 
 /** Editar dados de acesso de outra pessoa é só do Gestor do sistema. */
-async function exigirGestor(c: pg.PoolClient, ctx: Contexto): Promise<void> {
+/** Usuários desta organização com permissão de Gestor do sistema (sistema.configurar). */
+export async function usuariosGestores(c: pg.PoolClient, organizacaoId: string): Promise<Set<string>> {
+  const r = await c.query(
+    `SELECT DISTINCT pa.usuario_id FROM identidade.participacoes pa
+       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.papel_permissoes pp ON pp.organizacao_id = pr.organizacao_id AND pp.papel_id = pr.papel_id
+      WHERE pa.organizacao_id = $1 AND pa.excluido_em IS NULL AND pp.permissao = 'sistema.configurar'`, [organizacaoId]);
+  return new Set(r.rows.map((l) => l.usuario_id as string));
+}
+
+/**
+ * Editar nome/e-mail e gerar senha temporária: basta gerenciar usuários (Administrativo).
+ * Conta de Gestor do sistema só é editada por outro Gestor do sistema.
+ */
+async function exigirEdicao(c: pg.PoolClient, ctx: Contexto, usuarioAlvo: string): Promise<void> {
   await exigir(c, ctx, 'usuarios.gerenciar');
-  await exigir(c, ctx, 'sistema.configurar');
+  if ((await usuariosGestores(c, ctx.organizacaoId)).has(usuarioAlvo)) await exigir(c, ctx, 'sistema.configurar');
 }
 
 export type PessoaEditavel = { participacaoId: string; usuarioId: string; nome: string; email: string; ativo: boolean; papeis: string[]; propria: boolean };
@@ -123,9 +137,10 @@ async function buscarPessoa(c: pg.PoolClient, ctx: Contexto, participacaoId: str
 /** Dados para a tela de edição. Null quando a pessoa não é desta organização. */
 export async function pessoaParaEdicao(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<PessoaEditavel | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigirGestor(c, ctx);
+    await exigir(c, ctx, 'usuarios.gerenciar');
     const p = await buscarPessoa(c, ctx, participacaoId);
     if (!p) return null;
+    await exigirEdicao(c, ctx, p.usuarioId);
     const papeis = (await c.query(
       `SELECT p.nome FROM identidade.participacao_papeis pr JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
         WHERE pr.organizacao_id = $1 AND pr.participacao_id = $2 ORDER BY p.nome`, [ctx.organizacaoId, participacaoId])).rows.map((r) => r.nome as string);
@@ -143,8 +158,9 @@ export async function editarPessoa(pool: pg.Pool, ctx: Contexto, participacaoId:
   if (nome.length < 2 || nome.length > 120) throw new ErroValidacao('Informe o nome (de 2 a 120 caracteres)');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErroValidacao('Informe um e-mail válido');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigirGestor(c, ctx);
+    await exigir(c, ctx, 'usuarios.gerenciar');
     const p = await buscarPessoa(c, ctx, participacaoId, true);
+    if (p) await exigirEdicao(c, ctx, p.usuarioId);
     if (!p) throw new ErroValidacao('Pessoa não encontrada nesta organização');
     if (p.nome === nome && p.email === email) return;
     if (p.email !== email) {
@@ -165,8 +181,10 @@ export async function editarPessoa(pool: pg.Pool, ctx: Contexto, participacaoId:
 /** Gera nova senha temporária, devolvida UMA vez. A senha atual deixa de valer. Não vale para a própria conta. */
 export async function novaSenhaTemporaria(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<string> {
   const p = await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigirGestor(c, ctx);
-    return buscarPessoa(c, ctx, participacaoId);
+    await exigir(c, ctx, 'usuarios.gerenciar');
+    const p = await buscarPessoa(c, ctx, participacaoId);
+    if (p) await exigirEdicao(c, ctx, p.usuarioId);
+    return p;
   });
   if (!p) throw new ErroValidacao('Pessoa não encontrada nesta organização');
   if (p.propria) throw new ErroValidacao('Para trocar a sua própria senha, use Meu perfil');

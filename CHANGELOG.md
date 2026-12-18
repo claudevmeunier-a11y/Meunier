@@ -1,5 +1,8 @@
 # Changelog
 
+## Perfis e acessos — Administrativo edita
+- O Administrativo (permissão de gerenciar usuários) pode editar nome e e-mail e gerar senha temporária. A conta do Gestor do sistema continua editável só por outro Gestor.
+
 ## Agenda — sem lançamento duplicado de food truck
 - Na agenda do Administrativo, o evento do Google já ligado a uma visita de food truck não aparece mais repetido: fica só a visita do sistema.
 - O card da visita usa o mesmo título publicado no Google (emoji + nome do food truck).
