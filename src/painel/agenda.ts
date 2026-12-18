@@ -6,6 +6,7 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { lerParametros } from '../servicos/food_truck_parametros';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
 import { dataValida } from './datas';
+import { tituloFoodTruck } from '../servicos/publicacao_agenda/food_truck';
 import { AGENDA_ASSOCIACAO_ID, listarEventosDetalhados, type EventoGoogleDetalhado } from '../servicos/agenda_google';
 import { PALETA_GOOGLE, coresDaOrganizacao, colorIdGoogle } from '../servicos/publicacao_agenda/cores';
 
@@ -113,15 +114,18 @@ export async function listarAgenda(
     const eventosDeVisitas = new Set<string>();
     {
       const ft = await c.query(
-        `SELECT id, nome, evento_id, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck
-          WHERE organizacao_id = $1 AND estado IN ('agendada','confirmada') AND data BETWEEN $2 AND $3`,
+        `SELECT a.id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
+                coalesce(f.tipo_comida, a.categoria) AS categoria, coalesce(f.descricao, '') AS descricao, f.especialidade
+           FROM servicos.agendamentos_food_truck a
+           LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
+          WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3`,
         [ctx.organizacaoId, de, ate],
       );
       for (const l of ft.rows) if (l.evento_id) eventosDeVisitas.add(l.evento_id as string);
       const par = await lerParametros(c, ctx.organizacaoId);
       for (const l of cal && cal !== 'food_truck' ? [] : ft.rows) {
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
-          titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
+          titulo: tituloFoodTruck({ nome: l.nome, categoria: l.categoria, descricao: l.descricao, especialidade: l.especialidade ?? null }), calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
           cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
       }
     }
