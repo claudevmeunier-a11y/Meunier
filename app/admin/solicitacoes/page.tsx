@@ -3,11 +3,9 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
-import { FILTROS, POR_PAGINA, TIPOS, listarSolicitacoes, type Filtro, type LinhaSolicitacao } from '@/src/painel/solicitacoes';
+import { FILTROS, POR_PAGINA, TIPOS, TIPOS_OCORRENCIA_LISTA, hrefSolicitacao, listarSolicitacoes, type Filtro, type LinhaSolicitacao } from '@/src/painel/solicitacoes';
 import { situacaoPrazo, type SituacaoPrazo } from '@/src/painel/administrativo';
 import { dataCurta, hojeSaoPaulo } from '@/src/painel/datas';
-import { FilaOcorrenciasMoradores } from '@/src/site/admin/fila-ocorrencias';
-import { responderOcorrenciaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Ocorrências · Administração · Golden Park Ecolazer Residence' };
@@ -17,6 +15,7 @@ const SITUACAO: Record<LinhaSolicitacao['situacao'], { rotulo: string; classe: s
   em_analise: { rotulo: 'Em análise', classe: 'status-andamento' },
   aprovada: { rotulo: 'Aprovada', classe: 'status-ok' },
   recusada: { rotulo: 'Recusada', classe: 'status-pendencia' },
+  respondida: { rotulo: 'Respondida', classe: 'status-ok' },
 };
 const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 'Hoje', amanha: 'Amanhã', futuro: '', sem_prazo: 'Sem prazo' };
 
@@ -39,7 +38,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   }
   const hoje = hojeSaoPaulo();
   let dados: Awaited<ReturnType<typeof listarSolicitacoes>> | null = null;
-  if (verSolicitacoes) try {
+  try {
     dados = await listarSolicitacoes(obterPool(), ctx, { filtro: busca.filtro, tipo: busca.tipo, termo: busca.q, pagina: Number(busca.pagina) || 1 }, hoje);
   } catch { /* mostrado abaixo */ }
   const filtro: Filtro = dados?.filtro ?? 'abertas';
@@ -57,7 +56,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
       {busca.erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{busca.erro}</p>}
 
-      {verSolicitacoes && (<>
 
       <nav className="lista-filtros" aria-label="Filtrar por situação">
         {(Object.keys(FILTROS) as Filtro[]).map((f) => (
@@ -70,7 +68,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <label htmlFor="tipo">Tipo</label>
         <select id="tipo" name="tipo" defaultValue={dados?.tipo ?? ''}>
           <option value="">Todos</option>
-          {(Object.keys(TIPOS) as (keyof typeof TIPOS)[]).map((t) => <option key={t} value={t}>{TIPOS[t]}</option>)}
+          {(Object.keys(TIPOS) as (keyof typeof TIPOS)[]).filter((t) => (TIPOS_OCORRENCIA_LISTA as readonly string[]).includes(t) ? verOcorrencias : verSolicitacoes).map((t) => <option key={t} value={t}>{TIPOS[t]}</option>)}
         </select>
         <label htmlFor="q">Protocolo ou unidade</label>
         <input id="q" name="q" type="search" maxLength={60} defaultValue={busca.q ?? ''} />
@@ -80,10 +78,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       <section className="painel-cartao" aria-labelledby="lista-titulo">
         <header className="painel-faixa">
           <h2 id="lista-titulo">{FILTROS[filtro]}</h2>
-          {dados && <span className="painel-faixa-acao">{dados.total} {dados.total === 1 ? 'solicitação' : 'solicitações'}</span>}
+          {dados && <span className="painel-faixa-acao">{dados.total} {dados.total === 1 ? 'ocorrência' : 'ocorrências'}</span>}
         </header>
         {!dados && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a lista. Atualize a página para tentar de novo.</p>}
-        {dados && dados.itens.length === 0 && <p className="perfis-vazio">Nenhuma solicitação encontrada.</p>}
+        {dados && dados.itens.length === 0 && <p className="perfis-vazio">Nenhuma ocorrência encontrada.</p>}
         {dados && dados.itens.length > 0 && (
           <table className="painel-tabela">
             <thead><tr><th scope="col">Solicitação</th><th scope="col">Unidade</th><th scope="col">Aberta em</th><th scope="col">Prazo</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead>
@@ -98,7 +96,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                     <td data-rotulo="Aberta em">{dataCurta(s.abertaEm.slice(0, 10))}</td>
                     <td data-rotulo="Prazo">{!aberta ? '—' : sit === 'futuro' ? dataCurta(s.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{ROTULO_PRAZO[sit]}</span>}</td>
                     <td data-rotulo="Situação"><span className={`status ${SITUACAO[s.situacao].classe}`}>{SITUACAO[s.situacao].rotulo}</span></td>
-                    <td><Link className="painel-analisar" href={`/admin/servicos/${s.tipo}/${s.id}`}>{aberta ? 'Analisar ›' : 'Ver ›'}</Link></td>
+                    <td><Link className="painel-analisar" href={hrefSolicitacao(s)}>{aberta ? (TIPOS_OCORRENCIA_LISTA as readonly string[]).includes(s.tipo) ? 'Responder ›' : 'Analisar ›' : 'Ver ›'}</Link></td>
                   </tr>
                 );
               })}
@@ -113,9 +111,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           </nav>
         )}
       </section>
-      </>)}
-
-      {verOcorrencias && <FilaOcorrenciasMoradores ctx={ctx} responder={responderOcorrenciaAcao} />}
     </>
   );
 }

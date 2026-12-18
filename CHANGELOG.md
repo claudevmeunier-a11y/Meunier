@@ -1,5 +1,10 @@
 # Changelog
 
+## Ocorrências — lista única
+- Sai o quadro separado "Reclamações, sugestões e pedidos dos moradores": tudo fica na mesma lista de Ocorrências, com os tipos Reclamação, Sugestão, Pedido de manutenção e Elogio no filtro, ao lado de Autorização de mudança e Comunicado de saída. A unidade é a de quem registrou.
+- Nova situação "Respondida" e tela de detalhe /admin/servicos/ocorrencia/[id] para responder.
+- O painel administrativo (indicadores e fila de atendimento) passa a contar também as ocorrências dos moradores para quem as responde.
+
 ## Biblioteca — leitura por perfil em tabela
 - A tela de leitura por perfil virou uma tabela com cabeçalho verde, linhas alternadas, primeira coluna fixa ao rolar e caixas de seleção maiores (22 px, com área de clique ampliada).
 

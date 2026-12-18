@@ -59,7 +59,7 @@ export default async function Pagina() {
               <Link href="/admin/solicitacoes" className="painel-faixa-acao">Ver todas ›</Link>
             </header>
             {painel.fila.length === 0 ? (
-              <p className="perfis-vazio">Nenhuma solicitação aguardando atendimento.</p>
+              <p className="perfis-vazio">Nenhuma ocorrência aguardando atendimento.</p>
             ) : (
               <table className="painel-tabela">
                 <thead><tr><th scope="col">Solicitação</th><th scope="col">Unidade</th><th scope="col">Prazo</th><th scope="col">Ação</th></tr></thead>
@@ -71,7 +71,7 @@ export default async function Pagina() {
                         <td data-rotulo="Solicitação"><strong>{s.titulo}</strong><small>{s.protocolo}</small></td>
                         <td data-rotulo="Unidade">{s.unidade}</td>
                         <td data-rotulo="Prazo">{sit === 'futuro' ? dataCurta(s.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{ROTULO_PRAZO[sit]}</span>}</td>
-                        <td><Link href={`/admin/servicos/${s.tipo}/${s.id}`} className="painel-analisar">Analisar ›</Link></td>
+                        <td><Link href={s.tipo === 'ocorrencia' ? `/admin/servicos/ocorrencia/${s.id}` : `/admin/servicos/${s.tipo}/${s.id}`} className="painel-analisar">{s.tipo === 'ocorrencia' ? 'Responder ›' : 'Analisar ›'}</Link></td>
                       </tr>
                     );
                   })}

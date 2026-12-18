@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
-import { exigir, type Contexto } from '../autorizacao/permissoes';
+import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
+import { ROTULOS_TIPO, type TipoOcorrencia } from '../ocorrencias/servico';
 import { somarDias } from './datas';
 
 /**
@@ -12,7 +13,7 @@ export type SituacaoPrazo = 'vencido' | 'hoje' | 'amanha' | 'futuro' | 'sem_praz
 
 export interface ItemFila {
   id: string;
-  tipo: 'mudanca' | 'saida';
+  tipo: 'mudanca' | 'saida' | 'ocorrencia';
   titulo: string;
   protocolo: string;
   unidade: string;
@@ -82,6 +83,20 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
         WHERE s.organizacao_id = $1 AND s.estado = 'aguardando_validacao'`,
       [ctx.organizacaoId],
     );
+    // Ocorrências dos moradores entram no painel para quem as responde.
+    const ocorrencias = (await permissoesEfetivas(c, ctx)).has('ocorrencias.administrar')
+      ? await c.query(
+        `SELECT o.id, o.protocolo, o.tipo, o.criado_em AS "criadaEm", o.estado = 'em_analise' AS "emAnalise",
+                COALESCE((SELECT u.identificador FROM cadastro.vinculos v JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+                           WHERE v.organizacao_id = o.organizacao_id AND v.usuario_id = o.criado_por AND (v.fim IS NULL OR v.fim >= current_date)
+                           ORDER BY v.inicio DESC LIMIT 1), '—') AS unidade
+           FROM servicos.ocorrencias o WHERE o.organizacao_id = $1 AND o.estado <> 'respondido'`,
+        [ctx.organizacaoId],
+      )
+      : { rows: [] as Record<string, unknown>[] };
+    const respondidasHoje = (await permissoesEfetivas(c, ctx)).has('ocorrencias.administrar')
+      ? Number((await c.query(`SELECT count(*)::int AS n FROM servicos.ocorrencias WHERE organizacao_id = $1 AND estado = 'respondido' AND (respondido_em AT TIME ZONE 'America/Sao_Paulo')::date = $2::date`, [ctx.organizacaoId, hoje])).rows[0].n)
+      : 0;
     const comPrazo = await c.query(`SELECT count(*)::int AS n FROM servicos.prazos_solicitacao WHERE organizacao_id = $1`, [ctx.organizacaoId]);
     const concluidas = await c.query(
       `SELECT (SELECT count(*) FROM servicos.autorizacoes_mudanca
@@ -94,14 +109,15 @@ export async function painelAdministrativo(pool: pg.Pool, ctx: Contexto, hoje: s
     const itens: ItemFila[] = [
       ...mudancas.rows.map((l) => ({ id: l.id, tipo: 'mudanca' as const, titulo: 'Autorização de mudança', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
       ...saidas.rows.map((l) => ({ id: l.id, tipo: 'saida' as const, titulo: 'Comunicado de saída', protocolo: l.protocolo, unidade: l.unidade, criadaEm: new Date(l.criadaEm).toISOString(), prazo: (l.prazo as string | null) ?? null })),
+      ...ocorrencias.rows.map((l) => ({ id: l.id as string, tipo: 'ocorrencia' as const, titulo: ROTULOS_TIPO[l.tipo as TipoOcorrencia], protocolo: l.protocolo as string, unidade: l.unidade as string, criadaEm: new Date(l.criadaEm as string).toISOString(), prazo: null })),
     ];
-    const emAnalise = mudancas.rows.filter((l) => l.emAnalise).length + saidas.rows.filter((l) => l.emAnalise).length;
+    const emAnalise = mudancas.rows.filter((l) => l.emAnalise).length + saidas.rows.filter((l) => l.emAnalise).length + ocorrencias.rows.filter((l) => l.emAnalise).length;
     return {
       indicadores: {
         novas: itens.length - emAnalise,
         emAnalise,
         prazoVencido: comPrazo.rows[0].n > 0 ? itens.filter((i) => situacaoPrazo(i.prazo, hoje) === 'vencido').length : null,
-        concluidasHoje: Number(concluidas.rows[0].total),
+        concluidasHoje: Number(concluidas.rows[0].total) + respondidasHoje,
       },
       fila: ordenarFila(itens, hoje).slice(0, ITENS_FILA_PAINEL),
       totalAbertas: itens.length,
