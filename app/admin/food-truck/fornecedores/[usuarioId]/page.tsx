@@ -14,6 +14,10 @@ import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { decidirCadastroAcao } from '../acoes';
+import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
+import { ErroAutorizacao } from '@/src/nucleo/erros';
+import { editarPessoaAcao } from '@/app/admin/usuarios/[participacao]/acoes';
+import { FormularioSenha } from '@/app/admin/usuarios/[participacao]/formulario-senha';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CATEGORIA_FT, OPERACIONAL_FT, SITUACAO_VISITA_FT, dataBrFt, dataHoraBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
 
@@ -38,6 +42,14 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const podeDocumento = permissoes.has('food_truck.documentos');
   const urlDoc = `/admin/food-truck/documento/${f.usuarioId}`;
   const op = OPERACIONAL_FT[f.operacional];
+  // Acesso (e-mail de login e senha temporária): mesmas regras de Perfis e acessos, validadas no servidor.
+  const participacaoId = await comOrganizacao(pool, ctx.organizacaoId, async (c) =>
+    ((await c.query('SELECT id FROM identidade.participacoes WHERE usuario_id = $1 AND excluido_em IS NULL', [usuarioId])).rows[0]?.id as string | undefined) ?? null);
+  let acesso: Awaited<ReturnType<typeof pessoaParaEdicao>> = null;
+  if (participacaoId) {
+    try { acesso = await pessoaParaEdicao(pool, ctx, participacaoId); } catch (e) { if (!(e instanceof ErroAutorizacao)) throw e; }
+  }
+  const voltarAcesso = `/admin/food-truck/fornecedores/${usuarioId}`;
   const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo, f.veiculo.cor].filter(Boolean).join(' · ');
 
   return (
@@ -177,6 +189,27 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           </table>
         )}
       </section>
+
+      {acesso && (
+        <section className="painel-cartao" aria-labelledby="ficha-acesso">
+          <header className="painel-faixa"><h2 id="ficha-acesso">Acesso ao portal</h2></header>
+          <div className="perfis-corpo">
+            <form action={editarPessoaAcao}>
+              <input type="hidden" name="participacao" value={acesso.participacaoId} />
+              <input type="hidden" name="nome" value={acesso.nome} />
+              <input type="hidden" name="voltar" value={voltarAcesso} />
+              <label className="perfis-campo">
+                <span className="perfis-campo-rotulo">E-mail (login)</span>
+                <input name="email" type="email" required maxLength={200} autoComplete="off" defaultValue={acesso.email.endsWith('.invalid') ? '' : acesso.email} placeholder="Informe o e-mail do fornecedor" />
+              </label>
+              {acesso.email.endsWith('.invalid') && <p><small>Ainda sem e-mail: o fornecedor não consegue entrar.</small></p>}
+              <button className="perfis-cadastrar" type="submit">Salvar e-mail</button>
+            </form>
+            <h3 className="ft-acesso-sub">Senha temporária</h3>
+            <FormularioSenha participacao={acesso.participacaoId} nome={acesso.nome} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

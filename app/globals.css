@@ -2246,3 +2246,4 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .painel-tabela td.ft-celula-etiqueta { text-align: left; }
 .painel-tabela td.ft-celula-etiqueta .ft-situacao { display: inline-flex; margin: 0 0 4px; padding-left: 8px; padding-right: 8px; }
 .painel-tabela td.ft-celula-etiqueta small { display: block; margin: 0; padding: 0; }
+.ft-acesso-sub { margin: 20px 0 8px; font-size: 1rem; }
