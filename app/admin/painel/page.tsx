@@ -66,7 +66,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       {verFoodTruck && indFt && (
         <section aria-labelledby="ft-inicio-titulo">
           <h2 id="ft-inicio-titulo" className="resumo-secao">Controle de Food Trucks</h2>
-          <div className="painel-indicadores">
+          <div className="painel-indicadores painel-indicadores-2x2">
             <IndicadorGerencial href="/admin/food-truck/fornecedores" rotulo="Fornecedores cadastrados" valor={indFt.fornecedores} periodo="Total atual" tom="verde"
               icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
             <IndicadorGerencial href="/admin/food-truck?ver=visitas#registros" rotulo="Visitas agendadas" valor={indFt.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
