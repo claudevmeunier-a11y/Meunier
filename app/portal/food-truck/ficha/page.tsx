@@ -34,11 +34,11 @@ function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null 
     ['Documento', ficha.documentoNome || 'não anexado'],
   ];
   return (
-    <ul className="perfis-lista">
+    <ul className="perfis-lista ficha-respostas">
       {linhas.map(([rotulo, valor]) => (
         <li className="perfis-linha" key={rotulo}>
           <span className="perfis-papel">{rotulo}</span>
-          <span className="perfis-nome">{valor}</span>
+          <span className="ficha-caixa">{valor}</span>
         </li>
       ))}
     </ul>

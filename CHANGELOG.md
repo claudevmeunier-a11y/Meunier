@@ -1,5 +1,8 @@
 # Changelog
 
+## Fichas de cadastro — respostas em caixas de texto
+- Na ficha do Food Truck e na Ficha de cadastro dos demais perfis, cada resposta aparece dentro de uma caixa de texto (só leitura), com o rótulo ao lado (embaixo no celular).
+
 ## Ficha do Food truck — Editar dados compacto
 - "Editar dados" com o mesmo tamanho do botão "Trocar senha" (sem ocupar a largura toda); "Cancelar" em vermelho, do mesmo tamanho, ao lado.
 
