@@ -1,5 +1,9 @@
 # Changelog
 
+## Food truck — nome do food truck; título da área maior
+- Nome da área ao lado da logomarca maior em todas as telas.
+- Fornecedor Food truck: saudação e menu da conta (canto superior direito) usam o nome do food truck da ficha.
+
 ## Calendário do Food truck — sem horário
 - A linha abaixo do calendário passa a mostrar só as vagas por dia (sai "Visitas das …").
 

@@ -2090,3 +2090,6 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Agendar visita: legenda distribuída por toda a largura da agenda; informação de horário alinhada à esquerda. */
 .ft-agenda-unica .cal-legenda { justify-content: space-between; width: 100%; }
 .ft-agenda-unica .cal-info { text-align: left; }
+
+/* Nome da área ao lado da logomarca (padrão para todas as telas logadas). */
+.admin-topo .admin-departamento { font-size: 1.3rem; }
