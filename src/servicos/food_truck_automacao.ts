@@ -211,7 +211,9 @@ export async function processarPrazos(
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const par = await lerParametros(c, organizacaoId);
     const limite = `${par.horaLimite}h`;
-    if (hora >= HORA_LEMBRETE) {
+    // Antes do início da confirmação de presença (Parametrização), não há lembrete nem falta automática.
+    const confirmacaoVale = !par.confirmacaoDesde || data >= par.confirmacaoDesde;
+    if (confirmacaoVale && hora >= HORA_LEMBRETE) {
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck a SET lembrete_enviado_em = $3
           WHERE a.organizacao_id = $1 AND a.data = $2 AND a.estado = 'agendada' AND a.lembrete_enviado_em IS NULL
@@ -234,7 +236,7 @@ export async function processarPrazos(
       }
     }
 
-    if (hora >= par.horaLimite) {
+    if (confirmacaoVale && hora >= par.horaLimite) {
       // Não confirmou e não cancelou até a hora limite: falta automática. A vaga reabre e a fila é chamada.
       // Confirmou e não compareceu: a falta é marcada manualmente pela administração.
       const r = await c.query(
