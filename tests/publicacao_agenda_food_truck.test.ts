@@ -44,7 +44,7 @@ describe('publicação do Food Truck na Agenda Oficial (modelo)', () => {
     const d = descricaoFoodTruck(COMPLETO, ctx);
     for (const t of ['🍴 GASTRONOMIA NO GOLDEN PARK', 'Especialidade: Hambúrguer artesanal', '📋 CARDÁPIO', 'https://cardapio.exemplo/sabor', 'WhatsApp: (17) 99999-0000',
       'https://wa.me/5517999990000?text=Ol%C3%A1!%20Vi%20sua%20programa%C3%A7%C3%A3o', 'https://www.instagram.com/sabornarua/', 'Pix · Cartão de crédito',
-      'Encomendas antecipadas: Sim', 'Entrega nas residências: Não', '18h às 22h', 'https://www.goldenpark.eco.br', 'Evento publicado automaticamente pelo Portal Golden Park.']) {
+      'Encomendas antecipadas: Sim', 'Entrega nas residências: Não', '18h às 22h']) {
       expect(d).toContain(t);
     }
   });

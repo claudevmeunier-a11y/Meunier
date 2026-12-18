@@ -38,6 +38,8 @@ export type ContextoPublicacao = {
 export const ROTULO_CATEGORIA_PUBLICA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doces', livre: 'Diversos' };
 export const ROTULO_PAGAMENTO: Record<string, string> = { pix: 'Pix', dinheiro: 'Dinheiro', debito: 'Cartão de débito', credito: 'Cartão de crédito', vale_refeicao: 'Vale-refeição' };
 const LIMITE_TITULO = 70;
+/** O portal ainda não foi lançado oficialmente: não citá-lo nos eventos publicados até o anúncio. */
+export const PORTAL_DIVULGADO = false;
 
 const hora = (hhmm: string) => {
   const [h, m] = hhmm.split(':');
@@ -82,8 +84,10 @@ export function descricaoFoodTruck(d: DadosPublicacaoFoodTruck, ctx: ContextoPub
   if (d.observacaoComercial?.trim()) facilidades.push(d.observacaoComercial.trim());
   if (facilidades.length) secoes.push(['🛍️ FACILIDADES', ...facilidades]);
   secoes.push(['🕒 HORÁRIO DE ATENDIMENTO', `${hora(ctx.horario.inicio)} às ${hora(ctx.horario.fim)}`]);
-  secoes.push([`🌳 ${ctx.nomeInstitucional.toUpperCase()}`, 'Confira a programação completa no Portal Golden Park.', ctx.urlPortal]);
-  secoes.push(['Evento publicado automaticamente pelo Portal Golden Park.']);
+  if (PORTAL_DIVULGADO) {
+    secoes.push([`🌳 ${ctx.nomeInstitucional.toUpperCase()}`, 'Confira a programação completa no Portal Golden Park.', ctx.urlPortal]);
+    secoes.push(['Evento publicado automaticamente pelo Portal Golden Park.']);
+  }
   return secoes.map((s) => s.join('\n')).join('\n\n');
 }
 

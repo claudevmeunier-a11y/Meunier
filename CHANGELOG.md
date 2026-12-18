@@ -1,5 +1,10 @@
 # Changelog
 
+## Agenda — sem lançamento duplicado de food truck
+- Na agenda do Administrativo, o evento do Google já ligado a uma visita de food truck não aparece mais repetido: fica só a visita do sistema.
+- O card da visita usa o mesmo título publicado no Google (emoji + nome do food truck).
+- Enquanto o portal não for lançado oficialmente, a descrição dos eventos publicados não cita o Portal Golden Park (`PORTAL_DIVULGADO = false`).
+
 ## Agendar — botões da minha visita
 - Food Truck (agendar): "Minha visita confirmada" (verde) e "Cancelar visita" (vermelho) lado a lado, metade da largura cada.
 - Vagas do dia: a palavra "Confirmado" virou bolinha colorida — verde confirmado, amarela aguardando confirmação, vermelha cancelado, azul fila de espera (com o nome do food truck). Legenda abaixo dos grupos; quem aguarda na fila aparece listado como "Fila".
