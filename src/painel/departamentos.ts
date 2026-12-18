@@ -61,6 +61,13 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
 };
 
 /** Itens visíveis para as permissões efetivas da conta. */
+/**
+ * Menu do Administrativo liberado por enquanto (decisão da diretoria em 18/12/2026): só estes itens aparecem
+ * para as contas da administração. O Gestor do sistema continua com o menu completo. As demais telas seguem
+ * existindo e protegidas por permissão; para liberar de novo, inclua o id aqui.
+ */
+export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['visao_geral', 'agenda', 'perfis'];
+
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));
 }

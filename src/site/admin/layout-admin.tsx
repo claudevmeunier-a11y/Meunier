@@ -3,7 +3,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas, type Contexto } from '@/src/autorizacao/permissoes';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
-import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
+import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, navegacaoPermitida } from '@/src/painel/departamentos';
 import { EstruturaAdmin } from './estrutura-admin';
 import { notificacoesAdministracao } from '@/src/painel/notificacoes';
 import { hojeSaoPaulo } from '@/src/painel/datas';
@@ -24,8 +24,10 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
     abrir: abrirNotificacaoAcao,
     marcarTodas: marcarTodasLidasAcao,
   };
-  const itens = navegacaoPermitida(dep, permissoes).map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
   // Gestor do sistema: o topo mostra o perfil logado, sem repetir o nome, e a logomarca volta ao início dele.
   const gestor = permissoes.has('sistema.configurar');
+  const itens = navegacaoPermitida(dep, permissoes)
+    .filter((i) => gestor || MENU_ADMINISTRATIVO_LIBERADO.includes(i.id))
+    .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
   return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} inicio={gestor ? '/portal' : '/admin/painel'} itens={itens} nomeUsuario={nome} avisos={avisos}>{children}</EstruturaAdmin>;
 }

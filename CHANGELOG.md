@@ -1,5 +1,8 @@
 # Changelog
 
+## Menu do Administrativo reduzido
+- Por enquanto, o menu lateral das contas da administração mostra só Início, Agenda e Perfis e acessos (`MENU_ADMINISTRATIVO_LIBERADO`). O Gestor do sistema mantém o menu completo. As outras telas continuam existindo e protegidas por permissão.
+
 ## Perfil "Fornecedor Food truck"
 - O perfil "Food truck" passa a se chamar "Fornecedor Food truck" em Perfis e acessos (migração 0102; código e permissões iguais).
 ## Busca do menu — Enter abre o resultado
