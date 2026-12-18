@@ -6,7 +6,10 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { lerParametros } from '../servicos/food_truck_parametros';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
 import { dataValida } from './datas';
-import { AGENDA_ASSOCIACAO_ID, listarEventosDetalhados } from '../servicos/agenda_google';
+import { AGENDA_ASSOCIACAO_ID, listarEventosDetalhados, type EventoGoogleDetalhado } from '../servicos/agenda_google';
+import { PALETA_GOOGLE, coresDaOrganizacao, colorIdGoogle } from '../servicos/publicacao_agenda/cores';
+
+const hexDe = (colorId: string | null | undefined) => (colorId ? PALETA_GOOGLE[colorId]?.hex ?? null : null);
 
 /**
  * Agenda completa da administração. Fonte única: servicos.eventos_associacao e as visitas de food truck.
@@ -26,6 +29,8 @@ export interface ItemAgenda {
   local: string | null;
   responsavel: string | null;
   descricao: string | null;
+  /** Cor do evento como no Google Agenda (hex). Null: cor padrão da agenda. */
+  cor: string | null;
   /** A conta pode editar e cancelar este item. */
   editavel: boolean;
 }
@@ -82,6 +87,15 @@ export async function listarAgenda(
     await exigir(c, ctx, 'agenda.ver');
     const p = await permissoesEfetivas(c, ctx);
     const gravaveis = calendariosGravaveis(p);
+    const cores = await coresDaOrganizacao(c);
+    // Eventos do Google no período: cor dos publicados pelo sistema e lista dos lançados à mão.
+    let google: EventoGoogleDetalhado[] | null = null;
+    try {
+      google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
+    } catch (erro) {
+      console.error('Agenda: não foi possível ler o Google Agenda', erro);
+    }
+    const corPorEvento = new Map((google ?? []).map((e) => [e.id, e.colorId]));
     const ev = await c.query(
       `SELECT id, titulo, tipo, agenda, to_char(data, 'YYYY-MM-DD') AS data, to_char(hora_inicio, 'HH24:MI') AS hi,
               to_char(hora_fim, 'HH24:MI') AS hf, local, responsavel, descricao
@@ -92,31 +106,30 @@ export async function listarAgenda(
     const itens: ItemAgenda[] = ev.rows.map((l) => ({
       id: l.id, origem: 'evento', data: l.data, horaInicio: l.hi ?? null, horaFim: l.hf ?? null, titulo: l.titulo,
       calendario: l.agenda, tipo: l.tipo, local: l.local ?? null, responsavel: l.responsavel ?? null, descricao: l.descricao ?? null,
+      cor: hexDe(colorIdGoogle(cores[l.agenda === 'restaurante' ? 'restaurante' : 'associacao'])),
       editavel: gravaveis.includes(l.agenda),
     }));
     if (!cal || cal === 'food_truck') {
       const ft = await c.query(
-        `SELECT id, nome, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck
+        `SELECT id, nome, evento_id, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck
           WHERE organizacao_id = $1 AND estado IN ('agendada','confirmada') AND data BETWEEN $2 AND $3`,
         [ctx.organizacaoId, de, ate],
       );
       const par = await lerParametros(c, ctx.organizacaoId);
       for (const l of ft.rows) {
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: `${par.horaInicio}:00`, horaFim: `${par.horaFim}:00`,
-          titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null, editavel: false });
+          titulo: `Food Truck: ${l.nome}`, calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
+          cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
       }
     }
     if (!cal || cal === 'associacao') {
       // Eventos lançados direto no Google Agenda (os publicados pelo sistema já vêm do banco).
-      try {
-        const g = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
-        for (const e of g) {
+      {
+        for (const e of google ?? []) {
           if (e.origem === 'meunier' || e.data < de || e.data > ate) continue;
           itens.push({ id: `g_${e.id}`, origem: 'google', data: e.data, horaInicio: e.horaInicio, horaFim: e.horaFim, titulo: e.titulo,
-            calendario: 'associacao', tipo: null, local: e.local, responsavel: null, descricao: e.descricao, editavel: false });
+            calendario: 'associacao', tipo: null, local: e.local, responsavel: null, descricao: e.descricao, cor: hexDe(e.colorId), editavel: false });
         }
-      } catch (erro) {
-        console.error('Agenda: não foi possível ler o Google Agenda', erro);
       }
     }
     itens.sort((a, b) => a.data.localeCompare(b.data) || (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '') || a.titulo.localeCompare(b.titulo));
