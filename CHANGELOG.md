@@ -1,5 +1,8 @@
 # Changelog
 
+## Visão geral — ocorrências dentro do painel
+- A página Ocorrências sai do menu: a lista única de ocorrências (filtros, busca e paginação) fica na Visão geral, abaixo dos indicadores, no lugar da antiga "Fila de atendimento". Os indicadores filtram a lista. Endereços antigos (/admin/solicitacoes, /admin/ocorrencias) levam à Visão geral.
+
 ## Ocorrências — lista única
 - Sai o quadro separado "Reclamações, sugestões e pedidos dos moradores": tudo fica na mesma lista de Ocorrências, com os tipos Reclamação, Sugestão, Pedido de manutenção e Elogio no filtro, ao lado de Autorização de mudança e Comunicado de saída. A unidade é a de quem registrou.
 - Nova situação "Respondida" e tela de detalhe /admin/servicos/ocorrencia/[id] para responder.

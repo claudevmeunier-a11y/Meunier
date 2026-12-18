@@ -1995,3 +1995,4 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .leitura-tabela td label { display: flex; align-items: center; justify-content: center; min-height: 36px; cursor: pointer; }
 .leitura-tabela input[type="checkbox"] { width: 22px; height: 22px; margin: 0; cursor: pointer; accent-color: var(--ds-verde-escuro); }
 .leitura-rodape { display: flex; justify-content: flex-end; padding: 14px 16px; margin: 0; border-top: 1px solid var(--ds-borda); }
+.painel-lista-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 8px; }

@@ -4,19 +4,20 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { Icone } from '@/src/site/icones';
-import { painelAdministrativo, situacaoPrazo, type PainelAdministrativo, type SituacaoPrazo } from '@/src/painel/administrativo';
-import { dataCurta, dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
+import { painelAdministrativo, type PainelAdministrativo } from '@/src/painel/administrativo';
+import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
+import { ListaOcorrencias, type BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Painel administrativo · Golden Park Ecolazer Residence' };
 
-const ROTULO_PRAZO: Record<SituacaoPrazo, string> = { vencido: 'Vencido', hoje: 'Hoje', amanha: 'Amanhã', futuro: '', sem_prazo: 'Sem prazo' };
-
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<BuscaOcorrencias> }) {
   const { ctx } = await exigirAdministracao();
   const hoje = hojeSaoPaulo();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   const verFila = permissoes.has('servicos.decidir');
+  const verOcorrencias = permissoes.has('ocorrencias.administrar');
+  const busca = await searchParams;
 
   let painel: PainelAdministrativo | null = null;
   let erroFila = false;
@@ -33,7 +34,8 @@ export default async function Pagina() {
         </div>
       </div>
 
-      {!verFila && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver os indicadores e a fila. A agenda está no menu Agenda.</p>}
+      {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
+      {!verFila && !verOcorrencias && <p className="perfis-aviso" role="status">Sua conta não tem permissão para ver as ocorrências. A agenda está no menu Agenda.</p>}
 
       {verFila && (
         <>
@@ -41,46 +43,16 @@ export default async function Pagina() {
         <section className="painel-indicadores" aria-labelledby="ind-titulo">
           {erroFila && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores. Atualize a página para tentar de novo.</p>}
           {ind && <>
-            <Indicador href="/admin/solicitacoes?filtro=novas" rotulo="Novas" valor={ind.novas} icone="doc" tom="verde" />
-            <Indicador href="/admin/solicitacoes?filtro=em_analise" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
-            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/solicitacoes?filtro=vencidas'} rotulo="Fora do prazo" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Definir prazos ›" />
-            <Indicador href="/admin/solicitacoes?filtro=concluidas_hoje" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
+            <Indicador href="/admin/painel?filtro=novas#ocorrencias" rotulo="Novas" valor={ind.novas} icone="doc" tom="verde" />
+            <Indicador href="/admin/painel?filtro=em_analise#ocorrencias" rotulo="Em análise" valor={ind.emAnalise} icone="relogio" tom="dourado" />
+            <Indicador href={ind.prazoVencido === null ? '/admin/prazos' : '/admin/painel?filtro=vencidas#ocorrencias'} rotulo="Fora do prazo" valor={ind.prazoVencido} icone="alerta" tom="vermelho" nota="Definir prazos ›" />
+            <Indicador href="/admin/painel?filtro=concluidas_hoje#ocorrencias" rotulo="Concluídas hoje" valor={ind.concluidasHoje} icone="confirmar" tom="verde" />
           </>}
         </section>
         </>
       )}
 
-      <div className="painel-conteudo">
-        {verFila && painel && (
-          <section className="painel-cartao painel-fila" aria-labelledby="fila-titulo">
-            <header className="painel-faixa">
-              <Icone chave="doc" />
-              <h2 id="fila-titulo">Fila de atendimento</h2>
-              <Link href="/admin/solicitacoes" className="painel-faixa-acao">Ver todas ›</Link>
-            </header>
-            {painel.fila.length === 0 ? (
-              <p className="perfis-vazio">Nenhuma ocorrência aguardando atendimento.</p>
-            ) : (
-              <table className="painel-tabela">
-                <thead><tr><th scope="col">Solicitação</th><th scope="col">Unidade</th><th scope="col">Prazo</th><th scope="col">Ação</th></tr></thead>
-                <tbody>
-                  {painel.fila.map((s) => {
-                    const sit = situacaoPrazo(s.prazo, hoje);
-                    return (
-                      <tr key={s.id}>
-                        <td data-rotulo="Solicitação"><strong>{s.titulo}</strong><small>{s.protocolo}</small></td>
-                        <td data-rotulo="Unidade">{s.unidade}</td>
-                        <td data-rotulo="Prazo">{sit === 'futuro' ? dataCurta(s.prazo!) : <span className={`painel-selo painel-selo-${sit}`}>{ROTULO_PRAZO[sit]}</span>}</td>
-                        <td><Link href={s.tipo === 'ocorrencia' ? `/admin/servicos/ocorrencia/${s.id}` : `/admin/servicos/${s.tipo}/${s.id}`} className="painel-analisar">{s.tipo === 'ocorrencia' ? 'Responder ›' : 'Analisar ›'}</Link></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
-          </section>
-        )}
-      </div>
+      {(verFila || verOcorrencias) && <ListaOcorrencias ctx={ctx} busca={busca} verSolicitacoes={verFila} verOcorrencias={verOcorrencias} />}
     </>
   );
 }
