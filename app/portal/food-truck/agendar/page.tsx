@@ -166,9 +166,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <div className="ft-acao-dia ft-acao-par">
                   <form action={agendarAcao}>
                     <input type="hidden" name="data" value={dataSelecionada} />
-                    <button className="ft-agendar-minha" type="submit">Confirmar agendamento</button>
+                    <button className="ft-btn-par ft-btn-confirmar" type="submit">Confirmar agendamento</button>
                   </form>
-                  <a className="ft-agendar-minha ft-agendar-perigo" href="/portal/food-truck/agendar">Cancelar</a>
+                  <a className="ft-btn-par ft-btn-cancelar" href="/portal/food-truck/agendar">Cancelar</a>
                 </div>
               ) : situacaoDaFila ? (
                 <div className="ft-fila">

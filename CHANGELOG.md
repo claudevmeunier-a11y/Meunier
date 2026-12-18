@@ -1,5 +1,9 @@
 # Changelog
 
+## Início do Food truck — sem link de histórico
+- Sai "Ver histórico de visitas" do Início; o histórico fica no menu lateral.
+- Agendar visita: "Confirmar agendamento" (azul) e "Cancelar" (vermelho) lado a lado, ocupando toda a largura do quadro.
+
 ## Agendar visita (Food truck) simplificado
 - Saem a barra "Agendar visita" e a "Categoria cadastrada" do topo; entra a instrução "Selecione a data pretendida".
 - Com a data escolhida e vaga livre: botões "Confirmar agendamento" (agenda direto) e "Cancelar" em vermelho (limpa a escolha).
