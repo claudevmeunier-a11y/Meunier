@@ -1,5 +1,12 @@
 # Changelog
 
+## Início do Fornecedor Food truck
+- Saudação no padrão do Administrativo (saudação + nome, dia e data); sai a frase "Gerencie seu cadastro...".
+- Sai o calendário do mês do Início (continua em Agendar visita); ficam os indicadores e os próximos agendamentos.
+
+## Cabeçalho padrão em todas as telas
+- Telas sem a busca do topo (ex.: Fornecedor Food truck) mantêm o mesmo cabeçalho do Administrativo: logomarca e área à esquerda, conta (avatar, nome e menu) alinhada à direita.
+
 ## Menu lateral igual em todas as telas do login administrativo
 - Contas da administração veem o mesmo menu lateral do Início em todas as telas logadas (inclusive Meu perfil).
 - "Food truck" entra no menu da administração (antes "Controle de Food Trucks") e sai o botão "Abrir a gestão de Food Trucks" do Início.

@@ -1,12 +1,13 @@
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
-import { Saudacao } from '@/src/site/saudacao';
+import { saudacao } from '@/src/painel/resumo_dia';
+import { dataPorExtenso } from '@/src/painel/datas';
 import { notFound } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { agendaDoMes, minhasVisitas, vagasDoMes } from '@/src/servicos/food_truck';
+import { minhasVisitas } from '@/src/servicos/food_truck';
 import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
@@ -14,14 +15,13 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
-import { AgendaMes } from './agenda-mes';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string; enviado?: string }> }) {
-  const { ok, erro, mes: mesParam, dia: diaParam, enviado } = await searchParams;
+  const { ok, erro, enviado } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -64,27 +64,22 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   );
 
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
-  const mesValido = /^\d{4}-\d{2}$/.test(mesParam ?? '') && Number(mesParam!.slice(5)) >= 1 && Number(mesParam!.slice(5)) <= 12;
-  const ano = mesValido ? Number(mesParam!.slice(0, 4)) : anoAtual;
-  const mes = mesValido ? Number(mesParam!.slice(5)) : mesAtual;
   const parametros = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
-  const vagas = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
-  const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
-  const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaParam ?? '') && diaParam!.startsWith(`${ano}-${String(mes).padStart(2, '0')}`) ? diaParam! : null;
 
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
-        <Saudacao nome={nome} semOlivia>
-          <p className="inicio-complemento">Acompanhe seu cadastro, agendamentos e histórico.</p>
-        </Saudacao>
+        <div className="painel-topo">
+          <div>
+            <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
+            <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
+          </div>
+        </div>
         {avisos}
         <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes-pendente">
           <div className="perfis-corpo">
             <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
             <p><a className="botao" href="/portal/food-truck/ficha">Preencher cadastro</a></p>
-            <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} />
           </div>
         </section>
       </div>
@@ -108,9 +103,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
-      <Saudacao nome={nome} semOlivia>
-        <p className="inicio-complemento">Gerencie seu cadastro, agenda de visitas e acompanhe seus agendamentos.</p>
-      </Saudacao>
+      <div className="painel-topo">
+        <div>
+          <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
+          <p className="painel-data">{dataPorExtenso(hoje)} · <strong>Golden Park Ecolazer Residence</strong></p>
+        </div>
+      </div>
       {avisos}
 
       {(bloqueioRow || enviado === '1') && (
@@ -176,11 +174,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </section>
 
-      <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes">
-        <div className="perfis-corpo">
-          <AgendaMes parametros={parametros} ano={ano} mes={mes} vagas={vagas} agenda={agenda} hoje={hoje} diaSelecionado={diaValido} bloqueado={Boolean(bloqueioRow)} />
-        </div>
-      </section>
       {bloqueioRow && <p className="perfis-aviso" role="status">Agendamento indisponível enquanto o Food Truck estiver bloqueado.</p>}
     </div>
   );

@@ -47,6 +47,7 @@ Hierarquia recomendada (ver [ARQUITETURA.md](ARQUITETURA.md)):
 15. Referências visuais aprovadas não são descartadas sem justificativa.
 16. Cada implementação contribui para a evolução sustentável do produto.
 17. O menu lateral de todos os perfis fica em ordem alfabética (a tela inicial do perfil no topo), aplicado em `ordenarMenu`.
+18. O cabeçalho de todas as telas logadas segue o padrão do Administrativo (`EstruturaAdmin`): logomarca e área à esquerda, conta à direita.
 
 Padronização (fases e critérios): ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), seção 14.
 
