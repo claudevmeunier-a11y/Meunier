@@ -6,6 +6,7 @@ import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
+import { emailDoUsuario } from '@/src/identidade/servico';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
@@ -15,15 +16,16 @@ const LAPIS = (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 6l3 3" /></svg>
 );
 
-function Linhas({ ficha }: { ficha: FichaFoodTruck }) {
+function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null }) {
   const linhas: Array<[string, string]> = [
     ['Nome do Food Truck', ficha.nome],
+    ['E-mail', email || '—'],
     ['Tipo de comida', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
     ['O que vende', ficha.descricao],
     ['WhatsApp', ficha.whatsapp],
     ['Cardápio', ficha.cardapioUrl || '—'],
     ['Responsável', ficha.responsavelNome],
-    ['CPF do responsável', `terminado em ${ficha.cpfFinal}`],
+    ['CPF do responsável', ficha.cpfMascarado || `***.***.***-${ficha.cpfFinal}`],
     ['Endereço', ficha.endereco.split(' | ').join(', ')],
     ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
     ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
@@ -70,7 +72,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">
             <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-            <h2 id="dados-ficha">Dados do Food Truck</h2>
+            <h2 id="dados-ficha">Ficha de cadastro</h2>
           </header>
           <div className="perfis-corpo">
             {ficha.situacaoCadastro === 'em_analise' && <p className="perfis-aviso" role="status">Seu cadastro está em análise pela Administração. Você poderá agendar visitas assim que ele for aprovado.</p>}
@@ -81,7 +83,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p>Use “Editar dados” para corrigir. Depois de salvar, o cadastro volta para análise.</p>
               </div>
             )}
-            <Linhas ficha={ficha} />
+            <Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />
             {regulamento && (
               <p className="ft-ficha-regulamento">
                 <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>Consultar o Regulamento do Food Truck</BotaoVisualizarDocumento>

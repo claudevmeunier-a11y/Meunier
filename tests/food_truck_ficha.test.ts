@@ -33,7 +33,7 @@ describe('ficha do Food Truck', () => {
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
-      responsavelNome: 'Maria Silva', cpfFinal: '25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
+      responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
     // WhatsApp só é publicado com autorização expressa do fornecedor.
