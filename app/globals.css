@@ -2203,3 +2203,11 @@ button.botao { font-size: 1rem; cursor: pointer; }
 @media (max-width: 560px) { .perfis-form fieldset.ft-quadro-campos label.perfis-campo { grid-column: 1 / -1; } }
 /* Divulgação: rótulos também à esquerda. */
 .perfis-form fieldset.ft-divulgacao label.perfis-campo { flex-direction: column; align-items: stretch; text-align: left; white-space: normal; }
+
+/* Minha visita: estado (verde) e cancelar (vermelho) lado a lado, 1/2 cada */
+.ft-acao-visita { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.ft-acao-visita > form, .ft-acao-visita .ft-confirmacao { grid-column: 1 / -1; }
+.ft-acao-visita .ft-acao-estado { background: var(--ds-verde); color: #fff; }
+.ft-acao-visita .ft-acao-estado svg { color: #fff; }
+.ft-acao-visita .ft-agendar-secundario { width: 100%; height: 100%; min-height: 48px; background: var(--ds-status-pendencia); border-color: var(--ds-status-pendencia); color: #fff; }
+.ft-acao-visita .ft-agendar-secundario:hover { filter: brightness(0.92); }

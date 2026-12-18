@@ -133,7 +133,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <a className="ft-agendar-minha" href="/portal/food-truck/ficha">{ficha.situacaoCadastro === 'correcao' ? 'Regularizar cadastro' : 'Ver meu cadastro'}</a>
                 </div>
               ) : minhaVisita ? (
-                <div className="ft-acao-dia">
+                <div className="ft-acao-dia ft-acao-visita">
                   <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
                   {minhaVisita.id && podeConfirmarPresenca(minhaVisita.data, minhaVisita.estado, new Date(), parametros.horaLimite) && (
                     <form action={confirmarVisitaAcao}>

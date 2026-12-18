@@ -3107,6 +3107,18 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-divulgacao.ft-quadro-campos {
     background: transparent
 }
+:where(html[data-tema="escuro"]) .ft-acao-visita .ft-acao-estado {
+    background: var(--ds-verde);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-acao-visita .ft-acao-estado svg {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-acao-visita .ft-agendar-secundario {
+    background: var(--ds-status-pendencia);
+    border-color: var(--ds-status-pendencia);
+    color: #fff
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
