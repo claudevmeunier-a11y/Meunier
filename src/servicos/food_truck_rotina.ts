@@ -1,8 +1,11 @@
 import type pg from 'pg';
 import { processarPrazos, type Envio } from './food_truck_automacao';
+import { gerarVisitasFixas } from './food_truck_vagas_fixas';
+import { comOrganizacao } from '../nucleo/db';
+import { hojeSaoPaulo } from '../painel/datas';
 
 export type ResultadoRotina = {
-  lembretes: number; faltas: number; expiradas: number;
+  lembretes: number; faltas: number; visitasFixas: number; expiradas: number;
   falhasEmail: number; falhasAgenda: number; falhasOrganizacao: number;
 };
 
@@ -13,13 +16,14 @@ export type ResultadoRotina = {
 export async function rotinaFoodTruck(
   pool: pg.Pool, agora: Date, enviar: Envio, removerEvento: (eventoId: string) => Promise<void>,
 ): Promise<ResultadoRotina> {
-  const t: ResultadoRotina = { lembretes: 0, faltas: 0, expiradas: 0, falhasEmail: 0, falhasAgenda: 0, falhasOrganizacao: 0 };
+  const t: ResultadoRotina = { lembretes: 0, faltas: 0, visitasFixas: 0, expiradas: 0, falhasEmail: 0, falhasAgenda: 0, falhasOrganizacao: 0 };
   const enviarSeguro: Envio = async (a) => {
     try { await enviar(a); } catch { t.falhasEmail++; }
   };
   const orgs = await pool.query("SELECT id FROM plataforma.organizacoes WHERE status = 'ativa'");
   for (const org of orgs.rows as { id: string }[]) {
     try {
+      t.visitasFixas += await comOrganizacao(pool, org.id, (c) => gerarVisitasFixas(c, org.id, hojeSaoPaulo(agora)));
       const r = await processarPrazos(pool, org.id, agora, enviarSeguro);
       t.lembretes += r.lembretes;
       t.faltas += r.liberadas;
