@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Parametrização do Food Truck: quadro "E-mail de teste". Envia o lembrete de confirmação (o mesmo das 10h, marcado como [TESTE]) pelo canal real de e-mail do sistema, com o remetente oficial, para o endereço informado. Exige `food_truck.gerenciar`, não mexe em agendamentos e fica na auditoria. O texto do lembrete passa a vir de uma função única (`avisoLembrete`).
 - Calendário de vagas: legenda afastada dos dias (14 px).
 - Calendário de vagas: sai a linha "Vagas por dia: …"; a bolinha de "Minha visita" vai para o canto inferior direito do dia.
 - Barras de disponibilidade/ocupação do Food Truck mais altas para leitura (18 px nas barras por categoria do portal; 14 px na barra de ocupação da Central).

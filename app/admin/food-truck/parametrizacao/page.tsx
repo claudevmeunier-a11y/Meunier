@@ -4,7 +4,8 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { OPCOES_PARAMETROS, capacidadeDiaria, parametrosFoodTruck, textoHorario, textoRegraFaltas } from '@/src/servicos/food_truck_parametros';
-import { salvarParametrosAcao } from './acoes';
+import { enviarEmailTesteAcao, salvarParametrosAcao } from './acoes';
+import { emailDoUsuario } from '@/src/identidade/servico';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { salvarConfigFilaAcao } from '../fila/acoes';
 
@@ -32,6 +33,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para a parametrização do Food Truck.</p>;
   const { ok, erro } = await searchParams;
+  const emailConta = await emailDoUsuario(obterPool(), ctx.usuarioId).catch(() => null);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const { config } = await painelFilaAdmin(pool, ctx, hoje);
   const p = await parametrosFoodTruck(pool, ctx.organizacaoId);
@@ -126,6 +128,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <label className="ft-param-check"><input type="checkbox" name="canalEmail" defaultChecked={config.canalEmail} /> Avisar por e-mail</label>
             </fieldset>
             <button className="botao" type="submit">Salvar parâmetros</button>
+          </form>
+        </div>
+      </section>
+
+      <section className="painel-cartao" aria-labelledby="email-teste">
+        <header className="painel-faixa"><h2 id="email-teste">E-mail de teste</h2></header>
+        <div className="ft-central-corpo">
+          <p className="ft-param-nota">Envia o lembrete de confirmação da visita (o mesmo das 10h) pelo canal de e-mail do sistema, com o remetente oficial configurado. Não cria nem altera agendamentos.</p>
+          <form action={enviarEmailTesteAcao} className="ft-email-teste">
+            <label>Enviar para<input name="para" type="email" required maxLength={200} defaultValue={emailConta ?? ''} /></label>
+            <button className="botao" type="submit">Enviar e-mail de teste</button>
           </form>
         </div>
       </section>

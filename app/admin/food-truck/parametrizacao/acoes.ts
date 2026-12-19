@@ -6,6 +6,8 @@ import { obterPool } from '@/src/nucleo/pool';
 import { salvarParametros } from '@/src/servicos/food_truck_parametros';
 import { republicarVisitasFuturas } from '@/src/servicos/publicacao_agenda/visita';
 import { exigirAdministracao } from '@/src/site/sessao';
+import { enviarEmailTesteFoodTruck } from '@/src/servicos/food_truck_automacao';
+import { enviarEmail } from '@/src/seguranca/email';
 
 const CAMINHO = '/admin/food-truck/parametrizacao';
 
@@ -35,4 +37,19 @@ export async function salvarParametrosAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(CAMINHO);
   redirect(`${CAMINHO}?${tipo}=${encodeURIComponent(msg)}`);
+}
+
+/** Envia o lembrete de confirmação como teste, pelo canal real de e-mail do sistema. */
+export async function enviarEmailTesteAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  let destino = `${CAMINHO}?ok=${encodeURIComponent('E-mail de teste enviado. Confira a caixa de entrada (e o spam).')}#email-teste`;
+  try {
+    await enviarEmailTesteFoodTruck(obterPool(), ctx, String(fd.get('para') ?? ''), enviarEmail);
+  } catch (erro) {
+    const msg = erro instanceof ErroAutorizacao || erro instanceof ErroValidacao
+      ? erro.message
+      : `Não foi possível enviar: ${erro instanceof Error ? erro.message : 'falha no envio'}`;
+    destino = `${CAMINHO}?erro=${encodeURIComponent(msg.slice(0, 200))}#email-teste`;
+  }
+  redirect(destino);
 }

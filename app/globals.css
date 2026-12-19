@@ -2342,3 +2342,6 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 @media (max-width: 640px) { .ft-portal-foto .ft-foto-normal { width: 68px; height: 68px; } }
 /* Legenda do calendário com respiro em relação aos dias (19/12/2026). */
 .cal-grade + .cal-legenda, .ft-agenda-unica .cal-grade + .cal-legenda { margin-top: 14px; }
+.ft-email-teste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.ft-email-teste label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; font-size: 0.85rem; color: #5e6963; }
+.ft-email-teste .botao { height: 44px; display: inline-flex; align-items: center; }

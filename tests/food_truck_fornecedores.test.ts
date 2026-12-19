@@ -5,6 +5,7 @@ import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
 import { editarFichaAdmin, lerFicha } from '../src/servicos/food_truck_ficha.js';
+import { enviarEmailTesteFoodTruck, type Aviso } from '../src/servicos/food_truck_automacao.js';
 import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
 
 const app = bancos.app;
@@ -148,5 +149,17 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     await expect(editarFichaAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, id, base)).rejects.toThrow();
     const aud = await bancos.dono.query("SELECT dados FROM auditoria.eventos WHERE acao = 'ficha_food_truck_editada_pela_administracao' AND alvo_id = $1", [id]);
     expect(aud.rows[0].dados.campos).toEqual(expect.arrayContaining(['nome', 'tipo_comida', 'whatsapp', 'placa', 'horario']));
+  });
+
+  it('e-mail de teste do lembrete: só para a gestão, com e-mail válido e o texto real marcado como teste', async () => {
+    const envios: Aviso[] = [];
+    const enviar = async (a: Aviso) => { envios.push(a); };
+    await enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: gestor.id }, 'Teste@Exemplo.test', enviar);
+    expect(envios).toHaveLength(1);
+    expect(envios[0]).toMatchObject({ para: 'teste@exemplo.test', assunto: '[TESTE] Confirme sua visita de hoje' });
+    expect(envios[0]!.texto).toContain('Confirme sua presença no portal');
+    await expect(enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: gestor.id }, 'invalido', enviar)).rejects.toThrow('e-mail válido');
+    await expect(enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: morador.id }, 'a@b.test', enviar)).rejects.toThrow();
+    expect(envios).toHaveLength(1);
   });
 });

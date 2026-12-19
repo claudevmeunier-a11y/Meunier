@@ -78,6 +78,39 @@ export async function registrarMovimento(
   );
 }
 
+/** Lembrete do dia da visita (10h). Usado pela rotina e pelo e-mail de teste da Parametrização. */
+export function avisoLembrete(para: string, nome: string, horario: string, par: { horaLimite: number } & Parameters<typeof textoRegraFaltas>[0]): Aviso {
+  const limite = `${par.horaLimite}h`;
+  return {
+    para,
+    assunto: 'Confirme sua visita de hoje',
+    texto: [
+      `Hoje há visita do seu Food Truck (${nome}), das ${horario}.`,
+      `1. Confirme sua presença no portal: ${linkPortal()}`,
+      `2. Se não puder vir, cancele até as ${limite} de hoje. Cancelando até lá, não há falta.`,
+      `3. Quem não confirmar nem cancelar até as ${limite} tem falta. Quem confirmou e não comparecer também tem falta.`,
+      `4. Punição por falta. ${textoRegraFaltas(par)}`,
+    ].join('\n'),
+  };
+}
+
+/**
+ * E-mail de teste do lembrete, pelo mesmo canal dos avisos reais (remetente da configuração do sistema).
+ * Exige food_truck.gerenciar. Não cria nem altera agendamentos. Auditado.
+ */
+export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizacaoId: string; usuarioId: string }, para: string, enviar: Envio): Promise<void> {
+  const email = para.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErroValidacao('Informe um e-mail válido.');
+  const par = await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const p = await lerParametros(c, ctx.organizacaoId);
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.email_teste', alvoTipo: 'organizacao', alvoId: ctx.organizacaoId, dados: { para: email } });
+    return p;
+  });
+  const aviso = avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
+  await enviar({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` });
+}
+
 const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
 
 export type Inscricao = { id: string; protocolo: string; posicao: number };
@@ -223,17 +256,7 @@ export async function processarPrazos(
       );
       for (const l of r.rows) {
         contagem.lembretes++;
-        envios.push({
-          para: l.email,
-          assunto: 'Confirme sua visita de hoje',
-          texto: [
-            `Hoje há visita do seu Food Truck (${l.nome}), das ${l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par)}.`,
-            `1. Confirme sua presença no portal: ${linkPortal()}`,
-            `2. Se não puder vir, cancele até as ${limite} de hoje. Cancelando até lá, não há falta.`,
-            `3. Quem não confirmar nem cancelar até as ${limite} tem falta. Quem confirmou e não comparecer também tem falta.`,
-            `4. Punição por falta. ${textoRegraFaltas(par)}`,
-          ].join('\n'),
-        });
+        envios.push(avisoLembrete(l.email, l.nome, l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par), par));
       }
     }
 
