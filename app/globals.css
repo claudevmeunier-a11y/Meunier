@@ -1725,8 +1725,10 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-central-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; margin: 0; }
 .ft-central-dados dt { font-size: 0.8rem; color: #5e6963; }
 .ft-central-dados dd { margin: 2px 0 0; color: #202520; font-weight: 500; overflow-wrap: anywhere; }
-.ft-central-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.ft-central-acoes form { margin: 0; }
+.ft-central-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 18px; }
+.ft-central-acoes form { margin: 0; display: flex; }
+.ft-central-acoes .botao, .ft-central-acoes form .botao { width: 100%; display: inline-flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; }
+@media (max-width: 560px) { .ft-central-acoes { grid-auto-flow: row; } }
 @media (max-width: 700px) {
   .ft-central-corpo { padding: 12px; }
   .ft-central-lista li form { margin-left: 0; }
