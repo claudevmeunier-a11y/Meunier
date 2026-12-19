@@ -1,5 +1,8 @@
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
+import { ErroValidacao } from '../nucleo/erros';
+import { registrar } from '../auditoria/registro';
+import { tipoDocumentoReal } from './servico';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
 import { ATIVO_SQL } from './food_truck_fornecedores';
@@ -147,5 +150,28 @@ export async function fotoFornecedor(pool: pg.Pool, ctx: Contexto, usuarioId: st
     );
     const l = r.rows[0];
     return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
+  });
+}
+
+const FOTO_MAX = 5 * 1024 * 1024;
+
+/**
+ * A administração envia ou remove a foto de perfil (ou logomarca) de um fornecedor, a pedido dele. Exige food_truck.gerenciar.
+ * Só JPEG, PNG ou WebP até 5 MB, conferidos pelo conteúdo. Só fornecedores com ficha nesta organização. Auditado.
+ */
+export async function definirFotoFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: string, dados: Buffer | null): Promise<void> {
+  let tipo: string | null = null;
+  if (dados) {
+    if (dados.length === 0) throw new ErroValidacao('Escolha a foto.');
+    if (dados.length > FOTO_MAX) throw new ErroValidacao('A foto deve ter até 5 MB.');
+    tipo = tipoDocumentoReal(dados);
+    if (!tipo || !tipo.startsWith('image/')) throw new ErroValidacao('A foto deve ser JPEG, PNG ou WebP.');
+  }
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const ficha = (await c.query('SELECT 1 FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, usuarioId])).rowCount;
+    if (!ficha) throw new ErroValidacao('Fornecedor não encontrado.');
+    await c.query('UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = $3 WHERE id = $1', [usuarioId, dados, tipo]);
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: dados ? 'foto_fornecedor_enviada_pela_administracao' : 'foto_fornecedor_removida_pela_administracao', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
   });
 }

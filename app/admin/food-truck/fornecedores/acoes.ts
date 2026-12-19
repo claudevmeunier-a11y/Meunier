@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { editarFichaAdmin } from '@/src/servicos/food_truck_ficha';
+import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -82,4 +83,22 @@ export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(caminho);
   redirect(`${caminho}?ok=${encodeURIComponent('Ficha atualizada pela administração.')}`);
+}
+
+export async function fotoFornecedorAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const caminho = `/admin/food-truck/fornecedores/${UUID.test(usuarioId) ? usuarioId : ''}`;
+  const remover = fd.get('remover') === '1';
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    const arquivo = fd.get('foto');
+    const dados = remover ? null : arquivo instanceof File && arquivo.size > 0 ? Buffer.from(await arquivo.arrayBuffer()) : Buffer.alloc(0);
+    await definirFotoFornecedorAdmin(obterPool(), ctx, usuarioId, dados);
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  redirect(`${caminho}?ok=${encodeURIComponent(remover ? 'Foto removida.' : 'Foto do fornecedor atualizada.')}`);
 }

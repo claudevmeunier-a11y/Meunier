@@ -2315,3 +2315,12 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-editar-admin-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #3d453f; }
 .ft-editar-largo { grid-column: 1 / -1; }
 .ft-editar-admin-form .botao { justify-self: start; }
+.ft-ficha-identidade { display: flex; align-items: center; gap: 18px; margin: 6px 0 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 40, 30, 0.06); }
+.ft-ficha-identidade .ft-foto-normal { width: 96px; height: 96px; }
+.ft-ficha-identidade-dados { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: #68716b; }
+.ft-ficha-identidade-nome { font-family: var(--fonte-titulos); font-size: 1.35rem; color: var(--ds-verde-escuro); overflow-wrap: anywhere; }
+.ft-ficha-foto-acoes summary { cursor: pointer; color: var(--ds-verde-escuro); font-weight: 600; font-size: 0.88rem; }
+.ft-ficha-foto-acoes { display: flex; flex-direction: column; gap: 8px; }
+.ft-ficha-foto-acoes[open] { gap: 8px; }
+.ft-ficha-foto-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+@media (max-width: 640px) { .ft-ficha-identidade { flex-direction: column; text-align: center; } .ft-ficha-identidade .ft-foto-normal { width: 72px; height: 72px; } }

@@ -13,7 +13,9 @@ import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
-import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao } from '../acoes';
+import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, fotoFornecedorAcao } from '../acoes';
+import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
+import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { editarPessoaAcao } from '@/app/admin/usuarios/[participacao]/acoes';
@@ -41,6 +43,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   if (!f) notFound();
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
   const podeDocumento = permissoes.has('food_truck.documentos');
+  const temFoto = (await fornecedoresComFoto(pool, ctx, [usuarioId])).has(usuarioId);
   const urlDoc = `/admin/food-truck/documento/${f.usuarioId}`;
   const op = OPERACIONAL_FT[f.operacional];
   // Acesso (e-mail de login e senha temporária): mesmas regras de Perfis e acessos, validadas no servidor.
@@ -64,6 +67,29 @@ export default async function Pagina({ params, searchParams }: { params: Promise
 
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+      <div className="ft-ficha-identidade">
+        <FotoFornecedor src={temFoto ? `/admin/food-truck/foto/${usuarioId}?v=${Date.now()}` : null} nome={f.nome} />
+        <div className="ft-ficha-identidade-dados">
+          <strong className="ft-ficha-identidade-nome">{f.nome}</strong>
+          <span>{CATEGORIA_FT[f.categoria]}{f.responsavel ? ` · ${f.responsavel}` : ''}</span>
+          <details className="ft-ficha-foto-acoes">
+            <summary>{temFoto ? 'Trocar foto' : 'Adicionar foto'}</summary>
+            <form action={fotoFornecedorAcao} className="ft-ficha-foto-form">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto ou logomarca do fornecedor" />
+              <button className="botao" type="submit">Enviar foto</button>
+            </form>
+            {temFoto && (
+              <form action={fotoFornecedorAcao}>
+                <input type="hidden" name="usuarioId" value={usuarioId} />
+                <input type="hidden" name="remover" value="1" />
+                <button className="botao botao-secundario" type="submit">Remover foto</button>
+              </form>
+            )}
+            <small>Foto de perfil ou logomarca (JPEG, PNG ou WebP, até 5 MB). Envie a pedido do fornecedor; fica na auditoria.</small>
+          </details>
+        </div>
+      </div>
       <div className="ft-ficha-selos">
         <span className={`status ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
         <span className="status status-info">{CATEGORIA_FT[f.categoria]}</span>
