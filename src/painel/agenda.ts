@@ -132,11 +132,37 @@ export async function listarAgenda(
           cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
       }
     }
+    // Histórico importado: consulta apenas nos perfis administrativos autorizados.
+    // O arquivo não cria reservas nem expõe compromissos a outros perfis.
+    const eventosDoArquivo = new Set<string>();
+    if (p.has('sistema.configurar') || p.has('cadastro.gerenciar')) {
+      // Permite publicar a aplicação sem interromper a agenda durante a instalação da migração.
+      const instalada = (await c.query("SELECT to_regclass('servicos.agenda_google_arquivo') IS NOT NULL AS ok")).rows[0]?.ok;
+      if (instalada) {
+        const arq = await c.query(
+          `SELECT evento_id, titulo, agenda, to_char(data,'YYYY-MM-DD') AS data, to_char(hora_inicio,'HH24:MI') AS hi,
+                  to_char(hora_fim,'HH24:MI') AS hf, local, descricao, color_id
+             FROM servicos.agenda_google_arquivo
+            WHERE organizacao_id=$1 AND calendar_id=$2 AND data BETWEEN $3 AND $4
+              AND origem IS DISTINCT FROM 'meunier'`,
+          [ctx.organizacaoId, AGENDA_ASSOCIACAO_ID, de, ate],
+        );
+        for (const e of arq.rows) {
+          eventosDoArquivo.add(e.evento_id);
+          if (eventosDeVisitas.has(e.evento_id) || eventosDeVisitas.has(e.evento_id.replace(/T\\d{6}Z$/, ''))) continue;
+          // Não duplica o compromisso se a mesma ocorrência já foi publicada pelo sistema.
+          const calendario = e.agenda === 'revisar' ? 'associacao' : e.agenda as Calendario;
+          if (cal && calendario !== cal) continue;
+          itens.push({id: `g_${e.evento_id}`, origem:'google', data:e.data, horaInicio:e.hi, horaFim:e.hf, titulo:e.titulo,
+            calendario,tipo:null,local:e.local,responsavel:null,descricao:e.descricao,cor:hexDe(e.color_id),editavel:false});
+        }
+      }
+    }
     if (!cal || cal === 'associacao') {
       // Eventos lançados direto no Google Agenda (os publicados pelo sistema já vêm do banco).
       {
         for (const e of google ?? []) {
-          if (e.origem === 'meunier' || e.data < de || e.data > ate) continue;
+          if (e.origem === 'meunier' || e.data < de || e.data > ate || eventosDoArquivo.has(e.id)) continue;
           if (eventosDeVisitas.has(e.id) || eventosDeVisitas.has(e.id.replace(/T\d{6}Z$/, ''))) continue;
           itens.push({ id: `g_${e.id}`, origem: 'google', data: e.data, horaInicio: e.horaInicio, horaFim: e.horaFim, titulo: e.titulo,
             calendario: 'associacao', tipo: null, local: e.local, responsavel: null, descricao: e.descricao, cor: hexDe(e.colorId), editavel: false });
