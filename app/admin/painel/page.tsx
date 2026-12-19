@@ -93,7 +93,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <section aria-labelledby="hoje-amanha-titulo">
           <h2 id="hoje-amanha-titulo" className="resumo-secao">Hoje e amanhã no Golden Park</h2>
           {itensAgenda === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : (
-            <div className="resumo-grade">
+            <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
               <DiaAgenda titulo="Hoje" data={hoje} itens={itensAgenda.filter((i) => i.data === hoje)} />
               <DiaAgenda titulo="Amanhã" data={amanha} itens={itensAgenda.filter((i) => i.data === amanha)} />
             </div>
@@ -145,26 +145,29 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   );
 }
 
-/** Lista do dia: food trucks e compromissos, com link para o dia na agenda. */
+/** Lista compacta e responsiva, agrupada por data. */
 function DiaAgenda({ titulo, data, itens }: { titulo: string; data: string; itens: ItemAgenda[] }) {
   const id = `dia-${data}`;
+  const ordenados = [...itens].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? ''));
   return (
-    <section className="painel-cartao" aria-labelledby={id}>
-      <header className="painel-faixa">
-        <Icone chave="calendario" /><h2 id={id}>{titulo}</h2>
-        <Link className="painel-faixa-acao" href={`/admin/agenda?modo=dia&data=${data}`}>Ver na agenda ›</Link>
+    <section className="painel-cartao" aria-labelledby={id} style={{ minWidth: 0 }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '12px 16px' }}>
+        <h3 id={id} style={{ margin: 0, fontSize: '1rem' }}>{titulo} · {data.split('-').reverse().join('/')}</h3>
+        <Link href={`/admin/agenda?modo=dia&data=${data}`} style={{ whiteSpace: 'nowrap', fontSize: '.85rem' }}>Ver na agenda ›</Link>
       </header>
-      {itens.length === 0 ? <p className="perfis-vazio">Nada agendado.</p> : (
-        <table className="painel-tabela">
-          <tbody>
-            {itens.map((i) => (
-              <tr key={i.id}>
-                <td data-rotulo="Horário">{i.horaInicio ?? 'Dia todo'}</td>
-                <td data-rotulo="Compromisso"><strong>{i.titulo}</strong><small>{i.origem === 'food_truck' ? 'Food truck' : i.local ?? ''}</small></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {ordenados.length === 0 ? <p className="perfis-vazio">Nada agendado.</p> : (
+        <ul style={{ listStyle: 'none', padding: '0 16px', margin: 0 }}>
+          {ordenados.map((i) => (
+            <li key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid rgba(128,128,128,.2)', minWidth: 0 }}>
+              <span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', background: 'rgba(128,128,128,.1)' }}><Icone chave={i.origem === 'food_truck' ? 'pacote' : 'calendario'} /></span>
+              <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                <strong>{i.titulo}</strong>
+                <div style={{ fontSize: '.85rem' }}>{i.origem === 'food_truck' ? 'Food truck' : i.local ?? ''}</div>
+              </div>
+              <span style={{ flexShrink: 0, fontSize: '.85rem' }}>{i.horaInicio ?? 'Dia todo'}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
