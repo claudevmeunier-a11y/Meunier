@@ -19,7 +19,8 @@ export type DadosLembrete = {
 const VERDE = '#1E3B2C';
 const DOURADO = '#C9A24D';
 const VERMELHO = '#B91C1C';
-const FONTE = "Georgia,'Times New Roman',serif";
+// Uma só família de fonte em todo o e-mail; destaque só com negrito.
+const FONTE = 'Arial,Helvetica,sans-serif';
 const FONTE_TEXTO = 'Arial,Helvetica,sans-serif';
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,7 +96,7 @@ ${d.teste ? `<p style="margin:10px 0 0;font-family:${FONTE_TEXTO};font-size:12px
 <table role="presentation" class="gp-info" cellpadding="0" cellspacing="0" border="0">
 ${linhaInfo('&#128197;', esc(d.dataTexto))}
 ${linhaInfo('&#128339;', `<strong>Das ${esc(d.horario)}</strong>`)}
-${linhaInfo('&#128666;', `Food Truck: <strong style="font-family:${FONTE};color:${VERDE}">${esc(d.nome)}</strong>`)}
+${linhaInfo('&#128666;', `Food Truck: <strong>${esc(d.nome)}</strong>`)}
 ${situacao}
 </table>
 </td></tr></table>

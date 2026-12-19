@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Lembrete do Food Truck por e-mail: uma só família de fonte (Arial/Helvetica) em todo o e-mail; o nome do food truck deixa de usar fonte e cor diferentes, ficando só em negrito.
 - Lembrete de confirmação do Food Truck com template institucional próprio (`src/servicos/email_lembrete.ts`): logo oficial centralizada, título e subtítulo, card com a logomarca do fornecedor (ou iniciais), data, horário, nome e situação; botões "Confirmar presença" (verde #1E3B2C) e "Cancelar visita" (vermelho #B91C1C) lado a lado no computador e empilhados no celular; faixa dourada com o prazo da Parametrização; orientações e penalidades montadas a partir da Parametrização; botão "Abrir o Portal do Food Truck"; rodapé verde com linha dourada. Tabelas e estilos em linha, largura até 640 px, sem scripts, imagens HTTPS com texto alternativo. A marca de teste só aparece no e-mail de teste. Logomarca do fornecedor servida por link assinado só de imagem (`/visita-food-truck/foto/<token>`, 30 dias).
 - E-mail de teste da Parametrização: se o destinatário for fornecedor com visita ainda não confirmada hoje, o teste traz os botões reais de confirmar/cancelar dessa visita.
 - Ficha do fornecedor (administração): mostra e permite editar os dados de divulgação da ficha do portal: Instagram, formas de pagamento, encomendas antecipadas, entrega nas residências, observação e autorização para divulgar o WhatsApp. Alterações vão para a auditoria.
