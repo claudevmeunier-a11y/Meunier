@@ -35,7 +35,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const { config } = await painelFilaAdmin(pool, ctx, hoje);
   const p = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const podeEditar = permissoes.has('sistema.configurar');
+  const podeEditar = permissoes.has('food_truck.gerenciar');
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -92,7 +92,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </form>
           ) : (
             <>
-              <p className="ft-param-nota">Só o Gestor do sistema altera estas regras.</p>
+              <p className="ft-param-nota">Só a administração do Food Truck altera estas regras.</p>
               <dl className="ft-central-dados">
                 <div><dt>Capacidade diária</dt><dd>{plural(capacidadeDiaria(p), 'vaga', 'vagas')}: {plural(p.vagas.salgado, 'salgado', 'salgados')}, {plural(p.vagas.doce, 'doce', 'doces')} e {plural(p.vagas.livre, 'livre', 'livres')}</dd></div>
                 <div><dt>Horário de atendimento</dt><dd>{textoHorario(p)}</dd></div>

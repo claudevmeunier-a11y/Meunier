@@ -40,10 +40,11 @@ describe('parametrização do Food Truck', () => {
     expect(await vagasDoDia(app, org.id, '2033-01-05')).toEqual({ salgado: 2, doce: 1, livre: 1 });
   });
 
-  it('só o gestor do sistema altera', async () => {
+  it('o administrador altera; o fornecedor não', async () => {
     const adm = await novoUsuario('param-adm');
     await adicionarParticipante(app, gestor, { email: adm.email, papeis: ['administrador'] });
-    await expect(salvarParametros(app, { organizacaoId: org.id, usuarioId: adm.id }, com({}), HOJE)).rejects.toBeInstanceOf(ErroAutorizacao);
+    await salvarParametros(app, { organizacaoId: org.id, usuarioId: adm.id }, com({}), HOJE);
+    await expect(salvarParametros(app, { organizacaoId: org.id, usuarioId: ft.id }, com({}), HOJE)).rejects.toBeInstanceOf(ErroAutorizacao);
   });
 
   it('recusa valores fora das listas ou incoerentes', async () => {
@@ -93,7 +94,7 @@ describe('parametrização do Food Truck', () => {
     expect(feitos).toEqual(['ev2 19:00-23:00']);
     expect(res).toEqual({ atualizados: 1, falhas: 1 });
     const aud = await bancos.dono.query("SELECT count(*)::int AS n FROM auditoria.eventos WHERE organizacao_id = $1 AND acao = 'food_truck.parametros_alterados'", [org.id]);
-    expect(aud.rows[0].n).toBe(3);
+    expect(aud.rows[0].n).toBe(4); // inclui o salvamento feito pelo administrador no teste de permissão
   });
 
   it('o texto das faltas acompanha os parâmetros', () => {

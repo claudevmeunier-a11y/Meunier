@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Parametrização do Food Truck: as regras de agendamento passam a ser alteradas pela administração do Food Truck (`food_truck.gerenciar`), não só pelo Gestor do sistema. Continua auditado.
 - Calendário de vagas do Food Truck (Central e portal): cores fortes e de leitura imediata. Verde sólido = disponível, amarelo = parcial, vermelho = lotado; indisponível segue cinza claro. Tema escuro regenerado.
 - Central do Food: título da tela passa a "Central do Food Truck".
 - Fila de espera do Food Truck: só é chamada (e avisada por e-mail) quando há cancelamento. A falta automática na hora limite não convoca mais a fila.

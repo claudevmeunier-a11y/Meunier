@@ -5,7 +5,7 @@ import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import type { CategoriaFoodTruck } from './food_truck';
 
-/** Regras de agendamento do Food Truck, editáveis pelo Gestor do sistema na tela Parametrização. */
+/** Regras de agendamento do Food Truck, editáveis pela administração do Food Truck (food_truck.gerenciar) na tela Parametrização. */
 export type ParametrosFoodTruck = {
   /** Vagas por dia em cada categoria. */
   vagas: Record<CategoriaFoodTruck, number>;
@@ -94,14 +94,14 @@ function validar(p: ParametrosFoodTruck): void {
 }
 
 /**
- * Salva as regras (só Gestor do sistema). Não permite reduzir vagas abaixo do que já está marcado ou reservado
+ * Salva as regras (food_truck.gerenciar). Não permite reduzir vagas abaixo do que já está marcado ou reservado
  * em alguma data futura. Devolve se o horário mudou, para atualizar os eventos já publicados.
  */
 export async function salvarParametros(pool: pg.Pool, ctx: Contexto, p: ParametrosFoodTruck, hoje: string): Promise<{ horarioMudou: boolean }> {
   validar(p);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    // Administração do Food Truck (decisão de 19/12/2026): antes só o Gestor do sistema.
     await exigir(c, ctx, 'food_truck.gerenciar');
-    await exigir(c, ctx, 'sistema.configurar');
     const anterior = await lerParametros(c, ctx.organizacaoId);
     const cheias = (await c.query(
       `SELECT categoria, to_char(data, 'DD/MM/YYYY') AS data, count(*)::int AS total FROM (
