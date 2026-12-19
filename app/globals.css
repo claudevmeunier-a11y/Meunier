@@ -1098,8 +1098,8 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-dia-resumo strong { color: #202520; font-size: 0.95rem; }
 .ft-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; height: 12px; }
 .ft-segmento { display: block; border-radius: 4px; }
-.ft-segmento-livre { background: #78b38c; }
-.ft-segmento-ocupado { background: var(--ds-dourado); }
+.ft-segmento-livre { background: var(--ds-status-ok); }
+.ft-segmento-ocupado { background: var(--ds-status-pendencia); }
 .ft-grupos-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; font-size: 0.8rem; color: #68716b; text-align: center; }
 .ft-grupos-barra strong { color: #202520; }
 .ft-vagas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -1166,8 +1166,8 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-barra-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 10px; }
 .ft-barra-grupo-salgado .ft-barra-segmentos { grid-template-columns: 1fr 1fr; }
 .ft-agenda-unica .ft-segmento { border-radius: 4px; height: 10px; }
-.ft-agenda-unica .ft-segmento-livre { background: #9fd0b0; }
-.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-dourado); }
+.ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
+.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-status-pendencia); }
 .ft-vagas-grupos { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .ft-vagas-grupo { min-width: 0; }
 .ft-vagas-grupo-titulo { margin: 0 0 4px; font-size: 0.9rem; font-weight: 600; color: #202520; display: flex; justify-content: space-between; gap: 8px; }
@@ -1671,8 +1671,8 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .ft-bv-livres { font-size: 0.8rem; color: #68716b; text-align: center; }
 .ft-bv-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .ft-agenda-unica .ft-bv-segmentos .ft-segmento, .ft-bv-legenda .ft-segmento { display: block; height: 12px; border-radius: 4px; }
-.ft-agenda-unica .ft-segmento-livre { background: #9fd0b0; }
-.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-dourado); }
+.ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
+.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-status-pendencia); }
 .ft-agenda-unica .ft-segmento-reservado { background: repeating-linear-gradient(135deg, #e9d9b0 0 4px, var(--ds-dourado) 4px 6px); }
 .ft-bv-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 0.78rem; color: #68716b; }
 .ft-bv-legenda span { display: inline-flex; align-items: center; gap: 6px; }

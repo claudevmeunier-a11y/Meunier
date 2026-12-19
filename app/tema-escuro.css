@@ -1563,10 +1563,10 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: hsl(120 5% 88%)
 }
 :where(html[data-tema="escuro"]) .ft-segmento-livre {
-    background: #78b38c
+    background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-segmento-ocupado {
-    background: var(--ds-dourado)
+    background: var(--ds-status-pendencia)
 }
 :where(html[data-tema="escuro"]) .ft-grupos-barra {
     color: hsl(120 5% 75%)
@@ -1620,10 +1620,10 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: hsl(120 5% 88%)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-livre {
-    background: hsl(141 34% 25%)
+    background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
-    background: var(--ds-dourado)
+    background: var(--ds-status-pendencia)
 }
 :where(html[data-tema="escuro"]) .ft-vagas-grupo-titulo {
     color: hsl(120 5% 88%)
@@ -2486,10 +2486,10 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: hsl(120 5% 75%)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-livre {
-    background: hsl(141 34% 25%)
+    background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
-    background: var(--ds-dourado)
+    background: var(--ds-status-pendencia)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-reservado {
     background: repeating-linear-gradient(135deg, hsl(43 35% 22%) 0 4px, #c9a040 4px 6px)
