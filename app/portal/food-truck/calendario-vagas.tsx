@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import type { ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -63,7 +63,6 @@ export function CalendarioVagas({
           const data = `${mesDoLink}-${String(dia).padStart(2, '0')}`;
           const v = vagas[data];
           const passado = data < hoje;
-          const situacao = passado ? 'sem_visita' : situacaoDoDia(v!, parametros);
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
           const minha = minhas.has(data);
