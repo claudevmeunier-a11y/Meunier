@@ -5,14 +5,14 @@ import type { ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const ROTULO_CAT: Record<CategoriaFoodTruck, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
 
-/** Monta texto de vagas disponíveis por categoria, ex: "1 salgado, 1 doce". Se nenhuma vaga, retorna null. */
-function textoVagas(v: Record<CategoriaFoodTruck, number> | undefined): string | null {
-  if (!v) return null;
-  const partes: string[] = [];
+/** Retorna linhas de vagas disponíveis por categoria. Se nenhuma vaga, retorna array vazio. */
+function linhasVagas(v: Record<CategoriaFoodTruck, number> | undefined): string[] {
+  if (!v) return [];
+  const linhas: string[] = [];
   for (const c of ['salgado', 'doce', 'livre'] as CategoriaFoodTruck[]) {
-    if (v[c] > 0) partes.push(`${v[c]} ${ROTULO_CAT[c]}`);
+    if (v[c] > 0) linhas.push(`${v[c]} ${ROTULO_CAT[c]}`);
   }
-  return partes.length > 0 ? partes.join(', ') : null;
+  return linhas;
 }
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -62,11 +62,11 @@ export function CalendarioVagas({
           const minha = minhas.has(data);
           const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
-          const descVagas = !passado && situacao !== 'sem_visita' && total > 0 ? textoVagas(v) : null;
+          const linhas = !passado && situacao !== 'sem_visita' && total > 0 ? linhasVagas(v) : [];
           const conteudo = (
             <>
               <span className="cal-numero">{dia}</span>{minha && <span className="cal-minha-marca" aria-hidden="true" />}
-              {descVagas && <span className="cal-vagas-n">{descVagas}</span>}
+              {linhas.map((txt) => <span key={txt} className="cal-vagas-n">{txt}</span>)}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
             </>
           );
