@@ -1782,7 +1782,7 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 
 /* Food Truck (portal): cartão "Próximos agendamentos" — informações à esquerda, Cancelar à direita na mesma linha */
 .ft-agendamentos { list-style: none; margin: 0; padding: 0; }
-.ft-agendamento { padding: 12px 0; border-bottom: 1px solid #efe9d8; }
+.ft-agendamento { padding: 12px 0; border-bottom: 1px solid #efe9d8; max-width: none; }
 .ft-agendamento:last-child { border-bottom: 0; }
 .ft-agendamento-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ft-agendamento-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -2336,6 +2336,6 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-portal-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .ft-portal-topo .perfis-titulo { flex: 1 1 auto; min-width: 0; }
 .ft-portal-foto { flex: 0 0 auto; text-decoration: none; border-radius: 50%; }
-.ft-portal-foto .ft-foto-normal { width: 72px; height: 72px; }
+.ft-portal-foto .ft-foto-normal { width: 96px; height: 96px; }
 .ft-portal-foto:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
-@media (max-width: 640px) { .ft-portal-foto .ft-foto-normal { width: 56px; height: 56px; } }
+@media (max-width: 640px) { .ft-portal-foto .ft-foto-normal { width: 68px; height: 68px; } }
