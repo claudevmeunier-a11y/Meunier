@@ -57,7 +57,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
       </div>
 
-      {podeDados && <p><a href="/admin/unidades/importar">Importar unidades por CSV</a></p>}
+      {podeDados && <p><a href="/admin/unidades/importar">Importar unidades por CSV</a> · <a href="/admin/unidades/importar-proprietarios">Importar proprietários (lista de membros)</a></p>}
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 

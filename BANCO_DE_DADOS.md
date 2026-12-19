@@ -42,3 +42,6 @@ Versão atual: migrações 0001 a 0006 (ver `db/migrations/`).
 - Datas com fuso (`timestamptz`); vigências de licença em `date`.
 - Nomes em português, sem acentos em identificadores.
 - Valores monetários ainda não definidos (módulo financeiro, fase 8). Usar centavos inteiros ao modelar.
+
+## cadastro.proprietarios_unidade (0105)
+Proprietários de cada unidade, vindos da lista de membros. Vários por unidade. Colunas: unidade_id, nome, cpf_cifrado (AES-256-GCM), cpf_final (2 dígitos), email, telefone, origem, criado_por, criado_em. RLS com FORCE por organização. Não exige nascimento e sexo (dados do morador, na ficha).
