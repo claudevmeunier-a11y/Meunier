@@ -1,3 +1,4 @@
+import { comVisual } from './email_visual';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
@@ -65,5 +66,5 @@ export async function decidirCadastro(
         : { para: f.email, assunto: 'Correção no cadastro do Food Truck', texto: `A Administração do Golden Park pediu correções no cadastro de ${f.nome}:\n\n${motivo}\n\nAcesse o portal, em Meu cadastro, para corrigir.` });
     }
   });
-  for (const a of avisos) await enviar(a);
+  for (const a of avisos) await enviar(comVisual(a));
 }

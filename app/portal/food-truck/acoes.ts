@@ -186,7 +186,7 @@ function veiculoDoFormulario(fd: FormData): { marcaVeiculo: string; modeloVeicul
 /** Envia um aviso por e-mail. Falha de envio não desfaz a ação já salva. */
 const enviarAviso: Envio = async (aviso) => {
   try {
-    await enviarEmail({ para: aviso.para, assunto: aviso.assunto, texto: aviso.texto });
+    await enviarEmail({ para: aviso.para, assunto: aviso.assunto, texto: aviso.texto, html: aviso.html });
   } catch {
     // o aviso não é reenviado automaticamente
   }

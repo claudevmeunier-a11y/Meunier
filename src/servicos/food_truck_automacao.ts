@@ -7,10 +7,11 @@ import { randomBytes } from 'node:crypto';
 import { EMOJI_CATEGORIA, categoriaValida, type CategoriaFoodTruck } from './food_truck';
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { comVisual } from './email_visual';
 import { lerParametros, textoHorario, textoRegraFaltas } from './food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
-export type Aviso = { para: string; assunto: string; texto: string };
+export type Aviso = { para: string; assunto: string; texto: string; html?: string };
 export type Envio = (aviso: Aviso) => Promise<void>;
 
 /** Regras de horário, em Brasília (UTC-3, sem horário de verão). */
@@ -108,7 +109,7 @@ export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizaca
     return p;
   });
   const aviso = avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
-  await enviar({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` });
+  await enviar(comVisual({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` }));
 }
 
 const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
@@ -296,7 +297,7 @@ export async function processarPrazos(
     }
   });
 
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
   return { ...contagem, eventosParaRemover };
 }
 
@@ -396,7 +397,7 @@ export async function cancelarVisita(pool: pg.Pool, organizacaoId: string, agend
     const l = r.rows[0];
     await convocarProximo(c, organizacaoId, l.data, l.categoria, agora, envios);
   });
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
 }
 
 /**
@@ -469,7 +470,7 @@ export async function recusarConvocacao(pool: pg.Pool, organizacaoId: string, fi
     await registrarMovimento(c, organizacaoId, { filaId, data: l.data, categoria: l.categoria, tipo: 'recusada', usuarioId });
     await convocarProximo(c, organizacaoId, l.data, l.categoria, agora, envios);
   });
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
 }
 
 /** Cancelamento feito pela administração (food_truck.gerenciar). Libera a vaga e convoca a fila. */
@@ -491,7 +492,7 @@ export async function cancelarVisitaDaAdministracao(
     eventoId = (l.evento_id as string | null) ?? null;
     await convocarProximo(c, ctx.organizacaoId, l.data, l.categoria, agora, envios);
   });
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
   return { eventoId };
 }
 
@@ -522,7 +523,7 @@ export async function marcarFaltaDaAdministracao(
       texto: `Sua visita de ${dataBr(l.data as string)} foi marcada como falta, pois você confirmou e não compareceu.${textoPunicao(punicao)}`,
     });
   });
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
   return resultado;
 }
 
@@ -594,7 +595,7 @@ export async function cancelarInscricaoAdmin(
       dados: { data: atual.data, categoria: atual.categoria, estadoAnterior: atual.estado, justificativa },
     });
   });
-  for (const aviso of envios) await enviar(aviso);
+  for (const aviso of envios) await enviar(comVisual(aviso));
 }
 
 /** Administração registra que o food truck compareceu (food_truck.gerenciar). Só visita confirmada cuja data já chegou. */

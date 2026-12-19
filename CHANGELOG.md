@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- E-mails do Food Truck (lembrete, vaga aberta na fila, falta, aprovação/correção do cadastro e teste) passam a ir também em versão visual: cabeçalho verde com a logo do Golden Park, faixa dourada, título, texto e botão "Abrir o portal do Food Truck". O texto simples segue junto como alternativa. Logo leve em `public/marca/logo-email.png`. Outros módulos não mudam.
 - Parametrização do Food Truck: quadro "E-mail de teste". Envia o lembrete de confirmação (o mesmo das 10h, marcado como [TESTE]) pelo canal real de e-mail do sistema, com o remetente oficial, para o endereço informado. Exige `food_truck.gerenciar`, não mexe em agendamentos e fica na auditoria. O texto do lembrete passa a vir de uma função única (`avisoLembrete`).
 - Calendário de vagas: legenda afastada dos dias (14 px).
 - Calendário de vagas: sai a linha "Vagas por dia: …"; a bolinha de "Minha visita" vai para o canto inferior direito do dia.
