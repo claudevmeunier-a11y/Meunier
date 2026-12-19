@@ -28,6 +28,7 @@ function instante(v: string): { data: string; hora: string | null } {
   return {data:p('year')+'-'+p('month')+'-'+p('day'),hora:p('hour')+':'+p('minute')};
 }
 export function classificarImportado(e: EventoBruto, fornecedores: Fornecedor[]): Pick<EventoArquivo,'agenda'|'categoria'|'fornecedor_id'> {
+  if(e.visibility==='private'||e.visibility==='confidential') return {agenda:'revisar',categoria:null,fornecedor_id:null};
   const t=e.summary ?? '';
   const nome=normalizar(t);
   // Só vínculo inequívoco pelo nome completo normalizado; apelidos e homônimos ficam em revisão.
@@ -40,7 +41,7 @@ export function classificarImportado(e: EventoBruto, fornecedores: Fornecedor[])
     const categoria=cor && porTitulo.categoria && cor!==porTitulo.categoria?null:cor ?? porTitulo.categoria;
     return {agenda:'food_truck',categoria,fornecedor_id:null};
   }
-  if (e.visibility==='private'||e.visibility==='confidential'||f.length>1) return {agenda:'revisar',categoria:null,fornecedor_id:null};
+  if (f.length>1) return {agenda:'revisar',categoria:null,fornecedor_id:null};
   if (/restaurante/i.test(t)) return {agenda:'restaurante',categoria:null,fornecedor_id:null};
   return {agenda:'associacao',categoria:null,fornecedor_id:null};
 }
