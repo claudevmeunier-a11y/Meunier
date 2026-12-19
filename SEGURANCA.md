@@ -79,3 +79,8 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 - Documentos só podem ser anexados depois do e-mail verificado (código enviado ao próprio e-mail).
 - CPF do pedido guardado cifrado (migração 0025); na fila, só os 2 últimos dígitos.
 
+
+## Cabeçalhos HTTP (next.config.mjs)
+- Todas as respostas: Content-Security-Policy, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy (câmera, microfone, localização e pagamento bloqueados) e HSTS de 2 anos com subdomínios. Cabeçalho `X-Powered-By` desligado.
+- CSP libera só o necessário: mapa do Google (iframe em /localizacao), ViaCEP (busca de CEP no portal do food truck), worker do PDF.js (local). `script-src` mantém `'unsafe-inline'` por causa dos scripts de hidratação do Next; evolução futura: nonce.
+- Áreas logadas (/admin, /portal, /entrar, /meu-perfil, /acompanhamento, /api): `X-Robots-Tag: noindex, nofollow` e `Cache-Control: no-store`.
