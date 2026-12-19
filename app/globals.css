@@ -2353,24 +2353,43 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-editar-admin-form label.ft-editar-check { flex-direction: row; align-items: center; gap: 6px; }
 
 
-/* Calendário de vagas: células neutras e marcadores por categoria. */
-.cal-dia.cal-dia-neutro {
+/* Calendário de vagas: datas compactas e marcadores laterais. */
+.cal-grade { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-vazio { min-height: 0; }
+.cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro {
   background: #fff;
   border-color: #dedede;
   color: #262626;
+  box-sizing: border-box;
   min-width: 0;
+  min-height: 42px;
+  padding: 5px 7px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
 }
-.cal-dia.cal-dia-neutro .cal-numero { color: inherit; }
-.cal-dia.cal-dia-neutro.cal-passado { color: #757575; }
+.cal-dia.cal-dia-neutro .cal-numero { color: inherit; min-width: 2ch; font-variant-numeric: tabular-nums; }
+.cal-dia.cal-dia-neutro.cal-passado { background: #eeeeee; color: #757575; }
 .cal-dia.cal-dia-neutro.cal-selecionado { outline: 2px solid currentColor; outline-offset: -2px; }
 .cal-dia.cal-dia-neutro.cal-hoje { box-shadow: none; border-color: currentColor; }
+.cal-dia.cal-dia-neutro.cal-selecao-fornecedor { background: hsl(46 100% 81%); color: hsl(40 45% 18%); border-color: hsl(43 64% 48%); outline: none; }
+.cal-dia.cal-dia-neutro:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .cal-cor-hoje { box-shadow: none; border: 1px solid currentColor; }
-.cal-visita-marca { position: absolute; right: 5px; top: 4px; font-size: .75rem; line-height: 1; }
+.cal-cor-selecao { background: hsl(46 100% 81%); border: 1px solid hsl(43 64% 48%); }
+.cal-dia-identidade { display: flex; align-items: center; flex-shrink: 0; gap: 3px; }
+.cal-visita-marca { font-size: .75rem; line-height: 1; }
 .cal-visita-legenda { font-weight: 700; }
-.cal-pontos { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 4px 0; }
-.cal-ponto { box-sizing: border-box; display: inline-block; width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.cal-pontos { display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: 0; gap: 4px; }
+.cal-ponto { box-sizing: border-box; display: inline-block; width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
 .cal-ponto-salgado { background: hsl(45 85% 54%); }
 .cal-ponto-doce { background: hsl(337 62% 65%); }
 .cal-ponto-diversa { background: hsl(144 42% 49%); }
 .cal-legenda .cal-ponto { width: 12px; height: 12px; flex-basis: 12px; }
-@media (max-width: 600px) { .cal-pontos { gap: 3px; } .cal-ponto { width: 8px; height: 8px; flex-basis: 8px; } }
+@media (max-width: 600px) {
+  .cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro { min-height: 40px; padding: 3px; gap: 2px; }
+  .cal-dia.cal-dia-neutro .cal-numero { font-size: .8rem; }
+  .cal-dia-identidade { flex-direction: column; gap: 1px; }
+  .cal-pontos { gap: 2px; }
+  .cal-pontos .cal-ponto { width: 6px; height: 6px; flex-basis: 6px; }
+}
