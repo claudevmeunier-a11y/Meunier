@@ -3,22 +3,29 @@ import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truc
 import type { ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const ROTULO_CAT: Record<CategoriaFoodTruck, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
+const CATEGORIAS: { chave: CategoriaFoodTruck; nome: string; classe: string }[] = [
+  { chave: 'salgado', nome: 'salgado', classe: 'cal-ponto-salgado' },
+  { chave: 'doce', nome: 'doce', classe: 'cal-ponto-doce' },
+  { chave: 'livre', nome: 'diversa', classe: 'cal-ponto-diversa' },
+];
 
-/** Retorna linhas de vagas disponíveis por categoria. Se nenhuma vaga, retorna array vazio. */
-function linhasVagas(v: Record<CategoriaFoodTruck, number> | undefined): string[] {
-  if (!v) return [];
-  const linhas: string[] = [];
-  for (const c of ['salgado', 'doce', 'livre'] as CategoriaFoodTruck[]) {
-    if (v[c] > 0) linhas.push(`${v[c]} ${ROTULO_CAT[c]}`);
-  }
-  return linhas;
+function BolinhasVagas({ vagas }: { vagas: Record<CategoriaFoodTruck, number> | undefined }) {
+  if (!vagas) return null;
+  return <span className="cal-pontos" aria-hidden="true">
+    {CATEGORIAS.flatMap(({ chave, classe }) =>
+      Array.from({ length: Math.max(0, vagas[chave] ?? 0) }, (_, i) =>
+        <span className={`cal-ponto ${classe}`} key={`${chave}-${i}`} />))}
+  </span>;
+}
+
+function descricaoVagas(vagas: Record<CategoriaFoodTruck, number> | undefined): string {
+  const partes = CATEGORIAS.filter(({ chave }) => (vagas?.[chave] ?? 0) > 0)
+    .map(({ chave, nome }) => `${vagas![chave]} ${vagas![chave] === 1 ? 'vaga' : 'vagas'} de ${nome}`);
+  return partes.length ? partes.join(', ') : 'sem vagas disponíveis';
 }
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const CLASSE: Record<string, string> = { livre: 'cal-livre', parcial: 'cal-parcial', lotado: 'cal-lotado', sem_visita: 'cal-inativo' };
-const TEXTO: Record<string, string> = { livre: 'Vagas disponíveis', parcial: 'Parcialmente ocupado', lotado: 'Lotado', sem_visita: 'Indisponível' };
 
 export function CalendarioVagas({
   ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas, parametros,
@@ -60,14 +67,12 @@ export function CalendarioVagas({
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
           const minha = minhas.has(data);
-          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
-          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
-          const linhas = !passado && situacao !== 'sem_visita' && total > 0 ? linhasVagas(v) : [];
+          const classes = `cal-dia cal-dia-neutro${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
+          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : descricaoVagas(v)}${minha ? ', minha visita' : ''}`;
           const conteudo = (
             <>
               <span className="cal-numero">{dia}</span>{minha && <span className="cal-minha-marca" aria-hidden="true" />}
-              {linhas.map((txt) => <span key={txt} className="cal-vagas-n">{txt}</span>)}
-              {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
+              {!passado && total > 0 && <BolinhasVagas vagas={v} />}
             </>
           );
           if (passado) {
@@ -88,10 +93,9 @@ export function CalendarioVagas({
         })}
       </div>
       <ul className="cal-legenda" aria-label="Legenda">
-        <li><span className="cal-cor cal-livre" aria-hidden="true" /> Disponível</li>
-        <li><span className="cal-cor cal-parcial" aria-hidden="true" /> Parcial</li>
-        <li><span className="cal-cor cal-lotado" aria-hidden="true" /> Lotado</li>
-        <li><span className="cal-cor cal-inativo" aria-hidden="true" /> Indisponível</li>
+        <li><span className="cal-ponto cal-ponto-salgado" aria-hidden="true" /> Salgado</li>
+        <li><span className="cal-ponto cal-ponto-doce" aria-hidden="true" /> Doce</li>
+        <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversa</li>
         {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
