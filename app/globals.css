@@ -2363,13 +2363,15 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
   box-sizing: border-box;
   min-width: 0;
   min-height: 42px;
-  padding: 5px 7px;
+  --cal-tamanho-dia: .95rem;
+  font-size: var(--cal-tamanho-dia);
+  padding: 5px 5px;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
+  gap: 4px;
 }
-.cal-dia.cal-dia-neutro .cal-numero { color: inherit; min-width: 2ch; font-variant-numeric: tabular-nums; }
+.cal-dia.cal-dia-neutro .cal-numero { font-size: var(--cal-tamanho-dia); line-height: 1; color: inherit; min-width: 2ch; font-variant-numeric: tabular-nums; }
 .cal-dia.cal-dia-neutro.cal-passado { background: #eeeeee; color: #757575; }
 .cal-dia.cal-dia-neutro.cal-selecionado { outline: 2px solid currentColor; outline-offset: -2px; }
 .cal-dia.cal-dia-neutro.cal-hoje { box-shadow: none; border-color: currentColor; }
@@ -2378,18 +2380,23 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .cal-cor-hoje { box-shadow: none; border: 1px solid currentColor; }
 .cal-cor-selecao { background: hsl(46 100% 81%); border: 1px solid hsl(43 64% 48%); }
 .cal-dia-identidade { display: flex; align-items: center; flex-shrink: 0; gap: 3px; }
-.cal-visita-marca { font-size: .75rem; line-height: 1; }
+.cal-visita-marca { font-size: var(--cal-tamanho-dia); font-weight: 700; line-height: 1; }
 .cal-visita-legenda { font-weight: 700; }
-.cal-pontos { display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: 0; gap: 4px; }
-.cal-ponto { box-sizing: border-box; display: inline-block; width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
+.cal-pontos { display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: 1em; font-size: var(--cal-tamanho-dia); gap: 3px; }
+.cal-ponto { box-sizing: border-box; display: inline-block; width: 1em; height: 1em; flex: 0 0 1em; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
 .cal-ponto-salgado { background: hsl(45 85% 54%); }
 .cal-ponto-doce { background: hsl(337 62% 65%); }
 .cal-ponto-diversa { background: hsl(144 42% 49%); }
-.cal-legenda .cal-ponto { width: 12px; height: 12px; flex-basis: 12px; }
+.cal-legenda .cal-ponto { width: 1em; height: 1em; flex-basis: 1em; }
+@media (min-width: 900px) {
+  .cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro { --cal-tamanho-dia: 1.05rem; }
+}
 @media (max-width: 600px) {
-  .cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro { min-height: 40px; padding: 3px; gap: 2px; }
-  .cal-dia.cal-dia-neutro .cal-numero { font-size: .8rem; }
+  .cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro { --cal-tamanho-dia: .8rem; min-height: 40px; padding: 2px; gap: 2px; }
   .cal-dia-identidade { flex-direction: column; gap: 1px; }
   .cal-pontos { gap: 2px; }
-  .cal-pontos .cal-ponto { width: 6px; height: 6px; flex-basis: 6px; }
+}
+
+@media (max-width: 380px) {
+  .cal-dia.cal-dia-neutro, .ft-agenda-unica .cal-dia.cal-dia-neutro { --cal-tamanho-dia: .72rem; }
 }
