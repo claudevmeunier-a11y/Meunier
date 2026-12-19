@@ -1,8 +1,19 @@
 import Link from 'next/link';
 import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
-import { capacidadeDiaria, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
+import type { ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const ROTULO_CAT: Record<CategoriaFoodTruck, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
+
+/** Monta texto de vagas disponíveis por categoria, ex: "1 salgado, 1 doce". Se nenhuma vaga, retorna null. */
+function textoVagas(v: Record<CategoriaFoodTruck, number> | undefined): string | null {
+  if (!v) return null;
+  const partes: string[] = [];
+  for (const c of ['salgado', 'doce', 'livre'] as CategoriaFoodTruck[]) {
+    if (v[c] > 0) partes.push(`${v[c]} ${ROTULO_CAT[c]}`);
+  }
+  return partes.length > 0 ? partes.join(', ') : null;
+}
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -51,10 +62,11 @@ export function CalendarioVagas({
           const minha = minhas.has(data);
           const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
+          const descVagas = !passado && situacao !== 'sem_visita' && total > 0 ? textoVagas(v) : null;
           const conteudo = (
             <>
               <span className="cal-numero">{dia}</span>{minha && <span className="cal-minha-marca" aria-hidden="true" />}
-              {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{capacidadeDiaria(parametros)}</span>}
+              {descVagas && <span className="cal-vagas-n">{descVagas}</span>}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
             </>
           );
