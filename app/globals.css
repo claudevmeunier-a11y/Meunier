@@ -720,13 +720,15 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .cal-dia { min-height: 64px; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--ds-borda); }
 .cal-numero { font-weight: 700; }
 .cal-vagas-n { font-size: 0.75rem; }
-.cal-livre { background: #dcefe3; border-color: #7fb596; color: #14432b; }
-.cal-parcial { background: #f6ecd2; border-color: var(--ds-dourado); color: #5a4316; }
-.cal-lotado { background: #f6dcda; border-color: #b3261e; color: #7a1d17; }
-.cal-inativo { background: #ededed; border-color: #cfcfcf; color: #6a6a6a; }
-.cal-livre.cal-cor, .cal-cor.cal-livre { background: #7fb596; }
-.cal-cor.cal-parcial { background: var(--ds-dourado); }
-.cal-cor.cal-lotado { background: #b3261e; }
+.cal-livre { background: var(--ds-status-ok); border-color: #1f5e23; color: #ffffff; }
+.cal-parcial { background: #f2b51c; border-color: #b7791f; color: #2b1f05; }
+.cal-lotado { background: var(--ds-status-pendencia); border-color: #7a1d17; color: #ffffff; }
+.cal-inativo { background: #ededed; border-color: #cfcfcf; color: #8a8a8a; }
+.cal-livre .cal-numero, .cal-livre .cal-vagas-n, .cal-lotado .cal-numero, .cal-lotado .cal-vagas-n { color: #ffffff; }
+.cal-parcial .cal-numero, .cal-parcial .cal-vagas-n { color: #2b1f05; }
+.cal-livre.cal-cor, .cal-cor.cal-livre { background: var(--ds-status-ok); }
+.cal-cor.cal-parcial { background: #f2b51c; }
+.cal-cor.cal-lotado { background: var(--ds-status-pendencia); }
 .cal-cor.cal-inativo { background: #cfcfcf; }
 @media (max-width: 760px) { .cal-dia { min-height: 52px; padding: 4px; } .cal-vagas-n { font-size: 0.65rem; } }
 a.cal-dia { color: inherit; text-decoration: none; }

@@ -961,33 +961,39 @@ html[data-tema="escuro"] { color-scheme: dark; }
     border: 1px solid hsl(43 15% 28%)
 }
 :where(html[data-tema="escuro"]) .cal-livre {
-    background: hsl(142 35% 19%);
-    border-color: #7fb596;
-    color: hsl(149 54% 77%)
+    background: var(--ds-status-ok);
+    border-color: hsl(124 30% 45%);
+    color: #ffffff
 }
 :where(html[data-tema="escuro"]) .cal-parcial {
-    background: hsl(43 35% 19%);
-    border-color: var(--ds-dourado);
-    color: hsl(40 55% 77%)
+    background: #f2b51c;
+    border-color: #b7791f;
+    color: #2b1f05
 }
 :where(html[data-tema="escuro"]) .cal-lotado {
-    background: hsl(4 35% 18%);
-    border-color: #b3261e;
-    color: hsl(4 55% 76%)
+    background: var(--ds-status-pendencia);
+    border-color: hsl(4 30% 45%);
+    color: #ffffff
 }
 :where(html[data-tema="escuro"]) .cal-inativo {
     background: #202b25;
     border-color: hsl(0 0% 28%);
-    color: hsl(120 5% 75%)
+    color: hsl(120 5% 70%)
+}
+:where(html[data-tema="escuro"]) .cal-livre .cal-numero, :where(html[data-tema="escuro"]) .cal-livre .cal-vagas-n, :where(html[data-tema="escuro"]) .cal-lotado .cal-numero, :where(html[data-tema="escuro"]) .cal-lotado .cal-vagas-n {
+    color: #ffffff
+}
+:where(html[data-tema="escuro"]) .cal-parcial .cal-numero, :where(html[data-tema="escuro"]) .cal-parcial .cal-vagas-n {
+    color: hsl(41 55% 79%)
 }
 :where(html[data-tema="escuro"]) .cal-livre.cal-cor, :where(html[data-tema="escuro"]) .cal-cor.cal-livre {
-    background: #7fb596
+    background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .cal-cor.cal-parcial {
-    background: var(--ds-dourado)
+    background: #f2b51c
 }
 :where(html[data-tema="escuro"]) .cal-cor.cal-lotado {
-    background: #b3261e
+    background: var(--ds-status-pendencia)
 }
 :where(html[data-tema="escuro"]) .cal-cor.cal-inativo {
     background: hsl(0 0% 22%)
