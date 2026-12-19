@@ -5,6 +5,7 @@ import { comOrganizacao } from '../src/nucleo/db';
 import { arquivarAgenda, listarArquivoGoogle } from '../src/servicos/importacao_agenda_google';
 import { conciliarReservas, previaConciliacao } from '../src/servicos/conciliar_agenda_google';
 import { vagasDoDia } from '../src/servicos/food_truck';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico';
 
 const chave = generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}}).privateKey;
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
@@ -13,6 +14,8 @@ describe('migração de histórico e conciliação das visitas',()=>{
   it('arquiva sem duplicar, não cria presença antiga e reserva vaga futura somente após revisão',async()=>{
     const org=await novaOrganizacao(), u=await novoUsuario('import-truck'), outro=await novoUsuario('sem-permissao');
     const ctx={organizacaoId:org.id,usuarioId:org.admin.id};
+    await criarLicenca(bancos.plataforma,{organizacaoId:org.id,tipo:'especial',modulos:['cadastro_basico'],validaDe:'2020-01-01'});
+    await definirModulo(bancos.plataforma,org.id,'cadastro_basico',true);
     await comOrganizacao(bancos.app,org.id,c=>c.query(
       `INSERT INTO servicos.fichas_food_truck(organizacao_id,usuario_id,nome,tipo_comida,descricao,whatsapp,responsavel_nome)
        VALUES($1,$2,'Truck Importado','salgado','Sintético','11999990000','Responsável')`,[org.id,u.id]));
