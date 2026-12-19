@@ -1,13 +1,14 @@
 import Link from 'next/link';
-import { indicadoresFoodTruck, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
-import { IndicadorGerencial } from '@/src/site/admin/indicador';
+import { indicadoresFoodTruck } from '@/src/servicos/food_truck_central';
+import { listarFornecedores } from '@/src/servicos/food_truck_fornecedores';
+import { listarAgenda, type ItemAgenda } from '@/src/painel/agenda';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { Icone } from '@/src/site/icones';
 import { painelAdministrativo, type PainelAdministrativo } from '@/src/painel/administrativo';
-import { dataPorExtenso, hojeSaoPaulo } from '@/src/painel/datas';
+import { dataPorExtenso, hojeSaoPaulo, somarDias } from '@/src/painel/datas';
 import type { BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
@@ -16,7 +17,8 @@ import type { ChaveIcone } from '@/src/site/areas';
 export const dynamic = 'force-dynamic';
 
 /**
- * Implantação por módulos: por enquanto o Início mostra só o painel de controle dos Food Trucks (primeiro módulo).
+ * Implantação por módulos: o Início mostra as pendências do Food Truck e a agenda de hoje e amanhã.
+ * Os números gerais do Food Truck ficam na Central do Food (sem repetir aqui).
  * Os demais quadros (ocorrências, reservas, movimentação de unidades) voltam quando este valor for true.
  */
 const OUTROS_MODULOS_NO_INICIO = false;
@@ -44,7 +46,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const verFoodTruck = permissoes.has('food_truck.gerenciar');
   let indFt: Awaited<ReturnType<typeof indicadoresFoodTruck>> | null = null;
   let erroFt = false;
-  if (verFoodTruck) { try { indFt = await indicadoresFoodTruck(obterPool(), ctx, hoje); } catch { erroFt = true; } }
+  let emAnalise = 0;
+  if (verFoodTruck) {
+    try {
+      indFt = await indicadoresFoodTruck(obterPool(), ctx, hoje);
+      emAnalise = (await listarFornecedores(obterPool(), ctx, hoje, { analise: 'em_analise' })).length;
+    } catch { erroFt = true; }
+  }
+
+  // Hoje e amanhã: agenda da associação, já com as visitas de food truck.
+  const amanha = somarDias(hoje, 1);
+  const verAgenda = permissoes.has('agenda.ver');
+  let itensAgenda: ItemAgenda[] | null = null;
+  if (verAgenda) { try { itensAgenda = (await listarAgenda(obterPool(), ctx, hoje, amanha)).itens; } catch { itensAgenda = null; } }
 
   const ind = painel?.indicadores;
   const temAtencao = Boolean(ind) || resumo?.reservasPendentes != null;
@@ -64,18 +78,25 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       {OUTROS_MODULOS_NO_INICIO && (erroFila || erroResumo) && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar todos os indicadores. Atualize a página para tentar de novo.</p>}
 
       {verFoodTruck && indFt && (
-        <section aria-labelledby="ft-inicio-titulo">
-          <h2 id="ft-inicio-titulo" className="resumo-secao">Controle de Food Trucks</h2>
-          <div className="painel-indicadores">
-            <IndicadorGerencial href="/admin/food-truck/fornecedores" rotulo="Fornecedores cadastrados" valor={indFt.fornecedores} periodo="Total atual" tom="verde"
-              icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
-            <IndicadorGerencial href="/admin/food-truck?ver=visitas#registros" rotulo="Visitas agendadas" valor={indFt.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
-              icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
-            <IndicadorGerencial href="/admin/food-truck?ver=fila#registros" rotulo="Na fila de espera" valor={indFt.naFila} periodo="Datas de hoje em diante" tom="dourado"
-              icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
-            <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={indFt.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
-              icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
+        <section aria-labelledby="atencao-ft-titulo">
+          <h2 id="atencao-ft-titulo" className="resumo-secao">Precisa da sua atenção</h2>
+          <div className="resumo-grade">
+            <Cartao href="/admin/food-truck/fornecedores?analise=em_analise" rotulo="Cadastros aguardando análise" valor={emAnalise} icone="doc" tom="verde" atencao />
+            <Cartao href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas para tratar" valor={indFt.faltasPendentes} icone="relogio" tom="verde" atencao critico />
+            <Cartao href="/admin/food-truck?ver=fila#registros" rotulo="Na fila de espera" valor={indFt.naFila} icone="pessoas" tom="verde" atencao />
           </div>
+        </section>
+      )}
+
+      {verAgenda && (
+        <section aria-labelledby="hoje-amanha-titulo">
+          <h2 id="hoje-amanha-titulo" className="resumo-secao">Hoje e amanhã no Golden Park</h2>
+          {itensAgenda === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : (
+            <div className="resumo-grade">
+              <DiaAgenda titulo="Hoje" data={hoje} itens={itensAgenda.filter((i) => i.data === hoje)} />
+              <DiaAgenda titulo="Amanhã" data={amanha} itens={itensAgenda.filter((i) => i.data === amanha)} />
+            </div>
+          )}
         </section>
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
@@ -120,6 +141,31 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
     </>
+  );
+}
+
+/** Lista do dia: food trucks e compromissos, com link para o dia na agenda. */
+function DiaAgenda({ titulo, data, itens }: { titulo: string; data: string; itens: ItemAgenda[] }) {
+  const id = `dia-${data}`;
+  return (
+    <section className="painel-cartao" aria-labelledby={id}>
+      <header className="painel-faixa">
+        <Icone chave="calendario" /><h2 id={id}>{titulo}</h2>
+        <Link className="painel-faixa-acao" href={`/admin/agenda?modo=dia&data=${data}`}>Ver na agenda ›</Link>
+      </header>
+      {itens.length === 0 ? <p className="perfis-vazio">Nada agendado.</p> : (
+        <table className="painel-tabela">
+          <tbody>
+            {itens.map((i) => (
+              <tr key={i.id}>
+                <td data-rotulo="Horário">{i.horaInicio ?? 'Dia todo'}</td>
+                <td data-rotulo="Compromisso"><strong>{i.titulo}</strong><small>{i.origem === 'food_truck' ? 'Food truck' : i.local ?? ''}</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 
