@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
 const OUTROS_MODULOS_NO_INICIO = false;
 
 const IC = { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-export const metadata = { title: 'Painel administrativo · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Início · Central do Food Truck · Administração' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<BuscaOcorrencias> }) {
   const { ctx } = await exigirAdministracao();
@@ -66,14 +66,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const temHoje = Boolean(ind) || resumo?.reservasHoje != null || resumo?.visitasFoodTruckHoje != null;
 
   return (
-    <>
-      <div className="painel-topo">
-        <div>
-          <h1 className="resumo-saudacao">{saudacao()}{primeiroNome ? `, ${primeiroNome}` : ''}</h1>
-          <p className="painel-data">{dataPorExtenso(hoje)}</p>
-        </div>
+    <div className="perfis-tela ft-central ft-campos">
+      <div className="perfis-titulo">
+        <h1>{verFoodTruck ? 'Central do Food Truck' : 'Início'}</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {verFoodTruck && <NavegacaoFoodTruck atual="inicio" />}
+      <p className="painel-data">{saudacao()}{primeiroNome ? `, ${primeiroNome}` : ''} · {dataPorExtenso(hoje)}</p>
 
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
       {OUTROS_MODULOS_NO_INICIO && !verFila && !verOcorrencias && <p className="perfis-aviso" role="status">A agenda está no menu Agenda.</p>}
@@ -142,7 +141,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </section>
       )}
 
-    </>
+    </div>
   );
 }
 

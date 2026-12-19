@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Aba "Início" da Central do Food: mesmo padrão visual das demais abas (título "Central do Food Truck" com linha, abas logo abaixo e saudação com a data em uma linha discreta).
 - Central do Food, quadro do dia: o horário sai do cabeçalho (cada food truck tem o seu) e passa a aparecer em cada card, abaixo do nome; o detalhe da visita também mostra o horário do próprio fornecedor. Sem horário próprio, vale a faixa da Parametrização.
 - Central do Food, detalhe da visita: botões de ação com a mesma largura, dividindo o quadro de margem a margem, lado a lado também no celular (texto quebra dentro do botão).
 - Ficha do fornecedor na Central: o envio de foto pela administração passa a usar o editor do perfil (`EditorFotoPerfil`): escolher, aproximar, arrastar para enquadrar e salvar; também editar/recortar a foto atual e remover.
