@@ -140,20 +140,22 @@ export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: str
   };
 }
 
-export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; estado: 'agendada' | 'confirmada'; eventoId: string | null };
+export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; estado: 'agendada' | 'confirmada'; eventoId: string | null; horario: { inicio: string; fim: string } | null };
 
 /** Visitas futuras da própria pessoa. Nunca lista visitas de outras pessoas. */
 export async function minhasVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string, hoje: string): Promise<MinhaVisita[]> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, categoria, estado, evento_id
-         FROM servicos.agendamentos_food_truck
-        WHERE organizacao_id = $1 AND agendado_por = $2 AND estado IN ('agendada','confirmada') AND data >= $3
-        ORDER BY data`,
+      `SELECT a.id, to_char(a.data, 'YYYY-MM-DD') AS data, a.categoria, a.estado, a.evento_id,
+              to_char(coalesce(a.hora_inicio, f.hora_inicio), 'HH24:MI') AS hi, to_char(coalesce(a.hora_fim, f.hora_fim), 'HH24:MI') AS hf
+         FROM servicos.agendamentos_food_truck a
+         LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
+        WHERE a.organizacao_id = $1 AND a.agendado_por = $2 AND a.estado IN ('agendada','confirmada') AND a.data >= $3
+        ORDER BY a.data`,
       [organizacaoId, usuarioId, hoje],
     ),
   );
-  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as 'agendada' | 'confirmada', eventoId: (l.evento_id as string | null) ?? null }));
+  return r.rows.map((l) => ({ id: l.id as string, data: l.data as string, categoria: l.categoria as CategoriaFoodTruck, estado: l.estado as 'agendada' | 'confirmada', eventoId: (l.evento_id as string | null) ?? null, horario: l.hi && l.hf ? { inicio: l.hi as string, fim: l.hf as string } : null }));
 }
 
 export type SituacaoDia = 'livre' | 'parcial' | 'lotado' | 'sem_visita';

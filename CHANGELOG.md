@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Portal do fornecedor, próximos agendamentos: o horário abaixo da data passa a ser o da própria visita (agendamento ou ficha); sem horário próprio, vale a faixa da Parametrização.
 - Portal do fornecedor, Início: botões Confirmado/Cancelar encostados na margem direita do quadro (a linha não fica mais limitada a 75 caracteres) e foto de perfil maior (96 px; 68 px no celular).
 - Portal do fornecedor, Início: foto de perfil no canto superior direito, alinhada ao título (sem foto, iniciais); clicar abre a ficha.
 - Portal do fornecedor: tela Início no mesmo padrão da Central (título com o nome do food truck e linha dourada, saudação e data em linha discreta). Item de menu "Agenda" passa a se chamar "Agendamento".
