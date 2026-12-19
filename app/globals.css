@@ -1814,8 +1814,9 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 .ft-agenda-cabecalho-voltar:focus-visible { outline: 2px solid var(--gp-dourado-champanhe, var(--ds-dourado)); }
 .ft-agenda-unica .ft-categoria-cadastrada { margin: 0; padding: 10px 14px; background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; }
 .ft-agenda-unica .cal-grade { row-gap: 4px; }
+.cal-dia { position: relative; }
 .cal-dia.cal-minha { position: relative; }
-.cal-minha-marca { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--ds-dourado); vertical-align: middle; box-shadow: 0 0 0 1.5px #fff; }
+.cal-minha-marca { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--ds-dourado); box-shadow: 0 0 0 2px #fff; }
 .cal-cor-minha { background: var(--ds-dourado); border-radius: 50%; }
 .cal-cor-hoje { background: #fff; box-shadow: inset 0 0 0 2px var(--ds-dourado); }
 .ft-vaga-minha { background: var(--ds-dourado); color: #fff; }

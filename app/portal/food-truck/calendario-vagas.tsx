@@ -3,7 +3,6 @@ import { situacaoDoDia, type CategoriaFoodTruck } from '@/src/servicos/food_truc
 import { capacidadeDiaria, type ParametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 
 const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -54,7 +53,7 @@ export function CalendarioVagas({
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
           const conteudo = (
             <>
-              <span className="cal-numero">{dia}{minha && <span className="cal-minha-marca" aria-hidden="true" />}</span>
+              <span className="cal-numero">{dia}</span>{minha && <span className="cal-minha-marca" aria-hidden="true" />}
               {!passado && situacao !== 'sem_visita' && <span className="cal-vagas-n">{total}/{capacidadeDiaria(parametros)}</span>}
               {situacao === 'sem_visita' && !passado && <span className="cal-vagas-n">Indisponível</span>}
             </>
@@ -84,7 +83,7 @@ export function CalendarioVagas({
         {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
-      <p className="cal-info">Vagas por dia: {plural(parametros.vagas.salgado, 'salgado', 'salgados')}, {plural(parametros.vagas.doce, 'doce', 'doces')} e {plural(parametros.vagas.livre, 'livre', 'livres')}</p>
+
     </div>
   );
 }

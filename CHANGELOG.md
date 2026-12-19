@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Calendário de vagas: sai a linha "Vagas por dia: …"; a bolinha de "Minha visita" vai para o canto inferior direito do dia.
 - Barras de disponibilidade/ocupação do Food Truck mais altas para leitura (18 px nas barras por categoria do portal; 14 px na barra de ocupação da Central).
 - Portal do fornecedor, próximos agendamentos: o horário abaixo da data passa a ser o da própria visita (agendamento ou ficha); sem horário próprio, vale a faixa da Parametrização.
 - Portal do fornecedor, Início: botões Confirmado/Cancelar encostados na margem direita do quadro (a linha não fica mais limitada a 75 caracteres) e foto de perfil maior (96 px; 68 px no celular).
