@@ -83,7 +83,7 @@ export function htmlLembrete(d: DadosLembrete): string {
 </td></tr>
 <tr><td align="center" style="padding:14px 24px 0">
 <h1 class="gp-titulo" style="margin:0;font-family:${FONTE};font-size:28px;line-height:34px;font-weight:bold;color:#1d1d1d">Confirme sua visita de hoje</h1>
-<p style="margin:8px 0 0;font-family:${FONTE_TEXTO};font-size:15px;line-height:22px;color:#5b625d">Confirme sua presença ou informe o cancelamento dentro do prazo estabelecido.</p>
+<p style="margin:8px 0 0;font-family:${FONTE_TEXTO};font-size:15px;line-height:22px;color:#5b625d">Respeitar os prazos é valorizar o trabalho de todos. Confirme sua presença ou, em caso de impossibilidade, cancele seu agendamento dentro do prazo estabelecido, permitindo que outro fornecedor tenha a oportunidade de ocupar a vaga.</p>
 ${d.teste ? `<p style="margin:10px 0 0;font-family:${FONTE_TEXTO};font-size:12px;color:#8a6d1f;background:#FBF4E2;display:inline-block;padding:4px 10px;border-radius:6px">Mensagem de teste enviada pela Administração (Parametrização).</p>` : ''}
 </td></tr>
 
