@@ -53,6 +53,8 @@ export type AgendamentoDoDia = {
   responsavel: string | null;
   whatsapp: string | null;
   usuarioId: string;
+  /** Horário da visita (do agendamento ou, se vazio, da ficha). Null: faixa da Parametrização. */
+  horario: { inicio: string; fim: string } | null;
 };
 
 export type InscricaoDoDia = {
@@ -75,7 +77,8 @@ export async function programacaoDoDia(pool: pg.Pool, ctx: Contexto, data: strin
     await exigir(c, ctx, 'food_truck.gerenciar');
     const a = await c.query(
       `SELECT a.id, a.nome, a.categoria, a.estado, a.criado_em, a.estado_em, a.agendado_por,
-              f.responsavel_nome, f.whatsapp
+              f.responsavel_nome, f.whatsapp,
+              to_char(coalesce(a.hora_inicio, f.hora_inicio), 'HH24:MI') AS hi, to_char(coalesce(a.hora_fim, f.hora_fim), 'HH24:MI') AS hf
          FROM servicos.agendamentos_food_truck a
          LEFT JOIN servicos.fichas_food_truck f ON f.usuario_id = a.agendado_por
         WHERE a.data = $1::date
@@ -103,6 +106,7 @@ export async function programacaoDoDia(pool: pg.Pool, ctx: Contexto, data: strin
         responsavel: (l.responsavel_nome as string | null) ?? null,
         whatsapp: (l.whatsapp as string | null) ?? null,
         usuarioId: l.agendado_por as string,
+        horario: l.hi && l.hf ? { inicio: l.hi as string, fim: l.hf as string } : null,
       })),
       fila: q.rows.map((l) => ({
         id: l.id as string,

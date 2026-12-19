@@ -75,6 +75,7 @@ export default async function Pagina({ searchParams }: {
   const base = `${CAMINHO}?mes=${mesLink}${dataSel ? `&data=${dataSel}` : ''}`;
   const comVisao = (v: Visao) => `${base}&ver=${v}#registros`;
   const retornoDia = `${base}${visao ? `&ver=${visao}` : ''}`;
+  const horarioVisita = (v: { horario: { inicio: string; fim: string } | null }) => (v.horario ? `${v.horario.inicio.replace(':00', 'h')} às ${v.horario.fim.replace(':00', 'h')}` : textoHorario(parametros));
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -114,7 +115,6 @@ export default async function Pagina({ searchParams }: {
             <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
             <h2 id="dia-ft">
               <span className="ft-data-dia">{titulo}</span>
-              <span className="ft-data-hora"><svg {...ICONE} width={16} height={16} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{textoHorario(parametros)}</span>
             </h2>
           </header>
           <div className="ft-data-corpo">
@@ -145,6 +145,7 @@ export default async function Pagina({ searchParams }: {
                         <>
                           <FotoFornecedor src={foto(a.usuarioId)} nome={a.nome} />
                           <a className="ft-card-nome" href={`${retornoDia}&visita=${a.id}#detalhe`} title={a.nome}>{a.nome}</a>
+                          <span className="ft-card-horario">{horarioVisita(a)}</span>
                           <StatusVisita estado={a.estado} />
                         </>
                       ) : (
@@ -221,7 +222,7 @@ export default async function Pagina({ searchParams }: {
               <div><dt>Categoria</dt><dd>{ROTULO[selecionada.categoria]}</dd></div>
               <div><dt>Responsável</dt><dd>{selecionada.responsavel ?? 'Não informado'}</dd></div>
               <div><dt>Contato</dt><dd>{selecionada.whatsapp ?? 'Não informado'}</dd></div>
-              <div><dt>Data e horário</dt><dd>{dataBr(dataSel)} · {textoHorario(parametros)}</dd></div>
+              <div><dt>Data e horário</dt><dd>{dataBr(dataSel)} · {horarioVisita(selecionada)}</dd></div>
               <div><dt>Solicitado em</dt><dd>{dataHoraBr(selecionada.solicitadoEm)}</dd></div>
               <div><dt>Situação</dt><dd>{SITUACAO_VISITA[selecionada.estado] ?? selecionada.estado}</dd></div>
               {selecionada.estadoEm && <div><dt>Última alteração</dt><dd>{dataHoraBr(selecionada.estadoEm)}</dd></div>}

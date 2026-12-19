@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food, quadro do dia: o horário sai do cabeçalho (cada food truck tem o seu) e passa a aparecer em cada card, abaixo do nome; o detalhe da visita também mostra o horário do próprio fornecedor. Sem horário próprio, vale a faixa da Parametrização.
 - Central do Food, detalhe da visita: botões de ação com a mesma largura, dividindo o quadro de margem a margem, lado a lado também no celular (texto quebra dentro do botão).
 - Ficha do fornecedor na Central: o envio de foto pela administração passa a usar o editor do perfil (`EditorFotoPerfil`): escolher, aproximar, arrastar para enquadrar e salvar; também editar/recortar a foto atual e remover.
 - Ficha do fornecedor na Central: cabeçalho de identidade com a foto de perfil (ou logomarca; sem foto, iniciais), nome, categoria e responsável. A administração pode adicionar, trocar ou remover a foto a pedido do fornecedor (JPEG, PNG ou WebP até 5 MB, conferidos pelo conteúdo; auditado).

@@ -3277,6 +3277,9 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-ficha-foto-acoes summary {
     color: hsl(144 33% 77%)
 }
+:where(html[data-tema="escuro"]) .ft-card-horario {
+    color: hsl(120 5% 75%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
