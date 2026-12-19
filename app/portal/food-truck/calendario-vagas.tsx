@@ -60,7 +60,7 @@ export function CalendarioVagas({
           const total = v ? v.salgado + v.doce + v.livre : 0;
           const selecionado = diaSelecionado === data;
           const minha = minhas.has(data);
-          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}`;
+          const classes = `cal-dia ${CLASSE[situacao]}${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : TEXTO[situacao]}${minha ? ', minha visita' : ''}`;
           const linhas = !passado && situacao !== 'sem_visita' && total > 0 ? linhasVagas(v) : [];
           const conteudo = (

@@ -718,6 +718,7 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .cal-semana { text-align: center; font-weight: 600; font-size: 0.8rem; color: #5a5a5a; padding: 4px 0; }
 .cal-vazio { min-height: 64px; }
 .cal-dia { min-height: 88px; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--ds-borda); }
+.cal-dia.cal-passado { min-height: 36px; }
 .cal-numero { font-weight: 700; }
 .cal-vagas-n { font-size: 0.75rem; }
 .cal-livre { background: #d7ecd8; border-color: #8bc78e; color: #1b5e20; }
