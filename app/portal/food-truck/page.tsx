@@ -69,12 +69,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
-        <div className="painel-topo">
-          <div>
-            <h1 className="resumo-saudacao">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''}</h1>
-            <p className="painel-data">{dataPorExtenso(hoje)}</p>
-          </div>
+        <div className="perfis-titulo">
+          <h1>Início</h1>
+          <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
+        <p className="painel-data">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''} · {dataPorExtenso(hoje)}</p>
         {avisos}
         <section className="perfis-bloco portal-bloco" aria-labelledby="agenda-mes-pendente">
           <div className="perfis-corpo">
@@ -103,12 +102,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
-      <div className="painel-topo">
-        <div>
-          <h1 className="resumo-saudacao">{saudacao()}, {ficha.nome}</h1>
-          <p className="painel-data">{dataPorExtenso(hoje)}</p>
-        </div>
+      <div className="perfis-titulo">
+        <h1>{ficha.nome}</h1>
+        <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      <p className="painel-data">{saudacao()} · {dataPorExtenso(hoje)}</p>
       {avisos}
 
       {(bloqueioRow || enviado === '1' || enviado === 'atualizado') && (
