@@ -2356,15 +2356,21 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 /* Calendário de vagas: células neutras e marcadores por categoria. */
 .cal-dia.cal-dia-neutro {
   background: #fff;
-  border-color: var(--ds-borda);
-  color: var(--ds-texto);
+  border-color: #dedede;
+  color: #262626;
+  min-width: 0;
 }
 .cal-dia.cal-dia-neutro .cal-numero { color: inherit; }
-.cal-dia.cal-dia-neutro.cal-passado { background: #fff; color: #9e9e9e; }
-.cal-pontos { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 4px 0; }
-.cal-ponto { display: inline-block; width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
-.cal-ponto-salgado { background: #e6bb42; }
-.cal-ponto-doce { background: #d987a5; }
-.cal-ponto-diversa { background: #58a875; }
+.cal-dia.cal-dia-neutro.cal-passado { color: #757575; }
+.cal-dia.cal-dia-neutro.cal-selecionado { outline: 2px solid currentColor; outline-offset: -2px; }
+.cal-dia.cal-dia-neutro.cal-hoje { box-shadow: none; border-color: currentColor; }
+.cal-cor-hoje { box-shadow: none; border: 1px solid currentColor; }
+.cal-visita-marca { position: absolute; right: 5px; top: 4px; font-size: .75rem; line-height: 1; }
+.cal-visita-legenda { font-weight: 700; }
+.cal-pontos { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 4px 0; }
+.cal-ponto { box-sizing: border-box; display: inline-block; width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.cal-ponto-salgado { background: hsl(45 85% 54%); }
+.cal-ponto-doce { background: hsl(337 62% 65%); }
+.cal-ponto-diversa { background: hsl(144 42% 49%); }
 .cal-legenda .cal-ponto { width: 12px; height: 12px; flex-basis: 12px; }
-@media (max-width: 600px) { .cal-pontos { gap: 3px; } .cal-ponto { width: 9px; height: 9px; flex-basis: 9px; } }
+@media (max-width: 600px) { .cal-pontos { gap: 3px; } .cal-ponto { width: 8px; height: 8px; flex-basis: 8px; } }
