@@ -153,8 +153,9 @@ export async function listarAgenda(
           // Não duplica o compromisso se a mesma ocorrência já foi publicada pelo sistema.
           const calendario = e.agenda === 'revisar' ? 'associacao' : e.agenda as Calendario;
           if (cal && calendario !== cal) continue;
-          itens.push({id: `g_${e.evento_id}`, origem:'google', data:e.data, horaInicio:e.hi, horaFim:e.hf, titulo:e.titulo,
-            calendario,tipo:null,local:e.local,responsavel:null,descricao:e.descricao,cor:hexDe(e.color_id),editavel:false});
+          const atual = (google ?? []).find(g => g.id === e.evento_id);
+          itens.push({id: `g_${e.evento_id}`, origem:'google', data:atual?.data ?? e.data, horaInicio:atual ? atual.horaInicio : e.hi, horaFim:atual ? atual.horaFim : e.hf, titulo:atual?.titulo ?? e.titulo,
+            calendario,tipo:null,local:atual ? atual.local : e.local,responsavel:null,descricao:atual ? atual.descricao : e.descricao,cor:hexDe(atual ? atual.colorId : e.color_id),editavel:false});
         }
       }
     }
