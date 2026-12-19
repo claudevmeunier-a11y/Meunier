@@ -36,6 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <>
       <h1 className="painel-titulo">Agenda Oficial</h1>
       <p className="painel-data">Configurações das publicações automáticas no Google Agenda da associação.</p>
+      {podeEditar && <p><a className="botao" href="/admin/agenda-oficial/importar">Importar histórico do Google Agenda</a></p>}
       {ok && <p className="perfis-aviso cores-agenda-aviso" role="status">{ok}</p>}
       {erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{erro}</p>}
 
