@@ -3295,7 +3295,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-editar-grupo legend {
     color: hsl(144 33% 77%)
 }
-:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro {
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro, :where(html[data-tema="escuro"]) .ft-agenda-unica .cal-dia.cal-dia-neutro {
     background: #18211c;
     border-color: hsl(0 0% 28%);
     color: hsl(120 5% 87%)
@@ -3304,6 +3304,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
     color: inherit
 }
 :where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-passado {
+    background: #202b25;
     color: hsl(120 5% 73%)
 }
 :where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-selecionado {
@@ -3312,11 +3313,24 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-hoje {
     border-color: currentColor
 }
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-selecao-fornecedor {
+    background: hsl(46 100% 81%);
+    color: hsl(40 45% 18%);
+    border-color: hsl(43 64% 48%);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro:focus-visible {
+    outline: 2px solid currentColor
+}
 :where(html[data-tema="escuro"]) .cal-cor-hoje {
     border: 1px solid currentColor
 }
+:where(html[data-tema="escuro"]) .cal-cor-selecao {
+    background: hsl(46 100% 81%);
+    border: 1px solid hsl(43 64% 48%)
+}
 :where(html[data-tema="escuro"]) .cal-ponto {
-    border: 1px solid rgba(0,0,0,.12)
+    border: 1px solid rgba(0,0,0,.22)
 }
 :where(html[data-tema="escuro"]) .cal-ponto-salgado {
     background: hsl(45 85% 54%)
