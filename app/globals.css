@@ -2329,3 +2329,6 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-ficha-identidade .foto-perfil-editor { flex: 0 0 auto; }
 .ft-ficha-identidade .foto-perfil-titulo { display: none; }
 .ft-card-horario { font-size: 0.8rem; color: #68716b; margin-top: -4px; }
+.ft-forn-identidade { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ft-forn-identidade-texto { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.ft-forn-identidade-texto strong { overflow-wrap: anywhere; }

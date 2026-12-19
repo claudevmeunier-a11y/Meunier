@@ -6,6 +6,8 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFornecedores, type FiltrosFornecedores } from '@/src/servicos/food_truck_fornecedores';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
+import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +37,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const lista = await listarFornecedores(pool, ctx, hoje, filtros);
   const filtrado = Object.values(filtros).some(Boolean);
+  const comFoto = await fornecedoresComFoto(pool, ctx, lista.map((f) => f.usuarioId));
   const emAnalise = filtros.analise ? 0 : (await listarFornecedores(pool, ctx, hoje, { analise: 'em_analise' })).length;
 
   return (
@@ -98,7 +101,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
             <tbody>
               {lista.map((f) => (
                 <tr key={f.usuarioId}>
-                  <td data-rotulo="Fornecedor"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></td>
+                  <td data-rotulo="Fornecedor">
+                    <span className="ft-forn-identidade">
+                      <FotoFornecedor src={comFoto.has(f.usuarioId) ? `/admin/food-truck/foto/${f.usuarioId}` : null} nome={f.nome} tamanho="pequena" />
+                      <span className="ft-forn-identidade-texto"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></span>
+                    </span>
+                  </td>
                   <td data-rotulo="Responsável">{f.responsavel ?? 'Não informado'}<small>{telefoneFt(f.whatsapp)}</small></td>
                   <td data-rotulo="Cadastro" className="ft-celula-etiqueta">
                     <span className={`status ft-situacao ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
