@@ -2324,3 +2324,5 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-ficha-foto-acoes[open] { gap: 8px; }
 .ft-ficha-foto-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 @media (max-width: 640px) { .ft-ficha-identidade { flex-direction: column; text-align: center; } .ft-ficha-identidade .ft-foto-normal { width: 72px; height: 72px; } }
+.ft-ficha-identidade .foto-perfil-editor { flex: 0 0 auto; }
+.ft-ficha-identidade .foto-perfil-titulo { display: none; }

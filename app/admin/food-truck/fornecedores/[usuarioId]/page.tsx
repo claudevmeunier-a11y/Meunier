@@ -13,8 +13,8 @@ import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
-import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, fotoFornecedorAcao } from '../acoes';
-import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
+import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
+import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
@@ -68,26 +68,17 @@ export default async function Pagina({ params, searchParams }: { params: Promise
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <div className="ft-ficha-identidade">
-        <FotoFornecedor src={temFoto ? `/admin/food-truck/foto/${usuarioId}?v=${Date.now()}` : null} nome={f.nome} />
+        <EditorFotoPerfil
+          fotoUrl={temFoto ? `/admin/food-truck/foto/${usuarioId}?v=${Date.now()}` : null}
+          iniciais={f.nome.split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p)).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'}
+          voltar={`/admin/food-truck/fornecedores/${usuarioId}`}
+          salvar={salvarFotoFornecedorAcao.bind(null, usuarioId)}
+          remover={removerFotoFornecedorAcao.bind(null, usuarioId)}
+        />
         <div className="ft-ficha-identidade-dados">
           <strong className="ft-ficha-identidade-nome">{f.nome}</strong>
           <span>{CATEGORIA_FT[f.categoria]}{f.responsavel ? ` · ${f.responsavel}` : ''}</span>
-          <details className="ft-ficha-foto-acoes">
-            <summary>{temFoto ? 'Trocar foto' : 'Adicionar foto'}</summary>
-            <form action={fotoFornecedorAcao} className="ft-ficha-foto-form">
-              <input type="hidden" name="usuarioId" value={usuarioId} />
-              <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto ou logomarca do fornecedor" />
-              <button className="botao" type="submit">Enviar foto</button>
-            </form>
-            {temFoto && (
-              <form action={fotoFornecedorAcao}>
-                <input type="hidden" name="usuarioId" value={usuarioId} />
-                <input type="hidden" name="remover" value="1" />
-                <button className="botao botao-secundario" type="submit">Remover foto</button>
-              </form>
-            )}
-            <small>Foto de perfil ou logomarca (JPEG, PNG ou WebP, até 5 MB). Envie a pedido do fornecedor; fica na auditoria.</small>
-          </details>
+          <small>Foto ou logomarca enviada a pedido do fornecedor: escolha, ajuste o enquadramento e salve. Fica na auditoria.</small>
         </div>
       </div>
       <div className="ft-ficha-selos">

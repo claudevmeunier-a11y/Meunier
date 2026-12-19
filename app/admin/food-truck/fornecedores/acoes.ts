@@ -102,3 +102,19 @@ export async function fotoFornecedorAcao(fd: FormData): Promise<void> {
   revalidatePath(caminho);
   redirect(`${caminho}?ok=${encodeURIComponent(remover ? 'Foto removida.' : 'Foto do fornecedor atualizada.')}`);
 }
+
+/** Usado pelo editor de foto (recorte) na ficha: o id do fornecedor vem ligado à ação. */
+export async function salvarFotoFornecedorAcao(usuarioId: string, fd: FormData): Promise<void> {
+  const nova = new FormData();
+  nova.set('usuarioId', usuarioId);
+  const foto = fd.get('foto');
+  if (foto) nova.set('foto', foto);
+  await fotoFornecedorAcao(nova);
+}
+
+export async function removerFotoFornecedorAcao(usuarioId: string): Promise<void> {
+  const nova = new FormData();
+  nova.set('usuarioId', usuarioId);
+  nova.set('remover', '1');
+  await fotoFornecedorAcao(nova);
+}
