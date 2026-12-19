@@ -193,7 +193,7 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
 /**
  * Roda as regras de prazo de uma organização. Chamado de hora em hora, das 10h às 18h (ver food_truck_rotina.ts).
  * - A partir das 10h, lembra o Food Truck da visita do dia (uma vez).
- * - Na hora limite (Parametrização), visita do dia sem confirmação é liberada e a fila é chamada.
+ * - Na hora limite (Parametrização), visita do dia sem confirmação vira falta (sem chamar a fila).
  * - Convocação sem resposta no prazo passa para a próxima pessoa.
  */
 export async function processarPrazos(
@@ -237,7 +237,7 @@ export async function processarPrazos(
     }
 
     if (confirmacaoVale && hora >= par.horaLimite) {
-      // Não confirmou e não cancelou até a hora limite: falta automática. A vaga reabre e a fila é chamada.
+      // Não confirmou e não cancelou até a hora limite: falta automática. A fila de espera NÃO é chamada.
       // Confirmou e não compareceu: a falta é marcada manualmente pela administração.
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck SET estado = 'falta', estado_em = $3
@@ -255,7 +255,7 @@ export async function processarPrazos(
           assunto: 'Falta registrada na visita do Food Truck',
           texto: `Sua visita de ${dataBr(data)} virou falta, pois não foi confirmada nem cancelada até as ${limite}.${textoPunicao(punicao)}`,
         });
-        await convocarProximo(c, organizacaoId, data, l.categoria, agora, envios);
+        // A fila de espera só é chamada por cancelamento (decisão de 19/12/2026): falta automática não convoca.
       }
     }
 

@@ -6,7 +6,7 @@ import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { agendarFoodTruck } from '../src/servicos/food_truck.js';
 import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
-import { aceitarConvocacao, horaLocal, type Aviso } from '../src/servicos/food_truck_automacao.js';
+import { aceitarConvocacao, cancelarVisita, horaLocal, type Aviso } from '../src/servicos/food_truck_automacao.js';
 import { rotinaFoodTruck } from '../src/servicos/food_truck_rotina.js';
 
 const app = bancos.app;
@@ -65,11 +65,12 @@ describe('rotina de prazos do Food Truck', () => {
   it('a fila pula o fornecedor bloqueado, e quem foi bloqueado depois de chamado não aceita', async () => {
     const [dono, bloqueado, livre] = [await fornecedor('rot3'), await fornecedor('rot4'), await fornecedor('rot5')];
     await sql('UPDATE servicos.fichas_food_truck SET bloqueado_ate = $2 WHERE usuario_id = $1', [bloqueado.id, data(20)]);
-    await visita(dono.id, data(5));
+    const vDono = await visita(dono.id, data(5));
     const f1 = await naFila(bloqueado.id, data(5));
     const f2 = await naFila(livre.id, data(5));
     const envios: Aviso[] = [];
-    await rotinaFoodTruck(app, as(5, 16), async (a) => { envios.push(a); }, async () => {});
+    // A fila só é chamada por cancelamento.
+    await cancelarVisita(app, org.id, vDono, dono.id, as(5, 12), async (a) => { envios.push(a); });
     expect(await estadoFila(f1)).toBe('aguardando');
     expect(await estadoFila(f2)).toBe('convocada');
     expect(envios.some((e) => e.para === livre.email && e.assunto.includes('Vaga aberta'))).toBe(true);
@@ -77,8 +78,8 @@ describe('rotina de prazos do Food Truck', () => {
     const f3 = await naFila(bloqueado.id, data(6), 'convocada', as(6, 13));
     await expect(aceitarConvocacao(app, org.id, f3, bloqueado.id, as(6, 12))).rejects.toThrow('bloqueado');
 
-    // Vaga aceita depois das 16h do próprio dia não vira falta na execução seguinte.
-    const ok = await aceitarConvocacao(app, org.id, f2, livre.id, as(5, 16, 20));
+    // Vaga aceita pela fila nasce confirmada e não vira falta na rotina da hora limite.
+    const ok = await aceitarConvocacao(app, org.id, f2, livre.id, as(5, 12, 20));
     await rotinaFoodTruck(app, as(5, 17), async () => {}, async () => {});
     expect(await estado(ok.agendamentoId)).toBe('confirmada');
   });

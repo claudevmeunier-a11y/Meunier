@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food: título da tela passa a "Central do Food Truck".
+- Fila de espera do Food Truck: só é chamada (e avisada por e-mail) quando há cancelamento. A falta automática na hora limite não convoca mais a fila.
 - Administrativo: o "Início" sai do menu lateral e vira a primeira aba da Central do Food, à esquerda de "Agendamentos". Continua sendo a tela de entrada; no menu, "Central do Food" fica destacado nela. O Gestor do sistema mantém o menu completo.
 - Fornecedores de Food Truck: situação "Inativo" quando não há agendamento nos últimos 90 dias (quem nunca agendou conta da data do cadastro). Só etiqueta: pode agendar e volta a ativo sozinho. Filtro "Frequência" na lista; o indicador da Central passa a contar só os ativos.
 - Central do Food: a aba "Visão geral e agenda" passa a se chamar "Agendamentos".

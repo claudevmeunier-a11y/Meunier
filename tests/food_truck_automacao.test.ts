@@ -108,7 +108,7 @@ describe('automação do Food Truck', () => {
     expect((await estadoVisita(id)).estado).toBe('confirmada');
   });
 
-  it('às 16h libera visita não confirmada e convoca a fila do mesmo tipo', async () => {
+  it('às 16h a visita não confirmada vira falta e a fila NÃO é chamada (só cancelamento chama)', async () => {
     // Visita de outro tipo na mesma data não deve ser afetada.
     const naoConfirmada = await criarVisita(truck1.id, 'Sem confirmar', 'doce');
     const p3 = await pessoaComFicha('fila3');
@@ -118,8 +118,10 @@ describe('automação do Food Truck', () => {
 
     expect(r.liberadas).toBe(1);
     expect((await estadoVisita(naoConfirmada)).estado).toBe('falta');
-    expect(await estadoFila(filaA)).toBe('convocada');
-    expect(envios.some((e) => e.para && e.assunto.includes('Vaga aberta'))).toBe(true);
+    expect(await estadoFila(filaA)).toBe('aguardando');
+    expect(envios.some((e) => e.assunto.includes('Vaga aberta'))).toBe(false);
+    // Tira a inscrição da frente para não interferir nos próximos casos da fila de doce.
+    await comOrganizacao(app, org.id, (c) => c.query(`UPDATE servicos.fila_espera_food_truck SET estado = 'expirada' WHERE organizacao_id = $1 AND id = $2`, [org.id, filaA]));
   });
 
   it('convocação sem resposta em 1 hora passa para a próxima pessoa', async () => {
