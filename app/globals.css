@@ -2351,3 +2351,20 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-editar-grupo { border: 1px solid var(--ds-borda); border-radius: 10px; padding: 10px 12px 12px; margin: 4px 0 0; }
 .ft-editar-grupo legend { font-weight: 600; font-size: 0.85rem; color: var(--ds-verde-escuro); padding: 0 6px; }
 .ft-editar-admin-form label.ft-editar-check { flex-direction: row; align-items: center; gap: 6px; }
+
+
+/* Calendário de vagas: células neutras e marcadores por categoria. */
+.cal-dia.cal-dia-neutro {
+  background: #fff;
+  border-color: var(--ds-borda);
+  color: var(--ds-texto);
+}
+.cal-dia.cal-dia-neutro .cal-numero { color: inherit; }
+.cal-dia.cal-dia-neutro.cal-passado { background: #fff; color: #9e9e9e; }
+.cal-pontos { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; padding: 4px 0; }
+.cal-ponto { display: inline-block; width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.cal-ponto-salgado { background: #e6bb42; }
+.cal-ponto-doce { background: #d987a5; }
+.cal-ponto-diversa { background: #58a875; }
+.cal-legenda .cal-ponto { width: 12px; height: 12px; flex-basis: 12px; }
+@media (max-width: 600px) { .cal-pontos { gap: 3px; } .cal-ponto { width: 9px; height: 9px; flex-basis: 9px; } }
