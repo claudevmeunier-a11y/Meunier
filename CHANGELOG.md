@@ -1,5 +1,10 @@
 # Changelog
 
+## Unidades — proprietários e importação da lista de membros
+- Nova tabela de proprietários da unidade (vários por unidade), com CPF cifrado no servidor e só os 2 últimos dígitos visíveis. Migração 0105.
+- Unidades → "Importar proprietários (lista de membros)": CSV com Nome; CPF; Unidade(s); E-mail; Telefone. Converte "A 01" em "A-1", aceita várias unidades na mesma célula, valida o CPF e mostra prévia só com as pendências (unidade inexistente, CPF inválido). Reimportar não duplica. Exige `unidades.dados`.
+- Ficha da unidade ganha o quadro "Proprietários".
+
 ## Menu — Central do Food
 - O botão do menu do Administrativo passa a se chamar "Central do Food".
 

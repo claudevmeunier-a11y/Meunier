@@ -1,6 +1,7 @@
 import { dadosMoradoresDaUnidade, fichaDaUnidade, idadeEm, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
 import { historicoDaUnidade, obterUnidade } from '@/src/cadastro/historico_unidade';
 import { ciclosDaUnidade } from '@/src/cadastro/ficha';
+import { proprietariosDaUnidade } from '@/src/cadastro/proprietarios';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -37,6 +38,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const rotuloSexo: Record<string, string> = { masculino: 'masculino', feminino: 'feminino', outro: 'outro', nao_informado: 'prefere não informar' };
   const historico = await historicoDaUnidade(pool, ctx, id);
   const ciclos = await ciclosDaUnidade(pool, ctx, id);
+  const proprietarios = await proprietariosDaUnidade(pool, ctx, id);
 
   return (
     <div className="perfis-tela">
@@ -72,6 +74,24 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         ) : (
           <div className="perfis-conteudo"><p>Unidade {unidade.identificador}. Somente a Diretoria ou o gestor do sistema alteram os dados da unidade.</p></div>
         )}
+      </section>
+
+      <section className="perfis-bloco" aria-labelledby="proprietarios">
+        <header className="perfis-faixa">
+          <svg {...ICONE}><path d="M3 21V8l9-5 9 5v13" /><path d="M9 21v-6h6v6" /></svg>
+          <span id="proprietarios">Proprietários</span>
+        </header>
+        {proprietarios.length === 0 && <p className="perfis-vazio">Nenhum proprietário registrado.</p>}
+        <ul className="perfis-lista">
+          {proprietarios.map((p) => (
+            <li key={p.id} className="perfis-linha">
+              <div className="perfis-dados">
+                <span className="perfis-nome">{p.nome}</span>
+                <span className="perfis-papel">CPF {p.cpfMascarado}{p.email ? ` · ${p.email}` : ''}{p.telefone ? ` · ${p.telefone}` : ''}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="perfis-bloco" aria-labelledby="vinculos">
