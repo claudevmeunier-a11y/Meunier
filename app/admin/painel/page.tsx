@@ -13,6 +13,7 @@ import type { BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import type { ChaveIcone } from '@/src/site/areas';
+import { AgendaResumo } from './agenda-resumo';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 
 export const dynamic = 'force-dynamic';
@@ -90,15 +91,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
       {verAgenda && (
-        <section aria-labelledby="hoje-amanha-titulo">
-          <h2 id="hoje-amanha-titulo" className="resumo-secao">Hoje e amanhã no Golden Park</h2>
-          {itensAgenda === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : (
-            <div className="resumo-grade">
-              <DiaAgenda titulo="Hoje" data={hoje} itens={itensAgenda.filter((i) => i.data === hoje)} />
-              <DiaAgenda titulo="Amanhã" data={amanha} itens={itensAgenda.filter((i) => i.data === amanha)} />
-            </div>
-          )}
-        </section>
+        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} />
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
       {erroFt && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores do Food Truck. Atualize a página.</p>}
@@ -142,31 +135,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
     </div>
-  );
-}
-
-/** Lista do dia: food trucks e compromissos, com link para o dia na agenda. */
-function DiaAgenda({ titulo, data, itens }: { titulo: string; data: string; itens: ItemAgenda[] }) {
-  const id = `dia-${data}`;
-  return (
-    <section className="painel-cartao" aria-labelledby={id}>
-      <header className="painel-faixa">
-        <Icone chave="calendario" /><h2 id={id}>{titulo}</h2>
-        <Link className="painel-faixa-acao" href={`/admin/agenda?modo=dia&data=${data}`}>Ver na agenda ›</Link>
-      </header>
-      {itens.length === 0 ? <p className="perfis-vazio">Nada agendado.</p> : (
-        <table className="painel-tabela">
-          <tbody>
-            {itens.map((i) => (
-              <tr key={i.id}>
-                <td data-rotulo="Horário">{i.horaInicio ?? 'Dia todo'}</td>
-                <td data-rotulo="Compromisso"><strong>{i.titulo}</strong><small>{i.origem === 'food_truck' ? 'Food truck' : i.local ?? ''}</small></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
   );
 }
 
