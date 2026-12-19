@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
-import { executarAcaoDoLink, gerarTokenAcao, lerTokenAcao, limiteDaVisita, linksDaVisita } from '../src/servicos/food_truck_link_email.js';
+import { executarAcaoDoLink, gerarTokenAcao, lerTokenAcao, lerTokenFoto, limiteDaVisita, linksDaVisita } from '../src/servicos/food_truck_link_email.js';
 import { avisoLembrete } from '../src/servicos/food_truck_automacao.js';
 import { comVisual } from '../src/servicos/email_visual.js';
 import { PARAMETROS_PADRAO } from '../src/servicos/food_truck_parametros.js';
@@ -57,12 +57,27 @@ describe('confirmar e cancelar pelo e-mail', () => {
     expect(aud.rows[0].n).toBe(2);
   });
 
+  it('token de foto só serve para a foto e não para ações', () => {
+    const l = linksDaVisita(org.id, '22222222-2222-4222-8222-222222222222', DIA, 16);
+    const tkFoto = l.foto.split('/').pop()!;
+    expect(lerTokenFoto(tkFoto, as(10))).not.toBeNull();
+    expect(lerTokenAcao(tkFoto, as(10))).toBeNull();
+    expect(lerTokenFoto(l.confirmar.split('/').pop()!, as(10))).toBeNull();
+  });
+
   it('o lembrete leva os dois botões no texto e na versão visual', () => {
     const acoes = { confirmar: 'https://x.test/visita-food-truck/a.b', cancelar: 'https://x.test/visita-food-truck/c.d' };
     const a = comVisual(avisoLembrete('a@b.test', 'Truck', '18h às 22h', PARAMETROS_PADRAO, acoes));
     expect(a.texto).toContain('Confirmar presença: https://x.test/visita-food-truck/a.b');
     expect(a.html).toContain('Confirmar presença');
-    expect(a.html).toContain('Não vou poder ir');
+    expect(a.html).toContain('Cancelar visita');
+    expect(a.html).toContain('href="https://x.test/visita-food-truck/c.d"');
+    expect(a.html).toContain('até as 16h de hoje');
+    expect(a.html).toContain('1ª falta: bloqueio de 1 mês.');
+    expect(a.html).toContain('Abrir o Portal do Food Truck');
+    expect(a.html).not.toContain('Mensagem de teste');
+    expect(a.html).not.toContain('<script');
     expect('acoes' in a).toBe(false);
+    expect('lembrete' in a).toBe(false);
   });
 });

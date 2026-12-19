@@ -157,7 +157,8 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     await enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: gestor.id }, 'Teste@Exemplo.test', enviar);
     expect(envios).toHaveLength(1);
     expect(envios[0]).toMatchObject({ para: 'teste@exemplo.test', assunto: '[TESTE] Confirme sua visita de hoje' });
-    expect(envios[0]!.texto).toContain('Confirme sua presença no portal');
+    expect(envios[0]!.texto).toContain('Prazo para confirmação ou cancelamento');
+    expect(envios[0]!.html).toContain('Mensagem de teste enviada pela Administração');
     await expect(enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: gestor.id }, 'invalido', enviar)).rejects.toThrow('e-mail válido');
     await expect(enviarEmailTesteFoodTruck(app, { organizacaoId: org.id, usuarioId: morador.id }, 'a@b.test', enviar)).rejects.toThrow();
     expect(envios).toHaveLength(1);

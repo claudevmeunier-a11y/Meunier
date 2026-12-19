@@ -1,3 +1,4 @@
+import { htmlLembrete, type DadosLembrete } from './email_lembrete';
 /**
  * Versão visual (HTML) dos avisos por e-mail do Food Truck: cabeçalho verde com a logo do Golden Park,
  * texto do aviso e botão para o portal. O texto simples continua indo junto como alternativa.
@@ -54,7 +55,8 @@ ${corpo}${botao}
 }
 
 /** Acrescenta a versão HTML a um aviso de texto. */
-export function comVisual<T extends { assunto: string; texto: string; acoes?: { confirmar: string; cancelar: string } }>(aviso: T): Omit<T, 'acoes'> & { html: string } {
-  const { acoes, ...resto } = aviso;
-  return { ...resto, html: htmlDoAviso(aviso.assunto, aviso.texto, acoes) };
+export function comVisual<T extends { assunto: string; texto: string; acoes?: { confirmar: string; cancelar: string }; lembrete?: DadosLembrete }>(aviso: T): Omit<T, 'acoes' | 'lembrete'> & { html: string } {
+  const { acoes, lembrete, ...resto } = aviso;
+  // O lembrete de confirmação tem template próprio; os demais avisos usam o modelo geral.
+  return { ...resto, html: lembrete ? htmlLembrete(lembrete) : htmlDoAviso(aviso.assunto, aviso.texto, acoes) };
 }

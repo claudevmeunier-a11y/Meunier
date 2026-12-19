@@ -13,6 +13,7 @@ import { lerParametros } from './food_truck_parametros';
  * Vale só para aquela visita e ação, e só até a hora limite do dia da visita. As regras de prazo continuam no serviço.
  */
 export type AcaoEmail = 'confirmar' | 'cancelar';
+type TipoToken = AcaoEmail | 'foto';
 
 function chave(): Buffer {
   const b64 = process.env.MEUNIER_CHAVE_CIFRA;
@@ -22,13 +23,24 @@ function chave(): Buffer {
 
 const b64url = (b: Buffer) => b.toString('base64url');
 
-export function gerarTokenAcao(p: { organizacaoId: string; agendamentoId: string; acao: AcaoEmail; expiraEm: Date }): string {
+export function gerarTokenAcao(p: { organizacaoId: string; agendamentoId: string; acao: TipoToken; expiraEm: Date }): string {
   const corpo = b64url(Buffer.from(JSON.stringify({ o: p.organizacaoId, a: p.agendamentoId, t: p.acao, e: Math.floor(p.expiraEm.getTime() / 1000) })));
   const assinatura = b64url(createHmac('sha256', chave()).update(corpo).digest());
   return `${corpo}.${assinatura}`;
 }
 
 export function lerTokenAcao(token: string, agora = new Date()): { organizacaoId: string; agendamentoId: string; acao: AcaoEmail } | null {
+  const t = lerToken(token, agora);
+  return t && t.acao !== 'foto' ? { ...t, acao: t.acao } : null;
+}
+
+/** Token só para exibir a logomarca do fornecedor no e-mail (não permite nenhuma ação). */
+export function lerTokenFoto(token: string, agora = new Date()): { organizacaoId: string; agendamentoId: string } | null {
+  const t = lerToken(token, agora);
+  return t && t.acao === 'foto' ? { organizacaoId: t.organizacaoId, agendamentoId: t.agendamentoId } : null;
+}
+
+function lerToken(token: string, agora: Date): { organizacaoId: string; agendamentoId: string; acao: TipoToken } | null {
   const [corpo, assinatura] = token.split('.');
   if (!corpo || !assinatura || token.length > 600) return null;
   const esperada = createHmac('sha256', chave()).update(corpo).digest();
@@ -36,10 +48,10 @@ export function lerTokenAcao(token: string, agora = new Date()): { organizacaoId
   if (recebida.length !== esperada.length || !timingSafeEqual(recebida, esperada)) return null;
   try {
     const d = JSON.parse(Buffer.from(corpo, 'base64url').toString('utf8')) as { o: string; a: string; t: string; e: number };
-    if (d.t !== 'confirmar' && d.t !== 'cancelar') return null;
+    if (d.t !== 'confirmar' && d.t !== 'cancelar' && d.t !== 'foto') return null;
     if (typeof d.e !== 'number' || d.e * 1000 <= agora.getTime()) return null;
     if (!/^[0-9a-f-]{36}$/i.test(d.o) || !/^[0-9a-f-]{36}$/i.test(d.a)) return null;
-    return { organizacaoId: d.o, agendamentoId: d.a, acao: d.t };
+    return { organizacaoId: d.o, agendamentoId: d.a, acao: d.t as TipoToken };
   } catch { return null; }
 }
 
@@ -53,10 +65,22 @@ const urlSite = () => {
   return /^https:\/\//.test(u) ? u : 'https://www.goldenpark.eco.br';
 };
 
-export function linksDaVisita(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string } {
+export function linksDaVisita(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string; foto: string } {
   const expiraEm = limiteDaVisita(data, horaLimite);
   const link = (acao: AcaoEmail) => `${urlSite()}/visita-food-truck/${gerarTokenAcao({ organizacaoId, agendamentoId, acao, expiraEm })}`;
-  return { confirmar: link('confirmar'), cancelar: link('cancelar') };
+  // A logomarca continua aparecendo no e-mail por 30 dias.
+  const foto = `${urlSite()}/visita-food-truck/foto/${gerarTokenAcao({ organizacaoId, agendamentoId, acao: 'foto', expiraEm: new Date(expiraEm.getTime() + 30 * 86400_000) })}`;
+  return { confirmar: link('confirmar'), cancelar: link('cancelar'), foto };
+}
+
+/** Foto de perfil/logomarca do fornecedor da visita (para o e-mail). Null se não houver. */
+export async function fotoDaVisita(pool: pg.Pool, organizacaoId: string, agendamentoId: string): Promise<{ tipo: string; dados: Buffer } | null> {
+  return comOrganizacao(pool, organizacaoId, async (c) => {
+    const l = (await c.query(
+      `SELECT u.foto_perfil, u.foto_perfil_tipo FROM servicos.agendamentos_food_truck a JOIN identidade.usuarios u ON u.id = a.agendado_por
+        WHERE a.organizacao_id = $1 AND a.id = $2 AND u.foto_perfil IS NOT NULL`, [organizacaoId, agendamentoId])).rows[0];
+    return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
+  });
 }
 
 export type VisitaDoLink = { id: string; nome: string; data: string; estado: string; horario: string | null; usuarioId: string; eventoId: string | null; horaLimite: number };

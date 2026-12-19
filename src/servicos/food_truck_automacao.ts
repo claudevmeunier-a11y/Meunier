@@ -8,11 +8,12 @@ import { EMOJI_CATEGORIA, categoriaValida, type CategoriaFoodTruck } from './foo
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { comVisual } from './email_visual';
+import { regrasDoLembrete, type DadosLembrete } from './email_lembrete';
 import { linksDaVisita } from './food_truck_link_email';
 import { lerParametros, textoHorario, textoRegraFaltas } from './food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
-export type Aviso = { para: string; assunto: string; texto: string; html?: string; acoes?: { confirmar: string; cancelar: string } };
+export type Aviso = { para: string; assunto: string; texto: string; html?: string; acoes?: { confirmar: string; cancelar: string }; lembrete?: DadosLembrete };
 export type Envio = (aviso: Aviso) => Promise<void>;
 
 /** Regras de horário, em Brasília (UTC-3, sem horário de verão). */
@@ -81,19 +82,37 @@ export async function registrarMovimento(
 }
 
 /** Lembrete do dia da visita (10h). Usado pela rotina e pelo e-mail de teste da Parametrização. */
-export function avisoLembrete(para: string, nome: string, horario: string, par: { horaLimite: number } & Parameters<typeof textoRegraFaltas>[0], acoes?: { confirmar: string; cancelar: string }): Aviso {
+/** Data por extenso para o e-mail: "Hoje, 19 de dezembro de 2026". */
+function dataHoje(data: string): string {
+  return `Hoje, ${new Date(`${data}T12:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })}`;
+}
+
+export function avisoLembrete(
+  para: string, nome: string, horario: string,
+  par: { horaLimite: number } & Parameters<typeof textoRegraFaltas>[0],
+  acoes?: { confirmar: string; cancelar: string; foto?: string },
+  extra: { data?: string; temFoto?: boolean; teste?: boolean; situacao?: string | null } = {},
+): Aviso {
   const limite = `${par.horaLimite}h`;
+  const data = extra.data ?? horaLocal(new Date()).data;
   return {
     para,
     assunto: 'Confirme sua visita de hoje',
-    acoes,
+    acoes: acoes ? { confirmar: acoes.confirmar, cancelar: acoes.cancelar } : undefined,
+    lembrete: {
+      nome, dataTexto: dataHoje(data), horario, horaLimite: par.horaLimite, regras: regrasDoLembrete(par),
+      fotoUrl: extra.temFoto && acoes?.foto ? acoes.foto : null,
+      acoes: acoes ? { confirmar: acoes.confirmar, cancelar: acoes.cancelar } : null,
+      portal: linkPortal(), situacao: extra.situacao ?? null, teste: Boolean(extra.teste),
+    },
     texto: [
       `Hoje há visita do seu Food Truck (${nome}), das ${horario}.`,
-      ...(acoes ? [`Confirmar presença: ${acoes.confirmar}`, `Não vou poder ir (cancelar): ${acoes.cancelar}`, ''] : []),
-      `1. Confirme sua presença no portal: ${linkPortal()}`,
-      `2. Se não puder vir, cancele até as ${limite} de hoje. Cancelando até lá, não há falta.`,
-      `3. Quem não confirmar nem cancelar até as ${limite} tem falta. Quem confirmou e não comparecer também tem falta.`,
-      `4. Punição por falta. ${textoRegraFaltas(par)}`,
+      ...(acoes ? [`Confirmar presença: ${acoes.confirmar}`, `Cancelar visita: ${acoes.cancelar}`, ''] : []),
+      `Prazo para confirmação ou cancelamento: até as ${limite} de hoje.`,
+      `Portal do Food Truck: ${linkPortal()}`,
+      '',
+      'Orientações e regras:',
+      ...regrasDoLembrete(par).map((r) => `- ${r}`),
     ].join('\n'),
   };
 }
@@ -114,7 +133,8 @@ export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizaca
   // Se o destinatário for fornecedor com visita ainda não confirmada hoje, o teste leva os botões reais dessa visita.
   const hoje = horaLocal(new Date()).data;
   const visita = await comOrganizacao(pool, ctx.organizacaoId, async (c) => (await c.query(
-    `SELECT a.id, coalesce(f.nome, a.nome) AS nome, to_char(coalesce(a.hora_inicio, f.hora_inicio), 'HH24:MI') AS hi, to_char(coalesce(a.hora_fim, f.hora_fim), 'HH24:MI') AS hf
+    `SELECT a.id, coalesce(f.nome, a.nome) AS nome, to_char(coalesce(a.hora_inicio, f.hora_inicio), 'HH24:MI') AS hi, to_char(coalesce(a.hora_fim, f.hora_fim), 'HH24:MI') AS hf,
+            u.foto_perfil IS NOT NULL AS tem_foto
        FROM servicos.agendamentos_food_truck a
        JOIN identidade.usuarios u ON u.id = a.agendado_por
        LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
@@ -123,13 +143,13 @@ export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizaca
     [ctx.organizacaoId, email, hoje],
   )).rows[0]);
   const aviso = visita
-    ? avisoLembrete(email, visita.nome, visita.hi && visita.hf ? `${visita.hi} às ${visita.hf}` : textoHorario(par), par, linksSeguros(ctx.organizacaoId, visita.id, hoje, par.horaLimite))
-    : avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
+    ? avisoLembrete(email, visita.nome, visita.hi && visita.hf ? `${visita.hi} às ${visita.hf}` : textoHorario(par), par, linksSeguros(ctx.organizacaoId, visita.id, hoje, par.horaLimite), { data: hoje, temFoto: Boolean(visita.tem_foto), teste: true, situacao: 'Aguardando confirmação' })
+    : avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par, undefined, { data: hoje, teste: true });
   await enviar(comVisual({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` }));
 }
 
 /** Links de confirmar/cancelar do e-mail; sem a chave configurada, o e-mail segue só com o link do portal. */
-function linksSeguros(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string } | undefined {
+function linksSeguros(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string; foto: string } | undefined {
   try { return linksDaVisita(organizacaoId, agendamentoId, data, horaLimite); } catch { return undefined; }
 }
 
@@ -273,12 +293,13 @@ export async function processarPrazos(
         `UPDATE servicos.agendamentos_food_truck a SET lembrete_enviado_em = $3
           WHERE a.organizacao_id = $1 AND a.data = $2 AND a.estado = 'agendada' AND a.lembrete_enviado_em IS NULL
           RETURNING a.id, a.nome, (SELECT email FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS email,
+                    (SELECT u.foto_perfil IS NOT NULL FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS tem_foto,
                     to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf`,
         [organizacaoId, data, agora],
       );
       for (const l of r.rows) {
         contagem.lembretes++;
-        envios.push(avisoLembrete(l.email, l.nome, l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par), par, linksSeguros(organizacaoId, l.id, data, par.horaLimite)));
+        envios.push(avisoLembrete(l.email, l.nome, l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par), par, linksSeguros(organizacaoId, l.id, data, par.horaLimite), { data, temFoto: Boolean(l.tem_foto), situacao: 'Aguardando confirmação' }));
       }
     }
 
