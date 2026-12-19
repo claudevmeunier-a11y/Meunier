@@ -9,6 +9,7 @@ Acesse por Administração › Painel administrativo (`/admin/painel`).
 - A fila mostra as cinco solicitações prioritárias. "Analisar" abre os Serviços online.
 - A agenda do painel mostra os compromissos do dia escolhido. Use as setas para mudar de semana.
 - Em Agenda (menu), escolha Dia, Semana, Mês ou Lista. Clique num compromisso para ver, editar ou cancelar (com motivo). "Novo compromisso" cria um evento na agenda da Associação; sem horário, ele aparece como "dia todo". Eventos do Restaurante e visitas de food truck são só consulta aqui.
+- Ficha do fornecedor → "Editar ficha a pedido do fornecedor": use quando o fornecedor tiver dificuldade com o portal. Endereço e CPF só aparecem para quem pode ver documentos. A alteração fica na auditoria.
 - Central do Food → Fornecedores → "Novo fornecedor": informe nome fantasia, categoria, e-mail de login e WhatsApp. O cadastro entra em análise; depois, na ficha, use "Gerar senha temporária" em "Acesso ao portal" e entregue ao fornecedor.
 - O botão ☰ recolhe ou expande o menu. No celular, ele abre o menu lateral.
 - O sino mostra as notificações não lidas. Clique em uma para abrir o registro; ela fica marcada como lida só para você. Use "Ver histórico" para os últimos 30 dias.

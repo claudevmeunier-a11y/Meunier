@@ -2307,3 +2307,11 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
   .ft-card-vaga { min-height: 180px; padding: 12px 10px; }
 }
 @media (max-width: 380px) { .ft-cards-vagas { grid-template-columns: 1fr; } }
+
+/* Ficha do fornecedor: edição pela administração (19/12/2026). */
+.ft-editar-admin { margin-top: 14px; border-top: 1px solid var(--ds-borda); padding-top: 12px; }
+.ft-editar-admin summary { cursor: pointer; font-weight: 600; color: var(--ds-verde-escuro); }
+.ft-editar-admin-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; margin-top: 12px; }
+.ft-editar-admin-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #3d453f; }
+.ft-editar-largo { grid-column: 1 / -1; }
+.ft-editar-admin-form .botao { justify-self: start; }

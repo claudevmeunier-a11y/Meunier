@@ -13,7 +13,7 @@ import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
-import { decidirCadastroAcao, excluirFornecedorAcao } from '../acoes';
+import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao } from '../acoes';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { editarPessoaAcao } from '@/app/admin/usuarios/[participacao]/acoes';
@@ -27,13 +27,14 @@ export const metadata = { title: 'Ficha do fornecedor · Food Truck · Administr
 const UUID = /^[0-9a-f-]{36}$/i;
 const SITUACAO_FILA: Record<string, string> = { aguardando: 'Aguardando vaga', convocada: 'Convocada · aguardando confirmação' };
 
-export default async function Pagina({ params, searchParams }: { params: Promise<{ usuarioId: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function Pagina({ params, searchParams }: { params: Promise<{ usuarioId: string }>; searchParams: Promise<{ ok?: string; erro?: string; editar?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
   const { usuarioId } = await params;
-  const { ok, erro } = await searchParams;
+  const sp = await searchParams;
+  const { ok, erro } = sp;
   if (!UUID.test(usuarioId)) notFound();
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const f = await fichaFornecedorAdmin(pool, ctx, usuarioId, hoje);
@@ -119,6 +120,38 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
+          <details className="ft-editar-admin" id="editar-ficha" open={Boolean(erro && sp.editar)}>
+            <summary>Editar ficha a pedido do fornecedor</summary>
+            <form action={editarFichaAdminAcao} className="ft-editar-admin-form">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <label>Nome fantasia<input name="nome" required maxLength={200} defaultValue={f.nome} /></label>
+              <label>Categoria
+                <select name="tipoComida" defaultValue={f.categoria}>
+                  <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+                </select>
+              </label>
+              <label>Responsável<input name="responsavelNome" maxLength={200} defaultValue={f.responsavel ?? ''} /></label>
+              <label>WhatsApp (com DDD)<input name="whatsapp" type="tel" required maxLength={20} defaultValue={f.whatsapp} /></label>
+              {podeDocumento && <label className="ft-editar-largo">Endereço<input name="endereco" maxLength={300} defaultValue={f.endereco ?? ''} /></label>}
+              {podeDocumento && <label>CPF (deixe vazio para manter)<input name="cpf" inputMode="numeric" maxLength={14} autoComplete="off" /></label>}
+              <label>Tipo de veículo
+                <select name="tipoVeiculo" defaultValue={f.veiculo.tipo ?? ''}>
+                  <option value="">Não informado</option>
+                  {Object.entries(TIPOS_VEICULO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </label>
+              <label>Marca<input name="marcaVeiculo" maxLength={60} defaultValue={f.veiculo.marca ?? ''} /></label>
+              <label>Modelo<input name="modeloVeiculo" maxLength={60} defaultValue={f.veiculo.modelo ?? ''} /></label>
+              <label>Cor<input name="corVeiculo" maxLength={30} defaultValue={f.veiculo.cor ?? ''} /></label>
+              <label>Placa<input name="placa" maxLength={8} defaultValue={f.placa ?? ''} /></label>
+              <label>Início do atendimento<input name="horaInicio" type="time" step={900} defaultValue={f.horario?.inicio ?? ''} /></label>
+              <label>Término do atendimento<input name="horaFim" type="time" step={900} defaultValue={f.horario?.fim ?? ''} /></label>
+              <label className="ft-editar-largo">Descrição<textarea name="descricao" required maxLength={500} rows={2} defaultValue={f.descricao} /></label>
+              <label className="ft-editar-largo">Link do cardápio (https://)<input name="cardapioUrl" type="url" maxLength={500} defaultValue={f.cardapioUrl ?? ''} /></label>
+              <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite do regulamento. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
+              <button className="botao" type="submit">Salvar alterações</button>
+            </form>
+          </details>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
+import { editarFichaAdmin } from '@/src/servicos/food_truck_ficha';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -60,4 +61,25 @@ export async function excluirFornecedorAcao(fd: FormData): Promise<void> {
   }
   revalidatePath('/admin/food-truck/fornecedores');
   redirect(`/admin/food-truck/fornecedores?ok=${encodeURIComponent('Fornecedor excluído.')}`);
+}
+
+export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const t = (n: string) => String(fd.get(n) ?? '');
+  const caminho = `/admin/food-truck/fornecedores/${UUID.test(usuarioId) ? usuarioId : ''}`;
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    await editarFichaAdmin(obterPool(), ctx, usuarioId, {
+      nome: t('nome'), tipoComida: t('tipoComida'), descricao: t('descricao'), whatsapp: t('whatsapp'), cardapioUrl: t('cardapioUrl'),
+      responsavelNome: t('responsavelNome'), endereco: fd.has('endereco') ? t('endereco') : undefined, placa: t('placa'),
+      tipoVeiculo: t('tipoVeiculo'), marcaVeiculo: t('marcaVeiculo'), modeloVeiculo: t('modeloVeiculo'), corVeiculo: t('corVeiculo'),
+      horaInicio: t('horaInicio'), horaFim: t('horaFim'), cpf: fd.has('cpf') ? t('cpf') : undefined,
+    });
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?editar=1&erro=${encodeURIComponent(erro.message)}#editar-ficha`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  redirect(`${caminho}?ok=${encodeURIComponent('Ficha atualizada pela administração.')}`);
 }

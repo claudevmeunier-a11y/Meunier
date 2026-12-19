@@ -364,3 +364,82 @@ export async function salvarHorarioFicha(pool: pg.Pool, organizacaoId: string, u
     await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_horario', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { horario: h } });
   });
 }
+
+export type EdicaoFichaAdmin = {
+  nome: string; tipoComida: string; descricao: string; whatsapp: string; cardapioUrl: string;
+  responsavelNome: string;
+  /** Dado pessoal: só vem quando a conta pode ver o endereço (food_truck.documentos). Ausente mantém o atual. */
+  endereco?: string;
+  placa: string;
+  tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string;
+  horaInicio: string; horaFim: string;
+  /** Só com food_truck.documentos. Vazio mantém o CPF atual. */
+  cpf?: string;
+};
+
+/**
+ * A administração edita a ficha a pedido do fornecedor (food_truck.gerenciar). Nome, categoria, descrição e WhatsApp
+ * são obrigatórios; os demais podem ficar vazios (fichas importadas incompletas). CPF só com food_truck.documentos.
+ * Não muda a situação da análise nem o aceite do regulamento. Auditoria com os campos alterados (sem valores pessoais).
+ */
+export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: string, d: EdicaoFichaAdmin): Promise<void> {
+  const nome = d.nome.trim();
+  const descricao = d.descricao.trim();
+  const whatsapp = d.whatsapp.replace(/\D/g, '');
+  const cardapio = d.cardapioUrl.trim();
+  if (nome.length < 1 || nome.length > 200) throw new ErroValidacao('Informe o nome do Food Truck');
+  if (!TIPOS.includes(d.tipoComida as CategoriaFoodTruck)) throw new ErroValidacao('Escolha a categoria');
+  if (descricao.length < 1 || descricao.length > 500) throw new ErroValidacao('Descreva o que vende (até 500 caracteres)');
+  if (!/^[0-9]{10,15}$/.test(whatsapp)) throw new ErroValidacao('Informe o WhatsApp com DDD');
+  if (cardapio && (!cardapio.startsWith('https://') || cardapio.length > 500)) throw new ErroValidacao('O link do cardápio deve começar com https://');
+  const opc = (v: string, min: number, max: number, msg: string) => {
+    const t = v.trim();
+    if (!t) return null;
+    if (t.length < min || t.length > max) throw new ErroValidacao(msg);
+    return t;
+  };
+  const responsavel = opc(d.responsavelNome, 2, 200, 'Nome do responsável: de 2 a 200 caracteres');
+  const enderecoInformado = d.endereco !== undefined;
+  const endereco = enderecoInformado ? opc(d.endereco!, 5, 300, 'Endereço: de 5 a 300 caracteres') : null;
+  const placaTxt = d.placa.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  if (placaTxt && !/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placaTxt)) throw new ErroValidacao('Placa inválida (ex.: ABC1D23 ou ABC1234)');
+  const tipoVeiculo = d.tipoVeiculo.trim() || null;
+  if (tipoVeiculo && !(tipoVeiculo in TIPOS_VEICULO)) throw new ErroValidacao('Tipo de veículo inválido');
+  const marca = opc(d.marcaVeiculo, 1, 60, 'Marca do veículo: até 60 caracteres');
+  const modelo = opc(d.modeloVeiculo, 1, 60, 'Modelo do veículo: até 60 caracteres');
+  const cor = opc(d.corVeiculo, 1, 30, 'Cor do veículo: até 30 caracteres');
+  const cpf = (d.cpf ?? '').replace(/\D/g, '');
+  if (cpf && !cpfValido(cpf)) throw new ErroValidacao('CPF inválido');
+
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    if (cpf || enderecoInformado) await exigir(c, ctx, 'food_truck.documentos');
+    const atual = (await c.query(
+      `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, endereco, placa, tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo,
+              to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
+         FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE`,
+      [ctx.organizacaoId, usuarioId],
+    )).rows[0];
+    if (!atual) throw new ErroValidacao('Fornecedor não encontrado.');
+    const par = (await c.query('SELECT hora_inicio, hora_fim FROM servicos.parametros_food_truck WHERE organizacao_id = $1', [ctx.organizacaoId])).rows[0];
+    const horario = validarHorarioFornecedor(d.horaInicio, d.horaFim, { horaInicio: par?.hora_inicio ?? 18, horaFim: par?.hora_fim ?? 22 });
+    const novo: Record<string, unknown> = {
+      nome, tipo_comida: d.tipoComida, descricao, whatsapp, cardapio_url: cardapio || null, responsavel_nome: responsavel, endereco: enderecoInformado ? endereco : atual.endereco,
+      placa: placaTxt || null, tipo_veiculo: tipoVeiculo, marca_veiculo: marca, modelo_veiculo: modelo, cor_veiculo: cor,
+      hi: horario?.inicio ?? null, hf: horario?.fim ?? null,
+    };
+    const alterados = Object.keys(novo).filter((k) => (atual[k] ?? null) !== novo[k]);
+    await c.query(
+      `UPDATE servicos.fichas_food_truck SET nome = $3, tipo_comida = $4, descricao = $5, whatsapp = $6, cardapio_url = $7, responsavel_nome = $8,
+              endereco = $9, placa = $10, tipo_veiculo = $11, marca_veiculo = $12, modelo_veiculo = $13, cor_veiculo = $14,
+              hora_inicio = $15, hora_fim = $16, atualizado_em = now()${cpf ? ', cpf_cifrado = $17' : ''}
+        WHERE organizacao_id = $1 AND usuario_id = $2`,
+      [ctx.organizacaoId, usuarioId, nome, d.tipoComida, descricao, whatsapp, cardapio || null, responsavel, enderecoInformado ? endereco : atual.endereco, placaTxt || null,
+        tipoVeiculo, marca, modelo, cor, horario?.inicio ?? null, horario?.fim ?? null, ...(cpf ? [cifrar(cpf)] : [])],
+    );
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_food_truck_editada_pela_administracao', alvoTipo: 'pessoa', alvoId: usuarioId,
+      dados: { campos: [...alterados.map((k) => (k === 'hi' || k === 'hf' ? 'horario' : k)), ...(cpf ? ['cpf'] : [])].filter((v, i, a) => a.indexOf(v) === i) },
+    });
+  });
+}

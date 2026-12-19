@@ -4,6 +4,7 @@ import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
+import { editarFichaAdmin, lerFicha } from '../src/servicos/food_truck_ficha.js';
 import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
 
 const app = bancos.app;
@@ -132,5 +133,20 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     lista = await listarFornecedores(app, ctx, depois, { atividade: 'ativo' });
     expect(lista.map((f) => f.nome)).toContain('Doces Beta');
     expect(lista.map((f) => f.nome)).not.toContain('Truck Alfa');
+  });
+
+  it('administração edita a ficha a pedido do fornecedor; endereço e CPF só com documentos', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    const id = await cadastrarFornecedorAdmin(app, ctx, { nome: 'Truck Edita', categoria: 'doce', email: `ed-${Date.now()}@exemplo.test`, whatsapp: '17999990000' });
+    const base = { nome: 'Truck Editado', tipoComida: 'salgado', descricao: 'Pastel', whatsapp: '(17) 98888-0000', cardapioUrl: '', responsavelNome: 'Ana Souza',
+      placa: 'abc-1d23', tipoVeiculo: 'van', marcaVeiculo: 'Fiat', modeloVeiculo: 'Ducato', corVeiculo: 'Branco', horaInicio: '18:30', horaFim: '21:30' };
+    await editarFichaAdmin(app, ctx, id, base);
+    const f = await lerFicha(app, org.id, id);
+    expect(f).toMatchObject({ nome: 'Truck Editado', tipoComida: 'salgado', whatsapp: '17988880000', placa: 'ABC1D23', responsavelNome: 'Ana Souza', horario: { inicio: '18:30', fim: '21:30' } });
+    await expect(editarFichaAdmin(app, ctx, id, { ...base, placa: 'XX' })).rejects.toThrow('Placa');
+    await expect(editarFichaAdmin(app, ctx, id, { ...base, cpf: '111' })).rejects.toThrow('CPF');
+    await expect(editarFichaAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, id, base)).rejects.toThrow();
+    const aud = await bancos.dono.query("SELECT dados FROM auditoria.eventos WHERE acao = 'ficha_food_truck_editada_pela_administracao' AND alvo_id = $1", [id]);
+    expect(aud.rows[0].dados.campos).toEqual(expect.arrayContaining(['nome', 'tipo_comida', 'whatsapp', 'placa', 'horario']));
   });
 });
