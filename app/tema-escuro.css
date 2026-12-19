@@ -3295,6 +3295,38 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-editar-grupo legend {
     color: hsl(144 33% 77%)
 }
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro {
+    background: #18211c;
+    border-color: hsl(0 0% 28%);
+    color: hsl(120 5% 87%)
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro .cal-numero {
+    color: inherit
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-passado {
+    color: hsl(120 5% 73%)
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-selecionado {
+    outline: 2px solid currentColor
+}
+:where(html[data-tema="escuro"]) .cal-dia.cal-dia-neutro.cal-hoje {
+    border-color: currentColor
+}
+:where(html[data-tema="escuro"]) .cal-cor-hoje {
+    border: 1px solid currentColor
+}
+:where(html[data-tema="escuro"]) .cal-ponto {
+    border: 1px solid rgba(0,0,0,.12)
+}
+:where(html[data-tema="escuro"]) .cal-ponto-salgado {
+    background: hsl(45 85% 54%)
+}
+:where(html[data-tema="escuro"]) .cal-ponto-doce {
+    background: hsl(337 62% 65%)
+}
+:where(html[data-tema="escuro"]) .cal-ponto-diversa {
+    background: hsl(144 42% 49%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
