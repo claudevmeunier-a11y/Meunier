@@ -61,7 +61,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </div>
               </fieldset>
               <fieldset>
-                <legend>Horário de atendimento</legend>
+                <legend>Faixa de horário permitida (o fornecedor escolhe o dele na ficha)</legend>
                 <div className="ft-param-linha">
                   <Caixa rotulo="Início" nome="horaInicio" valor={p.horaInicio} opcoes={OPCOES_PARAMETROS.horaInicio} texto={hora} />
                   <Caixa rotulo="Fim" nome="horaFim" valor={p.horaFim} opcoes={OPCOES_PARAMETROS.horaFim} texto={hora} />
@@ -95,7 +95,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <p className="ft-param-nota">Só a administração do Food Truck altera estas regras.</p>
               <dl className="ft-central-dados">
                 <div><dt>Capacidade diária</dt><dd>{plural(capacidadeDiaria(p), 'vaga', 'vagas')}: {plural(p.vagas.salgado, 'salgado', 'salgados')}, {plural(p.vagas.doce, 'doce', 'doces')} e {plural(p.vagas.livre, 'livre', 'livres')}</dd></div>
-                <div><dt>Horário de atendimento</dt><dd>{textoHorario(p)}</dd></div>
+                <div><dt>Faixa de horário permitida</dt><dd>{textoHorario(p)} (cada fornecedor escolhe o seu dentro dela, na ficha)</dd></div>
                 <div><dt>Limites por fornecedor</dt><dd>{plural(p.visitasSemana, 'visita', 'visitas')} por semana (domingo a sábado) e até {p.visitasMes} por mês; canceladas não contam</dd></div>
                 <div><dt>Confirmação e cancelamento</dt><dd>Até as {p.horaLimite}h do dia da visita{p.confirmacaoDesde ? `, a partir de ${p.confirmacaoDesde.split('-').reverse().join('/')}` : ''}</dd></div>
                 <div className="ft-dado-largo"><dt>Faltas e penalidades</dt><dd>{textoRegraFaltas(p)}</dd></div>

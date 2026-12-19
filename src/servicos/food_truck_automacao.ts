@@ -217,7 +217,8 @@ export async function processarPrazos(
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck a SET lembrete_enviado_em = $3
           WHERE a.organizacao_id = $1 AND a.data = $2 AND a.estado = 'agendada' AND a.lembrete_enviado_em IS NULL
-          RETURNING a.id, a.nome, (SELECT email FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS email`,
+          RETURNING a.id, a.nome, (SELECT email FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS email,
+                    to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf`,
         [organizacaoId, data, agora],
       );
       for (const l of r.rows) {
@@ -226,7 +227,7 @@ export async function processarPrazos(
           para: l.email,
           assunto: 'Confirme sua visita de hoje',
           texto: [
-            `Hoje há visita do seu Food Truck (${l.nome}), das ${textoHorario(par)}.`,
+            `Hoje há visita do seu Food Truck (${l.nome}), das ${l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par)}.`,
             `1. Confirme sua presença no portal: ${linkPortal()}`,
             `2. Se não puder vir, cancele até as ${limite} de hoje. Cancelando até lá, não há falta.`,
             `3. Quem não confirmar nem cancelar até as ${limite} tem falta. Quem confirmou e não comparecer também tem falta.`,
@@ -417,8 +418,10 @@ export async function aceitarConvocacao(
       ? await opcoes.criarEvento({ titulo: `${EMOJI_CATEGORIA[f.categoria]} ${nome}`, data: f.data, descricao: `Food Truck · visita das ${textoHorario(parametros)}` })
       : null;
     const r = await c.query(
-      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado, hora_inicio, hora_fim)
+       VALUES ($1, $2, $3, $4, $5, $6, $7,
+               (SELECT hora_inicio FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $5),
+               (SELECT hora_fim FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $5)) RETURNING id`,
       // Vaga aceita no próprio dia já vale como confirmação: não pode virar falta automática.
       [organizacaoId, f.data, f.categoria, nome, usuarioId, eventoId, f.data === horaLocal(agora).data ? 'confirmada' : 'agendada'],
     );

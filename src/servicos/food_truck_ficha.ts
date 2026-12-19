@@ -28,6 +28,8 @@ export type FichaFoodTruck = {
   comercial: DadosComerciais;
   situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
   motivoCorrecao: string | null;
+  /** Horário de atendimento escolhido pelo fornecedor (HH:MM). Null: usa a faixa da Parametrização. */
+  horario: { inicio: string; fim: string } | null;
 };
 
 /** Dados comerciais opcionais, usados na publicação da Agenda Oficial (somente os autorizados). */
@@ -156,7 +158,8 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
               tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo, especialidade, instagram, formas_pagamento,
-              aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao
+              aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao,
+              to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
          FROM servicos.fichas_food_truck WHERE usuario_id = $1`,
       [usuarioId],
     ),
@@ -191,6 +194,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     },
     situacaoCadastro: l.situacao_cadastro,
     motivoCorrecao: l.motivo_correcao ?? null,
+    horario: l.hi && l.hf ? { inicio: l.hi, fim: l.hf } : null,
   };
 }
 
@@ -327,4 +331,36 @@ export function partesEndereco(endereco: string | undefined): { rua: string; num
   const p = texto.split(SEPARADOR_ENDERECO);
   if (p.length !== 4) return { rua: texto, numero: '', bairro: '', cidade: '' };
   return { rua: p[0], numero: p[1], bairro: p[2], cidade: p[3] };
+}
+
+const HORA_HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+/**
+ * Valida o horário de atendimento do fornecedor dentro da faixa permitida (horas cheias da Parametrização).
+ * Os dois vazios: sem horário próprio (vale a faixa). Devolve null ou o par HH:MM.
+ */
+export function validarHorarioFornecedor(inicio: string, fim: string, faixa: { horaInicio: number; horaFim: number }): { inicio: string; fim: string } | null {
+  const i = inicio.trim();
+  const f = fim.trim();
+  if (!i && !f) return null;
+  if (!HORA_HHMM.test(i) || !HORA_HHMM.test(f)) throw new ErroValidacao('Informe o horário de início e de término.');
+  if (f <= i) throw new ErroValidacao('O término deve ser depois do início.');
+  const min = `${String(faixa.horaInicio).padStart(2, '0')}:00`;
+  const max = faixa.horaFim >= 24 ? '24:00' : `${String(faixa.horaFim).padStart(2, '0')}:00`;
+  if (i < min || f > max) throw new ErroValidacao(`O horário deve ficar entre ${faixa.horaInicio}h e ${faixa.horaFim}h.`);
+  return { inicio: i, fim: f };
+}
+
+/** Grava o horário de atendimento da própria ficha (dentro da faixa da Parametrização). Auditado. */
+export async function salvarHorarioFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string, inicio: string, fim: string): Promise<void> {
+  await comOrganizacao(pool, organizacaoId, async (c) => {
+    const par = (await c.query('SELECT hora_inicio, hora_fim FROM servicos.parametros_food_truck WHERE organizacao_id = $1', [organizacaoId])).rows[0];
+    const h = validarHorarioFornecedor(inicio, fim, { horaInicio: par?.hora_inicio ?? 18, horaFim: par?.hora_fim ?? 22 });
+    const r = await c.query(
+      'UPDATE servicos.fichas_food_truck SET hora_inicio = $3, hora_fim = $4 WHERE organizacao_id = $1 AND usuario_id = $2',
+      [organizacaoId, usuarioId, h?.inicio ?? null, h?.fim ?? null],
+    );
+    if (r.rowCount !== 1) throw new ErroValidacao('Preencha a ficha antes de informar o horário.');
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_horario', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { horario: h } });
+  });
 }

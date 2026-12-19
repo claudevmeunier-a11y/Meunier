@@ -6,7 +6,7 @@ import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servi
 import { aceitarConvocacao, cancelarVisita, confirmarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
 import { enviarEmail } from '@/src/seguranca/email';
 import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
-import { lerFicha, salvarFicha, removerDocumentoFicha, montarEndereco, validarComercial, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { lerFicha, salvarFicha, salvarHorarioFicha, removerDocumentoFicha, montarEndereco, validarComercial, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 import { excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { publicarVisitaFoodTruck } from '@/src/servicos/publicacao_agenda/visita';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
@@ -271,4 +271,18 @@ export async function recusarVagaAcao(fd: FormData): Promise<void> {
     if (erro instanceof Error && 'digest' in erro) throw erro;
     voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível recusar a vaga.');
   }
+}
+
+/** O fornecedor define o próprio horário de atendimento (dentro da faixa da Parametrização). */
+export async function salvarHorarioAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar?destino=/portal/food-truck/ficha');
+  const pool = obterPool();
+  try {
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
+    await salvarHorarioFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, String(fd.get('inicio') ?? ''), String(fd.get('fim') ?? ''));
+  } catch (erro) {
+    redirect(`/portal/food-truck/ficha?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Não foi possível salvar o horário.')}`);
+  }
+  redirect(`/portal/food-truck/ficha?ok=${encodeURIComponent('Horário salvo. Ele vale para as próximas visitas que você agendar.')}`);
 }

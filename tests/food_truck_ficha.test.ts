@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { lerFicha, salvarFicha, validarFicha, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
+import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarHorarioFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
@@ -33,7 +33,7 @@ describe('ficha do Food Truck', () => {
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
       nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
-      responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null,
+      responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null, horario: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
     // WhatsApp só é publicado com autorização expressa do fornecedor.
@@ -70,6 +70,20 @@ describe('ficha do Food Truck', () => {
   it('a ficha de uma organização não aparece em outra', async () => {
     const outra = await novaOrganizacao();
     expect(await lerFicha(app, outra.id, pessoa.id)).toBeNull();
+  });
+
+  it('horário de atendimento do fornecedor fica dentro da faixa da Parametrização', async () => {
+    const faixa = { horaInicio: 18, horaFim: 22 };
+    expect(validarHorarioFornecedor('', '', faixa)).toBeNull();
+    expect(validarHorarioFornecedor('18:30', '21:00', faixa)).toEqual({ inicio: '18:30', fim: '21:00' });
+    expect(() => validarHorarioFornecedor('17:00', '21:00', faixa)).toThrow('entre 18h e 22h');
+    expect(() => validarHorarioFornecedor('19:00', '22:30', faixa)).toThrow('entre 18h e 22h');
+    expect(() => validarHorarioFornecedor('20:00', '19:00', faixa)).toThrow('depois do início');
+    expect(() => validarHorarioFornecedor('19:00', '', faixa)).toThrow('início e de término');
+    await salvarHorarioFicha(app, org.id, pessoa.id, '19:00', '21:30');
+    expect((await lerFicha(app, org.id, pessoa.id))?.horario).toEqual({ inicio: '19:00', fim: '21:30' });
+    await salvarHorarioFicha(app, org.id, pessoa.id, '', '');
+    expect((await lerFicha(app, org.id, pessoa.id))?.horario).toBeNull();
   });
 });
 

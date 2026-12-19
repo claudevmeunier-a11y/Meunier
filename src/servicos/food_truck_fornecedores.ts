@@ -114,6 +114,8 @@ export type FichaFornecedorAdmin = FornecedorResumo & {
   /** E-mail da conta do fornecedor (login). */
   email: string | null;
   descricao: string;
+  /** Horário de atendimento escolhido pelo fornecedor (null: faixa da Parametrização). */
+  horario: { inicio: string; fim: string } | null;
   cardapioUrl: string | null;
   /** Só com food_truck.documentos (dado pessoal). */
   endereco: string | null;
@@ -138,6 +140,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
     const podeDadosPessoais = (await permissoesEfetivas(c, ctx)).has('food_truck.documentos');
     const r = await c.query(
       `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
+              to_char(f.hora_inicio, 'HH24:MI') AS hi, to_char(f.hora_fim, 'HH24:MI') AS hf,
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, ${ATIVO_SQL} AS ativo, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
@@ -180,6 +183,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       proximaVisita: visitas.filter((x) => (x.estado === 'agendada' || x.estado === 'confirmada') && x.data >= hoje).map((x) => x.data).sort()[0] ?? null,
       visitasRealizadas: visitas.filter((x) => x.estado === 'confirmada' && x.data < hoje).length,
       descricao: l.descricao as string,
+      horario: l.hi && l.hf ? { inicio: l.hi as string, fim: l.hf as string } : null,
       cardapioUrl: (l.cardapio_url as string | null) ?? null,
       endereco: podeDadosPessoais ? ((l.endereco as string | null) ?? null) : null,
       veiculo: { tipo: l.tipo_veiculo ?? null, marca: l.marca_veiculo ?? null, modelo: l.modelo_veiculo ?? null, cor: l.cor_veiculo ?? null },

@@ -14,6 +14,8 @@ import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
+import { salvarHorarioAcao } from '../acoes';
+import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null }) {
@@ -62,6 +64,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
+  const faixa = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
 
   return (
     <div className="perfis-tela portal-tela ft-campos">
@@ -100,7 +103,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </EditarFicha>
           </div>
         </section>
-      ) : (
+      ) : null}
+      {ficha && (
+        <section className="perfis-bloco portal-bloco" aria-labelledby="horario-ficha">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <h2 id="horario-ficha">Horário de atendimento</h2>
+          </header>
+          <div className="perfis-corpo">
+            <p><small>Você escolhe o horário, entre {faixa.horaInicio}h e {faixa.horaFim}h. Ele aparece na agenda da associação nas visitas que você marcar a partir de agora. Deixe em branco para usar {faixa.horaInicio}h às {faixa.horaFim}h.</small></p>
+            <form action={salvarHorarioAcao} className="gp-formulario ft-senha-form">
+              <label>Início<input name="inicio" type="time" step={900} defaultValue={ficha.horario?.inicio ?? ''} /></label>
+              <label>Término<input name="fim" type="time" step={900} defaultValue={ficha.horario?.fim ?? ''} /></label>
+              <button className="ft-acao-btn ft-acao-verde" type="submit">Salvar horário</button>
+            </form>
+          </div>
+        </section>
+      )}
+      {!ficha && (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">
             <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>

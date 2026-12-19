@@ -13,9 +13,12 @@ export async function publicarVisitaFoodTruck(
   publicar: typeof publicarEventoAgenda = publicarEventoAgenda,
 ): Promise<string> {
   const [cores, parametros] = await Promise.all([lerCoresAgenda(pool, organizacaoId), parametrosFoodTruck(pool, organizacaoId)]);
+  const contexto = contextoFoodTruck(cores, parametros);
+  // Horário do próprio fornecedor (ficha), quando informado; senão, a faixa da Parametrização.
+  if (p.ficha.horario) contexto.horario = { ...p.ficha.horario };
   return publicar({
     calendarId: AGENDA_ASSOCIACAO_ID,
-    publicacao: publicacaoFoodTruck(dadosPublicacaoDaFicha(p.ficha, p.data), contextoFoodTruck(cores, parametros)),
+    publicacao: publicacaoFoodTruck(dadosPublicacaoDaFicha(p.ficha, p.data), contexto),
     eventoId: p.eventoId,
     marcador: { tipo: 'food_truck', referencia: `${p.usuarioId}:${p.data}` },
   });

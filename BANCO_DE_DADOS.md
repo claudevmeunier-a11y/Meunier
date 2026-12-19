@@ -48,3 +48,6 @@ Proprietários de cada unidade, vindos da lista de membros. Vários por unidade.
 
 ## servicos.fichas_food_truck — exclusão (0106)
 - A aplicação pode apagar a ficha (GRANT DELETE). O serviço só permite para fornecedor sem visitas, fila ou vaga fixa, com auditoria.
+
+## servicos.fichas_food_truck — horário do fornecedor (0107)
+- `hora_inicio` e `hora_fim` (time, opcionais, os dois juntos). Validados no serviço dentro da faixa `hora_inicio`/`hora_fim` de `parametros_food_truck`. Copiados para `agendamentos_food_truck` ao agendar.

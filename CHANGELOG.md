@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Food Truck: horário de atendimento a critério do fornecedor. Na ficha do portal ele informa início e término, dentro da faixa permitida da Parametrização. O horário vai para as visitas que marcar (agenda da associação, lembrete por e-mail) e aparece na ficha da administração. Sem horário próprio, vale a faixa. Migração 0107.
 - Parametrização do Food Truck: as regras de agendamento passam a ser alteradas pela administração do Food Truck (`food_truck.gerenciar`), não só pelo Gestor do sistema. Continua auditado.
 - Calendário de vagas do Food Truck (Central e portal): cores fortes e de leitura imediata. Verde sólido = disponível, amarelo = parcial, vermelho = lotado; indisponível segue cinza claro. Tema escuro regenerado.
 - Central do Food: título da tela passa a "Central do Food Truck".

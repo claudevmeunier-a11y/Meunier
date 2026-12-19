@@ -113,6 +113,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Não informado'}</dd></div>
             {podeDocumento && <div><dt>Endereço</dt><dd>{f.endereco ?? 'Não informado'}</dd></div>}
             <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
+            <div><dt>Horário de atendimento</dt><dd>{f.horario ? `${f.horario.inicio} às ${f.horario.fim}` : 'Padrão da Parametrização'}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             {f.cardapioUrl && <div><dt>Cardápio</dt><dd><a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir cardápio</a></dd></div>}
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
