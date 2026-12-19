@@ -1,6 +1,6 @@
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { Saudacao } from '@/src/site/saudacao';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -21,7 +21,7 @@ export const metadata = { title: 'Início · Golden Park Ecolazer Residence' };
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal');
   const pool = obterPool();
 
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));

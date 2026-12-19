@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { notificacoesDoPortal } from '@/src/cadastro/portal_unidade';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -11,7 +11,7 @@ export const metadata = { title: 'Notificações · Golden Park Ecolazer Residen
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/unidade/notificacoes');
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
   if (!permissoes.has('portal.acessar')) notFound();

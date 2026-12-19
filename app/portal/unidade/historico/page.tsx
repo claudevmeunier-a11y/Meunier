@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { historicoDoResponsavel } from '@/src/cadastro/portal_unidade';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
@@ -10,7 +10,7 @@ export const metadata = { title: 'Histórico da unidade · Golden Park Ecolazer 
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/unidade/historico');
   await exigirAcessoPortal(sessao);
   const pool = obterPool();
   const unidades = await minhasUnidades(pool, sessao.ctx).catch(() => []);

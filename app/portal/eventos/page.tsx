@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -15,7 +15,7 @@ const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', strok
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; ano?: string }> }) {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/eventos');
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
   if (!permissoes.has('agenda.ver')) return <p role="alert">Sua conta não tem acesso à agenda de eventos.</p>;

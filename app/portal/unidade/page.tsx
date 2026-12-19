@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
 import { listarDocumentosUnidade } from '@/src/cadastro/documentos_unidade';
@@ -28,7 +28,7 @@ function SetaDireita() {
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/unidade');
   await exigirAcessoPortal(sessao);
 
   let unidades;

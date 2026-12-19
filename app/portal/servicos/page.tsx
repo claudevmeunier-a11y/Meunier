@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { ehResponsavelDeUnidade, meusPedidos, ROTULOS_CATEGORIA, ROTULOS_TIPO, CATEGORIAS_OCORRENCIA, TIPOS_OCORRENCIA } from '@/src/ocorrencias/servico';
 import { obterPool } from '@/src/nucleo/pool';
@@ -14,7 +14,7 @@ const ROTULO_ESTADO: Record<string, string> = { recebido: 'Recebido', em_analise
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/servicos');
   await exigirAcessoPortal(sessao);
   const { ok, erro } = await searchParams;
   let pedidos;

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { listarBiblioteca, type CategoriaBiblioteca } from '@/src/biblioteca/servico';
 import { APRESENTACAO_CATEGORIA, ORDEM_CATEGORIAS } from '@/src/biblioteca/apresentacao';
 import { infoRegulamento } from '@/src/servicos/regulamentos';
@@ -15,7 +15,7 @@ export const metadata = { title: 'Biblioteca · Golden Park Ecolazer Residence' 
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar?destino=/portal/documentos');
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => permissoesEfetivas(c, sessao.ctx));
   if (!permissoes.has('portal.acessar') || !permissoes.has('biblioteca.ver')) notFound();
