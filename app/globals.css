@@ -1096,7 +1096,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-dia-corpo { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; }
 .ft-dia-resumo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.9rem; color: #68716b; }
 .ft-dia-resumo strong { color: #202520; font-size: 0.95rem; }
-.ft-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; height: 12px; }
+.ft-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; height: 18px; }
 .ft-segmento { display: block; border-radius: 4px; }
 .ft-segmento-livre { background: var(--ds-status-ok); }
 .ft-segmento-ocupado { background: #f2b51c; }
@@ -1163,9 +1163,9 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-barra-grupo-doce, .ft-barra-grupo-livre { flex: 1 1 0; }
 .ft-barra-rotulo, .ft-barra-livres { font-size: 0.78rem; color: #68716b; text-align: center; white-space: nowrap; }
 .ft-barra-rotulo { color: #202520; font-weight: 600; }
-.ft-barra-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 10px; }
+.ft-barra-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 18px; }
 .ft-barra-grupo-salgado .ft-barra-segmentos { grid-template-columns: 1fr 1fr; }
-.ft-agenda-unica .ft-segmento { border-radius: 4px; height: 10px; }
+.ft-agenda-unica .ft-segmento { border-radius: 5px; height: 18px; }
 .ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
 .ft-agenda-unica .ft-segmento-ocupado { background: #f2b51c; }
 .ft-vagas-grupos { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -1670,13 +1670,13 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .ft-bv-rotulo { font-size: 0.85rem; font-weight: 600; color: #202520; text-align: center; }
 .ft-bv-livres { font-size: 0.8rem; color: #68716b; text-align: center; }
 .ft-bv-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.ft-agenda-unica .ft-bv-segmentos .ft-segmento, .ft-bv-legenda .ft-segmento { display: block; height: 12px; border-radius: 4px; }
+.ft-agenda-unica .ft-bv-segmentos .ft-segmento, .ft-bv-legenda .ft-segmento { display: block; height: 18px; border-radius: 5px; }
 .ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
 .ft-agenda-unica .ft-segmento-ocupado { background: #f2b51c; }
 .ft-agenda-unica .ft-segmento-reservado { background: repeating-linear-gradient(135deg, #e9d9b0 0 4px, var(--ds-dourado) 4px 6px); }
 .ft-bv-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 0.78rem; color: #68716b; }
 .ft-bv-legenda span { display: inline-flex; align-items: center; gap: 6px; }
-.ft-bv-legenda .ft-segmento { width: 18px; height: 8px; }
+.ft-bv-legenda .ft-segmento { width: 18px; height: 10px; }
 .ft-agenda-unica .ft-vagas-grupos { margin-top: 4px; display: grid; gap: 14px; }
 .ft-agenda-unica .ft-vagas-grupo-titulo { font-size-adjust: none; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid #e2d9c8; font-family: var(--fonte-corpo), sans-serif; font-size: 0.95rem; }
 .ft-agenda-unica .ft-vagas { list-style: none; margin: 0; padding: 0; }
@@ -2261,7 +2261,7 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-ocupacao-rotulo { font-size: 0.85rem; color: #68716b; }
 .ft-ocupacao-numero { font-size: 1.35rem; font-weight: 700; color: #202520; line-height: 1; }
 .ft-chip-livres { background: var(--ds-status-andamento-fundo); color: #7a5410; }
-.ft-ocupacao-barra { height: 8px; border-radius: 999px; background: var(--ds-status-inicio-fundo); overflow: hidden; }
+.ft-ocupacao-barra { height: 14px; border-radius: 999px; background: var(--ds-status-inicio-fundo); overflow: hidden; }
 .ft-ocupacao-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--ds-dourado); }
 .ft-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
 .ft-chip-completa { background: var(--ds-status-ok-fundo); color: #1f5e23; }
