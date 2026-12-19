@@ -75,6 +75,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <div className="ft-filtros-acoes">
           <button type="submit" className="botao">Filtrar</button>
           {filtrado && <Link className="botao botao-secundario" href="/admin/food-truck/fornecedores">Limpar</Link>}
+          <Link className="botao" href="/admin/food-truck/fornecedores/novo">Novo fornecedor</Link>
         </div>
       </form>
 

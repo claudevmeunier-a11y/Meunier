@@ -2,9 +2,13 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
+import { ErroValidacao } from '../nucleo/erros';
+import { registrar } from '../auditoria/registro';
+import { criarUsuario } from '../identidade/servico';
+import { gerarSenhaTemporaria } from '../identidade/senha_temporaria';
 
 /**
- * Fornecedores (fichas de Food Truck) para a Administração. Somente leitura, com food_truck.gerenciar.
+ * Fornecedores (fichas de Food Truck) para a Administração, com food_truck.gerenciar.
  * As situações são derivadas dos dados existentes; nenhuma regra nova é criada:
  * - cadastral: completo quando responsável, CPF, endereço, placa e documento estão preenchidos;
  * - documental: pendente quando não há documento enviado;
@@ -177,4 +181,57 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       filaAtiva: q.rows.map((x) => ({ data: x.data, categoria: x.categoria, estado: x.estado, protocolo: x.protocolo ?? null })),
     };
   });
+}
+
+/**
+ * Cadastro de fornecedor pela Administração (food_truck.gerenciar). Atribui só o papel fixo food_truck.
+ * Cria a conta (sem senha utilizável; a senha temporária é gerada depois, na ficha),
+ * o vínculo com o papel food_truck e a ficha mínima, que entra "em análise".
+ * O fornecedor completa CPF, endereço, veículo e documento pelo portal.
+ */
+export async function cadastrarFornecedorAdmin(
+  pool: pg.Pool,
+  ctx: Contexto,
+  p: { nome: string; categoria: string; email: string; whatsapp: string; responsavel?: string; descricao?: string },
+): Promise<string> {
+  const nome = p.nome.trim();
+  const email = p.email.trim().toLowerCase();
+  const whatsapp = p.whatsapp.replace(/\D/g, '');
+  const responsavel = p.responsavel?.trim() || null;
+  const descricao = (p.descricao?.trim() || nome).slice(0, 500);
+  if (nome.length < 2 || nome.length > 200) throw new ErroValidacao('Informe o nome fantasia.');
+  if (!['salgado', 'doce', 'livre'].includes(p.categoria)) throw new ErroValidacao('Escolha a categoria.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErroValidacao('Informe um e-mail válido.');
+  if (!/^[0-9]{10,15}$/.test(whatsapp)) throw new ErroValidacao('Informe o WhatsApp com DDD.');
+  if (responsavel && responsavel.length > 200) throw new ErroValidacao('Nome do responsável muito longo.');
+
+  await comOrganizacao(pool, ctx.organizacaoId, (c) => exigir(c, ctx, 'food_truck.gerenciar'));
+  let usuarioId = (await pool.query('SELECT id FROM identidade.usuarios WHERE email = $1', [email])).rows[0]?.id as string | undefined;
+  if (!usuarioId) usuarioId = await criarUsuario(pool, { email, nome: (responsavel ?? nome).slice(0, 120), senha: gerarSenhaTemporaria(24) });
+  const id = usuarioId;
+  // Vínculo (só o papel fixo food_truck) e ficha na mesma transação, com a auditoria.
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const vinculo = (await c.query('SELECT id, excluido_em FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, id])).rows[0];
+    if (vinculo && !vinculo.excluido_em) throw new ErroValidacao('Este e-mail já está cadastrado na organização.');
+    let participacaoId: string;
+    if (vinculo) {
+      participacaoId = vinculo.id;
+      await c.query('UPDATE identidade.participacoes SET ativo = true, excluido_em = NULL WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, participacaoId]);
+      await c.query('DELETE FROM identidade.participacao_papeis WHERE organizacao_id = $1 AND participacao_id = $2', [ctx.organizacaoId, participacaoId]);
+    } else {
+      participacaoId = (await c.query('INSERT INTO identidade.participacoes (organizacao_id, usuario_id) VALUES ($1, $2) RETURNING id', [ctx.organizacaoId, id])).rows[0].id;
+    }
+    const papel = (await c.query("SELECT id FROM identidade.papeis WHERE codigo = 'food_truck'")).rows[0];
+    if (!papel) throw new ErroValidacao('Papel de fornecedor inexistente.');
+    await c.query('INSERT INTO identidade.participacao_papeis (organizacao_id, participacao_id, papel_id) VALUES ($1, $2, $3)', [ctx.organizacaoId, participacaoId, papel.id]);
+    await c.query(
+      `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, responsavel_nome, situacao_cadastro)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'em_analise')
+       ON CONFLICT (organizacao_id, usuario_id) DO NOTHING`,
+      [ctx.organizacaoId, id, nome, p.categoria, descricao, whatsapp, responsavel],
+    );
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'fornecedor_food_truck_cadastrado', alvoTipo: 'pessoa', alvoId: id, dados: { nome, categoria: p.categoria, participacaoId } });
+  });
+  return id;
 }

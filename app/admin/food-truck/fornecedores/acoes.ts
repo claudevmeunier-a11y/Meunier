@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
+import { cadastrarFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -28,4 +29,21 @@ export async function decidirCadastroAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(caminho);
   redirect(`${caminho}?ok=${encodeURIComponent(decisao === 'aprovar' ? 'Cadastro aprovado. O fornecedor foi avisado.' : 'Correção solicitada. O fornecedor foi avisado.')}#ficha-analise`);
+}
+
+export async function cadastrarFornecedorAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const campo = (n: string) => String(fd.get(n) ?? '');
+  let id: string;
+  try {
+    id = await cadastrarFornecedorAdmin(obterPool(), ctx, {
+      nome: campo('nome'), categoria: campo('categoria'), email: campo('email'),
+      whatsapp: campo('whatsapp'), responsavel: campo('responsavel'), descricao: campo('descricao'),
+    });
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`/admin/food-truck/fornecedores/novo?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  revalidatePath('/admin/food-truck/fornecedores');
+  redirect(`/admin/food-truck/fornecedores/${id}?ok=${encodeURIComponent('Fornecedor cadastrado. Gere a senha temporária em "Acesso ao portal".')}`);
 }

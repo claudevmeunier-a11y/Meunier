@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
+import { cadastrarFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
 import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
 
 const app = bancos.app;
@@ -86,5 +86,18 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
   it('formata o WhatsApp', () => {
     expect(telefoneFt('11999990000')).toBe('(11) 99999-0000');
     expect(telefoneFt('5511999990000')).toBe('(11) 99999-0000');
+  });
+
+  it('cadastra fornecedor pela administração, em análise, e recusa duplicado e morador', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    const email = `novo-forn-${Date.now()}@exemplo.test`;
+    const id = await cadastrarFornecedorAdmin(app, ctx, { nome: 'Truck Gama', categoria: 'doce', email, whatsapp: '(17) 99999-0000' });
+    const f = (await listarFornecedores(app, ctx, HOJE, { busca: 'Gama' }))[0];
+    expect(f.usuarioId).toBe(id);
+    expect(f.situacaoCadastro).toBe('em_analise');
+    expect(f.whatsapp).toBe('17999990000');
+    await expect(cadastrarFornecedorAdmin(app, ctx, { nome: 'Outro', categoria: 'doce', email, whatsapp: '17999990000' })).rejects.toThrow(/já está cadastrado/);
+    await expect(cadastrarFornecedorAdmin(app, ctx, { nome: 'X', categoria: 'doce', email: 'a@b.test', whatsapp: '17999990000' })).rejects.toThrow(/nome/);
+    await expect(cadastrarFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, { nome: 'Truck Delta', categoria: 'doce', email: `d-${Date.now()}@exemplo.test`, whatsapp: '17999990000' })).rejects.toThrow();
   });
 });

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food → Fornecedores: botão "Novo fornecedor". A Administração cadastra nome fantasia, categoria, e-mail de login, WhatsApp e, se quiser, responsável e descrição. A conta é criada só com o papel de fornecedor, a ficha entra "Em análise" e a senha temporária é gerada depois, na ficha ("Acesso ao portal"). Exige `food_truck.gerenciar`, validado no servidor e auditado.
 - Menu do Gestor do sistema: "Início" fixado no topo e demais itens em ordem alfabética (regra 17).
 - Segurança: cabeçalhos HTTP (CSP, HSTS, anti-clickjacking, noindex e no-store nas áreas logadas).
 
