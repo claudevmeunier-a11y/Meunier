@@ -3,12 +3,13 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresFoodTruck, programacaoDoDia, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { indicadoresFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
+import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
 import { IndicadorGerencial } from '@/src/site/admin/indicador';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
@@ -64,6 +65,10 @@ export default async function Pagina({ searchParams }: {
   const capacidade = capacidadeDiaria(parametros);
   const livres = dataSel ? CATEGORIAS_FT.reduce((t, c) => t + (vagasMes[dataSel]?.[c] ?? Math.max(0, parametros.vagas[c] - ocupadas[c] - reservas[c])), 0) : 0;
   const selecionada = prog?.agendamentos.find((a) => a.id === sp.visita) ?? null;
+  const comFoto = prog ? await fornecedoresComFoto(pool, ctx, [...ativos.map((a) => a.usuarioId), ...prog.fila.map((q) => q.usuarioId)]) : new Set<string>();
+  const foto = (id: string) => (comFoto.has(id) ? `/admin/food-truck/foto/${id}` : null);
+  const ocupadasTotal = capacidade - livres;
+  const percentual = capacidade > 0 ? Math.min(100, Math.round((ocupadasTotal / capacidade) * 100)) : 0;
   const tituloBruto = dataSel ? new Date(`${dataSel}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const titulo = tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1);
   const mesLink = `${ano}-${String(mes).padStart(2, '0')}`;
@@ -107,43 +112,54 @@ export default async function Pagina({ searchParams }: {
         <section className="ft-data-card" aria-labelledby="dia-ft">
           <header className="ft-data-faixa">
             <svg {...ICONE} className="ft-data-icone"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
-            <h2 id="dia-ft"><span className="ft-data-dia">{titulo}</span><span className="ft-data-hora">{textoHorario(parametros)}</span></h2>
+            <h2 id="dia-ft">
+              <span className="ft-data-dia">{titulo}</span>
+              <span className="ft-data-hora"><svg {...ICONE} width={16} height={16} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{textoHorario(parametros)}</span>
+            </h2>
           </header>
           <div className="ft-data-corpo">
-            <p className="ft-data-resumo"><span>Ocupação</span><strong>{capacidade - livres} ocupadas · {livres} de {capacidade} livres</strong></p>
-            <div className="ft-slots-grupos" style={{ gridTemplateColumns: CATEGORIAS_FT.map((c) => `${Math.max(1, parametros.vagas[c])}fr`).join(' ') }}>
-              {CATEGORIAS_FT.map((c) => {
-                const doGrupo = ativos.filter((a) => a.categoria === c);
-                return (
-                  <section className="ft-slots-grupo" key={c} aria-labelledby={`adm-grupo-${c}`}>
-                    <h3 className="ft-slots-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]}</h3>
-                    <ul className="ft-slots" style={{ gridTemplateColumns: `repeat(${Math.max(1, parametros.vagas[c])}, minmax(0, 1fr))` }}>
-                      {Array.from({ length: parametros.vagas[c] }, (_, i) => {
-                        const a = doGrupo[i];
-                        const reservada = !a && i < doGrupo.length + reservas[c];
-                        const estado = a ? 'ocupada' : reservada ? 'reservada' : 'livre';
-                        return (
-                          <li key={i} className={`ft-slot ft-slot-${estado}${a && a.id === selecionada?.id ? ' ft-slot-selecionada' : ''}`}>
-                            <span className="ft-slot-numero">Vaga {String(i + 1).padStart(2, '0')}</span>
-                            <span className="ft-slot-barra" aria-hidden="true" />
-                            {a ? (
-                              <a className="ft-slot-nome" href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
-                            ) : (
-                              <span className="ft-slot-nome">{reservada ? 'Reservada pela fila' : '—'}</span>
-                            )}
-                            <span className="ft-slot-situacao"><span className="ft-slot-bola" aria-hidden="true" />{a ? SITUACAO_VISITA[a.estado] ?? a.estado : reservada ? 'Aguardando resposta' : 'Disponível'}</span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
+            <div className="ft-ocupacao">
+              <div className="ft-ocupacao-texto">
+                <span className="ft-ocupacao-rotulo">Ocupação das vagas</span>
+                {livres === 0
+                  ? <span className="ft-chip ft-chip-completa">Agenda completa</span>
+                  : <span className="ft-chip ft-chip-livres">{livres} {livres === 1 ? 'vaga disponível' : 'vagas disponíveis'}</span>}
+              </div>
+              <strong className="ft-ocupacao-numero" aria-label={`${ocupadasTotal} de ${capacidade} vagas ocupadas`}>{ocupadasTotal}/{capacidade}</strong>
+              <div className="ft-ocupacao-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentual} aria-label="Ocupação do dia">
+                <span style={{ width: `${percentual}%` }} />
+              </div>
             </div>
-            <ul className="ft-slots-legenda" aria-label="Legenda">
-              <li><span className="ft-slot-bola ft-cor-livre" aria-hidden="true" /> Disponível</li>
-              <li><span className="ft-slot-bola ft-cor-ocupada" aria-hidden="true" /> Ocupada</li>
-              {Object.values(reservas).some(Boolean) && <li><span className="ft-slot-bola ft-cor-reservada" aria-hidden="true" /> Reservada pela fila</li>}
+
+            <ul className="ft-cards-vagas">
+              {CATEGORIAS_FT.flatMap((c) => {
+                const doGrupo = ativos.filter((a) => a.categoria === c);
+                return Array.from({ length: parametros.vagas[c] }, (_, i) => {
+                  const a = doGrupo[i];
+                  const reservada = !a && i < doGrupo.length + reservas[c];
+                  const rotulo = `${NOME_GRUPO_FT[c]} · Vaga ${String(i + 1).padStart(2, '0')}`;
+                  return (
+                    <li key={`${c}-${i}`} className={`ft-card-vaga${a ? '' : ' ft-card-livre'}${a && a.id === selecionada?.id ? ' ft-card-selecionado' : ''}`}>
+                      <span className="ft-card-rotulo">{rotulo}</span>
+                      {a ? (
+                        <>
+                          <FotoFornecedor src={foto(a.usuarioId)} nome={a.nome} />
+                          <a className="ft-card-nome" href={`${retornoDia}&visita=${a.id}#detalhe`} title={a.nome}>{a.nome}</a>
+                          <StatusVisita estado={a.estado} />
+                        </>
+                      ) : (
+                        <>
+                          <span className="ft-foto ft-foto-normal ft-foto-vazia" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                          </span>
+                          <span className="ft-card-nome ft-card-nome-vazio">{reservada ? 'Reservada pela fila' : 'Vaga disponível'}</span>
+                          {reservada ? <StatusVisita estado="reservada" /> : <StatusVisita estado="disponivel" />}
+                        </>
+                      )}
+                    </li>
+                  );
+                });
+              })}
             </ul>
 
             {inativos.length > 0 && (
@@ -154,7 +170,7 @@ export default async function Pagina({ searchParams }: {
                     <li key={a.id}>
                       <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
                       <span>{ROTULO[a.categoria]}</span>
-                      <span className="ft-vaga-situacao">{SITUACAO_VISITA[a.estado] ?? a.estado}</span>
+                      <StatusVisita estado={a.estado} />
                     </li>
                   ))}
                 </ul>
@@ -162,14 +178,26 @@ export default async function Pagina({ searchParams }: {
             )}
 
             <section className="ft-central-fila" aria-labelledby="fila-dia">
-              <h3 id="fila-dia">Fila de espera da data</h3>
-              {prog.fila.length === 0 ? <p className="perfis-vazio">Ninguém na fila para esta data.</p> : (
-                <ul className="ft-central-lista">
+              <h3 id="fila-dia" className="ft-fila-titulo">
+                <svg {...ICONE} width={18} height={18} aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg>
+                <span className="ft-fila-titulo-texto">Fila de espera
+                  {prog.fila.length === 0 && <small>Nenhum fornecedor na fila de espera para esta data.</small>}
+                </span>
+                <span className="ft-fila-qtd" aria-label={`${prog.fila.length} na fila`}>{prog.fila.length}</span>
+              </h3>
+              {prog.fila.length > 0 && (
+                <ul className="ft-fila-lista">
                   {prog.fila.map((q) => (
-                    <li key={q.id}>
-                      <strong>{q.posicao ? `${q.posicao}º · ` : ''}{q.nome}</strong>
-                      <span>{ROTULO[q.categoria]} · entrou em {dataHoraBr(q.ingressoEm)}</span>
-                      <span className="ft-vaga-situacao">{SITUACAO_FILA[q.estado]}{q.protocolo ? ` · ${q.protocolo}` : ''}{q.prazoEm ? ` até ${dataHoraBr(q.prazoEm)}` : ''}</span>
+                    <li key={q.id} className="ft-fila-item">
+                      <span className="ft-fila-posicao">{q.posicao ? `${q.posicao}º` : '—'}</span>
+                      <FotoFornecedor src={foto(q.usuarioId)} nome={q.nome} tamanho="pequena" />
+                      <span className="ft-fila-dados">
+                        <strong title={q.nome}>{q.nome}</strong>
+                        <small>{ROTULO[q.categoria]} · entrou em {dataHoraBr(q.ingressoEm)}{q.protocolo ? ` · ${q.protocolo}` : ''}</small>
+                      </span>
+                      <span className={`ft-status ${q.estado === 'convocada' ? 'ft-status-pendente' : 'ft-status-neutro'}`}>
+                        {SITUACAO_FILA[q.estado]}{q.prazoEm ? ` até ${dataHoraBr(q.prazoEm)}` : ''}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -285,5 +313,25 @@ async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao
       <header className="painel-faixa"><h2 id="registros-ft">{titulo}</h2><a className="painel-faixa-acao" href={retorno.replace(/&ver=\w+/, '')}>Fechar</a></header>
       <div className="ft-central-corpo">{corpo}</div>
     </section>
+  );
+}
+
+/** Situação da vaga com cor, ícone e texto (a cor nunca vem sozinha). Usa só os estados existentes. */
+function StatusVisita({ estado }: { estado: string }) {
+  const cfg: Record<string, { classe: string; texto: string; icone: React.ReactNode }> = {
+    confirmada: { classe: 'ft-status-ok', texto: 'Confirmada', icone: <path d="M5 12.5l4.5 4.5L19 7.5" /> },
+    agendada: { classe: 'ft-status-pendente', texto: 'Pendente de confirmação', icone: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></> },
+    reservada: { classe: 'ft-status-pendente', texto: 'Aguardando resposta', icone: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></> },
+    disponivel: { classe: 'ft-status-neutro', texto: 'Disponível', icone: <path d="M12 6v12M6 12h12" /> },
+    cancelada: { classe: 'ft-status-cancelada', texto: 'Cancelada', icone: <path d="M7 7l10 10M17 7L7 17" /> },
+    liberada: { classe: 'ft-status-cancelada', texto: 'Vaga liberada', icone: <path d="M7 7l10 10M17 7L7 17" /> },
+    falta: { classe: 'ft-status-cancelada', texto: 'Falta registrada', icone: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5M12 16v.5" /></> },
+  };
+  const c = cfg[estado] ?? { classe: 'ft-status-neutro', texto: SITUACAO_VISITA[estado] ?? estado, icone: null };
+  return (
+    <span className={`ft-status ${c.classe}`}>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{c.icone}</svg>
+      {c.texto}
+    </span>
   );
 }

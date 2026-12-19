@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { indicadoresFoodTruck, programacaoDoDia } from '../src/servicos/food_truck_central.js';
+import { fornecedoresComFoto, fotoFornecedor, indicadoresFoodTruck, programacaoDoDia } from '../src/servicos/food_truck_central.js';
 import { estadosDasVagas } from '../src/site/barra_vagas_food_truck.js';
 import { destinoSeguro } from '../src/site/admin/destino_food_truck.js';
 
@@ -44,6 +44,21 @@ describe('central de Food Trucks (fase 1): indicadores e programação do dia', 
     morador = m;
   });
   afterAll(fecharBancos);
+
+  it('foto do fornecedor: só para a gestão do Food Truck e só de fornecedores desta organização', async () => {
+    const comFoto = await ficha('Truck Foto');
+    const semFoto = await ficha('Truck Sem Foto');
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    await bancos.dono.query("UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = 'image/png' WHERE id = $1", [comFoto.id, png]);
+    const ctxG = { organizacaoId: org.id, usuarioId: gestor.id };
+    expect([...(await fornecedoresComFoto(app, ctxG, [comFoto.id, semFoto.id]))]).toEqual([comFoto.id]);
+    expect((await fotoFornecedor(app, ctxG, comFoto.id))?.tipo).toBe('image/png');
+    expect(await fotoFornecedor(app, ctxG, semFoto.id)).toBeNull();
+    // Usuário com foto mas sem ficha nesta organização (ex.: um morador) não é exposto.
+    await bancos.dono.query("UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = 'image/png' WHERE id = $1", [morador.id, png]);
+    expect(await fotoFornecedor(app, ctxG, morador.id)).toBeNull();
+    await expect(fotoFornecedor(app, { organizacaoId: org.id, usuarioId: morador.id }, comFoto.id)).rejects.toThrow();
+  });
 
   it('conta fornecedores, visitas futuras, fila ativa e faltas pendentes da janela', async () => {
     const hoje = '2032-03-10';

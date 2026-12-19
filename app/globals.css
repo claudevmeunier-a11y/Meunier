@@ -2250,26 +2250,60 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .painel-tabela td.ft-celula-etiqueta small { display: block; margin: 0; padding: 0; }
 .ft-acesso-sub { margin: 20px 0 8px; font-size: 1rem; }
 
-/* Central do Food — quadro do dia por vaga: categoria, número da vaga, barra, nome e situação (19/12/2026). */
-.ft-slots-grupos { display: grid; gap: 14px; margin: 8px 0 4px; }
-.ft-slots-grupo { min-width: 0; }
-.ft-slots-titulo { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; color: #202520; text-align: center; }
-.ft-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ft-slot { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ft-slot-numero { font-size: 0.78rem; color: #68716b; }
-.ft-slot-barra { display: block; height: 12px; border-radius: 4px; background: var(--ds-status-ok); }
-.ft-slot-ocupada .ft-slot-barra, .ft-slot-bola.ft-cor-ocupada { background: #f2b51c; }
-.ft-slot-reservada .ft-slot-barra, .ft-slot-bola.ft-cor-reservada { background: var(--ds-status-info); }
-.ft-slot-bola.ft-cor-livre { background: var(--ds-status-ok); }
-.ft-slot-nome { font-weight: 600; color: #202520; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
-a.ft-slot-nome:hover, a.ft-slot-nome:focus-visible { text-decoration: underline; }
-.ft-slot-livre .ft-slot-nome { color: #9aa29d; font-weight: 400; }
-.ft-slot-situacao { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #3d453f; }
-.ft-slot-bola { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: var(--ds-status-ok); }
-.ft-slot-ocupada .ft-slot-bola { background: #f2b51c; }
-.ft-slot-reservada .ft-slot-bola { background: var(--ds-status-info); }
-.ft-slot-livre .ft-slot-situacao { color: var(--ds-status-ok); font-weight: 600; }
-.ft-slot-selecionada .ft-slot-barra { box-shadow: 0 0 0 2px var(--ds-verde-escuro); }
-.ft-slots-legenda { list-style: none; display: flex; gap: 16px; margin: 8px 0 0; padding: 0; font-size: 0.8rem; color: #68716b; }
-.ft-slots-legenda li { display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 640px) { .ft-slots-grupos { grid-template-columns: 1fr !important; } }
+/* Central do Food — quadro do dia em cards (19/12/2026): resumo de ocupação, card por vaga com foto, status e fila. */
+.ft-data-hora { display: inline-flex; align-items: center; gap: 6px; }
+.ft-data-hora::before { content: '|'; margin-right: 4px; opacity: 0.5; }
+.ft-ocupacao { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.ft-ocupacao-texto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #3d453f; }
+.ft-ocupacao-rotulo { font-size: 0.85rem; color: #68716b; }
+.ft-ocupacao-numero { font-size: 1.35rem; font-weight: 700; color: #202520; line-height: 1; }
+.ft-chip-livres { background: var(--ds-status-andamento-fundo); color: #7a5410; }
+.ft-ocupacao-barra { height: 8px; border-radius: 999px; background: var(--ds-status-inicio-fundo); overflow: hidden; }
+.ft-ocupacao-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--ds-dourado); }
+.ft-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.ft-chip-completa { background: var(--ds-status-ok-fundo); color: #1f5e23; }
+
+.ft-cards-vagas { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ft-card-vaga { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; min-width: 0; min-height: 220px;
+  padding: 14px 12px; background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 40, 30, 0.06); }
+.ft-card-livre { background: #fafaf8; border-style: dashed; }
+.ft-card-selecionado { border-color: var(--ds-verde-escuro); box-shadow: 0 0 0 2px var(--ds-verde-escuro); }
+.ft-card-rotulo { align-self: stretch; font-size: 0.8rem; color: #68716b; }
+.ft-card-nome { font-weight: 600; color: #202520; line-height: 1.25; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; text-decoration: none; }
+a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline; }
+.ft-card-nome-vazio { color: #8a928d; font-weight: 500; }
+
+.ft-foto { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 50%; overflow: hidden;
+  background: #f4f3ef; border: 1px solid var(--ds-borda); color: #8a928d; }
+.ft-foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ft-foto-normal { width: 88px; height: 88px; }
+.ft-foto-pequena { width: 44px; height: 44px; }
+.ft-foto-pequena svg { width: 22px; height: 22px; }
+.ft-foto-vazia { border-style: dashed; background: transparent; }
+.ft-foto-iniciais { font-weight: 700; font-size: 1.15rem; color: var(--ds-verde-escuro); letter-spacing: 0.02em; }
+.ft-foto-normal { background: #eef1ea; border-color: transparent; }
+.ft-foto-pequena .ft-foto-iniciais { font-size: 0.85rem; }
+
+.ft-status { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid transparent; }
+.ft-status-ok { background: var(--ds-status-ok-fundo); color: #1f5e23; border-color: #cfe5cf; }
+.ft-status-pendente { background: var(--ds-status-andamento-fundo); color: #7a5410; border-color: #f0dfb0; }
+.ft-status-cancelada { background: var(--ds-status-pendencia-fundo); color: #8f1c14; border-color: #f3c9c4; }
+.ft-status-neutro { background: var(--ds-status-inicio-fundo); color: #5b625d; border-color: #e3e3e3; }
+
+.ft-fila-titulo { display: flex; align-items: center; gap: 8px; }
+.ft-fila-titulo-texto { display: flex; flex-direction: column; gap: 2px; }
+.ft-fila-titulo-texto small { font-size: 0.82rem; font-weight: 400; color: #68716b; }
+.ft-fila-qtd { margin-left: auto; font-size: 1.1rem; font-weight: 700; color: #202520; }
+.ft-fila-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ft-fila-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 10px; background: #fff; flex-wrap: wrap; }
+.ft-fila-posicao { min-width: 30px; font-weight: 700; color: var(--ds-verde-escuro); text-align: center; }
+.ft-fila-dados { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
+.ft-fila-dados strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-fila-dados small { color: #68716b; }
+
+@media (max-width: 640px) { .ft-cards-vagas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .ft-foto-normal { width: 64px; height: 64px; }
+  .ft-card-vaga { min-height: 180px; padding: 12px 10px; }
+}
+@media (max-width: 380px) { .ft-cards-vagas { grid-template-columns: 1fr; } }

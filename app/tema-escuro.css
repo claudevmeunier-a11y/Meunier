@@ -3159,46 +3159,100 @@ html[data-tema="escuro"] { color-scheme: dark; }
     border-color: hsl(141 30% 45%);
     color: #fff
 }
-:where(html[data-tema="escuro"]) .ft-slots-titulo {
-    color: hsl(120 5% 88%)
-}
-:where(html[data-tema="escuro"]) .ft-slot-numero {
-    color: hsl(120 5% 75%)
-}
-:where(html[data-tema="escuro"]) .ft-slot-barra {
-    background: var(--ds-status-ok)
-}
-:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-ocupada {
-    background: #f2b51c
-}
-:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-reservada {
-    background: var(--ds-status-info)
-}
-:where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-livre {
-    background: var(--ds-status-ok)
-}
-:where(html[data-tema="escuro"]) .ft-slot-nome {
-    color: hsl(120 5% 88%)
-}
-:where(html[data-tema="escuro"]) .ft-slot-livre .ft-slot-nome {
-    color: hsl(120 5% 66%)
-}
-:where(html[data-tema="escuro"]) .ft-slot-situacao {
+:where(html[data-tema="escuro"]) .ft-ocupacao-texto {
     color: hsl(120 5% 83%)
 }
-:where(html[data-tema="escuro"]) .ft-slot-bola {
-    background: var(--ds-status-ok)
+:where(html[data-tema="escuro"]) .ft-ocupacao-rotulo {
+    color: hsl(120 5% 75%)
 }
-:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-bola {
-    background: #f2b51c
+:where(html[data-tema="escuro"]) .ft-ocupacao-numero {
+    color: hsl(120 5% 88%)
 }
-:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-bola {
-    background: var(--ds-status-info)
+:where(html[data-tema="escuro"]) .ft-chip-livres {
+    background: hsl(43 35% 17%);
+    color: hsl(38 55% 76%)
 }
-:where(html[data-tema="escuro"]) .ft-slot-livre .ft-slot-situacao {
-    color: hsl(123 46% 75%)
+:where(html[data-tema="escuro"]) .ft-ocupacao-barra {
+    background: #202b25
 }
-:where(html[data-tema="escuro"]) .ft-slots-legenda {
+:where(html[data-tema="escuro"]) .ft-ocupacao-barra > span {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .ft-chip-completa {
+    background: hsl(120 31% 17%);
+    color: hsl(124 50% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-card-vaga {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-card-livre {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .ft-card-selecionado {
+    border-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .ft-card-rotulo {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-card-nome {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-card-nome-vazio {
+    color: hsl(120 5% 69%)
+}
+:where(html[data-tema="escuro"]) .ft-foto {
+    background: #202b25;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 69%)
+}
+:where(html[data-tema="escuro"]) .ft-foto-vazia {
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .ft-foto-iniciais {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-foto-normal {
+    background: hsl(86 20% 17%);
+    border-color: transparent
+}
+:where(html[data-tema="escuro"]) .ft-status {
+    border: 1px solid transparent
+}
+:where(html[data-tema="escuro"]) .ft-status-ok {
+    background: hsl(120 31% 17%);
+    color: hsl(124 50% 76%);
+    border-color: hsl(120 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-status-pendente {
+    background: hsl(43 35% 17%);
+    color: hsl(38 55% 76%);
+    border-color: hsl(44 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-status-cancelada {
+    background: hsl(6 35% 17%);
+    color: hsl(4 55% 75%);
+    border-color: hsl(6 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-status-neutro {
+    background: #202b25;
+    color: hsl(120 5% 77%);
+    border-color: hsl(0 0% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-titulo-texto small {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-qtd {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-item {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .ft-fila-posicao {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .ft-fila-dados small {
     color: hsl(120 5% 75%)
 }
 

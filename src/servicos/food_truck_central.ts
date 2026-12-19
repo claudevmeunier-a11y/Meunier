@@ -61,6 +61,7 @@ export type InscricaoDoDia = {
   ingressoEm: string;
   prazoEm: string | null;
   posicao: number | null;
+  usuarioId: string;
 };
 
 export type ProgramacaoDoDia = { agendamentos: AgendamentoDoDia[]; fila: InscricaoDoDia[] };
@@ -79,7 +80,7 @@ export async function programacaoDoDia(pool: pg.Pool, ctx: Contexto, data: strin
       [data],
     );
     const q = await c.query(
-      `SELECT q.id, q.categoria, q.estado, q.protocolo, q.criado_em, q.prazo_em, coalesce(f.nome, 'Fornecedor') AS nome,
+      `SELECT q.id, q.usuario_id, q.categoria, q.estado, q.protocolo, q.criado_em, q.prazo_em, coalesce(f.nome, 'Fornecedor') AS nome,
               CASE WHEN q.estado = 'aguardando'
                 THEN row_number() OVER (PARTITION BY q.categoria, q.estado ORDER BY q.criado_em, q.id) END AS posicao
          FROM servicos.fila_espera_food_truck q
@@ -109,7 +110,42 @@ export async function programacaoDoDia(pool: pg.Pool, ctx: Contexto, data: strin
         ingressoEm: (l.criado_em as Date).toISOString(),
         prazoEm: l.prazo_em ? (l.prazo_em as Date).toISOString() : null,
         posicao: l.posicao === null ? null : Number(l.posicao),
+        usuarioId: l.usuario_id as string,
       })),
     };
+  });
+}
+
+/**
+ * Quais destes fornecedores têm foto de perfil (uma consulta só, sem trazer as imagens). Exige food_truck.gerenciar.
+ * Só considera quem tem ficha de Food Truck nesta organização.
+ */
+export async function fornecedoresComFoto(pool: pg.Pool, ctx: Contexto, usuarioIds: string[]): Promise<Set<string>> {
+  const ids = [...new Set(usuarioIds)];
+  if (ids.length === 0) return new Set();
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `SELECT f.usuario_id FROM servicos.fichas_food_truck f
+         JOIN identidade.usuarios u ON u.id = f.usuario_id
+        WHERE f.organizacao_id = $1 AND f.usuario_id = ANY($2::uuid[]) AND u.foto_perfil IS NOT NULL`,
+      [ctx.organizacaoId, ids],
+    );
+    return new Set(r.rows.map((l) => l.usuario_id as string));
+  });
+}
+
+/** Foto de perfil (ou logomarca) de um fornecedor de Food Truck desta organização. Exige food_truck.gerenciar. */
+export async function fotoFornecedor(pool: pg.Pool, ctx: Contexto, usuarioId: string): Promise<{ tipo: string; dados: Buffer } | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `SELECT u.foto_perfil, u.foto_perfil_tipo FROM servicos.fichas_food_truck f
+         JOIN identidade.usuarios u ON u.id = f.usuario_id
+        WHERE f.organizacao_id = $1 AND f.usuario_id = $2 AND u.foto_perfil IS NOT NULL`,
+      [ctx.organizacaoId, usuarioId],
+    );
+    const l = r.rows[0];
+    return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
   });
 }
