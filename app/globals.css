@@ -1099,7 +1099,7 @@ a.cal-dia:hover { filter: brightness(0.97); }
 .ft-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; height: 12px; }
 .ft-segmento { display: block; border-radius: 4px; }
 .ft-segmento-livre { background: var(--ds-status-ok); }
-.ft-segmento-ocupado { background: var(--ds-status-pendencia); }
+.ft-segmento-ocupado { background: #f2b51c; }
 .ft-grupos-barra { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; font-size: 0.8rem; color: #68716b; text-align: center; }
 .ft-grupos-barra strong { color: #202520; }
 .ft-vagas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -1167,7 +1167,7 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 .ft-barra-grupo-salgado .ft-barra-segmentos { grid-template-columns: 1fr 1fr; }
 .ft-agenda-unica .ft-segmento { border-radius: 4px; height: 10px; }
 .ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
-.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-status-pendencia); }
+.ft-agenda-unica .ft-segmento-ocupado { background: #f2b51c; }
 .ft-vagas-grupos { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .ft-vagas-grupo { min-width: 0; }
 .ft-vagas-grupo-titulo { margin: 0 0 4px; font-size: 0.9rem; font-weight: 600; color: #202520; display: flex; justify-content: space-between; gap: 8px; }
@@ -1672,7 +1672,7 @@ body:has(.pub-pagina) > main#conteudo { flex: 1 0 auto; width: 100%; box-sizing:
 .ft-bv-segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .ft-agenda-unica .ft-bv-segmentos .ft-segmento, .ft-bv-legenda .ft-segmento { display: block; height: 12px; border-radius: 4px; }
 .ft-agenda-unica .ft-segmento-livre { background: var(--ds-status-ok); }
-.ft-agenda-unica .ft-segmento-ocupado { background: var(--ds-status-pendencia); }
+.ft-agenda-unica .ft-segmento-ocupado { background: #f2b51c; }
 .ft-agenda-unica .ft-segmento-reservado { background: repeating-linear-gradient(135deg, #e9d9b0 0 4px, var(--ds-dourado) 4px 6px); }
 .ft-bv-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 0.78rem; color: #68716b; }
 .ft-bv-legenda span { display: inline-flex; align-items: center; gap: 6px; }
@@ -2249,3 +2249,27 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .painel-tabela td.ft-celula-etiqueta .ft-situacao { display: inline-flex; margin: 0 0 4px; padding-left: 8px; padding-right: 8px; }
 .painel-tabela td.ft-celula-etiqueta small { display: block; margin: 0; padding: 0; }
 .ft-acesso-sub { margin: 20px 0 8px; font-size: 1rem; }
+
+/* Central do Food — quadro do dia por vaga: categoria, número da vaga, barra, nome e situação (19/12/2026). */
+.ft-slots-grupos { display: grid; gap: 14px; margin: 8px 0 4px; }
+.ft-slots-grupo { min-width: 0; }
+.ft-slots-titulo { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; color: #202520; text-align: center; }
+.ft-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ft-slot { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ft-slot-numero { font-size: 0.78rem; color: #68716b; }
+.ft-slot-barra { display: block; height: 12px; border-radius: 4px; background: var(--ds-status-ok); }
+.ft-slot-ocupada .ft-slot-barra, .ft-cor-ocupada { background: #f2b51c; }
+.ft-slot-reservada .ft-slot-barra, .ft-cor-reservada { background: var(--ds-status-info); }
+.ft-cor-livre { background: var(--ds-status-ok); }
+.ft-slot-nome { font-weight: 600; color: #202520; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+a.ft-slot-nome:hover, a.ft-slot-nome:focus-visible { text-decoration: underline; }
+.ft-slot-livre .ft-slot-nome { color: #9aa29d; font-weight: 400; }
+.ft-slot-situacao { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #3d453f; }
+.ft-slot-bola { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: var(--ds-status-ok); }
+.ft-slot-ocupada .ft-slot-bola { background: #f2b51c; }
+.ft-slot-reservada .ft-slot-bola { background: var(--ds-status-info); }
+.ft-slot-livre .ft-slot-situacao { color: var(--ds-status-ok); font-weight: 600; }
+.ft-slot-selecionada .ft-slot-barra { box-shadow: 0 0 0 2px var(--ds-verde-escuro); }
+.ft-slots-legenda { list-style: none; display: flex; gap: 16px; margin: 8px 0 0; padding: 0; font-size: 0.8rem; color: #68716b; }
+.ft-slots-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .ft-slots-grupos { grid-template-columns: 1fr !important; } }

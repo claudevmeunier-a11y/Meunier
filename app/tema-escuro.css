@@ -1566,7 +1566,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-segmento-ocupado {
-    background: var(--ds-status-pendencia)
+    background: #f2b51c
 }
 :where(html[data-tema="escuro"]) .ft-grupos-barra {
     color: hsl(120 5% 75%)
@@ -1623,7 +1623,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
-    background: var(--ds-status-pendencia)
+    background: #f2b51c
 }
 :where(html[data-tema="escuro"]) .ft-vagas-grupo-titulo {
     color: hsl(120 5% 88%)
@@ -2489,7 +2489,7 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-ocupado {
-    background: var(--ds-status-pendencia)
+    background: #f2b51c
 }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-segmento-reservado {
     background: repeating-linear-gradient(135deg, hsl(43 35% 22%) 0 4px, #c9a040 4px 6px)
@@ -3158,6 +3158,48 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: var(--ds-verde);
     border-color: hsl(141 30% 45%);
     color: #fff
+}
+:where(html[data-tema="escuro"]) .ft-slots-titulo {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-slot-numero {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-slot-barra {
+    background: var(--ds-status-ok)
+}
+:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-cor-ocupada {
+    background: #f2b51c
+}
+:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-cor-reservada {
+    background: var(--ds-status-info)
+}
+:where(html[data-tema="escuro"]) .ft-cor-livre {
+    background: var(--ds-status-ok)
+}
+:where(html[data-tema="escuro"]) .ft-slot-nome {
+    color: hsl(120 5% 88%)
+}
+:where(html[data-tema="escuro"]) .ft-slot-livre .ft-slot-nome {
+    color: hsl(120 5% 66%)
+}
+:where(html[data-tema="escuro"]) .ft-slot-situacao {
+    color: hsl(120 5% 83%)
+}
+:where(html[data-tema="escuro"]) .ft-slot-bola {
+    background: var(--ds-status-ok)
+}
+:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-bola {
+    background: #f2b51c
+}
+:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-bola {
+    background: var(--ds-status-info)
+}
+:where(html[data-tema="escuro"]) .ft-slot-livre .ft-slot-situacao {
+    color: hsl(123 46% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-slots-legenda {
+    color: hsl(120 5% 75%)
 }
 
 /* Ajustes que a conversão automática não resolve */

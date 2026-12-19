@@ -8,7 +8,7 @@ import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servi
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
-import { BarraVagasFoodTruck, CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
+import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
 import { IndicadorGerencial } from '@/src/site/admin/indicador';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
@@ -111,27 +111,27 @@ export default async function Pagina({ searchParams }: {
           </header>
           <div className="ft-data-corpo">
             <p className="ft-data-resumo"><span>Ocupação</span><strong>{capacidade - livres} ocupadas · {livres} de {capacidade} livres</strong></p>
-            <BarraVagasFoodTruck limites={parametros.vagas} livres={vagasMes[dataSel]} ocupadas={ocupadas} reservas={reservas} />
-
-            <div className="ft-vagas-grupos">
+            <div className="ft-slots-grupos" style={{ gridTemplateColumns: CATEGORIAS_FT.map((c) => `${Math.max(1, parametros.vagas[c])}fr`).join(' ') }}>
               {CATEGORIAS_FT.map((c) => {
                 const doGrupo = ativos.filter((a) => a.categoria === c);
                 return (
-                  <section className="ft-vagas-grupo" key={c} aria-labelledby={`adm-grupo-${c}`}>
-                    <h3 className="ft-vagas-grupo-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
-                    <ul className="ft-vagas">
+                  <section className="ft-slots-grupo" key={c} aria-labelledby={`adm-grupo-${c}`}>
+                    <h3 className="ft-slots-titulo" id={`adm-grupo-${c}`}>{NOME_GRUPO_FT[c]}</h3>
+                    <ul className="ft-slots" style={{ gridTemplateColumns: `repeat(${Math.max(1, parametros.vagas[c])}, minmax(0, 1fr))` }}>
                       {Array.from({ length: parametros.vagas[c] }, (_, i) => {
                         const a = doGrupo[i];
                         const reservada = !a && i < doGrupo.length + reservas[c];
+                        const estado = a ? 'ocupada' : reservada ? 'reservada' : 'livre';
                         return (
-                          <li key={i} className={`ft-vaga ft-vaga-${a ? 'ocupada' : reservada ? 'reservada' : 'livre'}${a && a.id === selecionada?.id ? ' ft-vaga-selecionada' : ''}`}>
-                            {parametros.vagas[c] > 1 && <span className="ft-vaga-numero">Vaga {String(i + 1).padStart(2, '0')}</span>}
+                          <li key={i} className={`ft-slot ft-slot-${estado}${a && a.id === selecionada?.id ? ' ft-slot-selecionada' : ''}`}>
+                            <span className="ft-slot-numero">Vaga {String(i + 1).padStart(2, '0')}</span>
+                            <span className="ft-slot-barra" aria-hidden="true" />
                             {a ? (
-                              <a className="ft-vaga-nome ft-vaga-link" href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                              <a className="ft-slot-nome" href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
                             ) : (
-                              <span className="ft-vaga-nome">{reservada ? 'Reservada pela fila de espera' : 'Disponível'}</span>
+                              <span className="ft-slot-nome">{reservada ? 'Reservada pela fila' : '—'}</span>
                             )}
-                            {a && <span className="ft-vaga-situacao">{SITUACAO_VISITA[a.estado]}</span>}
+                            <span className="ft-slot-situacao"><span className="ft-slot-bola" aria-hidden="true" />{a ? SITUACAO_VISITA[a.estado] ?? a.estado : reservada ? 'Aguardando resposta' : 'Disponível'}</span>
                           </li>
                         );
                       })}
@@ -140,6 +140,11 @@ export default async function Pagina({ searchParams }: {
                 );
               })}
             </div>
+            <ul className="ft-slots-legenda" aria-label="Legenda">
+              <li><span className="ft-slot-bola ft-cor-livre" aria-hidden="true" /> Disponível</li>
+              <li><span className="ft-slot-bola ft-cor-ocupada" aria-hidden="true" /> Ocupada</li>
+              {Object.values(reservas).some(Boolean) && <li><span className="ft-slot-bola ft-cor-reservada" aria-hidden="true" /> Reservada pela fila</li>}
+            </ul>
 
             {inativos.length > 0 && (
               <details className="ft-central-extra">
