@@ -28,7 +28,7 @@ const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', '
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas, parametros,
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas,
 }: {
   parametros: ParametrosFoodTruck;
   ano: number;
@@ -37,7 +37,7 @@ export function CalendarioVagas({
   hoje: string;
   caminho?: string;
   diaSelecionado?: string | null;
-  /** Datas com visita do próprio fornecedor (indicador dourado). Omitido na Administração. */
+  /** Datas com visita do próprio fornecedor (indicador de visita). Omitido na Administração. */
   minhasDatas?: string[];
 }) {
   const minhas = new Set(minhasDatas ?? []);
@@ -63,15 +63,15 @@ export function CalendarioVagas({
           const data = `${mesDoLink}-${String(dia).padStart(2, '0')}`;
           const v = vagas[data];
           const passado = data < hoje;
-          const total = v ? v.salgado + v.doce + v.livre : 0;
+          const temVagas = CATEGORIAS.some(({ chave }) => (v?.[chave] ?? 0) > 0);
           const selecionado = diaSelecionado === data;
           const minha = minhas.has(data);
           const classes = `cal-dia cal-dia-neutro${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : descricaoVagas(v)}${minha ? ', minha visita' : ''}`;
           const conteudo = (
             <>
-              <span className="cal-numero">{dia}</span>{minha && <span className="cal-minha-marca" aria-hidden="true" />}
-              {!passado && total > 0 && <BolinhasVagas vagas={v} />}
+              <span className="cal-numero">{dia}</span>{minha && <span className="cal-visita-marca" aria-hidden="true">✓</span>}
+              {!passado && temVagas && <BolinhasVagas vagas={v} />}
             </>
           );
           if (passado) {
@@ -95,7 +95,7 @@ export function CalendarioVagas({
         <li><span className="cal-ponto cal-ponto-salgado" aria-hidden="true" /> Salgado</li>
         <li><span className="cal-ponto cal-ponto-doce" aria-hidden="true" /> Doce</li>
         <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversa</li>
-        {minhasDatas && <li><span className="cal-cor cal-cor-minha" aria-hidden="true" /> Minha visita</li>}
+        {minhasDatas && <li><span className="cal-visita-legenda" aria-hidden="true">✓</span> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
       </ul>
 
