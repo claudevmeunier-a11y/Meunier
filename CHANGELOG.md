@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Menu do Gestor do sistema: "Início" fixado no topo e demais itens em ordem alfabética (regra 17).
 - Segurança: cabeçalhos HTTP (CSP, HSTS, anti-clickjacking, noindex e no-store nas áreas logadas).
 
 ## Unidades — proprietários e importação da lista de membros

@@ -21,7 +21,7 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
   /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
@@ -33,6 +33,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   ocultarNome?: boolean;
   /** Destino da logomarca. */
   inicio?: string;
+  /** Item fixado no topo do menu, quando difere do destino da logomarca (`inicio`). */
+  topoMenu?: string;
   rotuloMenu?: string;
   /** Substitui a busca da administração. */
   busca?: ReactNode | null;
@@ -77,7 +79,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
     return () => document.removeEventListener('keydown', tecla);
   }, []);
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const visiveis = ordenarMenu(itens, inicio).filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
+  const visiveis = ordenarMenu(itens, topoMenu ?? inicio).filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
 
   function alternar() {
     if (window.matchMedia('(max-width: 767px)').matches) { setAberto((v) => !v); return; }
