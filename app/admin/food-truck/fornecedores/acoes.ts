@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
-import { editarFichaAdmin, montarEndereco } from '@/src/servicos/food_truck_ficha';
+import { editarFichaAdmin, montarEndereco, validarComercial } from '@/src/servicos/food_truck_ficha';
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
@@ -76,6 +76,11 @@ export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
       responsavelNome: t('responsavelNome'), endereco: enderecoDoFormulario(fd), placa: t('placa'),
       tipoVeiculo: t('tipoVeiculo'), marcaVeiculo: t('marcaVeiculo'), modeloVeiculo: t('modeloVeiculo'), corVeiculo: t('corVeiculo'),
       horaInicio: t('horaInicio'), horaFim: t('horaFim'), cpf: fd.has('cpf') ? t('cpf') : undefined,
+      comercial: validarComercial({
+        especialidade: t('especialidade'), instagram: t('instagram'), formasPagamento: fd.getAll('formasPagamento').map(String),
+        aceitaEncomendas: t('aceitaEncomendas'), fazEntrega: t('fazEntrega'), observacaoComercial: t('observacaoComercial'),
+        whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
+      }),
     });
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?editar=1&erro=${encodeURIComponent(erro.message)}#editar-ficha`);

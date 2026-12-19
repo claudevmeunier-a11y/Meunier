@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
+import type { DadosComerciais } from './food_truck_ficha';
 import { ErroValidacao } from '../nucleo/erros';
 import { registrar } from '../auditoria/registro';
 import { criarUsuario } from '../identidade/servico';
@@ -117,6 +118,8 @@ export type FichaFornecedorAdmin = FornecedorResumo & {
   /** Horário de atendimento escolhido pelo fornecedor (null: faixa da Parametrização). */
   horario: { inicio: string; fim: string } | null;
   cardapioUrl: string | null;
+  /** Divulgação na Agenda Oficial (mesmos campos da ficha do portal). */
+  comercial: DadosComerciais;
   /** Só com food_truck.documentos (dado pessoal). */
   endereco: string | null;
   veiculo: { tipo: string | null; marca: string | null; modelo: string | null; cor: string | null };
@@ -147,7 +150,8 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
               f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
               EXISTS (SELECT 1 FROM servicos.regulamentos r WHERE r.organizacao_id = f.organizacao_id AND r.chave = 'food_truck'
                         AND (f.regulamento_aceito_em IS NULL OR f.regulamento_aceito_em < r.atualizado_em)) AS regulamento_pendente,
-              f.situacao_cadastro, f.motivo_correcao, f.analisado_em
+              f.situacao_cadastro, f.motivo_correcao, f.analisado_em,
+              f.especialidade, f.instagram, f.formas_pagamento, f.aceita_encomendas, f.faz_entrega, f.observacao_comercial, f.whatsapp_divulgacao
          FROM servicos.fichas_food_truck f WHERE f.usuario_id = $2`,
       [hoje, usuarioId],
     );
@@ -185,6 +189,11 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       descricao: l.descricao as string,
       horario: l.hi && l.hf ? { inicio: l.hi as string, fim: l.hf as string } : null,
       cardapioUrl: (l.cardapio_url as string | null) ?? null,
+      comercial: {
+        especialidade: l.especialidade ?? null, instagram: l.instagram ?? null, formasPagamento: (l.formas_pagamento as string[] | null) ?? [],
+        aceitaEncomendas: l.aceita_encomendas ?? null, fazEntrega: l.faz_entrega ?? null, observacaoComercial: l.observacao_comercial ?? null,
+        whatsappDivulgacao: Boolean(l.whatsapp_divulgacao),
+      },
       endereco: podeDadosPessoais ? ((l.endereco as string | null) ?? null) : null,
       veiculo: { tipo: l.tipo_veiculo ?? null, marca: l.marca_veiculo ?? null, modelo: l.modelo_veiculo ?? null, cor: l.cor_veiculo ?? null },
       documentoNome: (l.documento_nome as string | null) ?? null,

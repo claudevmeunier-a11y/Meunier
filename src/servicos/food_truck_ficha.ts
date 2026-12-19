@@ -375,6 +375,8 @@ export type EdicaoFichaAdmin = {
   horaInicio: string; horaFim: string;
   /** Só com food_truck.documentos. Vazio mantém o CPF atual. */
   cpf?: string;
+  /** Divulgação na Agenda Oficial (já validada com validarComercial). Ausente mantém a atual. */
+  comercial?: DadosComerciais;
 };
 
 /**
@@ -416,6 +418,7 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
     if (cpf || enderecoInformado) await exigir(c, ctx, 'food_truck.documentos');
     const atual = (await c.query(
       `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, endereco, placa, tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo,
+              especialidade, instagram, formas_pagamento, aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao,
               to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
          FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE`,
       [ctx.organizacaoId, usuarioId],
@@ -428,7 +431,13 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
       placa: placaTxt || null, tipo_veiculo: tipoVeiculo, marca_veiculo: marca, modelo_veiculo: modelo, cor_veiculo: cor,
       hi: horario?.inicio ?? null, hf: horario?.fim ?? null,
     };
-    const alterados = Object.keys(novo).filter((k) => (atual[k] ?? null) !== novo[k]);
+    const m = d.comercial;
+    if (m) Object.assign(novo, {
+      especialidade: m.especialidade, instagram: m.instagram, formas_pagamento: m.formasPagamento, aceita_encomendas: m.aceitaEncomendas,
+      faz_entrega: m.fazEntrega, observacao_comercial: m.observacaoComercial, whatsapp_divulgacao: m.whatsappDivulgacao,
+    });
+    const igual = (a: unknown, b: unknown) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a ?? []) === JSON.stringify(b ?? []) : (a ?? null) === b);
+    const alterados = Object.keys(novo).filter((k) => !igual(atual[k], novo[k]));
     await c.query(
       `UPDATE servicos.fichas_food_truck SET nome = $3, tipo_comida = $4, descricao = $5, whatsapp = $6, cardapio_url = $7, responsavel_nome = $8,
               endereco = $9, placa = $10, tipo_veiculo = $11, marca_veiculo = $12, modelo_veiculo = $13, cor_veiculo = $14,
@@ -437,6 +446,14 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
       [ctx.organizacaoId, usuarioId, nome, d.tipoComida, descricao, whatsapp, cardapio || null, responsavel, enderecoInformado ? endereco : atual.endereco, placaTxt || null,
         tipoVeiculo, marca, modelo, cor, horario?.inicio ?? null, horario?.fim ?? null, ...(cpf ? [cifrar(cpf)] : [])],
     );
+    if (m) {
+      await c.query(
+        `UPDATE servicos.fichas_food_truck SET especialidade = $3, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
+                faz_entrega = $7, observacao_comercial = $8, whatsapp_divulgacao = $9
+          WHERE organizacao_id = $1 AND usuario_id = $2`,
+        [ctx.organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao],
+      );
+    }
     await registrar(c, {
       organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'ficha_food_truck_editada_pela_administracao', alvoTipo: 'pessoa', alvoId: usuarioId,
       dados: { campos: [...alterados.map((k) => (k === 'hi' || k === 'hf' ? 'horario' : k)), ...(cpf ? ['cpf'] : [])].filter((v, i, a) => a.indexOf(v) === i) },

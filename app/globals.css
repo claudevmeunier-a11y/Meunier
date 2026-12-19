@@ -2346,3 +2346,6 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-email-teste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .ft-email-teste label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; font-size: 0.85rem; color: #5e6963; }
 .ft-email-teste .botao { height: 44px; display: inline-flex; align-items: center; }
+.ft-editar-grupo { border: 1px solid var(--ds-borda); border-radius: 10px; padding: 10px 12px 12px; margin: 4px 0 0; }
+.ft-editar-grupo legend { font-weight: 600; font-size: 0.85rem; color: var(--ds-verde-escuro); padding: 0 6px; }
+.ft-editar-admin-form label.ft-editar-check { flex-direction: row; align-items: center; gap: 6px; }

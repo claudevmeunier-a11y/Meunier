@@ -7,7 +7,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
-import { TIPOS_VEICULO, partesEndereco } from '@/src/servicos/food_truck_ficha';
+import { FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco } from '@/src/servicos/food_truck_ficha';
 import { CampoCep } from '@/src/site/campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { ehPdf } from '@/src/site/tipo_documento';
@@ -135,6 +135,12 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Horário de atendimento</dt><dd>{f.horario ? `${f.horario.inicio} às ${f.horario.fim}` : 'Padrão da Parametrização'}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             {f.cardapioUrl && <div><dt>Cardápio</dt><dd><a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir cardápio</a></dd></div>}
+            <div><dt>Instagram</dt><dd>{f.comercial.instagram ? <a href={`https://instagram.com/${f.comercial.instagram}`} target="_blank" rel="noopener noreferrer">@{f.comercial.instagram}</a> : 'Não informado'}</dd></div>
+            <div><dt>Formas de pagamento</dt><dd>{f.comercial.formasPagamento.length ? f.comercial.formasPagamento.map((k) => FORMAS_PAGAMENTO[k as keyof typeof FORMAS_PAGAMENTO] ?? k).join(', ') : 'Não informado'}</dd></div>
+            <div><dt>Aceita encomendas antecipadas</dt><dd>{simNaoTexto(f.comercial.aceitaEncomendas)}</dd></div>
+            <div><dt>Faz entrega nas residências</dt><dd>{simNaoTexto(f.comercial.fazEntrega)}</dd></div>
+            <div><dt>WhatsApp na Agenda Oficial</dt><dd>{f.comercial.whatsappDivulgacao ? 'Autorizado' : 'Não autorizado'}</dd></div>
+            {f.comercial.observacaoComercial && <div className="ft-dado-largo"><dt>Observação sobre encomendas e entrega</dt><dd>{f.comercial.observacaoComercial}</dd></div>}
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
@@ -178,6 +184,30 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               <label>Término do atendimento<input name="horaFim" type="time" step={900} defaultValue={f.horario?.fim ?? ''} /></label>
               <label className="ft-editar-largo">Descrição<textarea name="descricao" required maxLength={500} rows={2} defaultValue={f.descricao} /></label>
               <label className="ft-editar-largo">Link do cardápio (https://)<input name="cardapioUrl" type="url" maxLength={500} defaultValue={f.cardapioUrl ?? ''} /></label>
+              <fieldset className="ft-editar-largo ft-editar-admin-form ft-editar-grupo">
+                <legend>Divulgação na Agenda Oficial</legend>
+                <input type="hidden" name="especialidade" value={f.comercial.especialidade ?? ''} />
+                <label>Instagram<input name="instagram" maxLength={60} placeholder="@meufoodtruck" defaultValue={f.comercial.instagram ? `@${f.comercial.instagram}` : ''} /></label>
+                <label>Aceita encomendas antecipadas?
+                  <select name="aceitaEncomendas" defaultValue={simNaoValor(f.comercial.aceitaEncomendas)}>
+                    <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
+                  </select>
+                </label>
+                <label>Faz entrega nas residências?
+                  <select name="fazEntrega" defaultValue={simNaoValor(f.comercial.fazEntrega)}>
+                    <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
+                  </select>
+                </label>
+                <div className="ft-editar-largo">Formas de pagamento
+                  <div className="ft-divulgacao-opcoes">
+                    {(Object.keys(FORMAS_PAGAMENTO) as Array<keyof typeof FORMAS_PAGAMENTO>).map((k) => (
+                      <label key={k} className="ft-editar-check"><input type="checkbox" name="formasPagamento" value={k} defaultChecked={f.comercial.formasPagamento.includes(k)} /> {FORMAS_PAGAMENTO[k]}</label>
+                    ))}
+                  </div>
+                </div>
+                <label className="ft-editar-largo">Observação sobre encomendas e entrega<input name="observacaoComercial" maxLength={200} defaultValue={f.comercial.observacaoComercial ?? ''} /></label>
+                <label className="ft-editar-largo ft-editar-check"><input type="checkbox" name="whatsappDivulgacao" defaultChecked={f.comercial.whatsappDivulgacao} /> Fornecedor autoriza divulgar o WhatsApp na Agenda Oficial</label>
+              </fieldset>
               <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite do regulamento. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
               <button className="botao" type="submit">Salvar alterações</button>
             </form>
@@ -290,3 +320,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     </div>
   );
 }
+
+function simNaoTexto(v: boolean | null): string { return v === true ? 'Sim' : v === false ? 'Não' : 'Não informado'; }
+function simNaoValor(v: boolean | null): string { return v === true ? 'sim' : v === false ? 'nao' : ''; }
