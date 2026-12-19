@@ -7,7 +7,8 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
-import { TIPOS_VEICULO } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, partesEndereco } from '@/src/servicos/food_truck_ficha';
+import { CampoCep } from '@/src/site/campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
@@ -149,7 +150,19 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               </label>
               <label>Responsável<input name="responsavelNome" maxLength={200} defaultValue={f.responsavel ?? ''} /></label>
               <label>WhatsApp (com DDD)<input name="whatsapp" type="tel" required maxLength={20} defaultValue={f.whatsapp} /></label>
-              {podeDocumento && <label className="ft-editar-largo">Endereço<input name="endereco" maxLength={300} defaultValue={f.endereco ?? ''} /></label>}
+              {podeDocumento && (() => {
+                const end = partesEndereco(f.endereco ?? undefined);
+                return (
+                  <>
+                    <input type="hidden" name="enderecoPartes" value="1" />
+                    <label>CEP<CampoCep /></label>
+                    <label className="ft-editar-largo-2">Rua<input name="rua" maxLength={150} defaultValue={end.rua} /></label>
+                    <label>Número<input name="numero" maxLength={20} defaultValue={end.numero} /></label>
+                    <label>Bairro<input name="bairro" maxLength={100} defaultValue={end.bairro} /></label>
+                    <label className="ft-editar-largo-2">Cidade<input name="cidade" maxLength={100} defaultValue={end.cidade} /></label>
+                  </>
+                );
+              })()}
               {podeDocumento && <label>CPF (deixe vazio para manter)<input name="cpf" inputMode="numeric" maxLength={14} autoComplete="off" /></label>}
               <label>Tipo de veículo
                 <select name="tipoVeiculo" defaultValue={f.veiculo.tipo ?? ''}>

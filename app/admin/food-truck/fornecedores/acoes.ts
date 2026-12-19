@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
-import { editarFichaAdmin } from '@/src/servicos/food_truck_ficha';
+import { editarFichaAdmin, montarEndereco } from '@/src/servicos/food_truck_ficha';
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
@@ -73,7 +73,7 @@ export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
     if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
     await editarFichaAdmin(obterPool(), ctx, usuarioId, {
       nome: t('nome'), tipoComida: t('tipoComida'), descricao: t('descricao'), whatsapp: t('whatsapp'), cardapioUrl: t('cardapioUrl'),
-      responsavelNome: t('responsavelNome'), endereco: fd.has('endereco') ? t('endereco') : undefined, placa: t('placa'),
+      responsavelNome: t('responsavelNome'), endereco: enderecoDoFormulario(fd), placa: t('placa'),
       tipoVeiculo: t('tipoVeiculo'), marcaVeiculo: t('marcaVeiculo'), modeloVeiculo: t('modeloVeiculo'), corVeiculo: t('corVeiculo'),
       horaInicio: t('horaInicio'), horaFim: t('horaFim'), cpf: fd.has('cpf') ? t('cpf') : undefined,
     });
@@ -117,4 +117,13 @@ export async function removerFotoFornecedorAcao(usuarioId: string): Promise<void
   nova.set('usuarioId', usuarioId);
   nova.set('remover', '1');
   await fotoFornecedorAcao(nova);
+}
+
+/** Endereço montado a partir de CEP/rua/número/bairro/cidade (mesmo formato da ficha do fornecedor). */
+function enderecoDoFormulario(fd: FormData): string | undefined {
+  if (!fd.has('enderecoPartes')) return undefined;
+  const partes = { rua: String(fd.get('rua') ?? ''), numero: String(fd.get('numero') ?? ''), bairro: String(fd.get('bairro') ?? ''), cidade: String(fd.get('cidade') ?? '') };
+  if (!Object.values(partes).some((v) => v.trim())) return '';
+  if (!partes.rua.trim() || !partes.numero.trim() || !partes.bairro.trim() || !partes.cidade.trim()) throw new ErroValidacao('Endereço: informe rua, número, bairro e cidade.');
+  return montarEndereco(partes);
 }

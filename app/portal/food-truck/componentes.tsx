@@ -4,7 +4,7 @@ import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type Fi
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoTelefone } from './campo-telefone';
 import { CampoCpf } from './campo-cpf';
-import { CampoCep } from './campo-cep';
+import { CampoCep } from '@/src/site/campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
 export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre (pão, milho, paletas artesanais etc.)' } as const;
