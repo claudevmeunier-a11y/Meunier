@@ -235,3 +235,26 @@ export async function cadastrarFornecedorAdmin(
   });
   return id;
 }
+
+/**
+ * Exclui um fornecedor sem histórico (nenhuma visita, fila ou vaga fixa). Exige food_truck.gerenciar.
+ * Apaga a ficha e encerra o vínculo com a organização (o login deixa de valer aqui). Auditado na mesma transação.
+ */
+export async function excluirFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const ficha = (await c.query('SELECT nome FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, usuarioId])).rows[0];
+    if (!ficha) throw new ErroValidacao('Fornecedor não encontrado.');
+    if (usuarioId === ctx.usuarioId) throw new ErroValidacao('Você não pode excluir o seu próprio cadastro.');
+    const uso = (await c.query(
+      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND agendado_por = $2)
+            + (SELECT count(*) FROM servicos.fila_espera_food_truck WHERE organizacao_id = $1 AND usuario_id = $2)
+            + (SELECT count(*) FROM servicos.vagas_fixas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2) AS n`,
+      [ctx.organizacaoId, usuarioId],
+    )).rows[0];
+    if (Number(uso.n) > 0) throw new ErroValidacao('Este fornecedor tem histórico (visitas, fila ou vaga fixa) e não pode ser excluído.');
+    await c.query('DELETE FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, usuarioId]);
+    await c.query('UPDATE identidade.participacoes SET ativo = false, excluido_em = now() WHERE organizacao_id = $1 AND usuario_id = $2 AND excluido_em IS NULL', [ctx.organizacaoId, usuarioId]);
+    await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'fornecedor_food_truck_excluido', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { nome: ficha.nome } });
+  });
+}

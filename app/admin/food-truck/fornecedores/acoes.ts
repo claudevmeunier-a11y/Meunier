@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao';
-import { cadastrarFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
+import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -46,4 +46,18 @@ export async function cadastrarFornecedorAcao(fd: FormData): Promise<void> {
   }
   revalidatePath('/admin/food-truck/fornecedores');
   redirect(`/admin/food-truck/fornecedores/${id}?ok=${encodeURIComponent('Fornecedor cadastrado. Gere a senha temporária em "Acesso ao portal".')}`);
+}
+
+export async function excluirFornecedorAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    await excluirFornecedorAdmin(obterPool(), ctx, usuarioId);
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`/admin/food-truck/fornecedores/${UUID.test(usuarioId) ? usuarioId : ''}?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  revalidatePath('/admin/food-truck/fornecedores');
+  redirect(`/admin/food-truck/fornecedores?ok=${encodeURIComponent('Fornecedor excluído.')}`);
 }

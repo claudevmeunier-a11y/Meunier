@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { cadastrarFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
+import { cadastrarFornecedorAdmin, excluirFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
 import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
 
 const app = bancos.app;
@@ -99,5 +99,15 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     await expect(cadastrarFornecedorAdmin(app, ctx, { nome: 'Outro', categoria: 'doce', email, whatsapp: '17999990000' })).rejects.toThrow(/já está cadastrado/);
     await expect(cadastrarFornecedorAdmin(app, ctx, { nome: 'X', categoria: 'doce', email: 'a@b.test', whatsapp: '17999990000' })).rejects.toThrow(/nome/);
     await expect(cadastrarFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, { nome: 'Truck Delta', categoria: 'doce', email: `d-${Date.now()}@exemplo.test`, whatsapp: '17999990000' })).rejects.toThrow();
+  });
+
+  it('exclui só fornecedor sem histórico', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    const id = await cadastrarFornecedorAdmin(app, ctx, { nome: 'Truck Teste', categoria: 'livre', email: `exc-${Date.now()}@exemplo.test`, whatsapp: '17999990000' });
+    await expect(excluirFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, id)).rejects.toThrow();
+    await expect(excluirFornecedorAdmin(app, ctx, alfa.id)).rejects.toThrow(/histórico/);
+    await excluirFornecedorAdmin(app, ctx, id);
+    expect(await listarFornecedores(app, ctx, HOJE, { busca: 'Truck Teste' })).toEqual([]);
+    await expect(excluirFornecedorAdmin(app, ctx, id)).rejects.toThrow(/não encontrado/);
   });
 });

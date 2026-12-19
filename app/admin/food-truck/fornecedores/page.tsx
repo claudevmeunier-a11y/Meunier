@@ -11,7 +11,7 @@ import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/a
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
 
-type Busca = { q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string };
+type Busca = { ok?: string; q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string };
 
 function filtrosDe(b: Busca): FiltrosFornecedores {
   return {
@@ -29,7 +29,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
-  const filtros = filtrosDe(await searchParams);
+  const busca = await searchParams;
+  const filtros = filtrosDe(busca);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const lista = await listarFornecedores(pool, ctx, hoje, filtros);
   const filtrado = Object.values(filtros).some(Boolean);
@@ -43,6 +44,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       </div>
       <NavegacaoFoodTruck atual="fornecedores" />
 
+      {busca.ok && <p className="perfis-aviso" role="status">{busca.ok.slice(0, 200)}</p>}
       {emAnalise > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/fornecedores?analise=em_analise">{emAnalise} {emAnalise === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} análise</Link></p>}
 
       <form className="lista-busca ft-filtros" action="/admin/food-truck/fornecedores" role="search">

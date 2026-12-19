@@ -45,3 +45,6 @@ Versão atual: migrações 0001 a 0006 (ver `db/migrations/`).
 
 ## cadastro.proprietarios_unidade (0105)
 Proprietários de cada unidade, vindos da lista de membros. Vários por unidade. Colunas: unidade_id, nome, cpf_cifrado (AES-256-GCM), cpf_final (2 dígitos), email, telefone, origem, criado_por, criado_em. RLS com FORCE por organização. Não exige nascimento e sexo (dados do morador, na ficha).
+
+## servicos.fichas_food_truck — exclusão (0106)
+- A aplicação pode apagar a ficha (GRANT DELETE). O serviço só permite para fornecedor sem visitas, fila ou vaga fixa, com auditoria.

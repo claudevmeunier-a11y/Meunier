@@ -13,7 +13,7 @@ import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
-import { decidirCadastroAcao } from '../acoes';
+import { decidirCadastroAcao, excluirFornecedorAcao } from '../acoes';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { editarPessoaAcao } from '@/app/admin/usuarios/[participacao]/acoes';
@@ -207,6 +207,18 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             </form>
             <h3 className="ft-acesso-sub">Senha temporária</h3>
             <FormularioSenha participacao={acesso.participacaoId} nome={acesso.nome} />
+          </div>
+        </section>
+      )}
+      {f.visitas.length === 0 && (
+        <section className="painel-cartao" aria-labelledby="ficha-excluir">
+          <header className="painel-faixa"><h2 id="ficha-excluir">Excluir fornecedor</h2></header>
+          <div className="perfis-corpo">
+            <p><small>Disponível só para fornecedor sem histórico. A ficha é apagada e o acesso ao portal deixa de valer.</small></p>
+            <form action={excluirFornecedorAcao} id="form-excluir-fornecedor">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <BotaoConfirmar className="botao botao-perigo" mensagem={`Excluir ${f.nome}? Esta ação não pode ser desfeita.`}>Excluir fornecedor</BotaoConfirmar>
+            </form>
           </div>
         </section>
       )}
