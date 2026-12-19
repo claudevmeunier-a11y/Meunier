@@ -64,13 +64,17 @@ export function CalendarioVagas({
           const v = vagas[data];
           const passado = data < hoje;
           const temVagas = CATEGORIAS.some(({ chave }) => (v?.[chave] ?? 0) > 0);
-          const selecionado = diaSelecionado === data;
+          const selecionado = !passado && diaSelecionado === data;
+          const selecaoFornecedor = selecionado && minhasDatas !== undefined;
           const minha = minhas.has(data);
-          const classes = `cal-dia cal-dia-neutro${selecionado ? ' cal-selecionado' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
+          const classes = `cal-dia cal-dia-neutro${selecionado ? ' cal-selecionado' : ''}${selecaoFornecedor ? ' cal-selecao-fornecedor' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
           const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : descricaoVagas(v)}${minha ? ', minha visita' : ''}`;
           const conteudo = (
             <>
-              <span className="cal-numero">{dia}</span>{minha && <span className="cal-visita-marca" aria-hidden="true">✓</span>}
+              <span className="cal-dia-identidade">
+                <span className="cal-numero">{dia}</span>
+                {minha && <span className="cal-visita-marca" aria-hidden="true">✓</span>}
+              </span>
               {!passado && temVagas && <BolinhasVagas vagas={v} />}
             </>
           );
@@ -97,6 +101,7 @@ export function CalendarioVagas({
         <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversa</li>
         {minhasDatas && <li><span className="cal-visita-legenda" aria-hidden="true">✓</span> Minha visita</li>}
         <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
+        {minhasDatas && <li><span className="cal-cor cal-cor-selecao" aria-hidden="true" /> Selecionado</li>}
       </ul>
 
     </div>
