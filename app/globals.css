@@ -2382,8 +2382,8 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .cal-dia-identidade { display: flex; align-items: center; flex-shrink: 0; gap: 3px; }
 .cal-visita-marca { font-size: var(--cal-tamanho-dia); font-weight: 700; line-height: 1; }
 .cal-visita-legenda { font-weight: 700; }
-.cal-pontos { display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: 1em; font-size: var(--cal-tamanho-dia); gap: 3px; }
-.cal-ponto { box-sizing: border-box; display: inline-block; width: 1em; height: 1em; flex: 0 0 1em; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
+.cal-pontos { display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: .8em; font-size: var(--cal-tamanho-dia); gap: 3px; }
+.cal-ponto { box-sizing: border-box; display: inline-block; width: .8em; height: .8em; flex: 0 0 .8em; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
 .cal-ponto-salgado { background: hsl(45 85% 54%); }
 .cal-ponto-doce { background: hsl(337 62% 65%); }
 .cal-ponto-diversa { background: hsl(144 42% 49%); }
