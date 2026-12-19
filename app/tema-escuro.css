@@ -3168,13 +3168,13 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-slot-barra {
     background: var(--ds-status-ok)
 }
-:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-cor-ocupada {
+:where(html[data-tema="escuro"]) .ft-slot-ocupada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-ocupada {
     background: #f2b51c
 }
-:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-cor-reservada {
+:where(html[data-tema="escuro"]) .ft-slot-reservada .ft-slot-barra, :where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-reservada {
     background: var(--ds-status-info)
 }
-:where(html[data-tema="escuro"]) .ft-cor-livre {
+:where(html[data-tema="escuro"]) .ft-slot-bola.ft-cor-livre {
     background: var(--ds-status-ok)
 }
 :where(html[data-tema="escuro"]) .ft-slot-nome {

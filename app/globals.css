@@ -2258,9 +2258,9 @@ button.botao { font-size: 1rem; cursor: pointer; }
 .ft-slot { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .ft-slot-numero { font-size: 0.78rem; color: #68716b; }
 .ft-slot-barra { display: block; height: 12px; border-radius: 4px; background: var(--ds-status-ok); }
-.ft-slot-ocupada .ft-slot-barra, .ft-cor-ocupada { background: #f2b51c; }
-.ft-slot-reservada .ft-slot-barra, .ft-cor-reservada { background: var(--ds-status-info); }
-.ft-cor-livre { background: var(--ds-status-ok); }
+.ft-slot-ocupada .ft-slot-barra, .ft-slot-bola.ft-cor-ocupada { background: #f2b51c; }
+.ft-slot-reservada .ft-slot-barra, .ft-slot-bola.ft-cor-reservada { background: var(--ds-status-info); }
+.ft-slot-bola.ft-cor-livre { background: var(--ds-status-ok); }
 .ft-slot-nome { font-weight: 600; color: #202520; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
 a.ft-slot-nome:hover, a.ft-slot-nome:focus-visible { text-decoration: underline; }
 .ft-slot-livre .ft-slot-nome { color: #9aa29d; font-weight: 400; }
