@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- E-mail de teste da Parametrização: se o destinatário for fornecedor com visita ainda não confirmada hoje, o teste traz os botões reais de confirmar/cancelar dessa visita.
 - Ficha do fornecedor (administração): mostra e permite editar os dados de divulgação da ficha do portal: Instagram, formas de pagamento, encomendas antecipadas, entrega nas residências, observação e autorização para divulgar o WhatsApp. Alterações vão para a auditoria.
 - Lembrete do Food Truck por e-mail: botões "Confirmar presença" e "Não vou poder ir". Cada botão leva a uma página do site (sem login) com os dados da visita e um botão final; só esse clique confirma ou cancela (leitores de e-mail que abrem links sozinhos não alteram nada). Link assinado, exclusivo da visita e da ação, válido até a hora limite do dia; mesmas regras de prazo do portal; cancelamento remove o evento da agenda e chama a fila; auditoria registra "por e-mail". Sem migração de banco.
 - Ficha do fornecedor (administração), "Editar ficha a pedido do fornecedor": o endereço passa a ser CEP (máscara 00000-000) + Rua, Número, Bairro e Cidade. Ao completar o 8º dígito do CEP, rua, bairro e cidade são preenchidos pelo ViaCEP e o cursor vai para Número. Gravado no mesmo formato da ficha do portal. O campo de CEP virou componente compartilhado (`src/site/campo-cep.tsx`).

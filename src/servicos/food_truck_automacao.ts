@@ -111,7 +111,20 @@ export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizaca
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.email_teste', alvoTipo: 'organizacao', alvoId: ctx.organizacaoId, dados: { para: email } });
     return p;
   });
-  const aviso = avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
+  // Se o destinatário for fornecedor com visita ainda não confirmada hoje, o teste leva os botões reais dessa visita.
+  const hoje = horaLocal(new Date()).data;
+  const visita = await comOrganizacao(pool, ctx.organizacaoId, async (c) => (await c.query(
+    `SELECT a.id, coalesce(f.nome, a.nome) AS nome, to_char(coalesce(a.hora_inicio, f.hora_inicio), 'HH24:MI') AS hi, to_char(coalesce(a.hora_fim, f.hora_fim), 'HH24:MI') AS hf
+       FROM servicos.agendamentos_food_truck a
+       JOIN identidade.usuarios u ON u.id = a.agendado_por
+       LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
+      WHERE a.organizacao_id = $1 AND lower(u.email) = $2 AND a.data = $3 AND a.estado = 'agendada'
+      ORDER BY a.criado_em LIMIT 1`,
+    [ctx.organizacaoId, email, hoje],
+  )).rows[0]);
+  const aviso = visita
+    ? avisoLembrete(email, visita.nome, visita.hi && visita.hf ? `${visita.hi} às ${visita.hf}` : textoHorario(par), par, linksSeguros(ctx.organizacaoId, visita.id, hoje, par.horaLimite))
+    : avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
   await enviar(comVisual({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` }));
 }
 
