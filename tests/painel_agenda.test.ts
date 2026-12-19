@@ -3,6 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { cancelarCompromisso, criarCompromisso, editarCompromisso, listarAgenda, validarCompromisso } from '../src/painel/agenda.js';
+import { fotoVisitaAgenda } from '../src/servicos/food_truck_central.js';
 import { compromissosDoDia } from '../src/painel/agenda_dia.js';
 import { notificacoesAdministracao } from '../src/painel/notificacoes.js';
 import { gradeDoMes, hojeSaoPaulo, mesPorExtenso, somarDias, somarMeses } from '../src/painel/datas.js';
@@ -64,6 +65,39 @@ describe('agenda completa', () => {
     const aud = await bancos.dono.query(`SELECT acao, dados FROM auditoria.eventos WHERE organizacao_id = $1 AND alvo_id = $2 ORDER BY criado_em`, [org.id, id]);
     expect(aud.rows.map((r) => r.acao)).toEqual(['evento_associacao_criado', 'evento_associacao_alterado', 'evento_associacao_cancelado']);
     expect(aud.rows[1].dados).toEqual({ dataAnterior: dia, dataNova: novoDia });
+  });
+
+  it('exibe a foto cadastrada somente para visitas ativas e autorizadas da organização', async () => {
+    const org = await orgComModulos();
+    const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const fornecedor = await novoUsuario('ft-agenda-foto');
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    await bancos.dono.query(
+      `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, responsavel_nome)
+       VALUES ($1, $2, 'Truck Foto', 'salgado', 'Descrição sintética', '11999990000', 'Responsável sintético')`,
+      [org.id, fornecedor.id],
+    );
+    await bancos.dono.query("UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = 'image/png' WHERE id = $1", [fornecedor.id, png]);
+    const dia = somarDias(hojeSaoPaulo(), 8);
+    const r = await bancos.dono.query(
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado)
+       VALUES ($1, $2, 'salgado', 'Truck Foto', $3, 'agendada') RETURNING id`,
+      [org.id, dia, fornecedor.id],
+    );
+    const id = r.rows[0].id;
+    const lista = await listarAgenda(bancos.app, ctx, dia, dia);
+    expect(lista.itens.find(i => i.id === id)?.imagemUrl).toBe(`/admin/agenda/foto/${id}`);
+    expect(await fotoVisitaAgenda(bancos.app, ctx, id)).toEqual({ tipo: 'image/png', dados: png });
+    const outra = await orgComModulos();
+    expect(await fotoVisitaAgenda(bancos.app, { organizacaoId: outra.id, usuarioId: outra.admin.id }, id)).toBeNull();
+    const morador = await novoUsuario('morador-agenda-foto');
+    await adicionarParticipante(bancos.app, ctx, { email: morador.email, papeis: ['morador'] });
+    await expect(fotoVisitaAgenda(bancos.app, { organizacaoId: org.id, usuarioId: morador.id }, id)).rejects.toThrow('agenda.ver');
+    await bancos.dono.query('UPDATE identidade.usuarios SET foto_perfil = NULL, foto_perfil_tipo = NULL WHERE id = $1', [fornecedor.id]);
+    expect(await fotoVisitaAgenda(bancos.app, ctx, id)).toBeNull();
+    await bancos.dono.query("UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = 'image/png' WHERE id = $1", [fornecedor.id, png]);
+    await bancos.dono.query("UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE id = $1", [id]);
+    expect(await fotoVisitaAgenda(bancos.app, ctx, id)).toBeNull();
   });
 
   it('não altera eventos do Restaurante, isola organizações e exige permissão', async () => {

@@ -34,6 +34,8 @@ export interface ItemAgenda {
   cor: string | null;
   /** A conta pode editar e cancelar este item. */
   editavel: boolean;
+  /** Imagem autorizada para consulta na agenda. */
+  imagemUrl?: string | null;
 }
 
 export interface DadosCompromisso {
@@ -114,7 +116,7 @@ export async function listarAgenda(
     const eventosDeVisitas = new Set<string>();
     {
       const ft = await c.query(
-        `SELECT a.id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
+        `SELECT a.id, f.usuario_id AS fornecedor_id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
                 coalesce(f.tipo_comida, a.categoria) AS categoria, to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf, coalesce(f.descricao, '') AS descricao, f.especialidade
            FROM servicos.agendamentos_food_truck a
            LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
@@ -126,6 +128,7 @@ export async function listarAgenda(
       for (const l of cal && cal !== 'food_truck' ? [] : ft.rows) {
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: l.hi ? `${l.hi}:00` : `${par.horaInicio}:00`, horaFim: l.hf ? `${l.hf}:00` : `${par.horaFim}:00`,
           titulo: tituloFoodTruck({ nome: l.nome, categoria: l.categoria, descricao: l.descricao, especialidade: l.especialidade ?? null }), calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
+          imagemUrl: l.fornecedor_id ? `/admin/agenda/foto/${l.id}` : null,
           cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
       }
     }

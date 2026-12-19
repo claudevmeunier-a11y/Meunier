@@ -179,3 +179,21 @@ export async function definirFotoFornecedorAdmin(pool: pg.Pool, ctx: Contexto, u
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: dados ? 'foto_fornecedor_enviada_pela_administracao' : 'foto_fornecedor_removida_pela_administracao', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
   });
 }
+
+/** Somente a logomarca vinculada a uma visita visível na agenda da organização. */
+export async function fotoVisitaAgenda(pool: pg.Pool, ctx: Contexto, visitaId: string): Promise<{ tipo: string; dados: Buffer } | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'agenda.ver');
+    const r = await c.query(
+      `SELECT u.foto_perfil, u.foto_perfil_tipo
+         FROM servicos.agendamentos_food_truck a
+         JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
+         JOIN identidade.usuarios u ON u.id = f.usuario_id
+        WHERE a.organizacao_id = $1 AND a.id = $2 AND a.estado IN ('agendada','confirmada')
+          AND u.foto_perfil IS NOT NULL AND u.foto_perfil_tipo IN ('image/jpeg','image/png','image/webp')`,
+      [ctx.organizacaoId, visitaId],
+    );
+    const l = r.rows[0];
+    return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
+  });
+}

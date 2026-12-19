@@ -13,6 +13,7 @@ import type { BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import type { ChaveIcone } from '@/src/site/areas';
+import { AgendaResumo } from './agenda-resumo';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 
 export const dynamic = 'force-dynamic';
@@ -90,15 +91,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
       {verAgenda && (
-        <section aria-labelledby="hoje-amanha-titulo">
-          <h2 id="hoje-amanha-titulo" className="resumo-secao">Hoje e amanhã no Golden Park</h2>
-          {itensAgenda === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : (
-            <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
-              <DiaAgenda titulo="Hoje" data={hoje} itens={itensAgenda.filter((i) => i.data === hoje)} />
-              <DiaAgenda titulo="Amanhã" data={amanha} itens={itensAgenda.filter((i) => i.data === amanha)} />
-            </div>
-          )}
-        </section>
+        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} />
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
       {erroFt && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores do Food Truck. Atualize a página.</p>}
@@ -142,34 +135,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
     </div>
-  );
-}
-
-/** Lista compacta e responsiva, agrupada por data. */
-function DiaAgenda({ titulo, data, itens }: { titulo: string; data: string; itens: ItemAgenda[] }) {
-  const id = `dia-${data}`;
-  const ordenados = [...itens].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? ''));
-  return (
-    <section className="painel-cartao" aria-labelledby={id} style={{ minWidth: 0 }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '12px 16px' }}>
-        <h3 id={id} style={{ margin: 0, fontSize: '1rem' }}>{titulo} · {data.split('-').reverse().join('/')}</h3>
-        <Link href={`/admin/agenda?modo=dia&data=${data}`} style={{ whiteSpace: 'nowrap', fontSize: '.85rem' }}>Ver na agenda ›</Link>
-      </header>
-      {ordenados.length === 0 ? <p className="perfis-vazio">Nada agendado.</p> : (
-        <ul style={{ listStyle: 'none', padding: '0 16px', margin: 0 }}>
-          {ordenados.map((i) => (
-            <li key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid rgba(128,128,128,.2)', minWidth: 0 }}>
-              <span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', background: 'rgba(128,128,128,.1)' }}><Icone chave={i.origem === 'food_truck' ? 'pacote' : 'calendario'} /></span>
-              <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
-                <strong>{i.titulo}</strong>
-                <div style={{ fontSize: '.85rem' }}>{i.origem === 'food_truck' ? 'Food truck' : i.local ?? ''}</div>
-              </div>
-              <span style={{ flexShrink: 0, fontSize: '.85rem' }}>{i.horaInicio ?? 'Dia todo'}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 
