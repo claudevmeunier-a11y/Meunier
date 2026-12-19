@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Não lançado]
-- Central do Food, detalhe da visita: botões de ação com a mesma largura, dividindo o quadro de margem a margem (empilham no celular).
+- Central do Food, detalhe da visita: botões de ação com a mesma largura, dividindo o quadro de margem a margem, lado a lado também no celular (texto quebra dentro do botão).
 - Ficha do fornecedor na Central: o envio de foto pela administração passa a usar o editor do perfil (`EditorFotoPerfil`): escolher, aproximar, arrastar para enquadrar e salvar; também editar/recortar a foto atual e remover.
 - Ficha do fornecedor na Central: cabeçalho de identidade com a foto de perfil (ou logomarca; sem foto, iniciais), nome, categoria e responsável. A administração pode adicionar, trocar ou remover a foto a pedido do fornecedor (JPEG, PNG ou WebP até 5 MB, conferidos pelo conteúdo; auditado).
 - Ficha do fornecedor na Central: "Editar ficha a pedido do fornecedor". A administração (`food_truck.gerenciar`) altera nome, categoria, responsável, WhatsApp, veículo, placa, horário, descrição e cardápio; endereço e CPF só com `food_truck.documentos`. Não muda a análise nem o aceite do regulamento. Auditoria registra quem alterou e quais campos (sem os valores pessoais).
