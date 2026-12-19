@@ -31,6 +31,7 @@ export default async function Pagina({searchParams}:{searchParams:Promise<{de?:s
     <p><Link href="/admin/agenda-oficial">‹ Agenda Oficial</Link></p>
     <h1 className="painel-titulo">Importar histórico do Google Agenda</h1>
     <p className="painel-data">Preserve os registros antigos e futuros da agenda oficial.</p>
+    <p><Link className="botao botao-secundario-contorno" href="/admin/agenda-oficial/conciliar">Conciliar reservas futuras</Link></p>
     {b.ok&&<p className="perfis-aviso" role="status">{b.ok}</p>}
     {(b.erro||erroLocal)&&<p className="perfis-aviso perfis-aviso-erro" role="alert">{b.erro??erroLocal}</p>}
     <section className="painel-cartao">
