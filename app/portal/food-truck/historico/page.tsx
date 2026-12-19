@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
@@ -19,7 +19,8 @@ const SITUACAO: Record<string, string> = {
 
 export default async function Pagina() {
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  // Sem sessão (ex.: link do e-mail aberto no celular): vai para o login e volta para esta tela.
+  if (!sessao) redirect('/entrar?destino=/portal/food-truck/historico');
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));

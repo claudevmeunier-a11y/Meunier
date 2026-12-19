@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
@@ -29,7 +29,8 @@ const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'Aguardando confirma
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string }> }) {
   const { ok, erro, mes: mesParam, data: dataParam } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  // Sem sessão (ex.: link do e-mail aberto no celular): vai para o login e volta para esta tela.
+  if (!sessao) redirect('/entrar?destino=/portal/food-truck/agendar');
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));

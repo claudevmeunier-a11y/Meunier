@@ -3,7 +3,7 @@ import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { saudacao } from '@/src/painel/resumo_dia';
 import { dataPorExtenso } from '@/src/painel/datas';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
@@ -25,7 +25,8 @@ export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string; enviado?: string }> }) {
   const { ok, erro, enviado } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  // Sem sessão (ex.: link do e-mail aberto no celular): vai para o login e volta para esta tela.
+  if (!sessao) redirect('/entrar?destino=/portal/food-truck');
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
