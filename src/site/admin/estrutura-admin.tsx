@@ -113,7 +113,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
         <nav>
           <ul className="admin-menu">
             {visiveis.map((i) => {
-              const ativo = caminho === i.href || (i.href !== '/admin/painel' && i.href !== '/portal' && i.href !== '/portal/food-truck' && caminho.startsWith(i.href)) || (i.id === 'visao_geral' && caminho.startsWith('/admin/servicos'));
+              const ativo = caminho === i.href || (i.href !== '/admin/painel' && i.href !== '/portal' && i.href !== '/portal/food-truck' && caminho.startsWith(i.href)) || (i.id === 'visao_geral' && caminho.startsWith('/admin/servicos'))
+                || (i.id === 'food_trucks' && caminho === '/admin/painel' && !itens.some((x) => x.id === 'visao_geral'));
               return (
                 <li key={i.id}>
                   <Link href={i.href} className="admin-menu-item" aria-current={ativo ? 'page' : undefined} title={recolhido ? i.rotulo : undefined}>

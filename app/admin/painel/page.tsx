@@ -13,6 +13,7 @@ import type { BuscaOcorrencias } from '@/src/site/admin/lista-ocorrencias';
 import { resumoDoDia, saudacao, type ResumoDia } from '@/src/painel/resumo_dia';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import type { ChaveIcone } from '@/src/site/areas';
+import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,6 +73,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           <p className="painel-data">{dataPorExtenso(hoje)}</p>
         </div>
       </div>
+      {verFoodTruck && <NavegacaoFoodTruck atual="inicio" />}
 
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
       {OUTROS_MODULOS_NO_INICIO && !verFila && !verOcorrencias && <p className="perfis-aviso" role="status">A agenda está no menu Agenda.</p>}
