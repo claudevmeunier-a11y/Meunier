@@ -3280,6 +3280,9 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-card-horario {
     color: hsl(120 5% 75%)
 }
+:where(html[data-tema="escuro"]) .ft-portal-foto:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

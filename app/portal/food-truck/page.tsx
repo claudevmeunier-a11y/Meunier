@@ -1,3 +1,5 @@
+import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
+import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { saudacao } from '@/src/painel/resumo_dia';
 import { dataPorExtenso } from '@/src/painel/datas';
@@ -34,6 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const fotoUrl = await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null);
   const bloqueioRow = ficha
     ? (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
         `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
@@ -102,9 +105,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
-      <div className="perfis-titulo">
-        <h1>{ficha.nome}</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
+      <div className="ft-portal-topo">
+        <div className="perfis-titulo">
+          <h1>{ficha.nome}</h1>
+          <span className="perfis-titulo-linha" aria-hidden="true" />
+        </div>
+        <a href="/portal/food-truck/ficha" className="ft-portal-foto" title="Abrir minha ficha e foto de perfil">
+          <FotoFornecedor src={fotoUrl} nome={ficha.nome} />
+        </a>
       </div>
       <p className="painel-data">{saudacao()} · {dataPorExtenso(hoje)}</p>
       {avisos}

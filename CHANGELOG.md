@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Portal do fornecedor, Início: foto de perfil no canto superior direito, alinhada ao título (sem foto, iniciais); clicar abre a ficha.
 - Portal do fornecedor: tela Início no mesmo padrão da Central (título com o nome do food truck e linha dourada, saudação e data em linha discreta). Item de menu "Agenda" passa a se chamar "Agendamento".
 - Lista de fornecedores: botões "Filtrar", "Limpar" e "Novo fornecedor" com a mesma altura das listas suspensas (44 px).
 - Lista de fornecedores: foto de perfil (ou iniciais) à esquerda, com nome e categoria centralizados ao lado. As fotos vêm de uma consulta só e carregam sob demanda.

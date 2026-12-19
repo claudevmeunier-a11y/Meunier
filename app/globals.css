@@ -2333,3 +2333,9 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-forn-identidade { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ft-forn-identidade-texto { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .ft-forn-identidade-texto strong { overflow-wrap: anywhere; }
+.ft-portal-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ft-portal-topo .perfis-titulo { flex: 1 1 auto; min-width: 0; }
+.ft-portal-foto { flex: 0 0 auto; text-decoration: none; border-radius: 50%; }
+.ft-portal-foto .ft-foto-normal { width: 72px; height: 72px; }
+.ft-portal-foto:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+@media (max-width: 640px) { .ft-portal-foto .ft-foto-normal { width: 56px; height: 56px; } }
