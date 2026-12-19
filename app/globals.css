@@ -1737,7 +1737,8 @@ a.ft-agendar-minha { display: flex; align-items: center; justify-content: center
 /* Central de Food Trucks: fornecedores */
 .ft-filtros { align-items: flex-end; }
 .ft-filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #5e6963; flex: 1 1 180px; }
-.ft-filtros-acoes { display: flex; gap: 8px; }
+.ft-filtros-acoes { display: flex; gap: 8px; align-items: flex-end; }
+.ft-filtros-acoes .botao { box-sizing: border-box; height: 44px; min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1; }
 .ft-ficha-selos { display: flex; flex-wrap: wrap; gap: 8px; }
 .ft-dado-largo { grid-column: 1 / -1; }
 .ft-doc-nome { color: #5e6963; font-size: 0.9rem; overflow-wrap: anywhere; }
