@@ -2340,3 +2340,5 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-portal-foto .ft-foto-normal { width: 96px; height: 96px; }
 .ft-portal-foto:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
 @media (max-width: 640px) { .ft-portal-foto .ft-foto-normal { width: 68px; height: 68px; } }
+/* Legenda do calendário com respiro em relação aos dias (19/12/2026). */
+.cal-grade + .cal-legenda, .ft-agenda-unica .cal-grade + .cal-legenda { margin-top: 14px; }
