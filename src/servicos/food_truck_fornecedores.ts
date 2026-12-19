@@ -23,6 +23,7 @@ export type FiltrosFornecedores = {
   documento?: 'pendente' | 'enviado';
   operacional?: SituacaoOperacional;
   analise?: 'em_analise' | 'aprovado' | 'correcao';
+  atividade?: 'ativo' | 'inativo';
 };
 
 export type FornecedorResumo = {
@@ -39,9 +40,22 @@ export type FornecedorResumo = {
   proximaVisita: string | null;
   visitasRealizadas: number;
   situacaoCadastro: 'em_analise' | 'aprovado' | 'correcao';
+  /** Agendou nos últimos 90 dias (ou foi cadastrado há menos de 90 dias e nunca agendou). */
+  ativo: boolean;
 };
 
 const SITUACAO_SQL = `CASE WHEN f.bloqueado_ate IS NOT NULL AND f.bloqueado_ate >= $1::date THEN 'bloqueado' ELSE 'liberado' END`;
+/** Dias sem agendamento para o fornecedor ficar inativo (só etiqueta; volta a ativo ao agendar). */
+export const DIAS_INATIVIDADE_FT = 90;
+/**
+ * Ativo: tem visita marcada ou realizada de (hoje - 90 dias) em diante. Quem nunca agendou conta da data do cadastro da conta.
+ * Usa $1 = hoje.
+ */
+export const ATIVO_SQL = `(EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
+                   WHERE a.agendado_por = f.usuario_id AND a.estado IN ('agendada','confirmada') AND a.data >= $1::date - ${DIAS_INATIVIDADE_FT})
+              OR (NOT EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
+                   WHERE a.agendado_por = f.usuario_id AND a.estado IN ('agendada','confirmada'))
+                  AND (SELECT u.criado_em FROM identidade.usuarios u WHERE u.id = f.usuario_id) >= $1::date - ${DIAS_INATIVIDADE_FT}))`;
 const COMPLETO_SQL = `(f.responsavel_nome IS NOT NULL AND f.cpf_cifrado IS NOT NULL AND f.endereco IS NOT NULL
                        AND f.placa IS NOT NULL AND f.documento IS NOT NULL)`;
 
@@ -59,11 +73,12 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
     if (filtros.cadastro) cond.push(filtros.cadastro === 'completo' ? COMPLETO_SQL : `NOT ${COMPLETO_SQL}`);
     if (filtros.documento) cond.push(filtros.documento === 'pendente' ? 'f.documento IS NULL' : 'f.documento IS NOT NULL');
     if (filtros.analise) { args.push(filtros.analise); cond.push(`f.situacao_cadastro = $${args.length}`); }
+    if (filtros.atividade) cond.push(filtros.atividade === 'ativo' ? ATIVO_SQL : `NOT ${ATIVO_SQL}`);
     if (filtros.operacional) { args.push(filtros.operacional); cond.push(`${SITUACAO_SQL} = $${args.length}`); }
     const r = await c.query(
       `SELECT f.usuario_id, f.nome, f.tipo_comida, f.responsavel_nome, f.whatsapp, f.placa, f.situacao_cadastro,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
-              ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
+              ${SITUACAO_SQL} AS operacional, ${ATIVO_SQL} AS ativo, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
               (SELECT to_char(min(a.data), 'YYYY-MM-DD') FROM servicos.agendamentos_food_truck a
                 WHERE a.agendado_por = f.usuario_id AND a.estado IN ('agendada','confirmada') AND a.data >= $1::date) AS proxima,
               (SELECT count(*) FROM servicos.agendamentos_food_truck a
@@ -88,6 +103,7 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
       proximaVisita: (l.proxima as string | null) ?? null,
       visitasRealizadas: Number(l.realizadas),
       situacaoCadastro: l.situacao_cadastro,
+      ativo: Boolean(l.ativo),
     }));
   });
 }
@@ -124,7 +140,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
-              ${SITUACAO_SQL} AS operacional, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
+              ${SITUACAO_SQL} AS operacional, ${ATIVO_SQL} AS ativo, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
               f.bloqueios_aplicados, f.regulamento_aceito_em, f.atualizado_em,
               EXISTS (SELECT 1 FROM servicos.regulamentos r WHERE r.organizacao_id = f.organizacao_id AND r.chave = 'food_truck'
                         AND (f.regulamento_aceito_em IS NULL OR f.regulamento_aceito_em < r.atualizado_em)) AS regulamento_pendente,
@@ -175,6 +191,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       bloqueiosAplicados: Number(l.bloqueios_aplicados),
       faltasRegistradas: visitas.filter((x) => x.estado === 'falta').length,
       situacaoCadastro: l.situacao_cadastro,
+      ativo: Boolean(l.ativo),
       motivoCorrecao: l.motivo_correcao ?? null,
       analisadoEm: l.analisado_em ? (l.analisado_em as Date).toISOString() : null,
       visitas,

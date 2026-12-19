@@ -60,7 +60,8 @@ describe('central de Food Trucks (fase 1): indicadores e programação do dia', 
       [org.id, c.id],
     );
     const ind = await indicadoresFoodTruck(app, { organizacaoId: org.id, usuarioId: gestor.id }, hoje);
-    expect(ind).toEqual({ fornecedores: 3, visitasAgendadas: 2, naFila: 1, faltasPendentes: 1 });
+    // Truck Gama nunca agendou e a conta é anterior a 90 dias da data simulada: fica inativo e sai da contagem.
+    expect(ind).toEqual({ fornecedores: 2, visitasAgendadas: 2, naFila: 1, faltasPendentes: 1 });
 
     const prog = await programacaoDoDia(app, { organizacaoId: org.id, usuarioId: gestor.id }, '2032-03-12');
     expect(prog.agendamentos.map((x) => [x.nome, x.estado, x.responsavel])).toEqual([

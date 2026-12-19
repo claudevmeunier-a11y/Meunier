@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Fornecedores de Food Truck: situação "Inativo" quando não há agendamento nos últimos 90 dias (quem nunca agendou conta da data do cadastro). Só etiqueta: pode agendar e volta a ativo sozinho. Filtro "Frequência" na lista; o indicador da Central passa a contar só os ativos.
+- Central do Food: a aba "Visão geral e agenda" passa a se chamar "Agendamentos".
 - Ficha do fornecedor: quadro "Excluir fornecedor", só para quem não tem histórico (visitas, fila ou vaga fixa). Apaga a ficha, encerra o acesso e registra na auditoria. Migração 0106 (permissão de exclusão da ficha para a aplicação).
 - Central do Food → Fornecedores: botão "Novo fornecedor". A Administração cadastra nome fantasia, categoria, e-mail de login, WhatsApp e, se quiser, responsável e descrição. A conta é criada só com o papel de fornecedor, a ficha entra "Em análise" e a senha temporária é gerada depois, na ficha ("Acesso ao portal"). Exige `food_truck.gerenciar`, validado no servidor e auditado.
 - Menu do Gestor do sistema: "Início" fixado no topo e demais itens em ordem alfabética (regra 17).

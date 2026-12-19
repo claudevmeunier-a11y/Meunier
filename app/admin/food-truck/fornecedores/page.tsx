@@ -11,7 +11,7 @@ import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/a
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
 
-type Busca = { ok?: string; q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string };
+type Busca = { ok?: string; q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string; atividade?: string };
 
 function filtrosDe(b: Busca): FiltrosFornecedores {
   return {
@@ -21,6 +21,7 @@ function filtrosDe(b: Busca): FiltrosFornecedores {
     documento: b.documento === 'pendente' || b.documento === 'enviado' ? b.documento : undefined,
     operacional: ['liberado', 'bloqueado'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
     analise: ['em_analise', 'aprovado', 'correcao'].includes(b.analise ?? '') ? (b.analise as FiltrosFornecedores['analise']) : undefined,
+    atividade: b.atividade === 'ativo' || b.atividade === 'inativo' ? b.atividade : undefined,
   };
 }
 
@@ -74,6 +75,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
             <option value="">Todas</option><option value="liberado">Liberado</option><option value="bloqueado">Bloqueado</option>
           </select>
         </label>
+        <label>Frequência
+          <select name="atividade" defaultValue={filtros.atividade ?? ''}>
+            <option value="">Todos</option><option value="ativo">Ativo</option><option value="inativo">Inativo (90 dias sem agendar)</option>
+          </select>
+        </label>
         <div className="ft-filtros-acoes">
           <button type="submit" className="botao">Filtrar</button>
           {filtrado && <Link className="botao botao-secundario" href="/admin/food-truck/fornecedores">Limpar</Link>}
@@ -100,7 +106,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                     {!f.temDocumento && <small>Documento pendente</small>}
                   </td>
                   <td data-rotulo="Situação">
-                    <span className={`status ${OPERACIONAL_FT[f.operacional].classe}`}>{OPERACIONAL_FT[f.operacional].rotulo}</span>
+                    {f.ativo ? <span className={`status ${OPERACIONAL_FT[f.operacional].classe}`}>{OPERACIONAL_FT[f.operacional].rotulo}</span> : <span className="status status-pendencia">Inativo</span>}
+                    {!f.ativo && f.operacional === 'bloqueado' && <small>Bloqueado</small>}
                     {f.operacional === 'bloqueado' && f.bloqueadoAte && <small>até {dataBrFt(f.bloqueadoAte)}</small>}
                   </td>
                   <td data-rotulo="Próxima visita">{f.proximaVisita ? dataBrFt(f.proximaVisita) : '—'}</td>

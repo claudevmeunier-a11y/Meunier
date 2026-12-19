@@ -110,4 +110,27 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     expect(await listarFornecedores(app, ctx, HOJE, { busca: 'Truck Teste' })).toEqual([]);
     await expect(excluirFornecedorAdmin(app, ctx, id)).rejects.toThrow(/não encontrado/);
   });
+
+  it('marca inativo após 90 dias sem agendar e volta a ativo ao agendar', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    // Truck Alfa: visitas em abril/2033 (dentro de 90 dias de HOJE). Doces Beta: nunca agendou e a conta é anterior a 90 dias.
+    let lista = await listarFornecedores(app, ctx, HOJE);
+    expect(lista.find((f) => f.nome === 'Truck Alfa')?.ativo).toBe(true);
+    expect(lista.find((f) => f.nome === 'Doces Beta')?.ativo).toBe(false);
+    // Recém-cadastrado que nunca agendou conta como ativo (data do cadastro da conta).
+    const hojeReal = new Date().toISOString().slice(0, 10);
+    expect((await listarFornecedores(app, ctx, hojeReal, { busca: 'Doces Beta' }))[0].ativo).toBe(true);
+    // 200 dias depois, sem nada novo: os dois ficam inativos.
+    const depois = '2033-10-27';
+    lista = await listarFornecedores(app, ctx, depois, { atividade: 'inativo' });
+    expect(lista.map((f) => f.nome)).toEqual(expect.arrayContaining(['Doces Beta', 'Truck Alfa']));
+    // Agendou de novo: volta a ativo.
+    await comOrganizacao(app, org.id, (c) => c.query(
+      `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado) VALUES ($1, '2033-11-05', 'doce', 'Doces Beta', $2, 'agendada')`,
+      [org.id, beta.id],
+    ));
+    lista = await listarFornecedores(app, ctx, depois, { atividade: 'ativo' });
+    expect(lista.map((f) => f.nome)).toContain('Doces Beta');
+    expect(lista.map((f) => f.nome)).not.toContain('Truck Alfa');
+  });
 });

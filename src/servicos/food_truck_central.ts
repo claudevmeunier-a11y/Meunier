@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
+import { ATIVO_SQL } from './food_truck_fornecedores';
 
 /** Dias considerados para faltas pendentes de tratamento (mesma janela de visitasParaFaltaAdmin). */
 export const JANELA_FALTAS_DIAS = 14;
@@ -19,7 +20,7 @@ export async function indicadoresFoodTruck(pool: pg.Pool, ctx: Contexto, hoje: s
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(
       `SELECT
-         (SELECT count(*) FROM servicos.fichas_food_truck) AS fornecedores,
+         (SELECT count(*) FROM servicos.fichas_food_truck f WHERE ${ATIVO_SQL}) AS fornecedores,
          (SELECT count(*) FROM servicos.agendamentos_food_truck
            WHERE estado IN ('agendada','confirmada') AND data >= $1::date) AS visitas,
          (SELECT count(*) FROM servicos.fila_espera_food_truck

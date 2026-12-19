@@ -67,6 +67,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <span className={`status ${f.situacaoCadastro === 'aprovado' ? 'status-ok' : f.situacaoCadastro === 'correcao' ? 'status-pendencia' : 'status-andamento'}`}>{ROTULO_SITUACAO_CADASTRO[f.situacaoCadastro]}</span>
         <span className="status status-info">{CATEGORIA_FT[f.categoria]}</span>
         <span className={`status ${f.cadastroCompleto ? 'status-ok' : 'status-andamento'}`}>Cadastro {f.cadastroCompleto ? 'completo' : 'incompleto'}</span>
+        {!f.ativo && <span className="status status-pendencia" title="Sem agendamento nos últimos 90 dias. Volta a ativo ao agendar.">Inativo</span>}
         <span className={`status ${op.classe}`}>{op.rotulo}{f.operacional === 'bloqueado' && f.bloqueadoAte ? ` até ${dataBrFt(f.bloqueadoAte)}` : ''}</span>
       </div>
 
