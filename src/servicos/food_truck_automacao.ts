@@ -8,10 +8,11 @@ import { EMOJI_CATEGORIA, categoriaValida, type CategoriaFoodTruck } from './foo
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { comVisual } from './email_visual';
+import { linksDaVisita } from './food_truck_link_email';
 import { lerParametros, textoHorario, textoRegraFaltas } from './food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
-export type Aviso = { para: string; assunto: string; texto: string; html?: string };
+export type Aviso = { para: string; assunto: string; texto: string; html?: string; acoes?: { confirmar: string; cancelar: string } };
 export type Envio = (aviso: Aviso) => Promise<void>;
 
 /** Regras de horário, em Brasília (UTC-3, sem horário de verão). */
@@ -80,13 +81,15 @@ export async function registrarMovimento(
 }
 
 /** Lembrete do dia da visita (10h). Usado pela rotina e pelo e-mail de teste da Parametrização. */
-export function avisoLembrete(para: string, nome: string, horario: string, par: { horaLimite: number } & Parameters<typeof textoRegraFaltas>[0]): Aviso {
+export function avisoLembrete(para: string, nome: string, horario: string, par: { horaLimite: number } & Parameters<typeof textoRegraFaltas>[0], acoes?: { confirmar: string; cancelar: string }): Aviso {
   const limite = `${par.horaLimite}h`;
   return {
     para,
     assunto: 'Confirme sua visita de hoje',
+    acoes,
     texto: [
       `Hoje há visita do seu Food Truck (${nome}), das ${horario}.`,
+      ...(acoes ? [`Confirmar presença: ${acoes.confirmar}`, `Não vou poder ir (cancelar): ${acoes.cancelar}`, ''] : []),
       `1. Confirme sua presença no portal: ${linkPortal()}`,
       `2. Se não puder vir, cancele até as ${limite} de hoje. Cancelando até lá, não há falta.`,
       `3. Quem não confirmar nem cancelar até as ${limite} tem falta. Quem confirmou e não comparecer também tem falta.`,
@@ -110,6 +113,11 @@ export async function enviarEmailTesteFoodTruck(pool: pg.Pool, ctx: { organizaca
   });
   const aviso = avisoLembrete(email, 'Food Truck de teste', textoHorario(par), par);
   await enviar(comVisual({ ...aviso, assunto: `[TESTE] ${aviso.assunto}`, texto: `Mensagem de teste enviada pela Administração (Parametrização).\n\n${aviso.texto}` }));
+}
+
+/** Links de confirmar/cancelar do e-mail; sem a chave configurada, o e-mail segue só com o link do portal. */
+function linksSeguros(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string } | undefined {
+  try { return linksDaVisita(organizacaoId, agendamentoId, data, horaLimite); } catch { return undefined; }
 }
 
 const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
@@ -257,7 +265,7 @@ export async function processarPrazos(
       );
       for (const l of r.rows) {
         contagem.lembretes++;
-        envios.push(avisoLembrete(l.email, l.nome, l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par), par));
+        envios.push(avisoLembrete(l.email, l.nome, l.hi && l.hf ? `${l.hi} às ${l.hf}` : textoHorario(par), par, linksSeguros(organizacaoId, l.id, data, par.horaLimite)));
       }
     }
 

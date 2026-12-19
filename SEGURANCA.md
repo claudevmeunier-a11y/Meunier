@@ -84,3 +84,6 @@ Conflito: `financeiro.lancar` × `financeiro.aprovar_fechamento` (não podem est
 - Todas as respostas: Content-Security-Policy, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy (câmera, microfone, localização e pagamento bloqueados) e HSTS de 2 anos com subdomínios. Cabeçalho `X-Powered-By` desligado.
 - CSP libera só o necessário: mapa do Google (iframe em /localizacao), ViaCEP (busca de CEP no portal do food truck), worker do PDF.js (local). `script-src` mantém `'unsafe-inline'` por causa dos scripts de hidratação do Next; evolução futura: nonce.
 - Áreas logadas (/admin, /portal, /entrar, /meu-perfil, /acompanhamento, /api): `X-Robots-Tag: noindex, nofollow` e `Cache-Control: no-store`.
+
+## Links de ação do e-mail do Food Truck (19/12/2026)
+- `/visita-food-truck/<token>`: token HMAC-SHA256 (chave derivada de `MEUNIER_CHAVE_CIFRA`) com organização, visita, ação e validade (hora limite do dia). Abrir a página não altera nada; a ação exige o clique no botão (POST). Página com `noindex`. Mostra só nome do food truck, data, horário e situação.

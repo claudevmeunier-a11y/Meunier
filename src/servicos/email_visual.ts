@@ -17,7 +17,7 @@ function siteBase(): string {
 }
 
 /** Links do texto viram links clicáveis; o primeiro link do portal vira o botão. */
-export function htmlDoAviso(assunto: string, texto: string): string {
+export function htmlDoAviso(assunto: string, texto: string, acoes?: { confirmar: string; cancelar: string }): string {
   const base = siteBase();
   const logo = `${base}/marca/logo-email.png`;
   const urlRe = /(https:\/\/[^\s<]+)/g;
@@ -28,9 +28,16 @@ export function htmlDoAviso(assunto: string, texto: string): string {
     const html = escapar(l).replace(urlRe, (u) => `<a href="${u}" style="color:${VERDE};font-weight:600">${u}</a>`);
     return `<tr><td style="padding:0 0 8px;font-size:15px;line-height:1.5;color:#2a2f2b">${html}</td></tr>`;
   }).join('');
-  const botao = linkBotao
-    ? `<tr><td style="padding:14px 0 4px"><a href="${escapar(linkBotao)}" style="display:inline-block;background:${DOURADO};color:#1f2a24;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px">Abrir o portal do Food Truck</a></td></tr>`
+  const botaoPortal = linkBotao
+    ? `<a href="${escapar(linkBotao)}" style="display:inline-block;background:${DOURADO};color:#1f2a24;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px">Abrir o portal do Food Truck</a>`
     : '';
+  const botoesAcao = acoes
+    ? `<tr><td style="padding:14px 0 6px">
+<a href="${escapar(acoes.confirmar)}" style="display:inline-block;background:#2e7d32;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;margin:0 8px 8px 0">✓ Confirmar presença</a>
+<a href="${escapar(acoes.cancelar)}" style="display:inline-block;background:#ffffff;color:#b42318;border:2px solid #b42318;text-decoration:none;font-weight:700;font-size:15px;padding:10px 20px;border-radius:10px;margin:0 0 8px">Não vou poder ir</a>
+</td></tr>`
+    : '';
+  const botao = botoesAcao + (botaoPortal ? `<tr><td style="padding:${acoes ? '2px' : '14px'} 0 4px">${botaoPortal}</td></tr>` : '');
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapar(assunto)}</title></head>
 <body style="margin:0;padding:0;background:#f4f2ec;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ec;padding:24px 12px"><tr><td align="center">
@@ -47,6 +54,7 @@ ${corpo}${botao}
 }
 
 /** Acrescenta a versão HTML a um aviso de texto. */
-export function comVisual<T extends { assunto: string; texto: string }>(aviso: T): T & { html: string } {
-  return { ...aviso, html: htmlDoAviso(aviso.assunto, aviso.texto) };
+export function comVisual<T extends { assunto: string; texto: string; acoes?: { confirmar: string; cancelar: string } }>(aviso: T): Omit<T, 'acoes'> & { html: string } {
+  const { acoes, ...resto } = aviso;
+  return { ...resto, html: htmlDoAviso(aviso.assunto, aviso.texto, acoes) };
 }
