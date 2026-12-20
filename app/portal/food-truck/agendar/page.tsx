@@ -27,6 +27,31 @@ export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residen
 
 const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'A confirmar', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
 
+/** Ícone gastronômico quando o fornecedor ainda não cadastrou foto. */
+function iconeComida(especialidade: string | null, nome: string): string {
+  const texto = `${especialidade ?? ''} ${nome}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const opcoes: [RegExp, string][] = [
+    [/pizza|pizzaria|calzone/, '🍕'],
+    [/hamburg|burger|lanche|x-salada|hot dog|cachorro.quente/, '🍔'],
+    [/esfiha|esfirra|arabe|kibe/, '🥙'],
+    [/pastel/, '🥟'],
+    [/churras|espet|carne|costela|brasa/, '🍖'],
+    [/batata|frita/, '🍟'],
+    [/sushi|japones|temaki/, '🍣'],
+    [/taco|mexican/, '🌮'],
+    [/acai|sorvete|gelato/, '🍨'],
+    [/bolo|cupcake|confeit/, '🧁'],
+    [/pudim|flan/, '🍮'],
+    [/doce|brigadeiro|chocolate|trufa/, '🍫'],
+    [/crepe|waffle|panqueca/, '🥞'],
+    [/milho|pipoca/, '🍿'],
+    [/cafe|coffee/, '☕'],
+    [/suco|vitamina/, '🥤'],
+    [/fruta|verdura|hortifruti/, '🍎'],
+  ];
+  return opcoes.find(([padrao]) => padrao.test(texto))?.[1] ?? '🚚';
+}
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string }> }) {
   const { ok, erro, mes: mesParam, data: dataParam } = await searchParams;
   const sessao = await sessaoBase();
@@ -110,11 +135,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
                   type Status = 'confirmada' | 'agendada' | 'cancelada' | 'fila';
-                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null; fornecedorId: string | null; temFoto: boolean };
+                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null; fornecedorId: string | null; temFoto: boolean; especialidade: string | null };
                   const convocados = filaDoDia[c].filter((f) => f.convocada);
                   const linhas: Linha[] = [
-                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId, temFoto: t.temFoto })),
-                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false })),
+                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId, temFoto: t.temFoto, especialidade: t.especialidade })),
+                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false, especialidade: null })),
                   ];
                   while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null });
                   const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null }));
@@ -129,7 +154,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                             ) : l.fornecedorId && l.temFoto ? (
                               <img className="ft-vaga-avatar" src={`/portal/food-truck/foto/${l.fornecedorId}`} alt="" loading="lazy" />
                             ) : (
-                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">{l.nome.trim().charAt(0).toUpperCase() || 'F'}</span>
+                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">{iconeComida(l.especialidade, l.nome)}</span>
                             )}
                             <span className="ft-vaga-nome">{l.nome}</span>
                             {l.minha && <span className="ft-vaga-minha-indicacao" title="Minha visita" aria-label="Minha visita">✓</span>}
