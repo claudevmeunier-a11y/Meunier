@@ -2493,3 +2493,34 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
     height: 76px;
   }
 }
+
+/* Disponibilidade Food Truck: vaga vazia sem preenchimento, contorno preto;
+   vaga ocupada preenchida na cor da própria categoria. */
+.ft-agenda-unica .ft-barra-vagas .ft-segmento,
+.ft-agenda-unica .ft-bv-legenda .ft-segmento {
+  box-sizing: border-box;
+  border: 1.5px solid #222;
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-livre,
+.ft-agenda-unica .ft-bv-legenda .ft-segmento-livre {
+  background: transparent;
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-salgado {
+  background: #f2b51c;
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-doce {
+  background: #d96b98;
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-livre {
+  background: #40a978;
+}
+/* Reserva temporária da fila: hachura da categoria, sem confundir com confirmação. */
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-salgado {
+  background: repeating-linear-gradient(135deg, #f2b51c 0 4px, #fff 4px 7px);
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-doce {
+  background: repeating-linear-gradient(135deg, #d96b98 0 4px, #fff 4px 7px);
+}
+.ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
+  background: repeating-linear-gradient(135deg, #40a978 0 4px, #fff 4px 7px);
+}

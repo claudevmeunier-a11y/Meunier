@@ -24,14 +24,14 @@ export function BarraVagasFoodTruck({
         {CATEGORIAS_FT.map((c) => <span key={`r-${c}`} className={`ft-bv-rotulo ft-bv-${c}`}>{NOME_GRUPO_FT[c]}</span>)}
         {CATEGORIAS_FT.map((c) => (
           <span key={`s-${c}`} className={`ft-bv-segmentos ft-bv-${c}`}>
-            {estadosDasVagas(ocupadas[c], reservas[c], limites[c]).map((e, i) => <span key={i} className={`ft-segmento ft-segmento-${e}`} />)}
+            {estadosDasVagas(ocupadas[c], reservas[c], limites[c]).map((e, i) => <span key={i} className={`ft-segmento ft-segmento-${e} ft-segmento-categoria-${c}`} />)}
           </span>
         ))}
         {CATEGORIAS_FT.map((c) => <span key={`l-${c}`} className={`ft-bv-livres ft-bv-${c}`}>{livres?.[c] ?? 0} de {limites[c]} {limites[c] > 1 ? 'livres' : 'livre'}</span>)}
       </div>
       <p className="ft-bv-legenda">
-        <span><i className="ft-segmento ft-segmento-livre" />Disponível</span>
-        <span><i className="ft-segmento ft-segmento-ocupado" />Ocupada</span>
+        <span><i className="ft-segmento ft-segmento-livre" />Disponível (contorno)</span>
+        <span><i className="ft-segmento ft-segmento-ocupado ft-segmento-categoria-salgado" />Ocupada (cor da categoria)</span>
         {CATEGORIAS_FT.some((c) => reservas[c] > 0) && <span><i className="ft-segmento ft-segmento-reservado" />Reservada pela fila</span>}
       </p>
     </>

@@ -3341,6 +3341,30 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .cal-ponto-diversa {
     background: hsl(144 42% 49%)
 }
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento, :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-bv-legenda .ft-segmento {
+    border: 1.5px solid hsl(0 0% 45%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-livre, :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-bv-legenda .ft-segmento-livre {
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-salgado {
+    background: #f2b51c
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-doce {
+    background: hsl(335 35% 28%)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-ocupado.ft-segmento-categoria-livre {
+    background: #40a978
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-salgado {
+    background: repeating-linear-gradient(135deg, #f2b51c 0 4px, #18211c 4px 7px)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-doce {
+    background: repeating-linear-gradient(135deg, hsl(335 35% 28%) 0 4px, #18211c 4px 7px)
+}
+:where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
+    background: repeating-linear-gradient(135deg, #40a978 0 4px, #18211c 4px 7px)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
