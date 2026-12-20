@@ -30,6 +30,7 @@ WITH reservas AS (
     AND g.data BETWEEN $2::date AND $3::date
     AND g.agenda = 'food_truck'
     AND g.categoria IN ('salgado', 'doce', 'livre')
+    AND g.evento_id IS DISTINCT FROM $4::text
     AND NOT EXISTS (
       SELECT 1 FROM servicos.agendamentos_food_truck a
       WHERE a.organizacao_id = g.organizacao_id AND a.evento_id = g.evento_id
@@ -57,9 +58,9 @@ FROM vagas_ocupadas GROUP BY data, categoria
 export type OcupacaoDia = Record<CategoriaFoodTruck, number>;
 
 export async function ocupacaoFoodTruck(
-  c: pg.PoolClient, organizacaoId: string, inicio: string, fim: string,
+  c: pg.PoolClient, organizacaoId: string, inicio: string, fim: string, ignorarEventoId: string | null = null,
 ): Promise<Record<string, OcupacaoDia>> {
-  const r = await c.query(SQL_OCUPACAO, [organizacaoId, inicio, fim]);
+  const r = await c.query(SQL_OCUPACAO, [organizacaoId, inicio, fim, ignorarEventoId]);
   const resultado: Record<string, OcupacaoDia> = {};
   for (const linha of r.rows) {
     const data = linha.data as string;
