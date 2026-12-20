@@ -109,11 +109,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
                   type Status = 'confirmada' | 'agendada' | 'cancelada' | 'fila';
-                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null; fornecedorId: string | null };
+                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null; fornecedorId: string | null; temFoto: boolean };
                   const convocados = filaDoDia[c].filter((f) => f.convocada);
                   const linhas: Linha[] = [
-                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId })),
-                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null })),
+                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId, temFoto: t.temFoto })),
+                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false })),
                   ];
                   while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null });
                   const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null }));
@@ -125,7 +125,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
                             {l.estado === 'livre' ? (
                               <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">✓</span>
-                            ) : l.fornecedorId ? (
+                            ) : l.fornecedorId && l.temFoto ? (
                               <img className="ft-vaga-avatar" src={`/portal/food-truck/foto/${l.fornecedorId}`} alt="" loading="lazy" />
                             ) : (
                               <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">{l.nome.trim().charAt(0).toUpperCase() || 'F'}</span>
