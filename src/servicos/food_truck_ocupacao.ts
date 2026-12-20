@@ -28,7 +28,7 @@ WITH reservas AS (
   FROM servicos.agenda_google_arquivo g
   WHERE g.organizacao_id = $1
     AND g.data BETWEEN $2::date AND $3::date
-    AND g.agenda = 'food_truck'
+    AND g.agenda = 'food_truck' AND g.ativo
     AND g.categoria IN ('salgado', 'doce', 'livre')
     AND g.evento_id IS DISTINCT FROM $4::text
     AND NOT EXISTS (
