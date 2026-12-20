@@ -2403,9 +2403,9 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 
 /* Food Truck: indicadores compactos, sempre na horizontal ao lado do dia. */
 .ft-agenda-unica .cal-dia.cal-dia-neutro {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   gap: 3px;
 }
 .ft-agenda-unica .cal-dia-identidade {
