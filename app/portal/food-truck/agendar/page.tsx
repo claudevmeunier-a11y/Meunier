@@ -24,7 +24,7 @@ const ROTULO_CURTO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', d
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
 
-const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'Aguardando confirmação', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
+const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'A confirmar', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string }> }) {
   const { ok, erro, mes: mesParam, data: dataParam } = await searchParams;
@@ -109,25 +109,30 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
                   type Status = 'confirmada' | 'agendada' | 'cancelada' | 'fila';
-                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null };
+                  type Linha = { nome: string; estado: 'ocupada' | 'reservada' | 'livre'; minha: boolean; status: Status | null; fornecedorId: string | null };
                   const convocados = filaDoDia[c].filter((f) => f.convocada);
                   const linhas: Linha[] = [
-                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada' })),
-                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila' })),
+                    ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId })),
+                    ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null })),
                   ];
-                  while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null });
-                  const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila' }));
+                  while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null });
+                  const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null }));
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
                       <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
                       <ul className="ft-vagas">
                         {[...linhas.slice(0, parametros.vagas[c]), ...emEspera].map((l, i) => (
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
-                            <svg {...ICONE} className="ft-vaga-icone">{l.estado === 'livre' ? <><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></> : <><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></>}</svg>
-                            <span className="ft-vaga-numero">{i >= parametros.vagas[c] ? 'Fila' : `${ROTULO_CURTO[c]}${parametros.vagas[c] > 1 ? ` ${String(i + 1).padStart(2, '0')}` : ''}`}</span>
+                            {l.estado === 'livre' ? (
+                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">✓</span>
+                            ) : l.fornecedorId ? (
+                              <img className="ft-vaga-avatar" src={`/portal/food-truck/foto/${l.fornecedorId}`} alt="" loading="lazy" />
+                            ) : (
+                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">{l.nome.trim().charAt(0).toUpperCase() || 'F'}</span>
+                            )}
                             <span className="ft-vaga-nome">{l.nome}</span>
-                            {l.minha && <span className="ft-vaga-situacao ft-vaga-minha">Minha visita</span>}
-                            {l.status && <span className={`ft-status-bola ft-status-${l.status}`} role="img" aria-label={ROTULO_STATUS[l.status]} title={ROTULO_STATUS[l.status]} />}
+                            {l.minha && <span className="ft-vaga-minha-indicacao" title="Minha visita" aria-label="Minha visita">✓</span>}
+                            {l.status && <span className={`ft-vaga-status ft-vaga-status-${l.status}`}>{ROTULO_STATUS[l.status]}</span>}
                           </li>
                         ))}
                       </ul>
@@ -135,9 +140,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
-              <p className="ft-vagas-legenda-status" aria-label="Legenda da situação">
-                {(['confirmada', 'agendada', 'cancelada', 'fila'] as const).map((k) => <span key={k}><span className={`ft-status-bola ft-status-${k}`} />{ROTULO_STATUS[k]}</span>)}
-              </p>
               {bloqueioCadastro && !minhaVisita ? (
                 <div className="ft-acao-dia">
                   <p className="perfis-aviso" role="status">{bloqueioCadastro}</p>
