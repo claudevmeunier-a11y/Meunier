@@ -24,6 +24,15 @@ export async function sincronizarAgendaGoogle(
   // Busca completa antes de iniciar a transação: se Google falhar, nenhuma vaga é alterada.
   const eventos = await buscarEventos(de, ate, fornecedores);
   return comOrganizacao(pool, organizacaoId, async c => {
+    // Proteção contra uma resposta vazia/anormal do Google: não liberar todas as vagas
+    // por engano. O gestor pode revisar uma exclusão em massa antes de sincronizar.
+    const anteriores=await c.query(
+      "SELECT count(*)::int AS n FROM servicos.agenda_google_arquivo WHERE organizacao_id=$1 AND calendar_id=$2 AND data BETWEEN $3::date AND $4::date AND ativo",
+      [organizacaoId,AGENDA_ASSOCIACAO_ID,de,ate],
+    );
+    const ativosAntes=Number(anteriores.rows[0].n);
+    if(ativosAntes>=5 && eventos.length===0)
+      throw new Error('Agenda Google retornou zero eventos em período previamente ocupado; revisão manual necessária.');
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['sync_google:'+organizacaoId]);
     const atualizado = await c.query(`
       INSERT INTO servicos.agenda_google_arquivo
