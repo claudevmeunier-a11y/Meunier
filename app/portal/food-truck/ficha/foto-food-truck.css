@@ -1,0 +1,13 @@
+/* Ficha Food Truck: imagem à esquerda e controles à direita. */
+.ft-foto-editor { margin-bottom: 24px; }
+.ft-foto-editor .foto-perfil-titulo { font-size: 1.1rem; margin-bottom: 12px; }
+.ft-foto-editor .foto-perfil-linha { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ft-foto-editor .foto-perfil-circulo { width: 108px; height: 108px; border: 2px solid #d0aa49; background: #f5f1e7; }
+.ft-foto-editor .foto-perfil-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.ft-foto-editor .foto-perfil-botoes button { width: 100%; min-height: 40px; font-size: .86rem; padding: 8px; }
+.ft-foto-editor .foto-perfil-botoes form { width: 100%; }
+.ft-foto-editor .foto-perfil-botoes .foto-perfil-remover { background: transparent; color: #a3221b; border: 1px solid #a3221b; }
+@media (max-width: 360px) {
+  .ft-foto-editor .foto-perfil-linha { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .ft-foto-editor .foto-perfil-circulo { width: 80px; height: 80px; }
+}

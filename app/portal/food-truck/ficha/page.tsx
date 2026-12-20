@@ -1,3 +1,4 @@
+import './foto-food-truck.css';
 import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -87,7 +88,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p>Use “Editar dados” para corrigir. Depois de salvar, o cadastro volta para análise.</p>
               </div>
             )}
-            <EditorFotoPerfil fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
+            <EditorFotoPerfil modoFoodTruck fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
             <EditarFicha leitura={<Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />} senha={<div className="ft-senha-quadro">
                 <h3 className="ft-senha-titulo">Trocar senha</h3>
                 <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">
