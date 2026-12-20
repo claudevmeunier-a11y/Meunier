@@ -7,6 +7,7 @@ import { AGENDA_ASSOCIACAO_ID } from './agenda_google';
 import { lerAgendaParaImportar, validarPeriodoImportacao } from './importacao_agenda_google';
 import { lerParametros } from './food_truck_parametros';
 import { categoriaValida, type CategoriaFoodTruck } from './food_truck';
+import { ocupacaoFoodTruck } from './food_truck_ocupacao';
 
 type Fornecedor = { id: string; nome: string; categoria: CategoriaFoodTruck };
 type Evento = { evento_id:string; data:string; titulo:string; hora_inicio:string|null; hora_fim:string|null; categoria:CategoriaFoodTruck|null; fornecedor_id:string|null; origem:string|null };
@@ -69,9 +70,12 @@ export async function conciliarReservas(pool:pg.Pool,ctx:Contexto,escolhas:Escol
       if(!fornecedor||!(categoria===fornecedor.categoria||categoria==='livre')) throw new ErroValidacao('A categoria escolhida não é compatível com o fornecedor de '+e.titulo+'.');
       const duplicado=await c.query("SELECT 1 FROM servicos.agendamentos_food_truck WHERE agendado_por=$1 AND data=$2 AND estado IN ('agendada','confirmada')",[escolha.fornecedorId,e.data]);
       if(duplicado.rowCount) throw new ErroValidacao('O fornecedor já possui uma visita nesta data: '+e.titulo+'.');
-      const usadas=(await c.query(`SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE data=$1 AND categoria=$2 AND estado IN ('agendada','confirmada'))
-        +(SELECT count(*) FROM servicos.fila_espera_food_truck WHERE data=$1 AND categoria=$2 AND estado='convocada' AND prazo_em>now()) AS n`,[e.data,categoria])).rows[0].n;
-      if(Number(usadas)>=parametros.vagas[categoria]) throw new ErroValidacao('Sem capacidade para '+e.titulo+' nesta categoria. Ajuste a seleção.');
+      // O evento já ocupa vaga no calendário mesmo antes de ser convertido em reserva.
+      // Ignorá-lo nesta checagem evita rejeitar a conciliação pelo próprio evento.
+      const ocupadas = (await ocupacaoFoodTruck(c, ctx.organizacaoId, e.data, e.data, e.evento_id))[e.data];
+      if ((ocupadas?.[categoria] ?? 0) >= parametros.vagas[categoria]) {
+        throw new ErroValidacao('Sem capacidade para '+e.titulo+' nesta categoria. Ajuste a seleção.');
+      }
       // A reserva foi validada pelo gestor; não confundir confirmação da reserva com presença registrada.
       // Não dispara lembretes ou faltas automáticas imediatamente após a migração.
       const r=await c.query(`INSERT INTO servicos.agendamentos_food_truck(organizacao_id,data,categoria,nome,agendado_por,evento_id,estado,estado_em,lembrete_enviado_em,hora_inicio,hora_fim)
