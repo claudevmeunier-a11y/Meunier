@@ -141,8 +141,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     ...ocupadas.map((t): Linha => ({ nome: t.nome, estado: 'ocupada', minha: t.minha, status: t.estado === 'confirmada' ? 'confirmada' : t.estado === 'cancelada' ? 'cancelada' : 'agendada', fornecedorId: t.fornecedorId, temFoto: t.temFoto, especialidade: t.especialidade })),
                     ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false, especialidade: null })),
                   ];
-                  while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null });
-                  const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null }));
+                  while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null, temFoto: false, especialidade: null });
+                  const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false, especialidade: null }));
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
                       <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
