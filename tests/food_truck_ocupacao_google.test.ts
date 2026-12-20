@@ -13,7 +13,7 @@ describe('disponibilidade integrada com a agenda Google', () => {
     const registrar = async (id: string, dia: string, categoria: string, fornecedor: string | null = null) =>
       bancos.dono.query(`INSERT INTO servicos.agenda_google_arquivo
         (organizacao_id, calendar_id, evento_id, data, titulo, inicio_original, agenda, categoria, fornecedor_id, importado_por)
-        VALUES ($1,'agenda-oficial',$2,$3,'Food Truck sintético',$3,'food_truck',$4,$5,$6)`,
+        VALUES ($1,'agenda-oficial',$2,$3::date,'Food Truck sintético',($3::date)::text,'food_truck',$4,$5,$6)`,
         [org.id,id,dia,categoria,fornecedor,org.admin.id]);
 
     await registrar('evento-a','2030-07-10','salgado',a.id);
