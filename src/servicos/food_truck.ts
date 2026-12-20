@@ -4,6 +4,7 @@ import { exigirRegulamentoAceito } from './regulamentos';
 import { capacidadeDiaria, lerParametros, textoHorario, type ParametrosFoodTruck } from './food_truck_parametros';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
+import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 
 export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
 export type CategoriaFoodTruck = (typeof CATEGORIAS_FOOD_TRUCK)[number];
@@ -98,15 +99,22 @@ export async function agendarFoodTruck(
     const parametros = await lerParametros(c, organizacaoId);
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data, parametros);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
-    const ocupadas = (await c.query(
-      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $3 AND data = $1 AND categoria = $2 AND estado IN ('agendada','confirmada'))
-            + (SELECT count(*) FROM servicos.fila_espera_food_truck WHERE organizacao_id = $3 AND data = $1 AND categoria = $2 AND estado = 'convocada' AND prazo_em > now())
-              AS total`,
-      [p.data, p.categoria, organizacaoId],
-    )).rows[0].total as number;
-    if (ocupadas >= parametros.vagas[p.categoria]) {
+    const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
+    if ((ocupadas?.[p.categoria] ?? 0) >= parametros.vagas[p.categoria]) {
       throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
     }
+    // Evento existente no Google com a mesma ficha e data também ocupa uma visita.
+    const compromissoGoogle = await c.query(
+      `SELECT 1 FROM servicos.agenda_google_arquivo g
+        WHERE g.organizacao_id = $1 AND g.data = $2 AND g.agenda = 'food_truck'
+          AND g.fornecedor_id = $3
+          AND NOT EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
+                          WHERE a.organizacao_id = g.organizacao_id
+                            AND a.evento_id = g.evento_id AND a.estado = 'cancelada')
+        LIMIT 1`,
+      [organizacaoId, p.data, p.agendadoPor],
+    );
+    if (compromissoGoogle.rowCount) throw new ErroValidacao('Você já possui uma visita na agenda oficial nesta data.');
     const eventoId = p.criarEvento
       ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das ${textoHorario(parametros)}` })
       : null;
@@ -127,17 +135,11 @@ export async function agendarFoodTruck(
 
 /** Quantas vagas ainda existem em cada categoria no dia. */
 export async function vagasDoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
-  const { r, vagas } = await comOrganizacao(pool, organizacaoId, async (c) => ({
-    r: await c.query("SELECT categoria, count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE data = $1 AND estado IN ('agendada','confirmada') GROUP BY categoria", [data]),
-    vagas: (await lerParametros(c, organizacaoId)).vagas,
-  }));
-  const usadas: Record<string, number> = {};
-  for (const linha of r.rows) usadas[linha.categoria] = linha.total;
-  return {
-    salgado: vagas.salgado - (usadas.salgado ?? 0),
-    doce: vagas.doce - (usadas.doce ?? 0),
-    livre: vagas.livre - (usadas.livre ?? 0),
-  };
+  return comOrganizacao(pool, organizacaoId, async (c) => {
+    const vagas = (await lerParametros(c, organizacaoId)).vagas;
+    const ocupadas = await ocupacaoFoodTruck(c, organizacaoId, data, data);
+    return vagasRestantes(vagas, ocupadas[data]);
+  });
 }
 
 export type MinhaVisita = { id: string; data: string; categoria: CategoriaFoodTruck; estado: 'agendada' | 'confirmada'; eventoId: string | null; horario: { inicio: string; fim: string } | null };
@@ -168,35 +170,14 @@ export async function vagasDoMes(pool: pg.Pool, organizacaoId: string, ano: numb
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
-  const { r, vagas } = await comOrganizacao(pool, organizacaoId, async (c) => ({
+  const { usadas, vagas } = await comOrganizacao(pool, organizacaoId, async (c) => ({
     vagas: (await lerParametros(c, organizacaoId)).vagas,
-    r: await c.query(
-      `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
-         FROM servicos.agendamentos_food_truck
-        WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
-        GROUP BY 1, 2
-       UNION ALL
-       SELECT to_char(data, 'YYYY-MM-DD'), categoria, count(*)::int
-         FROM servicos.fila_espera_food_truck
-        WHERE data BETWEEN $1 AND $2 AND estado = 'convocada' AND prazo_em > now()
-        GROUP BY 1, 2`,
-      [inicio, fim],
-    ),
+    usadas: await ocupacaoFoodTruck(c, organizacaoId, inicio, fim),
   }));
-  const usadas: Record<string, Record<string, number>> = {};
-  for (const linha of r.rows) {
-    usadas[linha.data] ??= {};
-    usadas[linha.data][linha.categoria] = (usadas[linha.data][linha.categoria] ?? 0) + linha.total;
-  }
   const dias: Record<string, Record<CategoriaFoodTruck, number>> = {};
   for (let d = 1; d <= ultimo; d++) {
     const data = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const u = usadas[data] ?? {};
-    dias[data] = {
-      salgado: vagas.salgado - (u.salgado ?? 0),
-      doce: vagas.doce - (u.doce ?? 0),
-      livre: vagas.livre - (u.livre ?? 0),
-    };
+    dias[data] = vagasRestantes(vagas, usadas[data]);
   }
   return dias;
 }
@@ -222,19 +203,48 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
-  const r = await comOrganizacao(pool, organizacaoId, (c) =>
-    c.query(
-      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, estado, (agendado_por = $3) AS minha
-         FROM servicos.agendamentos_food_truck
-        WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
-        ORDER BY data, criado_em`,
-      [inicio, fim, usuarioId],
-    ),
-  );
-  return r.rows.map((l) => ({
-    data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha),
-    estado: l.estado as string, id: l.minha ? (l.id as string) : null,
-  }));
+  return comOrganizacao(pool, organizacaoId, async (c) => {
+    const r = await c.query(
+      `WITH reservas AS (
+         SELECT a.id, a.data, a.nome, a.categoria, a.estado,
+                (a.agendado_por = $4) AS minha, a.agendado_por AS fornecedor_id
+           FROM servicos.agendamentos_food_truck a
+          WHERE a.organizacao_id = $1 AND a.data BETWEEN $2 AND $3
+            AND a.estado IN ('agendada','confirmada')
+       ), arquivo AS (
+         SELECT g.data, g.titulo, g.categoria, g.fornecedor_id, g.evento_id,
+                row_number() OVER (
+                  PARTITION BY g.data, coalesce(g.fornecedor_id::text, g.evento_id)
+                  ORDER BY g.evento_id
+                ) AS posicao
+           FROM servicos.agenda_google_arquivo g
+          WHERE g.organizacao_id = $1 AND g.data BETWEEN $2 AND $3
+            AND g.agenda = 'food_truck'
+            AND g.categoria IN ('salgado','doce','livre')
+            AND NOT EXISTS (
+              SELECT 1 FROM servicos.agendamentos_food_truck a
+               WHERE a.organizacao_id = g.organizacao_id AND a.evento_id = g.evento_id
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM reservas a WHERE g.fornecedor_id IS NOT NULL
+                AND a.fornecedor_id = g.fornecedor_id AND a.data = g.data
+            )
+       )
+       SELECT id, to_char(data,'YYYY-MM-DD') AS data, nome, categoria, estado, minha
+         FROM reservas
+       UNION ALL
+       SELECT NULL::uuid, to_char(data,'YYYY-MM-DD'),
+              trim(regexp_replace(titulo,'^[^[:alpha:]]+','','g')), categoria,
+              'agenda_google'::text, false
+         FROM arquivo WHERE posicao = 1
+       ORDER BY data, categoria, nome`,
+      [organizacaoId, inicio, fim, usuarioId],
+    );
+    return r.rows.map((l) => ({
+      data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck,
+      minha: Boolean(l.minha), estado: l.estado as string, id: l.minha ? l.id as string : null,
+    }));
+  });
 }
 
 export type VisitaHistorico = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string };

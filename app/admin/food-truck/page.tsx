@@ -6,7 +6,7 @@ import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '
 import { indicadoresFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
-import { reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
@@ -51,15 +51,17 @@ export default async function Pagina({ searchParams }: {
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const [ind, vagasMes, fichas] = await Promise.all([
+  const [ind, vagasMes, fichas, agendaCompleta] = await Promise.all([
     indicadoresFoodTruck(pool, ctx, hoje),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
+    agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
   ]);
   const comDocumento = new Set(fichas.filter((f) => f.temDocumento).map((f) => f.usuarioId));
   const prog = dataSel ? await programacaoDoDia(pool, ctx, dataSel) : null;
   const reservas = dataSel ? await reservasDaFilaNoDia(pool, ctx.organizacaoId, dataSel) : { salgado: 0, doce: 0, livre: 0 };
   const ativos = prog?.agendamentos.filter((a) => a.estado === 'agendada' || a.estado === 'confirmada') ?? [];
+  const eventosGoogleDoDia = dataSel ? agendaCompleta.filter((e) => e.data === dataSel && e.estado === 'agenda_google') : [];
   const inativos = prog?.agendamentos.filter((a) => !ativos.includes(a)) ?? [];
   const ocupadas = Object.fromEntries(CATEGORIAS_FT.map((c) => [c, ativos.filter((a) => a.categoria === c).length])) as Record<CategoriaFoodTruck, number>;
   const capacidade = capacidadeDiaria(parametros);
@@ -134,12 +136,14 @@ export default async function Pagina({ searchParams }: {
             <ul className="ft-cards-vagas">
               {CATEGORIAS_FT.flatMap((c) => {
                 const doGrupo = ativos.filter((a) => a.categoria === c);
+                const doGoogle = eventosGoogleDoDia.filter((e) => e.categoria === c);
                 return Array.from({ length: parametros.vagas[c] }, (_, i) => {
                   const a = doGrupo[i];
-                  const reservada = !a && i < doGrupo.length + reservas[c];
+                  const g = !a ? doGoogle[i - doGrupo.length] : undefined;
+                  const reservada = !a && !g && i < doGrupo.length + doGoogle.length + reservas[c];
                   const rotulo = `${NOME_GRUPO_FT[c]} · Vaga ${String(i + 1).padStart(2, '0')}`;
                   return (
-                    <li key={`${c}-${i}`} className={`ft-card-vaga${a ? '' : ' ft-card-livre'}${a && a.id === selecionada?.id ? ' ft-card-selecionado' : ''}`}>
+                    <li key={`${c}-${i}`} className={`ft-card-vaga${a || g ? '' : ' ft-card-livre'}${a && a.id === selecionada?.id ? ' ft-card-selecionado' : ''}`}>
                       <span className="ft-card-rotulo">{rotulo}</span>
                       {a ? (
                         <>
@@ -147,6 +151,13 @@ export default async function Pagina({ searchParams }: {
                           <a className="ft-card-nome" href={`${retornoDia}&visita=${a.id}#detalhe`} title={a.nome}>{a.nome}</a>
                           <span className="ft-card-horario">{horarioVisita(a)}</span>
                           <StatusVisita estado={a.estado} />
+                        </>
+                      ) : g ? (
+                        <>
+                          <FotoFornecedor src={null} nome={g.nome} />
+                          <span className="ft-card-nome" title={g.nome}>{g.nome}</span>
+                          <span className="ft-card-horario">Agendamento da Agenda Oficial</span>
+                          <StatusVisita estado="agenda_google" />
                         </>
                       ) : (
                         <>
@@ -321,6 +332,7 @@ async function Registros({ visao, hoje, podeDocumento, retorno }: { visao: Visao
 function StatusVisita({ estado }: { estado: string }) {
   const cfg: Record<string, { classe: string; texto: string; icone: React.ReactNode }> = {
     confirmada: { classe: 'ft-status-ok', texto: 'Confirmada', icone: <path d="M5 12.5l4.5 4.5L19 7.5" /> },
+    agenda_google: { classe: 'ft-status-pendente', texto: 'Agenda Oficial', icone: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18" /></> },
     agendada: { classe: 'ft-status-pendente', texto: 'Pendente de confirmação', icone: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></> },
     reservada: { classe: 'ft-status-pendente', texto: 'Aguardando resposta', icone: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></> },
     disponivel: { classe: 'ft-status-neutro', texto: 'Disponível', icone: <path d="M12 6v12M6 12h12" /> },

@@ -32,7 +32,7 @@ describe('migração de histórico e conciliação das visitas',()=>{
     expect(await arquivarAgenda(bancos.app,ctx,'2024-01-01','2030-12-31',2)).toEqual({total:2,novos:0});
     expect((await listarArquivoGoogle(bancos.app,ctx,'2024-01-01','2030-12-31')).length).toBe(2);
     expect((await previaConciliacao(bancos.app,ctx,'2024-01-01','2030-12-31')).eventos.map(e=>e.evento_id)).toEqual(['futuro']);
-    expect(await vagasDoDia(bancos.app,org.id,'2030-06-09')).toMatchObject({salgado:2});
+    expect(await vagasDoDia(bancos.app,org.id,'2030-06-09')).toMatchObject({salgado:1});
     await expect(conciliarReservas(bancos.app,ctx,[{eventoId:'antigo',fornecedorId:u.id,categoria:'salgado'}])).rejects.toThrow();
     await expect(conciliarReservas(bancos.app,{organizacaoId:org.id,usuarioId:outro.id},[{eventoId:'futuro',fornecedorId:u.id,categoria:'salgado'}])).rejects.toThrow();
     expect(await conciliarReservas(bancos.app,ctx,[{eventoId:'futuro',fornecedorId:u.id,categoria:'salgado'}])).toBe(1);
