@@ -8,12 +8,13 @@ const SAIDA = 512; // foto final quadrada (px)
  * Foto do perfil dentro da ficha de cadastro: adicionar, trocar, editar/recortar (arrastar e aproximar) e remover.
  * O recorte é feito no navegador e enviado como JPEG quadrado; o servidor confere tipo e tamanho.
  */
-export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover }: {
+export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, modoFoodTruck = false }: {
   fotoUrl: string | null;
   iniciais: string;
   voltar: string;
   salvar: (fd: FormData) => Promise<void>;
   remover: (fd: FormData) => Promise<void>;
+  modoFoodTruck?: boolean;
 }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -71,18 +72,18 @@ export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover }:
   }
 
   return (
-    <section className="foto-perfil-editor" aria-labelledby="foto-perfil-titulo">
-      <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">Foto do perfil</h3>
+    <section className={`foto-perfil-editor${modoFoodTruck ? " ft-foto-editor" : ""}`} aria-labelledby="foto-perfil-titulo">
+      <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">{modoFoodTruck ? "Imagem do Food Truck" : "Foto do perfil"}</h3>
       {!img ? (
         <div className="foto-perfil-linha">
           <span className="foto-perfil-circulo" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
           <div className="foto-perfil-botoes">
-            <button type="button" className="botao-verde" onClick={() => escolher.current?.click()}>{fotoUrl ? 'Trocar foto' : 'Adicionar foto'}</button>
+            <button type="button" className="botao-verde" onClick={() => escolher.current?.click()}>{modoFoodTruck ? (fotoUrl ? 'Trocar imagem' : 'Adicionar imagem') : (fotoUrl ? 'Trocar foto' : 'Adicionar foto')}</button>
             {fotoUrl && <button type="button" className="botao-verde" onClick={() => abrir(fotoUrl)}>Editar / recortar</button>}
             {fotoUrl && (
-              <form action={remover}>
+              <form action={remover} onSubmit={(e) => { if (modoFoodTruck && !window.confirm("Remover a imagem cadastrada?")) e.preventDefault(); }}>
                 <input type="hidden" name="voltar" value={voltar} />
-                <button type="submit" className="foto-perfil-remover">Remover foto</button>
+                <button type="submit" className="foto-perfil-remover">{modoFoodTruck ? 'Remover' : 'Remover foto'}</button>
               </form>
             )}
           </div>
