@@ -198,6 +198,7 @@ export type AgendaDoDia = {
   id: string | null;
   /** Identificador do fornecedor para exibir sua foto, quando disponível. */
   fornecedorId: string | null;
+  temFoto: boolean;
 };
 
 /** Visitas marcadas no mês: nome do Food Truck e categoria. Não expõe quem marcou. `minha` indica a visita da própria pessoa. */
@@ -232,19 +233,21 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
                 AND a.fornecedor_id = g.fornecedor_id AND a.data = g.data
             )
        )
-       SELECT id, to_char(data,'YYYY-MM-DD') AS data, nome, categoria, estado, minha, fornecedor_id
-         FROM reservas
+       SELECT r.id, to_char(r.data,'YYYY-MM-DD') AS data, r.nome, r.categoria, r.estado, r.minha, r.fornecedor_id,
+              (u.foto_perfil IS NOT NULL) AS tem_foto
+         FROM reservas r LEFT JOIN identidade.usuarios u ON u.id = r.fornecedor_id
        UNION ALL
        SELECT NULL::uuid, to_char(data,'YYYY-MM-DD'),
               trim(regexp_replace(titulo,'^[^[:alpha:]]+','','g')), categoria,
-              'agenda_google'::text, false, fornecedor_id
-         FROM arquivo WHERE posicao = 1
+              'agenda_google'::text, false, a.fornecedor_id,
+              (u.foto_perfil IS NOT NULL) AS tem_foto
+         FROM arquivo a LEFT JOIN identidade.usuarios u ON u.id = a.fornecedor_id WHERE a.posicao = 1
        ORDER BY data, categoria, nome`,
       [organizacaoId, inicio, fim, usuarioId],
     );
     return r.rows.map((l) => ({
       data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck,
-      minha: Boolean(l.minha), estado: l.estado as string, id: l.minha ? l.id as string : null, fornecedorId: l.fornecedor_id as string | null,
+      minha: Boolean(l.minha), estado: l.estado as string, id: l.minha ? l.id as string : null, fornecedorId: l.fornecedor_id as string | null, temFoto: Boolean(l.tem_foto),
     }));
   });
 }
