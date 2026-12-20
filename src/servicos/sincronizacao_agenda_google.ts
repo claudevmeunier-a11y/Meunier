@@ -12,6 +12,11 @@ export async function sincronizarAgendaGoogle(
   pool: pg.Pool, organizacaoId: string, de: string, ate: string,
   buscarEventos: typeof lerAgendaParaImportar = lerAgendaParaImportar,
 ): Promise<{ lidos: number; desativados: number; atualizados: number }> {
+  const possuiArquivo = await comOrganizacao(pool, organizacaoId, async c => {
+    const r = await c.query('SELECT 1 FROM servicos.agenda_google_arquivo WHERE organizacao_id=$1 AND calendar_id=$2 LIMIT 1',[organizacaoId,AGENDA_ASSOCIACAO_ID]);
+    return Boolean(r.rowCount);
+  });
+  if (!possuiArquivo) return {lidos:0,desativados:0,atualizados:0};
   const fornecedores = await comOrganizacao(pool, organizacaoId, async c => {
     const r = await c.query("SELECT usuario_id AS id,nome,tipo_comida AS categoria FROM servicos.fichas_food_truck WHERE tipo_comida IN ('salgado','doce','livre')");
     return r.rows as { id: string; nome: string; categoria: 'salgado'|'doce'|'livre' }[];
