@@ -106,7 +106,7 @@ export async function agendarFoodTruck(
     // Evento existente no Google com a mesma ficha e data também ocupa uma visita.
     const compromissoGoogle = await c.query(
       `SELECT 1 FROM servicos.agenda_google_arquivo g
-        WHERE g.organizacao_id = $1 AND g.data = $2 AND g.agenda = 'food_truck'
+        WHERE g.organizacao_id = $1 AND g.data = $2 AND g.agenda = 'food_truck' AND g.ativo
           AND g.fornecedor_id = $3
           AND NOT EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
                           WHERE a.organizacao_id = g.organizacao_id
@@ -219,7 +219,7 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
                 ) AS posicao
            FROM servicos.agenda_google_arquivo g
           WHERE g.organizacao_id = $1 AND g.data BETWEEN $2 AND $3
-            AND g.agenda = 'food_truck'
+            AND g.agenda = 'food_truck' AND g.ativo
             AND g.categoria IN ('salgado','doce','livre')
             AND NOT EXISTS (
               SELECT 1 FROM servicos.agendamentos_food_truck a
