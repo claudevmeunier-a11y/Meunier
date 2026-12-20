@@ -100,8 +100,6 @@ export function CalendarioVagas({
         <li><span className="cal-ponto cal-ponto-doce" aria-hidden="true" /> Doce</li>
         <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversa</li>
         {minhasDatas && <li><span className="cal-visita-legenda" aria-hidden="true">✓</span> Minha visita</li>}
-        <li><span className="cal-cor cal-cor-hoje" aria-hidden="true" /> Hoje</li>
-        {minhasDatas && <li><span className="cal-cor cal-cor-selecao" aria-hidden="true" /> Selecionado</li>}
       </ul>
 
     </div>
