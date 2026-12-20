@@ -203,19 +203,48 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
-  const r = await comOrganizacao(pool, organizacaoId, (c) =>
-    c.query(
-      `SELECT id, to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, estado, (agendado_por = $3) AS minha
-         FROM servicos.agendamentos_food_truck
-        WHERE data BETWEEN $1 AND $2 AND estado IN ('agendada','confirmada')
-        ORDER BY data, criado_em`,
-      [inicio, fim, usuarioId],
-    ),
-  );
-  return r.rows.map((l) => ({
-    data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck, minha: Boolean(l.minha),
-    estado: l.estado as string, id: l.minha ? (l.id as string) : null,
-  }));
+  return comOrganizacao(pool, organizacaoId, async (c) => {
+    const r = await c.query(
+      `WITH reservas AS (
+         SELECT a.id, a.data, a.nome, a.categoria, a.estado,
+                (a.agendado_por = $4) AS minha, a.agendado_por AS fornecedor_id
+           FROM servicos.agendamentos_food_truck a
+          WHERE a.organizacao_id = $1 AND a.data BETWEEN $2 AND $3
+            AND a.estado IN ('agendada','confirmada')
+       ), arquivo AS (
+         SELECT g.data, g.titulo, g.categoria, g.fornecedor_id, g.evento_id,
+                row_number() OVER (
+                  PARTITION BY g.data, coalesce(g.fornecedor_id::text, g.evento_id)
+                  ORDER BY g.evento_id
+                ) AS posicao
+           FROM servicos.agenda_google_arquivo g
+          WHERE g.organizacao_id = $1 AND g.data BETWEEN $2 AND $3
+            AND g.agenda = 'food_truck'
+            AND g.categoria IN ('salgado','doce','livre')
+            AND NOT EXISTS (
+              SELECT 1 FROM servicos.agendamentos_food_truck a
+               WHERE a.organizacao_id = g.organizacao_id AND a.evento_id = g.evento_id
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM reservas a WHERE g.fornecedor_id IS NOT NULL
+                AND a.fornecedor_id = g.fornecedor_id AND a.data = g.data
+            )
+       )
+       SELECT id, to_char(data,'YYYY-MM-DD') AS data, nome, categoria, estado, minha
+         FROM reservas
+       UNION ALL
+       SELECT NULL::uuid, to_char(data,'YYYY-MM-DD'),
+              trim(regexp_replace(titulo,'^[^[:alpha:]]+','','g')), categoria,
+              'agenda_google'::text, false
+         FROM arquivo WHERE posicao = 1
+       ORDER BY data, categoria, nome`,
+      [organizacaoId, inicio, fim, usuarioId],
+    );
+    return r.rows.map((l) => ({
+      data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck,
+      minha: Boolean(l.minha), estado: l.estado as string, id: l.minha ? l.id as string : null,
+    }));
+  });
 }
 
 export type VisitaHistorico = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string };
