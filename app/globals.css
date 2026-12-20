@@ -2448,3 +2448,48 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
     flex-basis: 4px;
   }
 }
+
+/* Ficha Food Truck: foto à esquerda, ações verticais alinhadas à direita. */
+.ft-campos .foto-perfil-linha {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(10px, 3vw, 20px);
+  width: 100%;
+}
+.ft-campos .foto-perfil-linha .foto-perfil-circulo {
+  flex: 0 0 auto;
+}
+.ft-campos .foto-perfil-botoes {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 240px;
+}
+.ft-campos .foto-perfil-botoes > button,
+.ft-campos .foto-perfil-botoes > form,
+.ft-campos .foto-perfil-botoes > form > button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ft-campos .foto-perfil-botoes button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: clamp(.75rem, 3vw, .95rem);
+  padding: 9px 8px;
+}
+@media (max-width: 380px) {
+  .ft-campos .foto-perfil-linha { gap: 9px; }
+  .ft-campos .foto-perfil-linha .foto-perfil-circulo {
+    width: 76px;
+    height: 76px;
+  }
+}
