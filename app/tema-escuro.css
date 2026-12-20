@@ -3341,7 +3341,6 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .cal-ponto-diversa {
     background: hsl(144 42% 49%)
 }
-
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento, :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-bv-legenda .ft-segmento {
     border: 1.5px solid hsl(0 0% 45%)
 }
