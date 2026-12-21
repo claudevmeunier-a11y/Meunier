@@ -3377,6 +3377,24 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-dia.cal-selecionado .cal-numero {
     color: #fff
 }
+:where(html[data-tema="escuro"]) .ft-proximos-email {
+    color: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-proximos .ft-agendamento-confirmada {
+    background: hsl(138 31% 17%);
+    color: hsl(148 41% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-proximos .ft-agendamento-pendente {
+    background: hsl(43 35% 17%);
+    color: hsl(38 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-acao-estado.ft-acao-estado-pendente {
+    background: hsl(43 35% 17%);
+    color: hsl(38 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-acao-estado.ft-acao-estado-pendente svg {
+    color: hsl(38 55% 76%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

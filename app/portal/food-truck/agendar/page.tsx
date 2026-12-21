@@ -8,9 +8,8 @@ import { obterPool } from '@/src/nucleo/pool';
 import { agendaDoMes, filaDoDiaPorCategoria, motivoLimiteAgendamentoFoodTruck, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
-import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, confirmarVisitaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
+import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
@@ -215,13 +214,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </div>
               ) : minhaVisita ? (
                 <div className="ft-acao-dia ft-acao-visita">
-                  <p className="ft-acao-estado"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>{minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Minha visita agendada'}</p>
-                  {minhaVisita.id && podeConfirmarPresenca(minhaVisita.data, minhaVisita.estado, new Date(), parametros.horaLimite) && (
-                    <form action={confirmarVisitaAcao}>
-                      <input type="hidden" name="id" value={minhaVisita.id} />
-                      <button className="ft-agendar-minha" type="submit">Confirmar presença</button>
-                    </form>
-                  )}
+                  <p className={`ft-acao-estado ${minhaVisita.estado === 'confirmada' ? '' : 'ft-acao-estado-pendente'}`}>
+                    <svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d={minhaVisita.estado === 'confirmada' ? 'M8.5 12.5l2.5 2.5 4.5-5' : 'M12 7v5l3 2'} /></svg>
+                    {minhaVisita.estado === 'confirmada' ? 'Minha visita confirmada' : 'Aguardando confirmação por e-mail'}
+                  </p>
                   {minhaVisita.id && (
                     <AcaoConfirmada rotulo="Cancelar visita" secundario perigo titulo="Cancelar visita" confirmar="Confirmar cancelamento"
                       linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}
@@ -272,7 +268,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                       <span>Estou ciente das <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">regras e políticas para agendamento de visitas</a>.</span>
                     </label>
                   </form>
-                  <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Confirmar agendamento</button>
+                  <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Agendar visita</button>
                   <a className="ft-btn-par ft-btn-cancelar" href={`/portal/food-truck/agendar?mes=${ano}-${String(mes).padStart(2, '0')}&data=`}>Cancelar</a>
                 </div>
               ) : situacaoDaFila ? (
