@@ -3,7 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresMensaisFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
+import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
@@ -52,11 +52,12 @@ export default async function Pagina({ searchParams }: {
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const [indMes, vagasMes, fichas, agendaCompleta] = await Promise.all([
+  const [indMes, vagasMes, fichas, agendaCompleta, historico] = await Promise.all([
     indicadoresMensaisFoodTruck(pool, ctx, ano, mes),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
+    historicoMensalFoodTruck(pool, ctx, anoAtual, mesAtual),
   ]);
   const fornecedoresPorCategoria = CATEGORIAS_FT.map((categoria) => ({
     categoria,
@@ -135,6 +136,36 @@ export default async function Pagina({ searchParams }: {
                 <span>Com documento anexado</span><strong>{fornecedoresComDocumento}</strong><small>{fornecedoresSemDocumento} sem documento anexado</small>
               </a>
             </div>
+          </section>
+          <section className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff' }}>
+            <h2 id="ft-historico-12" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 6 }}>Evolução dos últimos 12 meses</h2>
+            <p style={{ fontSize: '.83rem', color: '#536d5c', marginBottom: 16 }}>Histórico real de agendamentos, categorias e faltas, incluindo meses sem movimento.</p>
+            <div style={{ overflowX: 'auto' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(42px, 1fr))', alignItems: 'end', gap: 9, minWidth: 600, height: 190, paddingTop: 12 }}>
+                {historico.map((item) => {
+                  const maximo = Math.max(1, ...historico.map((h) => h.total));
+                  return (
+                    <div key={item.mes} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'end', alignItems: 'center', height: '100%', gap: 5 }}>
+                      <strong style={{ fontSize: '.77rem', color: '#19422c' }}>{item.total}</strong>
+                      <div role="img" aria-label={`${item.mes}: ${item.total} agendamentos`} style={{ width: '100%', maxWidth: 36, minHeight: item.total ? 5 : 2, height: `${item.total ? Math.max(5, (item.total / maximo) * 125) : 2}px`, borderRadius: '5px 5px 0 0', background: '#77ad8c' }} />
+                      <small style={{ color: '#536d5c', fontSize: '.69rem' }}>{item.mes.slice(5)}/{item.mes.slice(2, 4)}</small>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div style={{ overflowX: 'auto', marginTop: 18 }}>
+              <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: '.82rem', textAlign: 'right' }}>
+                <thead><tr style={{ background: '#f1f5f1', color: '#24543a' }}>
+                  {['Mês', 'Total', 'Confirmados', 'Pendentes', 'Cancelados', 'Faltas', 'Salgado', 'Doce', 'Livre'].map((h) => <th key={h} scope="col" style={{ padding: '9px 7px', textAlign: h === 'Mês' ? 'left' : 'right' }}>{h}</th>)}
+                </tr></thead>
+                <tbody>{historico.map((h) => <tr key={h.mes} style={{ borderBottom: '1px solid #e5ece7' }}>
+                  <th scope="row" style={{ padding: '9px 7px', textAlign: 'left' }}>{h.mes.slice(5)}/{h.mes.slice(0, 4)}</th>
+                  {[h.total, h.confirmados, h.aguardando, h.cancelados, h.faltas, h.salgado, h.doce, h.livre].map((v, i) => <td key={i} style={{ padding: '9px 7px' }}>{v}</td>)}
+                </tr>)}</tbody>
+              </table>
+            </div>
+            <p style={{ color: '#536d5c', fontSize: '.77rem', marginTop: 12 }}>Categorias referentes aos agendamentos registrados, não à quantidade de fornecedores únicos. Faltas são registros com situação de falta.</p>
           </section>
           <section aria-labelledby="ft-desempenho-dashboard" className="painel-cartao" style={{ padding: 20, background: '#fff' }}>
             <h2 id="ft-desempenho-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 16 }}>Desempenho dos agendamentos · {mesLink}</h2>
