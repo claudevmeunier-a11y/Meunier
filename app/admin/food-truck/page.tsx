@@ -58,6 +58,15 @@ export default async function Pagina({ searchParams }: {
     listarFichasAdmin(pool, ctx),
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
   ]);
+  const fornecedoresPorCategoria = CATEGORIAS_FT.map((categoria) => ({
+    categoria,
+    total: fichas.filter((f) => f.tipoComida === categoria).length,
+  }));
+  const fornecedoresTotal = fichas.length;
+  const fornecedoresComDocumento = fichas.filter((f) => f.temDocumento).length;
+  const fornecedoresSemDocumento = fornecedoresTotal - fornecedoresComDocumento;
+  const reservasAtivasMes = indMes.confirmados + indMes.aguardando;
+  const percentualConfirmacao = reservasAtivasMes > 0 ? Math.round((indMes.confirmados / reservasAtivasMes) * 100) : 0;
   const comDocumento = new Set(fichas.filter((f) => f.temDocumento).map((f) => f.usuarioId));
   const prog = dataSel ? await programacaoDoDia(pool, ctx, dataSel) : null;
   const reservas = dataSel ? await reservasDaFilaNoDia(pool, ctx.organizacaoId, dataSel) : { salgado: 0, doce: 0, livre: 0 };
@@ -107,6 +116,57 @@ export default async function Pagina({ searchParams }: {
           <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
         </a>
       </section>}
+
+      {!modoAgenda && (
+        <div style={{ display: 'grid', gap: 16, marginTop: 18 }}>
+          <section aria-labelledby="ft-fornecedores-dashboard">
+            <h2 id="ft-fornecedores-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 12 }}>Panorama dos fornecedores</h2>
+            <div className="ft-indicadores-mensais">
+              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: '#e8f2fa', color: '#19422c' }}>
+                <span>Fornecedores cadastrados</span><strong>{fornecedoresTotal}</strong><small>Total de fichas no sistema</small>
+              </a>
+              {fornecedoresPorCategoria.map(({ categoria, total }) => (
+                <a key={categoria} className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: categoria === 'salgado' ? '#f8f1e3' : categoria === 'doce' ? '#fbe8e8' : '#e7f3e9', color: '#19422c' }}>
+                  <span>Fornecedores · {ROTULO[categoria]}</span><strong>{total}</strong>
+                  <small>{fornecedoresTotal ? Math.round(total * 100 / fornecedoresTotal) : 0}% dos cadastrados</small>
+                </a>
+              ))}
+              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: '#f0ecf9', color: '#19422c' }}>
+                <span>Com documento anexado</span><strong>{fornecedoresComDocumento}</strong><small>{fornecedoresSemDocumento} sem documento anexado</small>
+              </a>
+            </div>
+          </section>
+          <section aria-labelledby="ft-desempenho-dashboard" className="painel-cartao" style={{ padding: 20, background: '#fff' }}>
+            <h2 id="ft-desempenho-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 16 }}>Desempenho dos agendamentos · {mesLink}</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 14, marginBottom: 18 }}>
+              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Reservas ativas no mês</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{reservasAtivasMes}</strong></div>
+              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Taxa de confirmação das reservas ativas</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{percentualConfirmacao}%</strong></div>
+              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Fornecedores sem documento anexado</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{fornecedoresSemDocumento}</strong></div>
+            </div>
+            <h3 style={{ fontSize: '.95rem', color: '#19422c', marginBottom: 12 }}>Distribuição das reservas por situação</h3>
+            {[
+              { nome: 'Confirmadas', valor: indMes.confirmados, cor: '#76b48a' },
+              { nome: 'Aguardando confirmação', valor: indMes.aguardando, cor: '#e3c56d' },
+              { nome: 'Canceladas ou liberadas', valor: indMes.cancelados, cor: '#df9b9b' },
+            ].map(({ nome, valor, cor }) => (
+              <div key={nome} style={{ marginBottom: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: '.86rem', marginBottom: 5 }}>
+                  <span>{nome}</span><strong>{valor} · {indMes.total ? Math.round(valor * 100 / indMes.total) : 0}%</strong>
+                </div>
+                <div style={{ background: '#edf1ee', height: 10, borderRadius: 999, overflow: 'hidden' }} role="progressbar" aria-label={nome} aria-valuemin={0} aria-valuemax={indMes.total} aria-valuenow={valor}>
+                  <div style={{ width: `${indMes.total ? valor * 100 / indMes.total : 0}%`, height: '100%', background: cor, borderRadius: 999 }} />
+                </div>
+              </div>
+            ))}
+            <p style={{ color: '#536d5c', fontSize: '.78rem', marginTop: 8 }}>Percentuais calculados sobre os agendamentos registrados no mês. A fila de espera é contabilizada separadamente.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
+              <a className="botao" href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>Consultar agendamentos</a>
+              <a className="botao" href="/admin/food-truck/fornecedores">Gerenciar fornecedores</a>
+              <a className="botao" href="/admin/food-truck/fila">Consultar fila de espera</a>
+            </div>
+          </section>
+        </div>
+      )}
 
       {modoAgenda && <div className="ft-dashboard-grade">
       <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
