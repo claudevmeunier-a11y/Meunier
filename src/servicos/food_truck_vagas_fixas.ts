@@ -3,7 +3,10 @@ import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { ErroValidacao } from '../nucleo/erros';
-import type { CategoriaFoodTruck } from './food_truck';
+import { conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
+import { nomeFornecedorEspecial } from './food_truck_especiais';
+import { lerParametros } from './food_truck_parametros';
+import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 
 /**
  * Vaga fixa semanal: o mesmo food truck, no mesmo dia da semana, com horário próprio opcional.
@@ -97,19 +100,43 @@ export async function encerrarVagaFixa(pool: pg.Pool, ctx: Contexto, id: string)
  * Com evento recorrente do Google, liga cada visita à ocorrência do dia (id_AAAAMMDD), sem publicar outro evento.
  */
 export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string, hoje: string): Promise<number> {
-  const r = await c.query(
-    `INSERT INTO servicos.agendamentos_food_truck
-       (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado, estado_em, lembrete_enviado_em, hora_inicio, hora_fim, vaga_fixa_id)
-     SELECT v.organizacao_id, d::date, v.categoria, f.nome, v.usuario_id,
-            CASE WHEN v.evento_recorrente_id IS NULL THEN NULL ELSE v.evento_recorrente_id || '_' || to_char(d, 'YYYYMMDD') END,
-            'confirmada', now(), now(), v.hora_inicio, v.hora_fim, v.id
+  const candidatos = await c.query(
+    `SELECT v.organizacao_id,to_char(d,'YYYY-MM-DD') AS data,v.categoria,f.nome,v.usuario_id,
+            CASE WHEN v.evento_recorrente_id IS NULL THEN NULL ELSE v.evento_recorrente_id || '_' || to_char(d,'YYYYMMDD') END AS evento_id,
+            v.hora_inicio,v.hora_fim,v.id AS vaga_fixa_id
        FROM servicos.vagas_fixas_food_truck v
-       JOIN servicos.fichas_food_truck f ON f.organizacao_id = v.organizacao_id AND f.usuario_id = v.usuario_id
-       CROSS JOIN generate_series($2::date, $2::date + ($3::int * 7), interval '1 day') AS d
-      WHERE v.organizacao_id = $1 AND v.ativo AND extract(isodow FROM d) = v.dia_semana
+       JOIN servicos.fichas_food_truck f ON f.organizacao_id=v.organizacao_id AND f.usuario_id=v.usuario_id
+       CROSS JOIN generate_series($2::date,$2::date + ($3::int * 7),interval '1 day') d
+      WHERE v.organizacao_id=$1 AND v.ativo AND extract(isodow FROM d)=v.dia_semana
         AND NOT EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
-                         WHERE a.organizacao_id = v.organizacao_id AND a.agendado_por = v.usuario_id AND a.data = d::date)`,
-    [organizacaoId, hoje, SEMANAS_A_FRENTE],
-  );
-  return r.rowCount ?? 0;
+                         WHERE a.organizacao_id=v.organizacao_id AND a.agendado_por=v.usuario_id AND a.data=d::date)
+      ORDER BY d,v.id`, [organizacaoId,hoje,SEMANAS_A_FRENTE]);
+  if (!candidatos.rowCount) return 0;
+  const parametros = await lerParametros(c,organizacaoId);
+  let total=0;
+  for (const v of candidatos.rows) {
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${v.data}`]);
+    const existente=await c.query(`SELECT 1 FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id=$1 AND agendado_por=$2 AND data=$3::date`,[organizacaoId,v.usuario_id,v.data]);
+    if (existente.rowCount) continue;
+    // Uma ocorrência já publicada no calendário é compromisso legado, não uma nova vaga.
+    const legado=await c.query(`SELECT evento_id FROM servicos.agenda_google_arquivo
+      WHERE organizacao_id=$1 AND data=$2::date AND ativo AND agenda='food_truck'
+        AND fornecedor_id=$3 AND NOT EXISTS (
+          SELECT 1 FROM servicos.agendamentos_food_truck a
+            WHERE a.organizacao_id=$1 AND a.evento_id=agenda_google_arquivo.evento_id)
+      ORDER BY (evento_id=$4) DESC NULLS LAST,evento_id LIMIT 1`,[organizacaoId,v.data,v.usuario_id,v.evento_id]);
+    if (!legado.rowCount && !nomeFornecedorEspecial(v.nome)) {
+      const ocupadas=(await ocupacaoFoodTruck(c,organizacaoId,v.data,v.data))[v.data];
+      if (vagasRestantes(parametros.vagas,ocupadas)[v.categoria as CategoriaFoodTruck] <= 0) continue;
+      try { await conferirLimitesDaPessoa(c,organizacaoId,v.usuario_id,v.data,parametros); }
+      catch (e) { if (e instanceof ErroValidacao) continue; throw e; }
+    }
+    const r=await c.query(`INSERT INTO servicos.agendamentos_food_truck
+      (organizacao_id,data,categoria,nome,agendado_por,evento_id,estado,estado_em,lembrete_enviado_em,hora_inicio,hora_fim,vaga_fixa_id)
+      VALUES ($1,$2,$3,$4,$5,$6,'confirmada',now(),now(),$7,$8,$9)`,
+      [organizacaoId,v.data,v.categoria,v.nome,v.usuario_id,legado.rows[0]?.evento_id ?? v.evento_id,v.hora_inicio,v.hora_fim,v.vaga_fixa_id]);
+    total+=r.rowCount??0;
+  }
+  return total;
 }
