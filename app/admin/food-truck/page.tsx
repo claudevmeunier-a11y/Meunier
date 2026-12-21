@@ -113,6 +113,45 @@ export default async function Pagina({ searchParams }: {
           .ft-dashboard-mobile .ft-dashboard-conteudo .botao { font-size: .74rem; }
         }
       `}</style>}
+      {modoAgenda && <style>{`
+        /* Agenda administrativa: no celular, o número precede os marcadores de vagas. */
+        @media (max-width: 650px) {
+          .ft-central-agenda .cal-dia.cal-dia-neutro {
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 3px;
+          }
+          .ft-central-agenda .cal-dia-identidade {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+          }
+          .ft-central-agenda .cal-numero { text-align: center; }
+          .ft-central-agenda .cal-pontos {
+            display: flex;
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 100%;
+            min-width: 0;
+          }
+          .ft-central-agenda .cal-pontos .cal-ponto {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 6px;
+          }
+        }
+        @media (max-width: 380px) {
+          .ft-central-agenda .cal-pontos .cal-ponto {
+            width: 5px;
+            height: 5px;
+            flex-basis: 5px;
+          }
+        }
+      `}</style>}
       <NavegacaoFoodTruck atual={modoAgenda ? "visao" : "inicio"} />
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
