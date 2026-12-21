@@ -174,7 +174,7 @@ export default async function Pagina({ searchParams }: {
         <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href={`${historicoMes}&situacao=cancelada`}>
           <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href="/admin/food-truck/fila">
+        <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href={`/admin/food-truck/fila?mes=${mesLink}`}>
           <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
         </a>
       </section>}

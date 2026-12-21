@@ -26,7 +26,9 @@ export type InscricaoAtiva = {
 export type MovimentoFila = { criadoEm: string; data: string; categoria: CategoriaFoodTruck; tipo: string; detalhe: string | null; protocolo: string | null };
 
 /** Painel administrativo: configuração, filas por data e categoria, inscrições ativas e histórico. Sem dados pessoais (só o nome fantasia). */
-export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string) {
+export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string, mes?: string) {
+  const inicioMes = mes && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(mes) ? `${mes}-01` : null;
+  const inicio = inicioMes ?? hoje;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.gerenciar');
     const config: ConfigFila = await lerConfigFila(c, ctx.organizacaoId);
@@ -40,9 +42,9 @@ export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string
               count(*) FILTER (WHERE estado = 'desistiu')::int AS desistencias,
               count(*) FILTER (WHERE estado IN ('encerrada','cancelada_admin'))::int AS encerradas
          FROM servicos.fila_espera_food_truck
-        WHERE organizacao_id = $1 AND data >= $2
+        WHERE organizacao_id = $1 AND data >= $2::date AND ($3::date IS NULL OR data < ($3::date + interval '1 month'))
         GROUP BY data, categoria ORDER BY data, categoria`,
-      [ctx.organizacaoId, hoje],
+      [ctx.organizacaoId, inicio, inicioMes],
     )).rows as ResumoFila[];
     const ativas = (await c.query(
       `SELECT q.id, q.protocolo, to_char(q.data, 'YYYY-MM-DD') AS data, q.categoria, q.estado,
@@ -53,9 +55,9 @@ export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string
                 WHERE m.organizacao_id = q.organizacao_id AND m.fila_id = q.id AND m.tipo = 'convocada') AS convocacoes
          FROM servicos.fila_espera_food_truck q
          LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = q.organizacao_id AND f.usuario_id = q.usuario_id
-        WHERE q.organizacao_id = $1 AND q.data >= $2 AND q.estado IN ('aguardando','convocada')
+        WHERE q.organizacao_id = $1 AND q.data >= $2::date AND ($3::date IS NULL OR q.data < ($3::date + interval '1 month')) AND q.estado IN ('aguardando','convocada')
         ORDER BY q.data, q.categoria, q.criado_em, q.id`,
-      [ctx.organizacaoId, hoje],
+      [ctx.organizacaoId, inicio, inicioMes],
     )).rows as { id: string; protocolo: string | null; data: string; categoria: CategoriaFoodTruck; estado: string; prazo: string | null; ingresso: string; nome: string; convocacoes: number }[];
     // Posição por data e categoria, na ordem de ingresso (só quem aguarda tem posição).
     const contagem: Record<string, number> = {};
@@ -74,8 +76,9 @@ export async function painelFilaAdmin(pool: pg.Pool, ctx: Contexto, hoje: string
          FROM servicos.movimentos_fila_food_truck m
          LEFT JOIN servicos.fila_espera_food_truck f ON f.organizacao_id = m.organizacao_id AND f.id = m.fila_id
         WHERE m.organizacao_id = $1
+          AND ($2::date IS NULL OR (m.data >= $2::date AND m.data < ($2::date + interval '1 month')))
         ORDER BY m.criado_em DESC LIMIT 100`,
-      [ctx.organizacaoId],
+      [ctx.organizacaoId, inicioMes],
     )).rows.map((h) => ({ criadoEm: h.criado_em as string, data: h.data as string, categoria: h.categoria as CategoriaFoodTruck, tipo: h.tipo as string, detalhe: (h.detalhe as string | null) ?? null, protocolo: (h.protocolo as string | null) ?? null })) as MovimentoFila[];
     return { config, resumos, inscricoes, historico };
   });
