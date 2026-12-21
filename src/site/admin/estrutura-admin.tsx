@@ -39,7 +39,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   /** Substitui a busca da administração. */
   busca?: ReactNode | null;
   /** Destino de "Meu perfil" no menu da conta (Food Truck: o cadastro do fornecedor). */
-  perfilHref?: string;
+  perfilHref?: string | null;
   perfilRotulo?: string;
   children: ReactNode;
 }) {
@@ -171,7 +171,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
-            <Link href={perfilHref}>{perfilRotulo}</Link>
+            {perfilHref && <Link href={perfilHref}>{perfilRotulo}</Link>}
             <form action={sairAcao}><button type="submit">Sair</button></form>
           </div>
         </details>
