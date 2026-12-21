@@ -273,9 +273,9 @@ export async function historicoVisitas(pool: pg.Pool, organizacaoId: string, usu
 
 /** Vagas reservadas temporariamente para convocados da fila (prazo aberto), por categoria, num dia. */
 /** Nomes dos food trucks na fila de espera do dia, por categoria (convocados primeiro, depois na ordem da fila). */
-export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, { nome: string; convocada: boolean }[]>> {
+export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, { nome: string; convocada: boolean; solicitadoEm: string }[]>> {
   const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
-    `SELECT f.categoria, coalesce(fi.nome, 'Food truck') AS nome, (f.estado = 'convocada') AS convocada
+    `SELECT f.categoria, coalesce(fi.nome, 'Food truck') AS nome, (f.estado = 'convocada') AS convocada, to_char(f.criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS solicitado_em
        FROM servicos.fila_espera_food_truck f
        LEFT JOIN servicos.fichas_food_truck fi ON fi.organizacao_id = f.organizacao_id AND fi.usuario_id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2
@@ -283,8 +283,8 @@ export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string
       ORDER BY (f.estado = 'convocada') DESC, f.criado_em, f.id`,
     [organizacaoId, data],
   ));
-  const res: Record<CategoriaFoodTruck, { nome: string; convocada: boolean }[]> = { salgado: [], doce: [], livre: [] };
-  for (const l of r.rows) res[l.categoria as CategoriaFoodTruck].push({ nome: l.nome as string, convocada: Boolean(l.convocada) });
+  const res: Record<CategoriaFoodTruck, { nome: string; convocada: boolean; solicitadoEm: string }[]> = { salgado: [], doce: [], livre: [] };
+  for (const l of r.rows) res[l.categoria as CategoriaFoodTruck].push({ nome: l.nome as string, convocada: Boolean(l.convocada), solicitadoEm: String(l.solicitado_em) });
   return res;
 }
 
