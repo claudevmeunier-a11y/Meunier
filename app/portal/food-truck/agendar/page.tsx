@@ -142,12 +142,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     ...Array.from({ length: reservas[c] }, (_, k): Linha => ({ nome: convocados[k]?.nome ?? 'Reservada pela fila de espera', estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false, especialidade: null })),
                   ];
                   while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null, temFoto: false, especialidade: null });
-                  const emEspera: Linha[] = filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ nome: f.nome, estado: 'reservada', minha: false, status: 'fila', fornecedorId: null, temFoto: false, especialidade: null }));
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
                       <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
                       <ul className="ft-vagas">
-                        {[...linhas.slice(0, parametros.vagas[c]), ...emEspera].map((l, i) => (
+                        {linhas.slice(0, parametros.vagas[c]).map((l, i) => (
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
                             {l.estado === 'livre' ? (
                               <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">✓</span>
@@ -166,6 +165,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   );
                 })}
               </div>
+              {CATEGORIAS.some((c) => filaDoDia[c].some((f) => !f.convocada)) && (
+                <section className="ft-fila-lista-card" aria-labelledby="ft-fila-lista-titulo">
+                  <h3 id="ft-fila-lista-titulo"><span aria-hidden="true">♙</span> Lista de espera</h3>
+                  <ol>
+                    {CATEGORIAS.flatMap((c) => filaDoDia[c].filter((f) => !f.convocada).map((f) => ({ ...f, categoria: c }))).map((f, i) => (
+                      <li key={i}><strong>{f.nome}</strong><span>{NOME_GRUPO[f.categoria]} · {f.solicitadoEm.replace(' ', ' às ')}</span></li>
+                    ))}
+                  </ol>
+                </section>
+              )}
               {bloqueioCadastro && !minhaVisita ? (
                 <div className="ft-acao-dia">
                   <p className="perfis-aviso" role="status">{bloqueioCadastro}</p>
@@ -226,7 +235,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     </>
                   ) : (
                     <>
-                      <p className="ft-fila-faixa"><span>Categoria lotada</span> · {situacaoDaFila.aguardando} {situacaoDaFila.aguardando === 1 ? 'food truck aguardando' : 'food trucks aguardando'}</p>
+                      <p className="ft-fila-faixa"><span>Lista de espera</span> · {situacaoDaFila.aguardando} {situacaoDaFila.aguardando === 1 ? 'food truck aguardando' : 'food trucks aguardando'}</p>
                       <AcaoConfirmada rotulo="Entrar na fila de espera" titulo="Entrar na fila de espera" confirmar="Entrar na fila"
                         linhas={[['Data pretendida', dataBr], ['Categoria', ROTULO_CURTO[tipo]]]}
                         nota="Se uma vaga da sua categoria for liberada, você será chamado pela ordem de chegada e terá um prazo para confirmar. Enquanto estiver só na fila, sua visita não aparece na agenda."
