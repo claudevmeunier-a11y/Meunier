@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { cancelarCompromisso, criarCompromisso, editarCompromisso, listarAgenda, validarCompromisso } from '../src/painel/agenda.js';
+import { alterarImagemEventoAgenda, imagemEventoAgenda, cancelarCompromisso, criarCompromisso, editarCompromisso, listarAgenda, validarCompromisso } from '../src/painel/agenda.js';
 import { fotoVisitaAgenda } from '../src/servicos/food_truck_central.js';
 import { compromissosDoDia } from '../src/painel/agenda_dia.js';
 import { notificacoesAdministracao } from '../src/painel/notificacoes.js';
@@ -100,6 +100,23 @@ describe('agenda completa', () => {
     expect(await fotoVisitaAgenda(bancos.app, ctx, id)).toBeNull();
   });
 
+  it('anexa, conserva e remove imagem de evento com isolamento de organização', async () => {
+    const org = await orgComModulos();
+    const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
+    const dia = hojeSaoPaulo();
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    const dados = { titulo: 'Evento com imagem', tipo: 'outro', data: dia };
+    await expect(criarCompromisso(bancos.app, ctx, { ...dados, imagem: Buffer.from('texto') })).rejects.toThrow('imagem JPEG');
+    const id = await criarCompromisso(bancos.app, ctx, { ...dados, imagem: png });
+    expect((await listarAgenda(bancos.app, ctx, dia, dia)).itens.find(i => i.id === id)?.imagemUrl).toBe(`/admin/agenda/imagem-evento/${id}`);
+    expect(await imagemEventoAgenda(bancos.app, ctx, id)).toEqual({ tipo: 'image/png', dados: png });
+    await editarCompromisso(bancos.app, ctx, id, dados);
+    expect(await imagemEventoAgenda(bancos.app, ctx, id)).not.toBeNull();
+    const outra = await orgComModulos();
+    expect(await imagemEventoAgenda(bancos.app, { organizacaoId: outra.id, usuarioId: outra.admin.id }, id)).toBeNull();
+    await alterarImagemEventoAgenda(bancos.app, ctx, id, undefined, true);
+    expect(await imagemEventoAgenda(bancos.app, ctx, id)).toBeNull();
+  });
   it('não altera eventos do Restaurante, isola organizações e exige permissão', async () => {
     const org = await orgComModulos();
     const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
