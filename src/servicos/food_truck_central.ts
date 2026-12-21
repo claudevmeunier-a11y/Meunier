@@ -84,6 +84,49 @@ export async function indicadoresMensaisFoodTruck(pool: pg.Pool, ctx: Contexto, 
   });
 }
 
+export type HistoricoMensalFoodTruck = {
+  mes: string;
+  total: number;
+  confirmados: number;
+  aguardando: number;
+  cancelados: number;
+  faltas: number;
+  salgado: number;
+  doce: number;
+  livre: number;
+};
+
+/** Últimos 12 meses incluindo o atual, com meses vazios e categorias preservadas. */
+export async function historicoMensalFoodTruck(pool: pg.Pool, ctx: Contexto, ano: number, mes: number): Promise<HistoricoMensalFoodTruck[]> {
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || mes < 1 || mes > 12) throw new ErroValidacao('Mês inválido');
+  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(`
+      WITH meses AS (
+        SELECT generate_series(($1::date - interval '11 months')::date, $1::date, interval '1 month')::date AS inicio
+      )
+      SELECT to_char(m.inicio, 'YYYY-MM') AS mes,
+        count(a.id) AS total,
+        count(a.id) FILTER (WHERE a.estado = 'confirmada') AS confirmados,
+        count(a.id) FILTER (WHERE a.estado = 'agendada') AS aguardando,
+        count(a.id) FILTER (WHERE a.estado IN ('cancelada','liberada')) AS cancelados,
+        count(a.id) FILTER (WHERE a.estado = 'falta') AS faltas,
+        count(a.id) FILTER (WHERE a.categoria = 'salgado') AS salgado,
+        count(a.id) FILTER (WHERE a.categoria = 'doce') AS doce,
+        count(a.id) FILTER (WHERE a.categoria = 'livre') AS livre
+      FROM meses m
+      LEFT JOIN servicos.agendamentos_food_truck a
+        ON a.data >= m.inicio AND a.data < (m.inicio + interval '1 month')
+      GROUP BY m.inicio ORDER BY m.inicio`, [inicio]);
+    return r.rows.map((l) => ({
+      mes: l.mes as string, total: Number(l.total), confirmados: Number(l.confirmados),
+      aguardando: Number(l.aguardando), cancelados: Number(l.cancelados), faltas: Number(l.faltas),
+      salgado: Number(l.salgado), doce: Number(l.doce), livre: Number(l.livre),
+    }));
+  });
+}
+
 export type AgendamentoDoDia = {
   id: string;
   nome: string;
