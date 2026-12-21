@@ -104,11 +104,11 @@ export default async function Pagina({ searchParams }: {
           .ft-dashboard-mobile .ft-indicador-mensal small { font-size: .63rem; line-height: 1.3; }
           .ft-dashboard-mobile .ft-dashboard-conteudo h2 { font-size: .98rem !important; }
           .ft-dashboard-mobile .ft-dashboard-conteudo h3 { font-size: .84rem !important; }
-          .ft-dashboard-mobile .ft-dashboard-conteudo p,
-          .ft-dashboard-mobile .ft-dashboard-conteudo span,
-          .ft-dashboard-mobile .ft-dashboard-conteudo small,
-          .ft-dashboard-mobile .ft-dashboard-conteudo th,
-          .ft-dashboard-mobile .ft-dashboard-conteudo td { font-size: .74rem !important; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo > .painel-cartao p,
+          .ft-dashboard-mobile .ft-dashboard-conteudo > .painel-cartao span,
+          .ft-dashboard-mobile .ft-dashboard-conteudo > .painel-cartao small,
+          .ft-dashboard-mobile .ft-dashboard-conteudo > .painel-cartao th,
+          .ft-dashboard-mobile .ft-dashboard-conteudo > .painel-cartao td { font-size: .74rem !important; }
           .ft-dashboard-mobile .ft-dashboard-conteudo strong { font-size: .82rem; }
           .ft-dashboard-mobile .ft-dashboard-conteudo .botao { font-size: .74rem; }
         }
