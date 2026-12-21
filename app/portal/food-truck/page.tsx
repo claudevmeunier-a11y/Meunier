@@ -1,5 +1,3 @@
-import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
-import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { saudacao } from '@/src/painel/resumo_dia';
 import { dataPorExtenso } from '@/src/painel/datas';
@@ -17,6 +15,8 @@ import { cancelarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
+import { GraficoVisitas } from './grafico-visitas';
+import { visitasMensaisFornecedor } from '@/src/servicos/food_truck_visitas';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
@@ -36,7 +36,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  const fotoUrl = await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null);
   const bloqueioRow = ficha
     ? (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
         `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
@@ -73,7 +72,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     return (
       <div className="perfis-tela portal-tela ft-campos">
         <div className="perfis-titulo">
-          <h1>Início</h1>
+          <h1>Controle</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
         <p className="painel-data">{saudacao()}{nome ? `, ${nome.split(/\s+/)[0]}` : ''} · {dataPorExtenso(hoje)}</p>
@@ -89,6 +88,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const visitas = await minhasVisitas(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, hoje);
+  const registrosMensais = await visitasMensaisFornecedor(pool, sessao.ctx, hoje);
   // Regularidade: visitas já passadas que não viraram falta. Sem visitas passadas, 100%.
   const passadas = (await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => c.query(
     `SELECT count(*)::int AS total, count(*) FILTER (WHERE estado <> 'falta')::int AS sem_falta
@@ -108,7 +108,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <style>{`
         .ft-inicio .ft-portal-topo {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) auto auto;
+          grid-template-columns: minmax(0, 1fr) auto;
           align-items: center;
           gap: 12px 24px;
         }
@@ -126,7 +126,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         .ft-inicio .ft-portal-estrelas svg { width: 34px; height: 34px; flex: 0 0 34px; }
         .ft-inicio .ft-portal-avaliacao small { font-size: .8rem; line-height: 1.2; }
         @media (max-width: 650px) {
-          .ft-inicio .ft-portal-topo { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+          .ft-inicio .ft-portal-topo { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
           .ft-inicio .ft-portal-topo .perfis-titulo h1 { font-size: clamp(1rem, 4vw, 1.5rem); }
           .ft-inicio .ft-portal-estrelas { gap: 2px; }
           .ft-inicio .ft-portal-estrelas svg { width: 23px; height: 23px; flex-basis: 23px; }
@@ -139,7 +139,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       `}</style>
       <div className="ft-portal-topo">
         <div className="perfis-titulo">
-          <h1>{ficha.nome}</h1>
+          <h1>Controle</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
         <div className="ft-portal-avaliacao" role="group" aria-label="Avaliação dos moradores">
@@ -152,9 +152,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </div>
           <small>Sem avaliações</small>
         </div>
-        <a href="/portal/food-truck/ficha" className="ft-portal-foto" title="Abrir minha ficha e foto de perfil">
-          <FotoFornecedor src={fotoUrl} nome={ficha.nome} />
-        </a>
       </div>
       <p className="painel-data">{saudacao()} · {dataPorExtenso(hoje)}</p>
       {avisos}
@@ -189,6 +186,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <span>Regularidade</span>
         </div>
       </div>
+
+      <GraficoVisitas registros={registrosMensais} anoAtual={Number(hoje.slice(0,4))} />
 
       <section className="perfis-bloco portal-bloco ft-proximos" aria-labelledby="proximos">
         <header className="perfis-faixa">

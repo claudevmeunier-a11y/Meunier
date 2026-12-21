@@ -21,9 +21,11 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
+  /** Fornecedor: conta estática no topo e perfil/saída no menu lateral. */
+  menuFornecedor?: boolean;
   /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
   semBuscaMenu?: boolean;
   departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string;
@@ -79,7 +81,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
     return () => document.removeEventListener('keydown', tecla);
   }, []);
   const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const visiveis = ordenarMenu(itens, topoMenu ?? inicio).filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
+  const visiveis = (menuFornecedor ? itens : ordenarMenu(itens, topoMenu ?? inicio)).filter((i) => semAcento(i.rotulo).includes(semAcento(filtro.trim())));
 
   function alternar() {
     if (window.matchMedia('(max-width: 767px)').matches) { setAberto((v) => !v); return; }
@@ -92,7 +94,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   const iniciais = nomeUsuario.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
   return (
-    <div className={`admin-estrutura${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
+    <div className={`admin-estrutura${menuFornecedor ? ' admin-fornecedor' : ''}${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
       <aside className="admin-lateral" id="admin-lateral" aria-label={rotuloMenu}>
         <div className="admin-menu-topo">
           <span className="admin-menu-titulo">Menu</span>
@@ -124,7 +126,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
                 </li>
               );
             })}
+            {menuFornecedor && <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>}
           </ul>
+          {menuFornecedor && <div className="admin-tema-lateral"><BotaoTema className="botao-tema admin-tema" /></div>}
           {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
       </aside>
@@ -136,11 +140,11 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <Link href={inicio} className="admin-marca" aria-label="Golden Park Ecolazer Residence — início">
-          <img src="/marca/golden-park-ecolazer.png" alt="Golden Park Ecolazer Residence" />
+          <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" />
         </Link>
         <span className="admin-departamento">{departamento}</span>
         {busca === null ? <span className="admin-topo-espaco" aria-hidden="true" /> : busca ?? <BuscaGlobal />}
-        <BotaoTema className="botao-tema admin-tema" />
+        {!menuFornecedor && <BotaoTema className="botao-tema admin-tema" />}
         {avisos && <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
@@ -165,7 +169,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        <details className="admin-conta" ref={contaRef}>
+        {menuFornecedor ? <div className="admin-conta-identidade"><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
@@ -174,7 +178,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             {perfilHref && <Link href={perfilHref}>{perfilRotulo}</Link>}
             <form action={sairAcao}><button type="submit">Sair</button></form>
           </div>
-        </details>
+        </details>}
       </header>
 
       <div className="admin-conteudo">{children}</div>
