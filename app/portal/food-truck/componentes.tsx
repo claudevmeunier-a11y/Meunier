@@ -7,7 +7,7 @@ import { CampoCpf } from './campo-cpf';
 import { CampoCep } from '@/src/site/campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 
-export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos (pão, milho, paletas artesanais etc.)' } as const;
+export const ROTULO = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' } as const;
 
 export const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
