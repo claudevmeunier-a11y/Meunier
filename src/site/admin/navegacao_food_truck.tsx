@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 /** Áreas da Central de Food Trucks já disponíveis. Novas áreas entram aqui quando forem implementadas. */
 const AREAS = [
-  { chave: 'inicio', rotulo: 'Dashboard', href: '/admin/painel' },
-  { chave: 'visao', rotulo: 'Agendamento', href: '/admin/food-truck#agenda-ft' },
+  { chave: 'inicio', rotulo: 'Dashboard', href: '/admin/food-truck' },
+  { chave: 'visao', rotulo: 'Agendamento', href: '/admin/food-truck?aba=agenda#agenda-ft' },
   { chave: 'fornecedores', rotulo: 'Fornecedores', href: '/admin/food-truck/fornecedores' },
   { chave: 'fila', rotulo: 'Fila de espera', href: '/admin/food-truck/fila' },
   { chave: 'cancelados', rotulo: 'Cancelados', href: '/admin/food-truck/historico' },

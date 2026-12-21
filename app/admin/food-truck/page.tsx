@@ -33,13 +33,15 @@ const dataBr = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-
 const dataHoraBr = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 
 export default async function Pagina({ searchParams }: {
-  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string }>;
+  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string; aba?: string }>;
 }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para o Food Truck.</p>;
   const sp = await searchParams;
+  // Dashboard e agenda são áreas distintas. Links antigos com data/mês continuam abrindo a agenda.
+  const modoAgenda = sp.aba === 'agenda' || Boolean(sp.mes || sp.data || sp.visita || sp.ver);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const mesPedido = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes ?? '') ? sp.mes!.split('-').map(Number) : null;
@@ -85,11 +87,11 @@ export default async function Pagina({ searchParams }: {
         <h1>Central do Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <NavegacaoFoodTruck atual="visao" />
+      <NavegacaoFoodTruck atual={modoAgenda ? "visao" : "inicio"} />
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
-      <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
+      {!modoAgenda && <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
         <IndicadorGerencial href="/admin/food-truck/fornecedores?atividade=ativo" rotulo="Fornecedores ativos" valor={ind.fornecedores} periodo="Agendaram nos últimos 90 dias" tom="verde"
           icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
         <IndicadorGerencial href={comVisao('visitas')} ativo={visao === 'visitas'} rotulo="Visitas agendadas" valor={ind.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
@@ -98,9 +100,23 @@ export default async function Pagina({ searchParams }: {
           icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
         <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
           icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
-      </section>
+      </section>}
 
-      <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
+      {!modoAgenda && (
+        <section className="painel-cartao" aria-label="Acessos rápidos do Food Truck">
+          <header className="painel-faixa"><h2>Gestão do Food Truck</h2></header>
+          <div className="ft-central-corpo">
+            <p>Consulte os indicadores acima ou escolha uma área para continuar.</p>
+            <div className="ft-central-acoes">
+              <a className="botao" href="/admin/food-truck?aba=agenda#agenda-ft">Consultar agendamentos</a>
+              <a className="botao" href="/admin/food-truck/fornecedores">Consultar fornecedores</a>
+              <a className="botao" href="/admin/food-truck/fila">Ver fila de espera</a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {modoAgenda && <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
         <header className="painel-faixa">
           <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
           <h2 id="agenda-ft">Agenda</h2>
@@ -108,9 +124,9 @@ export default async function Pagina({ searchParams }: {
         <div className="ft-central-corpo">
           <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho={CAMINHO} diaSelecionado={dataSel} />
         </div>
-      </section>
+      </section>}
 
-      {dataSel && prog && (
+      {modoAgenda && dataSel && prog && (
         <div className="ft-agenda-unica ft-central-dia">
         <section className="ft-data-card" aria-labelledby="dia-ft">
           <header className="ft-data-faixa">
@@ -220,7 +236,7 @@ export default async function Pagina({ searchParams }: {
         </div>
       )}
 
-      {selecionada && dataSel && (
+      {modoAgenda && selecionada && dataSel && (
         <section className="painel-cartao ft-central-detalhe" id="detalhe" aria-labelledby="detalhe-ft">
           <header className="painel-faixa">
             <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
@@ -262,7 +278,7 @@ export default async function Pagina({ searchParams }: {
         </section>
       )}
 
-      {visao && <Registros visao={visao} hoje={hoje} podeDocumento={podeDocumento} retorno={`${base}&ver=${visao}`} />}
+      {modoAgenda && visao && <Registros visao={visao} hoje={hoje} podeDocumento={podeDocumento} retorno={`${base}&ver=${visao}`} />}
     </div>
   );
 }
