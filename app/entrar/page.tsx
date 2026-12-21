@@ -11,13 +11,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const sessao = await sessaoBase();
   if (sessao) redirect(destino ? destinoSeguro(destino) : await areaInicialDoContexto(sessao.ctx));
   return (
-    <>
-      <h1>Entrar</h1>
+    <section className="pub-login pub-viewport" aria-labelledby="login-titulo">
+      <h1 id="login-titulo">Entrar</h1>
       <p>Entre com seu e-mail e sua senha cadastrados na Associação.</p>
       {redefinida && <p role="status">Senha alterada. Entre com a nova senha.</p>}
       {senha === 'nova' && <p role="status">Senha criada. Entre com a nova senha.</p>}
       <FormularioEntrada destino={destino ? destinoSeguro(destino) : ''} />
       <p><a href="/entrar/esqueci">Esqueci minha senha</a></p>
-    </>
+    </section>
   );
 }
