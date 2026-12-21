@@ -20,36 +20,35 @@ import { TIPOS_VEICULO, rotulosTiposAlimento, FORMAS_PAGAMENTO, horarioPadraoFor
 
 function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: string | null; horario: { inicio: string; fim: string } }) {
   const simNao = (v: boolean | null) => v === null ? 'Não divulgado' : v ? 'Sim' : 'Não';
-  const linhas: Array<[string, string]> = [
+  // Pares curtos ocupam a mesma linha. Respostas longas conservam a largura total.
+  const linhas: Array<[string, string, 'curto'?]> = [
     ['Nome do Food Truck', ficha.nome],
     ['E-mail', email || '—'],
-    ['Categoria', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
+    ['Categoria', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida, 'curto'],
+    ['Número de telefone (WhatsApp)', formatarTelefone(ficha.whatsapp), 'curto'],
     ['Tipo de comida', rotulosTiposAlimento(ficha.tiposAlimento)],
     ['O que vende', ficha.descricao],
-    ['Número de telefone (WhatsApp)', formatarTelefone(ficha.whatsapp)],
     ['Cardápio', ficha.cardapioUrl || '—'],
-    ['Responsável', ficha.responsavelNome],
-    ['CPF do responsável', ficha.cpfMascarado || `***.***.***-${ficha.cpfFinal}`],
+    ['Responsável', ficha.responsavelNome, 'curto'],
+    ['CPF do responsável', ficha.cpfMascarado || `***.***.***-${ficha.cpfFinal}`, 'curto'],
     ['Endereço', ficha.endereco.split(' | ').join(', ')],
-    ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—'],
-    ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—'],
-    ['Cor do veículo', ficha.corVeiculo || '—'],
-    ['Placa do veículo', ficha.placa],
+    ['Tipo de veículo', ficha.tipoVeiculo ? TIPOS_VEICULO[ficha.tipoVeiculo] : '—', 'curto'],
+    ['Marca e modelo', ficha.marcaVeiculo && ficha.modeloVeiculo ? `${ficha.marcaVeiculo} ${ficha.modeloVeiculo}` : '—', 'curto'],
+    ['Cor do veículo', ficha.corVeiculo || '—', 'curto'],
+    ['Placa do veículo', ficha.placa, 'curto'],
     ['Documento', ficha.documentoNome || 'não anexado'],
-    ['Início do atendimento', horario.inicio],
-    ['Término do atendimento', horario.fim],
-    ['Especialidade', ficha.comercial.especialidade || '—'],
-    ['Instagram', ficha.comercial.instagram ? '@' + ficha.comercial.instagram : '—'],
+    ['Início do atendimento', horario.inicio, 'curto'],
+    ['Término do atendimento', horario.fim, 'curto'],
+    ['Instagram', ficha.comercial.instagram ? '@' + ficha.comercial.instagram : '—', 'curto'],
+    ['Aceita encomendas antecipadas', simNao(ficha.comercial.aceitaEncomendas), 'curto'],
     ['Formas de pagamento', ficha.comercial.formasPagamento.map((v) => FORMAS_PAGAMENTO[v as keyof typeof FORMAS_PAGAMENTO]).filter(Boolean).join(', ') || '—'],
-    ['Aceita encomendas antecipadas', simNao(ficha.comercial.aceitaEncomendas)],
-    ['Faz entrega nas residências', simNao(ficha.comercial.fazEntrega)],
-    ['Observação sobre encomendas e entrega', ficha.comercial.observacaoComercial || '—'],
+    ['Observação sobre encomendas', ficha.comercial.observacaoComercial || '—'],
     ['Autoriza divulgar WhatsApp na agenda', ficha.comercial.whatsappDivulgacao ? 'Sim' : 'Não'],
   ];
   return (
-    <ul className="perfis-lista ficha-respostas">
-      {linhas.map(([rotulo, valor]) => (
-        <li className="perfis-linha" key={rotulo}>
+    <ul className="perfis-lista ficha-respostas ficha-respostas-pareadas">
+      {linhas.map(([rotulo, valor, tamanho]) => (
+        <li className={`perfis-linha${tamanho === 'curto' ? ' ficha-resposta-curta' : ''}`} key={rotulo}>
           <span className="perfis-papel">{rotulo}</span>
           <span className="ficha-caixa">{valor}</span>
         </li>

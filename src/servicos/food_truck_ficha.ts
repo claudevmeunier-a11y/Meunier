@@ -249,6 +249,8 @@ export async function salvarFicha(
     aceiteRegulamento?: boolean;
     /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
     comercial?: DadosComerciais;
+    /** Campos retirados do portal; mantém os valores existentes em edições pelo fornecedor. */
+    preservarEspecialidadeEntrega?: boolean;
     /** Horário enviado no mesmo formulário; ausente conserva o horário existente. */
     horario?: { inicio: string; fim: string };
     removerDocumento?: boolean;
@@ -305,10 +307,10 @@ export async function salvarFicha(
     if (dados.comercial) {
       const m = dados.comercial;
       await c.query(
-        `UPDATE servicos.fichas_food_truck SET especialidade = $3, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
-                faz_entrega = $7, observacao_comercial = $8, whatsapp_divulgacao = $9
+        `UPDATE servicos.fichas_food_truck SET especialidade = CASE WHEN $10::boolean THEN especialidade ELSE $3 END, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
+                faz_entrega = CASE WHEN $10::boolean THEN faz_entrega ELSE $7 END, observacao_comercial = $8, whatsapp_divulgacao = $9
           WHERE organizacao_id = $1 AND usuario_id = $2`,
-        [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao],
+        [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao, dados.preservarEspecialidadeEntrega === true],
       );
     }
     if (horario !== undefined) {

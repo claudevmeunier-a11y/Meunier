@@ -61,12 +61,11 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
       horario: fd.has('inicio') || fd.has('fim') ? { inicio: String(fd.get('inicio') ?? ''), fim: String(fd.get('fim') ?? '') } : undefined,
       removerDocumento: fd.get('removerDocumento') === 'on',
+      preservarEspecialidadeEntrega: true,
       comercial: validarComercial({
-        especialidade: String(fd.get('especialidade') ?? ''),
         instagram: String(fd.get('instagram') ?? ''),
         formasPagamento: fd.getAll('formasPagamento').map(String),
         aceitaEncomendas: String(fd.get('aceitaEncomendas') ?? ''),
-        fazEntrega: String(fd.get('fazEntrega') ?? ''),
         observacaoComercial: String(fd.get('observacaoComercial') ?? ''),
         whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
       }),

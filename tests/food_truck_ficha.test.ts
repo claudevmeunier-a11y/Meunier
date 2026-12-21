@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, horarioPadraoFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
+import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, horarioPadraoFornecedor, validarComercial, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
@@ -54,6 +54,14 @@ describe('ficha do Food Truck', () => {
     expect(await lerFicha(app, org.id, p.id)).toMatchObject({ descricao: 'Torta', horario: { inicio: '19:00', fim: '21:30' } });
     await salvarFicha(app, org.id, p.id, { ...base, descricao: 'Bolo de novo' });
     expect((await lerFicha(app, org.id, p.id))?.horario).toEqual({ inicio: '19:00', fim: '21:30' });
+  });
+
+  it('mantém os valores comerciais retirados do portal ao salvar outros dados', async () => {
+    const p = await novoUsuario('ficha_campos_ocultos');
+    const base = { nome: 'Truck Comercial', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
+    await salvarFicha(app, org.id, p.id, { ...base, aceiteRegulamento: true, comercial: validarComercial({ especialidade: 'Bolos', fazEntrega: 'sim' }) });
+    await salvarFicha(app, org.id, p.id, { ...base, preservarEspecialidadeEntrega: true, comercial: validarComercial({ instagram: '@meutruck' }) });
+    expect((await lerFicha(app, org.id, p.id))?.comercial).toMatchObject({ especialidade: 'Bolos', fazEntrega: true, instagram: 'meutruck' });
   });
 
   it('valida uma lista padronizada de tipos de comida', () => {
