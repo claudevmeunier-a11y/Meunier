@@ -3,14 +3,13 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { indicadoresMensaisFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
-import { IndicadorGerencial } from '@/src/site/admin/indicador';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
 import { cancelarVisitaAdminAcao, marcarFaltaAdminAcao } from './acoes';
@@ -53,8 +52,8 @@ export default async function Pagina({ searchParams }: {
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const [ind, vagasMes, fichas, agendaCompleta] = await Promise.all([
-    indicadoresFoodTruck(pool, ctx, hoje),
+  const [indMes, vagasMes, fichas, agendaCompleta] = await Promise.all([
+    indicadoresMensaisFoodTruck(pool, ctx, ano, mes),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
@@ -91,15 +90,22 @@ export default async function Pagina({ searchParams }: {
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
-      {!modoAgenda && <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
-        <IndicadorGerencial href="/admin/food-truck/fornecedores?atividade=ativo" rotulo="Fornecedores ativos" valor={ind.fornecedores} periodo="Agendaram nos últimos 90 dias" tom="verde"
-          icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
-        <IndicadorGerencial href={comVisao('visitas')} ativo={visao === 'visitas'} rotulo="Visitas agendadas" valor={ind.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
-          icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
-        <IndicadorGerencial href={comVisao('fila')} ativo={visao === 'fila'} rotulo="Na fila de espera" valor={ind.naFila} periodo="Datas de hoje em diante" tom="dourado"
-          icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
-        <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
-          icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
+      {!modoAgenda && <section className="ft-indicadores-mensais" aria-label="Indicadores mensais do Food Truck">
+        <a className="ft-indicador-mensal ft-indicador-total" style={{ backgroundColor: '#f8f1e3', color: '#19422c' }} href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>
+          <span>Agendamentos no mês</span><strong>{indMes.total}</strong><small>Todos os estados · {mesLink}</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-confirmados" style={{ backgroundColor: '#e7f3e9', color: '#19422c' }} href={comVisao('visitas')}>
+          <span>Confirmados</span><strong>{indMes.confirmados}</strong><small>Reservas confirmadas</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-aguardando" style={{ backgroundColor: '#fff5d8', color: '#19422c' }} href={comVisao('visitas')}>
+          <span>Aguardando confirmação</span><strong>{indMes.aguardando}</strong><small>Reservas agendadas</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href="/admin/food-truck/historico">
+          <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href="/admin/food-truck/fila">
+          <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
+        </a>
       </section>}
 
       <div className="ft-dashboard-grade">
@@ -177,49 +183,42 @@ export default async function Pagina({ searchParams }: {
               })}
             </ul>
 
-            {inativos.length > 0 && (
-              <details className="ft-central-extra">
-                <summary>Cancelamentos e faltas da data ({inativos.length})</summary>
-                <ul className="ft-central-lista">
-                  {inativos.map((a) => (
-                    <li key={a.id}>
-                      <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
-                      <span>{ROTULO[a.categoria]}</span>
-                      <StatusVisita estado={a.estado} />
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-
-            <section className="ft-central-fila" aria-labelledby="fila-dia">
-              <h3 id="fila-dia" className="ft-fila-titulo">
-                <svg {...ICONE} width={18} height={18} aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg>
-                <span className="ft-fila-titulo-texto">Fila de espera
-                  {prog.fila.length === 0 && <small>Nenhum fornecedor na fila de espera para esta data.</small>}
-                </span>
-                <span className="ft-fila-qtd" aria-label={`${prog.fila.length} na fila`}>{prog.fila.length}</span>
-              </h3>
-              {prog.fila.length > 0 && (
-                <ul className="ft-fila-lista">
-                  {prog.fila.map((q) => (
-                    <li key={q.id} className="ft-fila-item">
-                      <span className="ft-fila-posicao">{q.posicao ? `${q.posicao}º` : '—'}</span>
-                      <FotoFornecedor src={foto(q.usuarioId)} nome={q.nome} tamanho="pequena" />
-                      <span className="ft-fila-dados">
-                        <strong title={q.nome}>{q.nome}</strong>
-                        <small>{ROTULO[q.categoria]} · entrou em {dataHoraBr(q.ingressoEm)}{q.protocolo ? ` · ${q.protocolo}` : ''}</small>
-                      </span>
-                      <span className={`ft-status ${q.estado === 'convocada' ? 'ft-status-pendente' : 'ft-status-neutro'}`}>
-                        {SITUACAO_FILA[q.estado]}{q.prazoEm ? ` até ${dataHoraBr(q.prazoEm)}` : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
         </section>
+        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 12, marginTop: 12 }}>
+          <section className="ft-central-fila" aria-labelledby="fila-dia" style={{ margin: 0, padding: 14, borderRadius: 12, background: '#e8f2fa' }}>
+            <h3 id="fila-dia" className="ft-fila-titulo">
+              <span>Fila de espera</span>
+              <span className="ft-fila-qtd">{prog.fila.length}</span>
+            </h3>
+            {prog.fila.length === 0 ? <p>Nenhum fornecedor na fila nesta data.</p> : (
+              <ul className="ft-fila-lista">
+                {prog.fila.map((q) => (
+                  <li key={q.id} className="ft-fila-item">
+                    <span className="ft-fila-posicao">{q.posicao ? `${q.posicao}º` : '—'}</span>
+                    <span className="ft-fila-dados"><strong>{q.nome}</strong><small>{ROTULO[q.categoria]} · {SITUACAO_FILA[q.estado]}</small></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a href="/admin/food-truck/fila">Gerenciar fila de espera</a>
+          </section>
+          <section className="ft-central-extra" aria-labelledby="cancelados-dia" style={{ padding: 14, borderRadius: 12, background: '#fbe8e8' }}>
+            <h3 id="cancelados-dia">Cancelamentos e faltas ({inativos.length})</h3>
+            {inativos.length === 0 ? <p>Nenhuma ocorrência nesta data.</p> : (
+              <ul className="ft-central-lista">
+                {inativos.map((a) => (
+                  <li key={a.id}>
+                    <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                    <span>{ROTULO[a.categoria]}</span>
+                    <StatusVisita estado={a.estado} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a href="/admin/food-truck/historico">Consultar histórico</a>
+          </section>
+        </div>
         </div>
       )}
       </div>

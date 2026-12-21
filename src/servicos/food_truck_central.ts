@@ -43,6 +43,47 @@ export async function indicadoresFoodTruck(pool: pg.Pool, ctx: Contexto, hoje: s
   });
 }
 
+export type IndicadoresMensaisFoodTruck = {
+  total: number;
+  confirmados: number;
+  aguardando: number;
+  cancelados: number;
+  fila: number;
+};
+
+/** Totais do mês selecionado, calculados diretamente das reservas e da fila da organização. */
+export async function indicadoresMensaisFoodTruck(pool: pg.Pool, ctx: Contexto, ano: number, mes: number): Promise<IndicadoresMensaisFoodTruck> {
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || mes < 1 || mes > 12) {
+    throw new ErroValidacao('Mês inválido');
+  }
+  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query(
+      `SELECT
+        (SELECT count(*) FROM servicos.agendamentos_food_truck
+          WHERE data >= $1::date AND data < ($1::date + interval '1 month')) AS total,
+        (SELECT count(*) FROM servicos.agendamentos_food_truck
+          WHERE estado = 'confirmada' AND data >= $1::date AND data < ($1::date + interval '1 month')) AS confirmados,
+        (SELECT count(*) FROM servicos.agendamentos_food_truck
+          WHERE estado = 'agendada' AND data >= $1::date AND data < ($1::date + interval '1 month')) AS aguardando,
+        (SELECT count(*) FROM servicos.agendamentos_food_truck
+          WHERE estado IN ('cancelada', 'liberada') AND data >= $1::date AND data < ($1::date + interval '1 month')) AS cancelados,
+        (SELECT count(*) FROM servicos.fila_espera_food_truck
+          WHERE estado IN ('aguardando', 'convocada') AND data >= $1::date AND data < ($1::date + interval '1 month')) AS fila`,
+      [inicio],
+    );
+    const l = r.rows[0];
+    return {
+      total: Number(l.total),
+      confirmados: Number(l.confirmados),
+      aguardando: Number(l.aguardando),
+      cancelados: Number(l.cancelados),
+      fila: Number(l.fila),
+    };
+  });
+}
+
 export type AgendamentoDoDia = {
   id: string;
   nome: string;
