@@ -85,6 +85,9 @@ export default async function Pagina({ searchParams }: {
   const tituloBruto = dataSel ? new Date(`${dataSel}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const titulo = tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1);
   const mesLink = `${ano}-${String(mes).padStart(2, '0')}`;
+  const ultimoDiaMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  const periodoMes = `de=${mesLink}-01&ate=${mesLink}-${String(ultimoDiaMes).padStart(2, '0')}`;
+  const historicoMes = `/admin/food-truck/historico?${periodoMes}`;
   const base = `${CAMINHO}?mes=${mesLink}${dataSel ? `&data=${dataSel}` : ''}`;
   const comVisao = (v: Visao) => `${base}&ver=${v}#registros`;
   const retornoDia = `${base}${visao ? `&ver=${visao}` : ''}`;
@@ -159,16 +162,16 @@ export default async function Pagina({ searchParams }: {
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
       {!modoAgenda && <section className="ft-indicadores-mensais" aria-label="Indicadores mensais do Food Truck">
-        <a className="ft-indicador-mensal ft-indicador-total" style={{ backgroundColor: '#f8f1e3', color: '#19422c' }} href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>
+        <a className="ft-indicador-mensal ft-indicador-total" style={{ backgroundColor: '#f8f1e3', color: '#19422c' }} href={historicoMes}>
           <span>Agendamentos no mês</span><strong>{indMes.total}</strong><small>Todos os estados · {mesLink}</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-confirmados" style={{ backgroundColor: '#e7f3e9', color: '#19422c' }} href={comVisao('visitas')}>
+        <a className="ft-indicador-mensal ft-indicador-confirmados" style={{ backgroundColor: '#e7f3e9', color: '#19422c' }} href={`${historicoMes}&reserva=confirmada`}>
           <span>Confirmados</span><strong>{indMes.confirmados}</strong><small>Reservas confirmadas</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-aguardando" style={{ backgroundColor: '#fff5d8', color: '#19422c' }} href={comVisao('visitas')}>
+        <a className="ft-indicador-mensal ft-indicador-aguardando" style={{ backgroundColor: '#fff5d8', color: '#19422c' }} href={`${historicoMes}&reserva=agendada`}>
           <span>Aguardando confirmação</span><strong>{indMes.aguardando}</strong><small>Reservas agendadas</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href="/admin/food-truck/historico">
+        <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href={`${historicoMes}&situacao=cancelada`}>
           <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
         </a>
         <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href="/admin/food-truck/fila">
@@ -185,12 +188,12 @@ export default async function Pagina({ searchParams }: {
                 <span>Fornecedores cadastrados</span><strong>{fornecedoresTotal}</strong><small>Total de fichas no sistema</small>
               </a>
               {fornecedoresPorCategoria.map(({ categoria, total }) => (
-                <a key={categoria} className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: categoria === 'salgado' ? '#f8f1e3' : categoria === 'doce' ? '#fbe8e8' : '#e7f3e9', color: '#19422c' }}>
+                <a key={categoria} className="ft-indicador-mensal" href={`/admin/food-truck/fornecedores?categoria=${categoria}`} style={{ background: categoria === 'salgado' ? '#f8f1e3' : categoria === 'doce' ? '#fbe8e8' : '#e7f3e9', color: '#19422c' }}>
                   <span>Fornecedores · {ROTULO[categoria]}</span><strong>{total}</strong>
                   <small>{fornecedoresTotal ? Math.round(total * 100 / fornecedoresTotal) : 0}% dos cadastrados</small>
                 </a>
               ))}
-              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: '#f0ecf9', color: '#19422c' }}>
+              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores?documento=enviado" style={{ background: '#f0ecf9', color: '#19422c' }}>
                 <span>Com documento anexado</span><strong>{fornecedoresComDocumento}</strong><small>{fornecedoresSemDocumento} sem documento anexado</small>
               </a>
             </div>

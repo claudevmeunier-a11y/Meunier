@@ -62,6 +62,18 @@ describe('central de Food Trucks (fase 4): comparecimento e histórico', () => {
     expect((await listarVisitasAdmin(app, ctx, HOJE, { de: 'x', busca: '_' })).itens).toEqual([]);
   });
 
+  it('filtra estado original da reserva no mês sem confundir com comparecimento', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    const periodo = { de: '2034-06-01', ate: '2034-06-30' };
+    const confirmadas = await listarVisitasAdmin(app, ctx, HOJE, { ...periodo, reserva: 'confirmada' });
+    expect(confirmadas.itens.map((v) => v.nome)).toEqual(['Doce Futuro', 'Truck Hoje', 'Livre Recente']);
+    expect(confirmadas.itens.every((v) => v.estado === 'confirmada')).toBe(true);
+    const pendentes = await listarVisitasAdmin(app, ctx, HOJE, { ...periodo, reserva: 'agendada' });
+    expect(pendentes.itens.map((v) => v.nome)).toEqual(['Truck Agendado']);
+    const canceladas = await listarVisitasAdmin(app, ctx, HOJE, { ...periodo, situacao: 'cancelada' });
+    expect(canceladas.itens.map((v) => v.nome)).toEqual(['Doce Liberado', 'Doce Cancelado']);
+  });
+
   it('exige food_truck.gerenciar', async () => {
     await expect(listarVisitasAdmin(app, { organizacaoId: org.id, usuarioId: morador.id }, HOJE)).rejects.toThrow();
   });
