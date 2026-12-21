@@ -3,14 +3,13 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresFoodTruck, indicadoresMensaisFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { indicadoresMensaisFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
-import { IndicadorGerencial } from '@/src/site/admin/indicador';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
 import { cancelarVisitaAdminAcao, marcarFaltaAdminAcao } from './acoes';
@@ -53,8 +52,7 @@ export default async function Pagina({ searchParams }: {
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const [ind, indMes, vagasMes, fichas, agendaCompleta] = await Promise.all([
-    indicadoresFoodTruck(pool, ctx, hoje),
+  const [indMes, vagasMes, fichas, agendaCompleta] = await Promise.all([
     indicadoresMensaisFoodTruck(pool, ctx, ano, mes),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
