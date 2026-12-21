@@ -52,7 +52,8 @@ WITH reservas AS (
     FROM servicos.fila_espera_food_truck f
    WHERE f.organizacao_id = $1
      AND f.data BETWEEN $2::date AND $3::date
-     AND f.estado = 'convocada' AND f.prazo_em > now()
+     AND f.estado = 'convocada' AND f.prazo_em > coalesce($6::timestamptz, now())
+     AND f.id IS DISTINCT FROM $5::uuid
      AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
 )
 SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
@@ -62,9 +63,9 @@ FROM vagas_ocupadas GROUP BY data, categoria
 export type OcupacaoDia = Record<CategoriaFoodTruck, number>;
 
 export async function ocupacaoFoodTruck(
-  c: pg.PoolClient, organizacaoId: string, inicio: string, fim: string, ignorarEventoId: string | null = null,
+  c: pg.PoolClient, organizacaoId: string, inicio: string, fim: string, ignorarEventoId: string | null = null, ignorarFilaId: string | null = null, agora?: Date,
 ): Promise<Record<string, OcupacaoDia>> {
-  const r = await c.query(SQL_OCUPACAO, [organizacaoId, inicio, fim, ignorarEventoId]);
+  const r = await c.query(SQL_OCUPACAO, [organizacaoId, inicio, fim, ignorarEventoId, ignorarFilaId, agora ?? null]);
   const resultado: Record<string, OcupacaoDia> = {};
   for (const linha of r.rows) {
     const data = linha.data as string;
@@ -74,10 +75,14 @@ export async function ocupacaoFoodTruck(
   return resultado;
 }
 
-/** Não anunciar disponibilidade negativa quando já há excesso na fonte antiga. */
+/** Reservas legadas são honradas, mas não se admite nova reserva enquanto qualquer limite estiver excedido. */
 export function vagasRestantes(
   capacidade: OcupacaoDia, ocupadas: OcupacaoDia | undefined,
 ): OcupacaoDia {
+  const atual = ocupadas ?? { salgado: 0, doce: 0, livre: 0 };
+  if (atual.salgado > capacidade.salgado || atual.doce > capacidade.doce || atual.livre > capacidade.livre) {
+    return { salgado: 0, doce: 0, livre: 0 };
+  }
   return {
     salgado: Math.max(0, capacidade.salgado - (ocupadas?.salgado ?? 0)),
     doce: Math.max(0, capacidade.doce - (ocupadas?.doce ?? 0)),
