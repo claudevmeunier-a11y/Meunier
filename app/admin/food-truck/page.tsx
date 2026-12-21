@@ -3,7 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
+import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, periodoHistoricoFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, vagasDoMes } from '@/src/servicos/food_truck';
@@ -33,7 +33,7 @@ const dataBr = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-
 const dataHoraBr = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 
 export default async function Pagina({ searchParams }: {
-  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string; aba?: string }>;
+  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string; aba?: string; evolucaoDe?: string; evolucaoAte?: string }>;
 }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
@@ -44,6 +44,15 @@ export default async function Pagina({ searchParams }: {
   const modoAgenda = sp.aba === 'agenda' || Boolean(sp.mes || sp.data || sp.visita || sp.ver);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
+  const periodoPadrao = periodoHistoricoFoodTruck(anoAtual, mesAtual);
+  let periodoEvolucao = periodoPadrao;
+  let erroEvolucao: string | null = null;
+  if (!modoAgenda) {
+    try { periodoEvolucao = periodoHistoricoFoodTruck(anoAtual, mesAtual, sp.evolucaoDe, sp.evolucaoAte); }
+    catch (e) { erroEvolucao = e instanceof Error ? e.message : 'Período inválido.'; }
+  }
+  const periodoPersonalizado = periodoEvolucao.inicio !== periodoPadrao.inicio || periodoEvolucao.fim !== periodoPadrao.fim;
+  const mesBr = (v: string) => `${v.slice(5)}/${v.slice(0, 4)}`;
   const mesPedido = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes ?? '') ? sp.mes!.split('-').map(Number) : null;
   const dataValida = /^\d{4}-\d{2}-\d{2}$/.test(sp.data ?? '') ? sp.data! : null;
   const ano = mesPedido?.[0] ?? (dataValida ? Number(dataValida.slice(0, 4)) : anoAtual);
@@ -58,7 +67,7 @@ export default async function Pagina({ searchParams }: {
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes, true),
-    historicoMensalFoodTruck(pool, ctx, anoAtual, mesAtual),
+    historicoMensalFoodTruck(pool, ctx, anoAtual, mesAtual, periodoEvolucao.inicio, periodoEvolucao.fim),
   ]);
   const fornecedoresPorCategoria = CATEGORIAS_FT.map((categoria) => ({
     categoria,
@@ -243,11 +252,19 @@ export default async function Pagina({ searchParams }: {
               </a>
             </div>
           </section>
-          <section className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff' }}>
-            <h2 id="ft-historico-12" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 6 }}>Evolução dos últimos 12 meses</h2>
-            <p style={{ fontSize: '.83rem', color: '#536d5c', marginBottom: 16 }}>Histórico real de agendamentos, categorias e faltas, incluindo meses sem movimento.</p>
+          <section id="evolucao" className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff', scrollMarginTop: 130 }}>
+            <h2 id="ft-historico-12" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 6 }}>{periodoPersonalizado ? 'Evolução no período' : 'Evolução dos últimos 12 meses'}</h2>
+            <p style={{ fontSize: '.83rem', color: '#536d5c', marginBottom: 12 }}>{mesBr(periodoEvolucao.inicio)} a {mesBr(periodoEvolucao.fim)} · Histórico de agendamentos, categorias e faltas.</p>
+            <form action={`${CAMINHO}#evolucao`} method="get" className="lista-busca ft-filtros" style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 12 }}>
+              <input type="hidden" name="aba" value="dashboard" />
+              <label>Mês inicial<input type="month" name="evolucaoDe" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.inicio} /></label>
+              <label>Mês final<input type="month" name="evolucaoAte" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.fim} /></label>
+              <button type="submit" className="botao">Filtrar</button>
+              {(periodoPersonalizado || erroEvolucao) && <a className="botao botao-secundario" href={`${CAMINHO}#evolucao`}>Últimos 12 meses</a>}
+            </form>
+            {erroEvolucao && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erroEvolucao} Exibindo os últimos 12 meses.</p>}
             <div style={{ overflowX: 'auto' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(42px, 1fr))', alignItems: 'end', gap: 9, minWidth: 600, height: 190, paddingTop: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, historico.length)}, minmax(42px, 1fr))`, alignItems: 'end', gap: 9, minWidth: Math.max(0, historico.length * 51), height: 190, paddingTop: 12 }}>
                 {historico.map((item) => {
                   const maximo = Math.max(1, ...historico.map((h) => h.total));
                   return (

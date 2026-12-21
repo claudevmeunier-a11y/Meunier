@@ -96,15 +96,30 @@ export type HistoricoMensalFoodTruck = {
   livre: number;
 };
 
-/** Últimos 12 meses incluindo o atual, com meses vazios e categorias preservadas. */
-export async function historicoMensalFoodTruck(pool: pg.Pool, ctx: Contexto, ano: number, mes: number): Promise<HistoricoMensalFoodTruck[]> {
-  if (!Number.isInteger(ano) || !Number.isInteger(mes) || mes < 1 || mes > 12) throw new ErroValidacao('Mês inválido');
-  const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+/** Período mensal inclusivo. Sem seleção, são os últimos 12 meses incluindo o atual. */
+export function periodoHistoricoFoodTruck(ano: number, mes: number, de?: string, ate?: string): { inicio: string; fim: string } {
+  if (!Number.isInteger(ano) || ano < 1901 || ano > 9999 || !Number.isInteger(mes) || mes < 1 || mes > 12) throw new ErroValidacao('Mês inválido');
+  const fimPadrao = `${ano}-${String(mes).padStart(2, '0')}`;
+  const inicioPadrao = new Date(Date.UTC(ano, mes - 12, 1)).toISOString().slice(0, 7);
+  if (de === undefined && ate === undefined) return { inicio: inicioPadrao, fim: fimPadrao };
+  const valido = (v: string | undefined): v is string => typeof v === 'string' && /^(?:19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/.test(v);
+  if (!valido(de) || !valido(ate)) throw new ErroValidacao('Informe o mês inicial e o mês final.');
+  if (de > ate) throw new ErroValidacao('O mês inicial não pode ser posterior ao mês final.');
+  const indice = (v: string) => Number(v.slice(0, 4)) * 12 + Number(v.slice(5));
+  if (indice(ate) - indice(de) >= 60) throw new ErroValidacao('Selecione um período de até 60 meses.');
+  return { inicio: de, fim: ate };
+}
+
+/** Histórico mensal com meses vazios e categorias preservadas. */
+export async function historicoMensalFoodTruck(pool: pg.Pool, ctx: Contexto, ano: number, mes: number, de?: string, ate?: string): Promise<HistoricoMensalFoodTruck[]> {
+  const periodo = periodoHistoricoFoodTruck(ano, mes, de, ate);
+  const inicio = `${periodo.inicio}-01`;
+  const fim = `${periodo.fim}-01`;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(`
       WITH meses AS (
-        SELECT generate_series(($1::date - interval '11 months')::date, $1::date, interval '1 month')::date AS inicio
+        SELECT generate_series($1::date, $2::date, interval '1 month')::date AS inicio
       )
       SELECT to_char(m.inicio, 'YYYY-MM') AS mes,
         count(a.id) AS total,
@@ -118,7 +133,7 @@ export async function historicoMensalFoodTruck(pool: pg.Pool, ctx: Contexto, ano
       FROM meses m
       LEFT JOIN servicos.agendamentos_food_truck a
         ON a.data >= m.inicio AND a.data < (m.inicio + interval '1 month')
-      GROUP BY m.inicio ORDER BY m.inicio`, [inicio]);
+      GROUP BY m.inicio ORDER BY m.inicio`, [inicio, fim]);
     return r.rows.map((l) => ({
       mes: l.mes as string, total: Number(l.total), confirmados: Number(l.confirmados),
       aguardando: Number(l.aguardando), cancelados: Number(l.cancelados), faltas: Number(l.faltas),
