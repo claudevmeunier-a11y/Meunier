@@ -183,49 +183,42 @@ export default async function Pagina({ searchParams }: {
               })}
             </ul>
 
-            {inativos.length > 0 && (
-              <details className="ft-central-extra">
-                <summary>Cancelamentos e faltas da data ({inativos.length})</summary>
-                <ul className="ft-central-lista">
-                  {inativos.map((a) => (
-                    <li key={a.id}>
-                      <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
-                      <span>{ROTULO[a.categoria]}</span>
-                      <StatusVisita estado={a.estado} />
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-
-            <section className="ft-central-fila" aria-labelledby="fila-dia">
-              <h3 id="fila-dia" className="ft-fila-titulo">
-                <svg {...ICONE} width={18} height={18} aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg>
-                <span className="ft-fila-titulo-texto">Fila de espera
-                  {prog.fila.length === 0 && <small>Nenhum fornecedor na fila de espera para esta data.</small>}
-                </span>
-                <span className="ft-fila-qtd" aria-label={`${prog.fila.length} na fila`}>{prog.fila.length}</span>
-              </h3>
-              {prog.fila.length > 0 && (
-                <ul className="ft-fila-lista">
-                  {prog.fila.map((q) => (
-                    <li key={q.id} className="ft-fila-item">
-                      <span className="ft-fila-posicao">{q.posicao ? `${q.posicao}º` : '—'}</span>
-                      <FotoFornecedor src={foto(q.usuarioId)} nome={q.nome} tamanho="pequena" />
-                      <span className="ft-fila-dados">
-                        <strong title={q.nome}>{q.nome}</strong>
-                        <small>{ROTULO[q.categoria]} · entrou em {dataHoraBr(q.ingressoEm)}{q.protocolo ? ` · ${q.protocolo}` : ''}</small>
-                      </span>
-                      <span className={`ft-status ${q.estado === 'convocada' ? 'ft-status-pendente' : 'ft-status-neutro'}`}>
-                        {SITUACAO_FILA[q.estado]}{q.prazoEm ? ` até ${dataHoraBr(q.prazoEm)}` : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
         </section>
+        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 12, marginTop: 12 }}>
+          <section className="ft-central-fila" aria-labelledby="fila-dia" style={{ margin: 0, padding: 14, borderRadius: 12, background: '#e8f2fa' }}>
+            <h3 id="fila-dia" className="ft-fila-titulo">
+              <span>Fila de espera</span>
+              <span className="ft-fila-qtd">{prog.fila.length}</span>
+            </h3>
+            {prog.fila.length === 0 ? <p>Nenhum fornecedor na fila nesta data.</p> : (
+              <ul className="ft-fila-lista">
+                {prog.fila.map((q) => (
+                  <li key={q.id} className="ft-fila-item">
+                    <span className="ft-fila-posicao">{q.posicao ? `${q.posicao}º` : '—'}</span>
+                    <span className="ft-fila-dados"><strong>{q.nome}</strong><small>{ROTULO[q.categoria]} · {SITUACAO_FILA[q.estado]}</small></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a href="/admin/food-truck/fila">Gerenciar fila de espera</a>
+          </section>
+          <section className="ft-central-extra" aria-labelledby="cancelados-dia" style={{ padding: 14, borderRadius: 12, background: '#fbe8e8' }}>
+            <h3 id="cancelados-dia">Cancelamentos e faltas ({inativos.length})</h3>
+            {inativos.length === 0 ? <p>Nenhuma ocorrência nesta data.</p> : (
+              <ul className="ft-central-lista">
+                {inativos.map((a) => (
+                  <li key={a.id}>
+                    <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                    <span>{ROTULO[a.categoria]}</span>
+                    <StatusVisita estado={a.estado} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a href="/admin/food-truck/historico">Consultar histórico</a>
+          </section>
+        </div>
         </div>
       )}
       </div>
