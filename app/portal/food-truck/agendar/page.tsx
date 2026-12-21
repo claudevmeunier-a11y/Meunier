@@ -5,7 +5,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { agendaDoMes, filaDoDiaPorCategoria, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendaDoMes, filaDoDiaPorCategoria, motivoLimiteAgendamentoFoodTruck, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
@@ -94,6 +94,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
   const bloqueioCadastro = bloqueioPorCadastro(ficha.situacaoCadastro);
   const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
+  const motivoLimite = dataSelecionada && !minhaVisita
+    ? await motivoLimiteAgendamentoFoodTruck(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, parametros)
+    : null;
   const minhasVisitas = agenda.flatMap<{ data: string; estado: 'agendada' | 'confirmada' }>((a) => a.minha && (a.estado === 'agendada' || a.estado === 'confirmada') ? [{ data: a.data, estado: a.estado }] : []);
   const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';
 
@@ -224,6 +227,26 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                       linhas={[['Data', dataBr], ['Horário', HORARIO_TEXTO], ['Categoria', ROTULO_CURTO[tipo]]]}
                       nota="A vaga ficará disponível para outros food trucks."
                       campos={{ id: minhaVisita.id }} acao={cancelarVisitaAcao} />
+                  )}
+                </div>
+              ) : motivoLimite ? (
+                <div className="ft-acao-dia">
+                  <div className="perfis-aviso" role="status">
+                    <strong>Conforme as regras do regulamento:</strong> {motivoLimite}
+                  </div>
+                  {situacaoDaFila?.minha?.estado === 'convocada' && (
+                    <form action={recusarVagaAcao}>
+                      <input type="hidden" name="data" value={dataSelecionada} />
+                      <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                      <button className="ft-agendar-minha ft-agendar-secundario" type="submit">Recusar vaga liberada</button>
+                    </form>
+                  )}
+                  {situacaoDaFila?.minha?.estado === 'aguardando' && (
+                    <form action={sairDaFilaAcao}>
+                      <input type="hidden" name="data" value={dataSelecionada} />
+                      <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                      <button className="ft-agendar-minha ft-agendar-secundario" type="submit">Sair da fila de espera</button>
+                    </form>
                   )}
                 </div>
               ) : situacaoDaFila?.minha?.estado === 'convocada' ? (

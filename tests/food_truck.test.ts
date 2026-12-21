@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
+import { agendarFoodTruck, motivoLimiteAgendamentoFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
+
+import { parametrosFoodTruck } from '../src/servicos/food_truck_parametros.js';
 
 const app = bancos.app;
 
@@ -64,6 +66,19 @@ describe('agendamento de Food Truck', () => {
     ).rejects.toThrow('limite de 4 visitas');
     // Abril é outro mês e a visita de 31/03 não foi marcada: pode.
     await agendarFoodTruck(app, o.id, { data: '2030-04-01', categoria: 'livre', nome: 'Abr1', agendadoPor: pessoa.id });
+  });
+
+  it('consulta o mesmo aviso da interface inclusive em semana que atravessa dois meses', async () => {
+    const o = await novaOrganizacao();
+    const pessoa = await novoUsuario('ft_aviso_semana');
+    const par = await parametrosFoodTruck(app, o.id);
+    const data = '2030-04-30';
+    const id = await agendarFoodTruck(app, o.id, { data, categoria: 'livre', nome: 'Visita semana', agendadoPor: pessoa.id });
+    expect(await motivoLimiteAgendamentoFoodTruck(app, o.id, pessoa.id, '2030-05-01', par)).toContain('nesta semana');
+    expect(await motivoLimiteAgendamentoFoodTruck(app, o.id, pessoa.id, '2030-05-05', par)).toBeNull();
+    expect(await motivoLimiteAgendamentoFoodTruck(app, o.id, pessoa.id, data, par)).toContain('nesta data');
+    await bancos.dono.query("UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE id = $1", [id]);
+    expect(await motivoLimiteAgendamentoFoodTruck(app, o.id, pessoa.id, '2030-05-01', par)).toBeNull();
   });
 
   it('recusa data, categoria e nome inválidos', async () => {
