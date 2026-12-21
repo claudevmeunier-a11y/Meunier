@@ -2563,3 +2563,32 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
   .ft-dashboard-grade .cal-dia.cal-passado { min-height: 48px; }
   .ft-dashboard-grade .cal-grade { gap: 3px; }
 }
+
+/* Dashboard Food Truck: cinco indicadores mensais, responsivos. */
+.ft-indicadores-mensais {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+.ft-indicador-mensal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 118px;
+  padding: 16px;
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 0 3px 12px rgba(0,0,0,.045);
+}
+.ft-indicador-mensal span { font-size: .83rem; font-weight: 650; }
+.ft-indicador-mensal strong { font-size: 2rem; line-height: 1.1; }
+.ft-indicador-mensal small { font-size: .73rem; opacity: .75; }
+@media (max-width: 1150px) {
+  .ft-indicadores-mensais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .ft-indicadores-mensais { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .ft-indicador-mensal { min-height: 105px; padding: 12px; }
+}
