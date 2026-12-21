@@ -6,6 +6,7 @@ import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
 import { EMOJI_CATEGORIA, categoriaValida, conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
+import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { comVisual } from './email_visual';
@@ -204,12 +205,8 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
     const parametros = await lerParametros(c, organizacaoId);
     await conferirLimitesDaPessoa(c, organizacaoId, p.usuarioId, p.data, parametros);
-    const ocupadas = (await c.query(
-      `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck a WHERE a.organizacao_id = $1 AND a.data = $2 AND a.categoria = $3 AND a.estado IN ('agendada','confirmada')
-        AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')}`,
-      [organizacaoId, p.data, p.categoria],
-    )).rows[0].total as number;
-    if (ocupadas < parametros.vagas[p.categoria]) {
+    const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
+    if (vagasRestantes(parametros.vagas, ocupadas)[p.categoria] > 0) {
       throw new ErroValidacao('Ainda há vaga disponível nesta categoria. Agende a visita diretamente.');
     }
     if (config.maxPorFila !== null) {
@@ -239,9 +236,15 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
 
 /** Chama a próxima pessoa não bloqueada da fila de uma data e categoria, com 1 hora para confirmar. */
 async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: string, categoria: string, agora: Date, envios: Aviso[]): Promise<void> {
+  if (!categoriaValida(categoria)) return;
+  await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${data}`]);
   const config = await lerConfigFila(c, organizacaoId);
+  if (!config.ativa) return;
   // Antecedência limite: a partir de X horas antes do início da visita, a fila não é mais convocada.
-  const { horaInicio } = await lerParametros(c, organizacaoId);
+  const parametros = await lerParametros(c, organizacaoId);
+  const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, data, data, null, null, agora))[data];
+  if (vagasRestantes(parametros.vagas, ocupadas)[categoria] <= 0) return;
+  const { horaInicio } = parametros;
   const inicioVisita = new Date(`${data}T${String(horaInicio).padStart(2, '0')}:00:00-03:00`);
   if ((inicioVisita.getTime() - agora.getTime()) / 3600000 < config.antecedenciaHoras) return;
   const r = await c.query(
@@ -460,6 +463,13 @@ export async function aceitarConvocacao(
   opcoes: { nome?: string; criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string> } = {},
 ): Promise<{ data: string; categoria: CategoriaFoodTruck; agendamentoId: string }> {
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    // Mesma ordem de travas que a convocação: data antes da linha da fila.
+    const dataFila = (await c.query(
+      "SELECT to_char(data, 'YYYY-MM-DD') AS data FROM servicos.fila_espera_food_truck WHERE organizacao_id=$1 AND id=$2 AND usuario_id=$3",
+      [organizacaoId,filaId,usuarioId],
+    )).rows[0]?.data as string | undefined;
+    if (!dataFila) throw new ErroValidacao('Esta convocação não está mais disponível');
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${dataFila}`]);
     const f = (await c.query(
       `SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria FROM servicos.fila_espera_food_truck
         WHERE organizacao_id = $1 AND id = $2 AND usuario_id = $3 AND estado = 'convocada' AND prazo_em > $4
@@ -475,18 +485,10 @@ export async function aceitarConvocacao(
       [organizacaoId, usuarioId, horaLocal(agora).data],
     )).rows[0];
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${dataBr(bloqueio.ate)}, por faltas.`);
-    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${f.data}`]);
-    const ocupadas = (await c.query(
-      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck a WHERE a.organizacao_id = $1 AND a.data = $2 AND a.categoria = $3 AND a.estado IN ('agendada','confirmada')
-               AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')})
-            + (SELECT count(*) FROM servicos.fila_espera_food_truck f WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'convocada' AND f.prazo_em > $4 AND f.id <> $5
-               AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')})
-              AS total`,
-      [organizacaoId, f.data, f.categoria, agora, filaId],
-    )).rows[0].total as number;
     const parametros = await lerParametros(c, organizacaoId);
     await conferirLimitesDaPessoa(c, organizacaoId, usuarioId, f.data, parametros);
-    if (ocupadas >= parametros.vagas[f.categoria]) throw new ErroValidacao('Esta vaga não está mais disponível.');
+    const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, f.data, f.data, null, filaId, agora))[f.data];
+    if (vagasRestantes(parametros.vagas, ocupadas)[f.categoria] <= 0) throw new ErroValidacao('Esta vaga não está mais disponível.');
     const nome = (opcoes.nome ?? '').trim() || 'Food Truck';
     const eventoId = opcoes.criarEvento
       ? await opcoes.criarEvento({ titulo: `${EMOJI_CATEGORIA[f.categoria]} ${nome}`, data: f.data, descricao: `Food Truck · visita das ${textoHorario(parametros)}` })
