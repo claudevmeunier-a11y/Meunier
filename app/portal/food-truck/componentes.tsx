@@ -1,6 +1,6 @@
 import { aceitarRegulamentoAcao, salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
+import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_ALIMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoTelefone } from './campo-telefone';
 import { CampoCpf } from './campo-cpf';
@@ -64,15 +64,25 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
           </label>
           <label className="perfis-campo ft-c3">
-            <span className="perfis-campo-rotulo">Tipo de comida</span>
-            <select name="tipoComida" required defaultValue={ficha?.tipoComida ?? 'salgado'}>
+            <span className="perfis-campo-rotulo">Categoria</span>
+            {ficha ? <>
+              <input readOnly value={ROTULO[ficha.tipoComida]} aria-label="Categoria (somente a Administração pode alterar)" />
+              <small>Somente a Administração pode alterar a categoria.</small>
+            </> : <select name="tipoComida" required defaultValue="salgado">
               {(Object.keys(ROTULO) as Array<keyof typeof ROTULO>).map((k) => (
                 <option key={k} value={k}>{ROTULO[k]}</option>
               ))}
-            </select>
+            </select>}
           </label>
+          <fieldset className="ft-divulgacao ft-c6" style={{ minWidth: 0 }}>
+            <legend>Tipo de comida</legend>
+            <p className="ft-divulgacao-nota">Selecione todos os tipos de alimento que você vende.</p>
+            <div className="ft-divulgacao-opcoes" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: '6px 12px' }}>
+              {Object.entries(TIPOS_ALIMENTO).map(([k, rotulo]) => <label key={k}><input type="checkbox" name="tiposAlimento" value={k} defaultChecked={ficha?.tiposAlimento?.includes(k as keyof typeof TIPOS_ALIMENTO)} /> {rotulo}</label>)}
+            </div>
+          </fieldset>
           <label className="perfis-campo ft-c3">
-            <span className="perfis-campo-rotulo">O que vende</span>
+            <span className="perfis-campo-rotulo">O que vende (descrição)</span>
             <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
           </label>
           <label className="perfis-campo ft-c3">

@@ -7,7 +7,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { fichaFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio } from '@/src/servicos/food_truck_faltas';
-import { FORMAS_PAGAMENTO, TIPOS_VEICULO, partesEndereco } from '@/src/servicos/food_truck_ficha';
+import { FORMAS_PAGAMENTO, TIPOS_VEICULO, rotulosTiposAlimento, partesEndereco } from '@/src/servicos/food_truck_ficha';
 import { CampoCep } from '@/src/site/campo-cep';
 import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { ehPdf } from '@/src/site/tipo_documento';
@@ -133,6 +133,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             {podeDocumento && <div><dt>Endereço</dt><dd>{f.endereco ?? 'Não informado'}</dd></div>}
             <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
             <div><dt>Horário de atendimento</dt><dd>{f.horario ? `${f.horario.inicio} às ${f.horario.fim}` : 'Padrão da Parametrização'}</dd></div>
+            <div className="ft-dado-largo"><dt>Tipo de comida</dt><dd>{rotulosTiposAlimento(f.tiposAlimento)}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             {f.cardapioUrl && <div><dt>Cardápio</dt><dd><a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir cardápio</a></dd></div>}
             <div><dt>Instagram</dt><dd>{f.comercial.instagram ? <a href={`https://instagram.com/${f.comercial.instagram}`} target="_blank" rel="noopener noreferrer">@{f.comercial.instagram}</a> : 'Não informado'}</dd></div>

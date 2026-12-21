@@ -65,6 +65,15 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     expect(a).toMatchObject({ proximaVisita: '2033-04-15', visitasRealizadas: 1, operacional: 'liberado', cadastroCompleto: false });
   });
 
+  it('filtra pelos tipos de comida independentemente da categoria', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    await comOrganizacao(app, org.id, (c) => c.query('UPDATE servicos.fichas_food_truck SET tipos_alimento = $2 WHERE usuario_id = $1', [alfa.id, ['lanches', 'wraps']]));
+    expect((await listarFornecedores(app, ctx, HOJE, { tipoAlimento: 'wraps' })).map((f) => f.nome)).toEqual(['Truck Alfa']);
+    expect((await listarFornecedores(app, ctx, HOJE, { tipoAlimento: 'lanches' })).map((f) => f.nome)).toEqual(['Truck Alfa']);
+    expect((await listarFornecedores(app, ctx, HOJE, { tipoAlimento: 'nao_classificado' })).map((f) => f.nome)).toEqual(['Doces Beta']);
+    expect((await fichaFornecedorAdmin(app, ctx, alfa.id, HOJE))?.tiposAlimento).toEqual(['lanches', 'wraps']);
+  });
+
   it('ficha traz histórico, faltas e restrições', async () => {
     const f = await fichaFornecedorAdmin(app, { organizacaoId: org.id, usuarioId: gestor.id }, alfa.id, HOJE);
     expect(f?.visitas.map((v) => v.estado)).toEqual(['agendada', 'falta', 'confirmada']);

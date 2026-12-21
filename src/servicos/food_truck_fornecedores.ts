@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
-import type { DadosComerciais } from './food_truck_ficha';
+import type { DadosComerciais, TipoAlimento } from './food_truck_ficha';
 import { ErroValidacao } from '../nucleo/erros';
 import { registrar } from '../auditoria/registro';
 import { criarUsuario } from '../identidade/servico';
@@ -20,6 +20,7 @@ export type SituacaoOperacional = 'liberado' | 'bloqueado';
 export type FiltrosFornecedores = {
   busca?: string;
   categoria?: CategoriaFoodTruck;
+  tipoAlimento?: TipoAlimento | 'nao_classificado';
   cadastro?: 'completo' | 'incompleto';
   documento?: 'pendente' | 'enviado';
   operacional?: SituacaoOperacional;
@@ -31,6 +32,7 @@ export type FornecedorResumo = {
   usuarioId: string;
   nome: string;
   categoria: CategoriaFoodTruck;
+  tiposAlimento: TipoAlimento[];
   responsavel: string | null;
   whatsapp: string;
   placa: string | null;
@@ -71,13 +73,15 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
       cond.push(`(f.nome ILIKE $${args.length} OR f.responsavel_nome ILIKE $${args.length})`);
     }
     if (filtros.categoria) { args.push(filtros.categoria); cond.push(`f.tipo_comida = $${args.length}`); }
+    if (filtros.tipoAlimento === 'nao_classificado') cond.push('cardinality(f.tipos_alimento) = 0');
+    else if (filtros.tipoAlimento) { args.push(filtros.tipoAlimento); cond.push(`$${args.length} = ANY(f.tipos_alimento)`); }
     if (filtros.cadastro) cond.push(filtros.cadastro === 'completo' ? COMPLETO_SQL : `NOT ${COMPLETO_SQL}`);
     if (filtros.documento) cond.push(filtros.documento === 'pendente' ? 'f.documento IS NULL' : 'f.documento IS NOT NULL');
     if (filtros.analise) { args.push(filtros.analise); cond.push(`f.situacao_cadastro = $${args.length}`); }
     if (filtros.atividade) cond.push(filtros.atividade === 'ativo' ? ATIVO_SQL : `NOT ${ATIVO_SQL}`);
     if (filtros.operacional) { args.push(filtros.operacional); cond.push(`${SITUACAO_SQL} = $${args.length}`); }
     const r = await c.query(
-      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.responsavel_nome, f.whatsapp, f.placa, f.situacao_cadastro,
+      `SELECT f.usuario_id, f.nome, f.tipo_comida, f.tipos_alimento, f.responsavel_nome, f.whatsapp, f.placa, f.situacao_cadastro,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
               ${SITUACAO_SQL} AS operacional, ${ATIVO_SQL} AS ativo, to_char(f.bloqueado_ate, 'YYYY-MM-DD') AS bloqueado_ate,
               (SELECT to_char(min(a.data), 'YYYY-MM-DD') FROM servicos.agendamentos_food_truck a
@@ -94,6 +98,7 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
       usuarioId: l.usuario_id as string,
       nome: l.nome as string,
       categoria: l.tipo_comida as CategoriaFoodTruck,
+      tiposAlimento: l.tipos_alimento ?? [],
       responsavel: (l.responsavel_nome as string | null) ?? null,
       whatsapp: l.whatsapp as string,
       placa: (l.placa as string | null) ?? null,
@@ -142,7 +147,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
     await exigir(c, ctx, 'food_truck.gerenciar');
     const podeDadosPessoais = (await permissoesEfetivas(c, ctx)).has('food_truck.documentos');
     const r = await c.query(
-      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
+      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.tipos_alimento, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
               to_char(f.hora_inicio, 'HH24:MI') AS hi, to_char(f.hora_fim, 'HH24:MI') AS hf,
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
@@ -176,6 +181,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       usuarioId: l.usuario_id as string,
       nome: l.nome as string,
       categoria: l.tipo_comida as CategoriaFoodTruck,
+      tiposAlimento: l.tipos_alimento ?? [],
       responsavel: (l.responsavel_nome as string | null) ?? null,
       whatsapp: l.whatsapp as string,
       email: (l.email as string | null) ?? null,
