@@ -73,8 +73,8 @@ export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, m
   }
 
   return (
-    <section className={`foto-perfil-editor${modoFoodTruck ? " ft-foto-editor" : ""}`} aria-labelledby="foto-perfil-titulo">
-      <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">{modoFoodTruck ? "Imagem do Food Truck" : "Foto do perfil"}</h3>
+    <section className={`foto-perfil-editor${modoFoodTruck ? " ft-foto-editor" : ""}`} aria-labelledby={modoFoodTruck ? undefined : "foto-perfil-titulo"} aria-label={modoFoodTruck ? "Imagem do Food Truck" : undefined}>
+      {!modoFoodTruck && <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">Foto do perfil</h3>}
       {!img ? (
         <div className="foto-perfil-linha">
           {modoFoodTruck ? (

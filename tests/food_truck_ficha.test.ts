@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, horarioPadraoFornecedor, validarComercial, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
-import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
+import { agendarFoodTruck, vagasDoDia, primeiroAgendamentoFornecedor } from '../src/servicos/food_truck.js';
 
 const app = bancos.app;
 const descricaoEvento = (f: Parameters<typeof dadosPublicacaoDaFicha>[0]) => descricaoFoodTruck(dadosPublicacaoDaFicha(f, '2030-01-01'), contextoFoodTruck());
@@ -104,15 +104,22 @@ describe('ficha do Food Truck', () => {
 
   it('o agendamento usa a categoria da ficha e respeita o limite', async () => {
     const data = '2030-07-01';
+    expect(await primeiroAgendamentoFornecedor(app, org.id, pessoa.id)).toBeNull();
     const f = (await lerFicha(app, org.id, pessoa.id))!;
     await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [pessoa.id]);
     await agendarFoodTruck(app, org.id, { data, categoria: f.tipoComida, nome: f.nome, agendadoPor: pessoa.id });
     expect((await vagasDoDia(app, org.id, data)).doce).toBe(0);
+    expect(await primeiroAgendamentoFornecedor(app, org.id, pessoa.id)).toBe(data);
+    await agendarFoodTruck(app, org.id, { data: '2030-06-01', categoria: f.tipoComida, nome: f.nome, agendadoPor: pessoa.id });
+    expect(await primeiroAgendamentoFornecedor(app, org.id, pessoa.id)).toBe('2030-06-01');
+    const semVisitas = await novoUsuario('ficha_sem_visitas');
+    expect(await primeiroAgendamentoFornecedor(app, org.id, semVisitas.id)).toBeNull();
   });
 
   it('a ficha de uma organização não aparece em outra', async () => {
     const outra = await novaOrganizacao();
     expect(await lerFicha(app, outra.id, pessoa.id)).toBeNull();
+    expect(await primeiroAgendamentoFornecedor(app, outra.id, pessoa.id)).toBeNull();
   });
 
   it('horário de atendimento do fornecedor fica dentro da faixa da Parametrização', async () => {

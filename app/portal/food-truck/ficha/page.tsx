@@ -6,6 +6,7 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
+import { primeiroAgendamentoFornecedor } from '@/src/servicos/food_truck';
 import { infoRegulamento, regulamentoPendente } from '@/src/servicos/regulamentos';
 import { emailDoUsuario } from '@/src/identidade/servico';
 import { EditarFicha } from './editar-ficha';
@@ -69,6 +70,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
   const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+  const cadastroDesde = ficha ? await primeiroAgendamentoFornecedor(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
   const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
   const faixa = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
@@ -95,7 +97,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p>Use “Editar dados” para corrigir. Depois de salvar, o cadastro volta para análise.</p>
               </div>
             )}
-            <EditorFotoPerfil modoFoodTruck fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
+            <div className="ft-ficha-identificacao">
+              <EditorFotoPerfil modoFoodTruck fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
+              <p className="ft-cadastro-desde">
+                <span>Cadastro desde: </span>
+                {cadastroDesde ? <time dateTime={cadastroDesde}>{cadastroDesde.split('-').reverse().join('/')}</time> : <span>Sem agendamentos</span>}
+              </p>
+            </div>
             <EditarFicha leitura={<Linhas ficha={ficha} email={email} horario={horario} />} senha={<div className="ft-senha-quadro">
                 <h3 className="ft-senha-titulo">Trocar senha</h3>
                 <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">

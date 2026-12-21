@@ -275,6 +275,17 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
 export type VisitaHistorico = { id: string; data: string; categoria: CategoriaFoodTruck; estado: string };
 
 /** Histórico completo da própria pessoa (passadas e futuras, de qualquer estado). Nunca lista visitas de outras pessoas. */
+export async function primeiroAgendamentoFornecedor(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<string | null> {
+  // Data da visita mais antiga registrada, inclusive cancelada: não é a data de criação da conta.
+  const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
+    `SELECT to_char(min(data), 'YYYY-MM-DD') AS data
+       FROM servicos.agendamentos_food_truck
+      WHERE organizacao_id = $1 AND agendado_por = $2`,
+    [organizacaoId, usuarioId],
+  ));
+  return r.rows[0]?.data ?? null;
+}
+
 export async function historicoVisitas(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<VisitaHistorico[]> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(

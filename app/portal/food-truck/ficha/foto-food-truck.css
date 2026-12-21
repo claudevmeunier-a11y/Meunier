@@ -1,6 +1,8 @@
 /* Ficha Food Truck: foto alinhada à esquerda, com opções acessíveis pelo lápis. */
-.ft-foto-editor { margin-bottom: 24px; }
-.ft-foto-editor .foto-perfil-titulo { font-size: 1.1rem; margin: 0 0 12px; text-align: left; }
+.ft-ficha-identificacao { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px; margin-bottom: 12px; }
+.ft-ficha-identificacao .ft-foto-editor { margin: 0; min-width: 0; max-width: 100%; }
+.ft-cadastro-desde { margin: 0 0 0 auto; padding-top: 6px; text-align: right; font-size: .84rem; overflow-wrap: anywhere; }
+.ft-cadastro-desde time { font-weight: 600; white-space: nowrap; }
 .ft-foto-editor .foto-perfil-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .ft-foto-editor .ft-foto-com-edicao { position: relative; flex: 0 0 auto; display: inline-flex; }
 .ft-foto-editor .foto-perfil-circulo { width: 108px; height: 108px; border: 2px solid #d0aa49; background: #f5f1e7; }
