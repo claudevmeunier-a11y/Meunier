@@ -24,3 +24,32 @@
 .circular { border-radius: 50%; }
 .story { height: auto; aspect-ratio: 9 / 16; }
 .story img { object-fit: contain; }
+
+/* O resumo de entrada usa duas colunas independentes no desktop. */
+@media (min-width: 1051px) and (min-height: 500px) {
+  .compacta { display:flex; flex-direction:column; flex:1 1 0; min-height:0; }
+  .compacta .cabecalho { flex:none; flex-wrap:nowrap; margin:0 0 7px; }
+  .compacta .cabecalho h2 { font-size:1.05rem; }
+  .compacta .cabecalho h2 svg { width:20px; height:20px; }
+  .compacta .cabecalho a { padding:3px 0; white-space:nowrap; }
+  .compacta .lista {
+    flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px; border:0; border-radius:0; background:transparent; overflow:visible;
+  }
+  .compacta .colunaDia {
+    display:flex; flex-direction:column; min-width:0; min-height:0;
+    border:1px solid var(--ds-borda); border-radius:10px; overflow:hidden; background:var(--ds-bege);
+  }
+  .compacta .dia { padding:7px 10px; font-size:.9rem; gap:2px 8px; flex:none; }
+  .compacta .dia time { font-size:.72rem; }
+  .compacta .eventos { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; }
+  .compacta .evento { padding:5px 9px; gap:8px; min-height:46px; }
+  .compacta .avatar { width:34px; height:34px; flex-basis:34px; }
+  .compacta .avatar svg { width:21px; height:21px; }
+  .compacta .texto { grid-template-columns:minmax(0,1fr) auto; gap:1px 8px; align-items:baseline; }
+  .compacta .texto strong { grid-column:1/-1; font-size:.83rem; line-height:1.25; }
+  .compacta .texto small, .compacta .hora { font-size:.72rem; line-height:1.2; }
+  .compacta .hora { text-align:right; white-space:nowrap; }
+  .compacta .seta { font-size:1.15rem; }
+  .compacta .vazio { padding:10px; font-size:.82rem; }
+}

@@ -67,7 +67,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const temHoje = Boolean(ind) || resumo?.reservasHoje != null || resumo?.visitasFoodTruckHoje != null;
 
   return (
-    <div className="perfis-tela ft-central ft-campos">
+    <div className={`perfis-tela ft-central ft-campos${verFoodTruck && !OUTROS_MODULOS_NO_INICIO ? ' admin-inicio-ft' : ''}`}>
       <div className="perfis-titulo">
         <h1>{verFoodTruck ? 'Central do Food Truck' : 'Início'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
@@ -91,7 +91,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
       {verAgenda && (
-        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} />
+        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} compacta={verFoodTruck && !OUTROS_MODULOS_NO_INICIO} />
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
       {erroFt && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores do Food Truck. Atualize a página.</p>}

@@ -33,7 +33,7 @@ const dataBr = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-
 const dataHoraBr = (iso: string) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 
 export default async function Pagina({ searchParams }: {
-  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string; aba?: string; evolucaoDe?: string; evolucaoAte?: string }>;
+  searchParams: Promise<{ ok?: string; erro?: string; mes?: string; data?: string; ver?: string; visita?: string; aba?: string; evolucaoDe?: string; evolucaoAte?: string; detalhe?: string }>;
 }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
@@ -42,6 +42,13 @@ export default async function Pagina({ searchParams }: {
   const sp = await searchParams;
   // Dashboard e agenda são áreas distintas. Links antigos com data/mês continuam abrindo a agenda.
   const modoAgenda = sp.aba === 'agenda' || Boolean(sp.mes || sp.data || sp.visita || sp.ver);
+  const abasDashboard = [
+    { id: 'fornecedores', rotulo: 'Panorama dos fornecedores' },
+    { id: 'evolucao', rotulo: 'Evolução' },
+    { id: 'desempenho', rotulo: 'Desempenho' },
+  ] as const;
+  const detalhe = abasDashboard.find((a) => a.id === sp.detalhe)?.id ??
+    (sp.evolucaoDe || sp.evolucaoAte ? 'evolucao' : 'fornecedores');
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const periodoPadrao = periodoHistoricoFoodTruck(anoAtual, mesAtual);
@@ -98,7 +105,7 @@ export default async function Pagina({ searchParams }: {
   const horarioVisita = (v: { horario: { inicio: string; fim: string } | null }) => (v.horario ? `${v.horario.inicio.replace(':00', 'h')} às ${v.horario.fim.replace(':00', 'h')}` : textoHorario(parametros));
 
   return (
-    <div className={`perfis-tela ft-central ft-campos${modoAgenda ? "" : " ft-dashboard-mobile"}`}>
+    <div className={`perfis-tela ft-central ft-campos${modoAgenda ? "" : " ft-dashboard-mobile ft-dashboard-compacto"}`}>
       <div className="perfis-titulo">
         <h1>Central do Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
@@ -234,8 +241,12 @@ export default async function Pagina({ searchParams }: {
       </section>}
 
       {!modoAgenda && (
-        <div className="ft-dashboard-conteudo" style={{ display: 'grid', gap: 16, marginTop: 18 }}>
-          <section aria-labelledby="ft-fornecedores-dashboard">
+        <div className="ft-dashboard-detalhes">
+          <nav className="ft-dashboard-abas" aria-label="Detalhes do dashboard">
+            {abasDashboard.map((a) => <a key={a.id} href={`${CAMINHO}?aba=dashboard&detalhe=${a.id}${periodoPersonalizado ? `&evolucaoDe=${periodoEvolucao.inicio}&evolucaoAte=${periodoEvolucao.fim}` : ''}`} aria-current={detalhe === a.id ? 'page' : undefined}>{a.rotulo}</a>)}
+          </nav>
+          <div className="ft-dashboard-conteudo" tabIndex={0} role="region" aria-label={abasDashboard.find(a => a.id === detalhe)?.rotulo}>
+          {detalhe === 'fornecedores' && <section aria-labelledby="ft-fornecedores-dashboard">
             <h2 id="ft-fornecedores-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 12 }}>Panorama dos fornecedores</h2>
             <div className="ft-indicadores-mensais">
               <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: '#e8f2fa', color: '#19422c' }}>
@@ -251,16 +262,17 @@ export default async function Pagina({ searchParams }: {
                 <span>Com documento anexado</span><strong>{fornecedoresComDocumento}</strong><small>{fornecedoresSemDocumento} sem documento anexado</small>
               </a>
             </div>
-          </section>
-          <section id="evolucao" className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff', scrollMarginTop: 130 }}>
+          </section>}
+          {detalhe === 'evolucao' && <section id="evolucao" className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff', scrollMarginTop: 130 }}>
             <h2 id="ft-historico-12" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 6 }}>{periodoPersonalizado ? 'Evolução no período' : 'Evolução dos últimos 12 meses'}</h2>
             <p style={{ fontSize: '.83rem', color: '#536d5c', marginBottom: 12 }}>{mesBr(periodoEvolucao.inicio)} a {mesBr(periodoEvolucao.fim)} · Histórico de agendamentos, categorias e faltas.</p>
             <form action={`${CAMINHO}#evolucao`} method="get" className="lista-busca ft-filtros" style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 12 }}>
               <input type="hidden" name="aba" value="dashboard" />
+              <input type="hidden" name="detalhe" value="evolucao" />
               <label>Mês inicial<input type="month" name="evolucaoDe" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.inicio} /></label>
               <label>Mês final<input type="month" name="evolucaoAte" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.fim} /></label>
               <button type="submit" className="botao">Filtrar</button>
-              {(periodoPersonalizado || erroEvolucao) && <a className="botao botao-secundario" href={`${CAMINHO}#evolucao`}>Últimos 12 meses</a>}
+              {(periodoPersonalizado || erroEvolucao) && <a className="botao botao-secundario" href={`${CAMINHO}?aba=dashboard&detalhe=evolucao#evolucao`}>Últimos 12 meses</a>}
             </form>
             {erroEvolucao && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erroEvolucao} Exibindo os últimos 12 meses.</p>}
             <div style={{ overflowX: 'auto' }}>
@@ -289,8 +301,8 @@ export default async function Pagina({ searchParams }: {
               </table>
             </div>
             <p style={{ color: '#536d5c', fontSize: '.77rem', marginTop: 12 }}>Categorias referentes aos agendamentos registrados, não à quantidade de fornecedores únicos. Faltas são registros com situação de falta.</p>
-          </section>
-          <section aria-labelledby="ft-desempenho-dashboard" className="painel-cartao" style={{ padding: 20, background: '#fff' }}>
+          </section>}
+          {detalhe === 'desempenho' && <section aria-labelledby="ft-desempenho-dashboard" className="painel-cartao" style={{ padding: 20, background: '#fff' }}>
             <h2 id="ft-desempenho-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 16 }}>Desempenho dos agendamentos · {mesLink}</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 14, marginBottom: 18 }}>
               <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Reservas ativas no mês</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{reservasAtivasMes}</strong></div>
@@ -318,7 +330,8 @@ export default async function Pagina({ searchParams }: {
               <a className="botao" href="/admin/food-truck/fornecedores">Gerenciar fornecedores</a>
               <a className="botao" href="/admin/food-truck/fila">Consultar fila de espera</a>
             </div>
-          </section>
+          </section>}
+          </div>
         </div>
       )}
 

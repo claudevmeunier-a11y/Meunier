@@ -1,3 +1,4 @@
+import './food-truck-compacto.css';
 import type { ReactNode } from 'react';
 import { sessaoBase } from '@/src/site/sessao';
 import { LayoutAdmin } from '@/src/site/admin/layout-admin';

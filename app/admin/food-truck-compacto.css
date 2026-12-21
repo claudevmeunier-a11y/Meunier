@@ -1,0 +1,81 @@
+/* Central administrativa: aproveita a largura sem alterar o zoom ou a navegação móvel. */
+.ft-dashboard-abas {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-bottom: 1px solid var(--ds-borda);
+  margin: 0 0 10px;
+}
+.ft-dashboard-abas a {
+  color: var(--ds-verde-escuro); padding: 7px 12px; font-size: .85rem;
+  font-weight: 600; text-decoration:none; border-radius:7px; border:1px solid transparent;
+}
+.ft-dashboard-abas a[aria-current="page"] { background:var(--ds-status-ok-fundo); border-color:var(--ds-borda); color:var(--ds-verde-escuro); }
+.ft-dashboard-abas a:focus-visible { outline:2px solid var(--ds-dourado); outline-offset:1px; }
+.ft-dashboard-conteudo { min-width:0; }
+@media (min-width: 1051px) {
+  .admin-estrutura:has(.admin-conteudo .ft-central) { --gp-menu-largura: 220px; column-gap:10px; }
+  .admin-estrutura:has(.admin-conteudo .ft-central) .admin-menu-item { gap:8px; padding:7px 9px; font-size:.86rem; min-height:40px; }
+  .admin-conteudo:has(.ft-central) { padding:16px 18px 18px; }
+  .admin-conteudo .ft-central { max-width:none; }
+  .admin-conteudo .ft-central > .perfis-titulo { margin:0 0 12px; }
+  .admin-conteudo .ft-central > .perfis-titulo h1 { font-size:clamp(1.55rem, 2.15vw, 2.1rem); line-height:1.18; }
+  .admin-conteudo .ft-central > .ft-adm-nav {
+    display:flex; flex-wrap:nowrap; align-items:center; gap:5px; margin:0 0 10px;
+    overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; padding:3px;
+  }
+  .admin-conteudo .ft-adm-nav > .ft-adm-nav-item {
+    flex:0 0 auto; white-space:nowrap;
+    padding:6px clamp(6px,.6vw,10px); font-size:clamp(.72rem,.95vw,.86rem); line-height:1.3;
+  }
+  .admin-conteudo .ft-dashboard-compacto .ft-indicadores-mensais {
+    grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0;
+  }
+  .admin-conteudo .ft-dashboard-compacto .ft-indicador-mensal {
+    min-height:0; padding:9px 10px; gap:4px;
+  }
+  .admin-conteudo .ft-dashboard-compacto .ft-indicador-mensal strong { font-size:1.65rem; }
+  .admin-conteudo .ft-dashboard-compacto .ft-indicador-mensal span { font-size:.77rem; line-height:1.2; }
+  .admin-conteudo .ft-dashboard-compacto .ft-indicador-mensal small { font-size:.68rem; line-height:1.2; }
+}
+@media (min-width:1051px) and (min-height:500px) {
+  /* A página de entrada e o Dashboard ficam dentro da janela. Os detalhes longos
+     têm rolagem apenas na sua própria área; menu e indicadores permanecem visíveis. */
+  .admin-estrutura:has(.admin-inicio-ft, .ft-dashboard-compacto) {
+    height:100dvh; min-height:0; grid-template-rows:var(--gp-topo-altura) minmax(0,1fr);
+  }
+  .admin-estrutura:has(.admin-inicio-ft, .ft-dashboard-compacto) .admin-conteudo {
+    display:flex; flex-direction:column; min-height:0; margin-bottom:12px; overflow:auto;
+  }
+  .admin-conteudo .admin-inicio-ft, .admin-conteudo .ft-dashboard-compacto {
+    display:flex; flex-direction:column; flex:1 1 0; width:100%; min-height:0; gap:9px;
+  }
+  .admin-conteudo .admin-inicio-ft > *, .admin-conteudo .ft-dashboard-compacto > * {
+    flex-shrink:0; margin-top:0; margin-bottom:0;
+  }
+  .admin-conteudo .admin-inicio-ft > .perfis-titulo, .admin-conteudo .ft-dashboard-compacto > .perfis-titulo,
+  .admin-conteudo .admin-inicio-ft > .ft-adm-nav, .admin-conteudo .ft-dashboard-compacto > .ft-adm-nav { margin:0; }
+  .admin-conteudo .admin-inicio-ft .painel-data { font-size:.86rem; margin:0; line-height:1.4; }
+  .admin-conteudo .admin-inicio-ft .resumo-secao { font-size:.7rem; margin:0 0 5px; }
+  .admin-conteudo .admin-inicio-ft .resumo-grade {
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0;
+  }
+  .admin-conteudo .admin-inicio-ft .resumo-cartao { gap:9px; padding:8px 10px; border-radius:9px; }
+  .admin-conteudo .admin-inicio-ft .resumo-icone { width:34px; height:34px; }
+  .admin-conteudo .admin-inicio-ft .resumo-icone svg { width:18px; height:18px; }
+  .admin-conteudo .admin-inicio-ft .resumo-texto strong { font-size:1.2rem; line-height:1.15; }
+  .admin-conteudo .admin-inicio-ft .resumo-texto > span { font-size:.78rem; line-height:1.2; }
+  .admin-conteudo .admin-inicio-ft > .admin-inicio-agenda { flex:1 1 0; min-height:0; }
+  .admin-conteudo .ft-dashboard-compacto > .ft-dashboard-detalhes {
+    display:flex; flex-direction:column; flex:1 1 0; min-height:0;
+  }
+  .admin-conteudo .ft-dashboard-abas { flex:none; margin:0 0 7px; }
+  .admin-conteudo .ft-dashboard-conteudo { flex:1 1 0; overflow:auto; min-height:0; overscroll-behavior:contain; padding:2px; }
+  .admin-conteudo .ft-dashboard-conteudo > .painel-cartao { padding:12px !important; }
+  .admin-conteudo .ft-dashboard-conteudo > section > h2 { margin-top:0; }
+}
+@media (max-width:1050px) {
+  .admin-conteudo .ft-adm-nav { flex-wrap:nowrap; overflow-x:auto; }
+  .admin-conteudo .ft-adm-nav > .ft-adm-nav-item { white-space:nowrap; flex:0 0 auto; }
+}
