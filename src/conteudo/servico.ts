@@ -230,15 +230,3 @@ export async function imagemPublicada(pool: pg.Pool, organizacaoId: string, id: 
     return r.rows[0] ? { tipo: r.rows[0].tipo_mime, dados: r.rows[0].dados } : null;
   });
 }
-
-/** Metadados apenas de fotos publicadas do site (sem transferir os binários). */
-export async function fotosPublicadas(pool: pg.Pool, organizacaoId: string): Promise<{ id: string; principal: boolean }[]> {
-  return comOrganizacao(pool, organizacaoId, async (c) => {
-    const r = await c.query<{ id: string; principal: boolean }>(
-      `SELECT id, (lower(trim(coalesce(legenda, ''))) = 'portaria' OR lower(nome) LIKE 'portaria%') AS principal
-        FROM conteudo.imagens WHERE organizacao_id = $1 AND estado = 'publicada'
-        ORDER BY principal DESC, publicado_em DESC NULLS LAST, id LIMIT 8`, [organizacaoId],
-    );
-    return r.rows;
-  });
-}

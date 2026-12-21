@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import styles from './carrossel-inicio.module.css';
 
-export function CarrosselInicio({ fotos, principal }: { fotos: string[]; principal: boolean }) {
-  const [atual, setAtual] = useState(principal && fotos.length ? 1 : 0);
+export function CarrosselInicio({ fotos }: { fotos: string[] }) {
+  const [atual, setAtual] = useState(0);
   const [carregadas, setCarregadas] = useState<number[]>([0]);
   const [falhas, setFalhas] = useState<number[]>([]);
   const [solicitadas, setSolicitadas] = useState<number[]>([1]);
@@ -25,7 +25,7 @@ export function CarrosselInicio({ fotos, principal }: { fotos: string[]; princip
     };
   }, []);
 
-  // Pré-carrega apenas a próxima foto. A imagem da represa permanece como fundo seguro.
+  // Pré-carrega apenas a próxima foto. A imagem da portaria permanece como fundo seguro.
   const proximos = Array.from({ length: fotos.length }, (_, i) => (atual + 1 + i) % (fotos.length + 1));
   const proximo = proximos.find(i => !falhas.includes(i));
   useEffect(() => {
@@ -33,10 +33,10 @@ export function CarrosselInicio({ fotos, principal }: { fotos: string[]; princip
   }, [proximo]);
   const pronta = proximo != null && carregadas.includes(proximo);
   useEffect(() => {
-    if (pausado || movimentoReduzido || !visivel || !carregadas.includes(atual) || !pronta || proximo == null) return;
+    if (pausado || movimentoReduzido || !visivel || !pronta || proximo == null) return;
     const timer = window.setTimeout(() => setAtual(proximo), 5000);
     return () => window.clearTimeout(timer);
-  }, [atual, pausado, movimentoReduzido, visivel, pronta, proximo, carregadas]);
+  }, [atual, pausado, movimentoReduzido, visivel, pronta, proximo]);
 
   if (!fotos.length) return null;
   return (
@@ -44,9 +44,9 @@ export function CarrosselInicio({ fotos, principal }: { fotos: string[]; princip
       <div className={styles.fotos} aria-hidden="true">
         {fotos.map((id, i) => solicitadas.includes(i + 1) && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={id} src={`/fotos-site/${id}`} alt="" className={atual === i + 1 ? styles.ativa : styles.foto}
+          <img key={id} src={id} alt="" className={atual === i + 1 ? styles.ativa : styles.foto}
             onLoad={() => setCarregadas(v => v.includes(i + 1) ? v : [...v, i + 1])}
-            onError={() => { setFalhas(v => v.includes(i + 1) ? v : [...v, i + 1]); setAtual(v => v === i + 1 ? 0 : v); }} />
+            onError={() => setFalhas(v => v.includes(i + 1) ? v : [...v, i + 1])} />
         ))}
       </div>
       {falhas.length < fotos.length && (

@@ -34,7 +34,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {permissoes.has('conteudo.editar') && (
         <details className="perfis-recolher perfis-bloco"><summary>Enviar foto</summary>
           <div className="perfis-conteudo">
-            <p>JPEG, PNG ou WebP, até 3 MB. Depois de enviar, outra pessoa publica. As fotos publicadas aparecem automaticamente no carrossel da página inicial (até as oito mais recentes).</p>
+            <p>JPEG, PNG ou WebP, até 3 MB. Depois de enviar, outra pessoa publica. Use o ID na galeria de Conteúdo do site.</p>
             <form action={enviarFotoAcao}>
               <p><label>Arquivo<br /><input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp" required /></label></p>
               <p><label>Legenda (opcional)<br /><input name="legenda" maxLength={300} /></label></p>
