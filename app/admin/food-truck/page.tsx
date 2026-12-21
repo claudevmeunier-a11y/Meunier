@@ -113,6 +113,36 @@ export default async function Pagina({ searchParams }: {
           .ft-dashboard-mobile .ft-dashboard-conteudo .botao { font-size: .74rem; }
         }
       `}</style>}
+      {modoAgenda && <style>{`
+        /* Calendário mobile: indicadores sempre centralizados abaixo do número do dia. */
+        @media (max-width: 650px) {
+          .ft-agenda-unica .cal-dia.cal-dia-neutro {
+            align-items: center;
+            justify-content: center;
+          }
+          .ft-agenda-unica .cal-dia-identidade {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            width: 100%;
+          }
+          .ft-agenda-unica .cal-pontos {
+            display: flex;
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 100%;
+            min-width: 0;
+          }
+          .ft-agenda-unica .cal-pontos .cal-ponto {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 6px;
+          }
+        }
+      `}</style>}
       <NavegacaoFoodTruck atual={modoAgenda ? "visao" : "inicio"} />
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
