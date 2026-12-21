@@ -115,8 +115,8 @@ export async function agendarFoodTruck(
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data, parametros);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
-    if ((ocupadas?.[p.categoria] ?? 0) >= parametros.vagas[p.categoria]) {
-      throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
+    if (vagasRestantes(parametros.vagas, ocupadas)[p.categoria] <= 0) {
+      throw new ErroLimite('Não há vaga disponível nesta data conforme a capacidade e as categorias do regulamento. Escolha outra data.');
     }
     // Evento existente no Google com a mesma ficha e data também ocupa uma visita.
     const compromissoGoogle = await c.query(
