@@ -25,13 +25,13 @@ function Avatar({ item }: { item: ItemAgenda }) {
   const [falhou, setFalhou] = useState(false);
   return <span className={`${styles.avatar} ${item.calendario === 'food_truck' ? styles.circular : item.imagemUrl && !falhou ? styles.story : ''}`} aria-hidden="true">{item.imagemUrl && !falhou ? <img src={item.imagemUrl} alt="" loading="lazy" onError={() => setFalhou(true)} /> : <Tema item={item} />}</span>;
 }
-export function AgendaResumo({ hoje, amanha, itens }: { hoje: string; amanha: string; itens: ItemAgenda[] | null }) {
-  return <section aria-labelledby="hoje-amanha-titulo" className={styles.agenda}>
+export function AgendaResumo({ hoje, amanha, itens, compacta = false }: { hoje: string; amanha: string; itens: ItemAgenda[] | null; compacta?: boolean }) {
+  return <section aria-labelledby="hoje-amanha-titulo" className={`${styles.agenda}${compacta ? ` ${styles.compacta} admin-inicio-agenda` : ''}`}>
     <header className={styles.cabecalho}><h2 id="hoje-amanha-titulo"><Icone chave="calendario" /> Agenda</h2><Link href={`/admin/agenda?modo=lista&data=${hoje}`}>Ver agenda completa ›</Link></header>
     {itens === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : <div className={styles.lista}>
       {[{ titulo: 'Hoje', data: hoje }, { titulo: 'Amanhã', data: amanha }].map(({ titulo, data }) => {
         const eventos = itens.filter(i => i.data === data);
-        return <section key={data} aria-labelledby={`dia-${data}`}><h3 className={styles.dia} id={`dia-${data}`}><span>{titulo}</span><time dateTime={data}>{dataPorExtenso(data)}</time></h3>
+        return <section key={data} className={styles.colunaDia} aria-labelledby={`dia-${data}`}><h3 className={styles.dia} id={`dia-${data}`}><span>{titulo}</span><time dateTime={data}>{dataPorExtenso(data)}</time></h3>
           {eventos.length === 0 ? <p className={styles.vazio}>Nenhum evento agendado.</p> : <ul className={styles.eventos}>{eventos.map(item => <li key={`${item.origem}-${item.id}`}><Link className={styles.evento} href={`/admin/agenda?${new URLSearchParams({ modo: 'dia', data, evento: item.id })}`}>
             <Avatar key={item.imagemUrl ?? item.id} item={item} /><span className={styles.texto}><strong>{semEmoji(item.titulo)}</strong><small>{rotulos[item.calendario]}{item.local ? ` · ${item.local}` : ''}</small><span className={styles.hora}>{item.horaInicio ? `${item.horaInicio.slice(0, 5)}${item.horaFim ? ` – ${item.horaFim.slice(0, 5)}` : ''}` : 'Dia todo'}</span></span><span className={styles.seta} aria-hidden="true">›</span>
           </Link></li>)}</ul>}
