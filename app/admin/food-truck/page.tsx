@@ -121,6 +121,8 @@ export default async function Pagina({ searchParams }: {
             align-items: flex-start;
             justify-content: flex-start;
             gap: 3px;
+            min-height: 40px;
+            padding-block: 4px;
           }
           .ft-central-agenda .cal-dia-identidade {
             display: flex;
