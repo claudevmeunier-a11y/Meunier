@@ -35,13 +35,13 @@ export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim
 }
 
 /** Limites por pessoa: por semana (domingo a sábado) e por mês, conforme a Parametrização. */
-async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<void> {
+async function motivoLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<string | null> {
   const mesmoDia = (await c.query(
     `SELECT 1 FROM servicos.agendamentos_food_truck
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data = $3 AND estado IN ('agendada','confirmada')`,
     [organizacaoId, usuarioId, data],
   )).rowCount;
-  if (mesmoDia) throw new ErroValidacao('Você já possui uma visita agendada nesta data.');
+  if (mesmoDia) return 'Você já possui uma visita agendada nesta data.';
   // Visita cancelada (pelo fornecedor ou pela Administração) não conta nos limites: dá para remarcar na mesma semana.
   // Visita liberada por falta de confirmação e falta continuam contando.
   const i = intervalosDoLimite(data);
@@ -51,16 +51,30 @@ async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, 
     [organizacaoId, usuarioId, i.semanaIni, i.semanaFim],
   )).rows[0].total as number;
   if (semana >= p.visitasSemana) {
-    throw new ErroValidacao(p.visitasSemana === 1
+    return p.visitasSemana === 1
       ? 'Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.'
-      : `Você já atingiu o limite de ${p.visitasSemana} visitas por semana (domingo a sábado).`);
+      : `Você já atingiu o limite de ${p.visitasSemana} visitas por semana (domingo a sábado).`;
   }
   const mes = (await c.query(
     `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.mesIni, i.mesFim],
   )).rows[0].total as number;
-  if (mes >= p.visitasMes) throw new ErroValidacao(`Você já atingiu o limite de ${p.visitasMes} ${p.visitasMes === 1 ? 'visita' : 'visitas'} neste mês.`);
+  if (mes >= p.visitasMes) return `Você já atingiu o limite de ${p.visitasMes} ${p.visitasMes === 1 ? 'visita' : 'visitas'} neste mês.`;
+  return null;
+}
+
+/** A interface consulta exatamente os mesmos limites aplicados ao salvar uma visita. */
+export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<string | null> {
+  return comOrganizacao(pool, organizacaoId, (c) => motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p));
+}
+
+/** Validação obrigatória no servidor, inclusive na confirmação de uma vaga da fila. */
+export async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<void> {
+  // A trava por fornecedor impede duas reservas simultâneas em dias diferentes da mesma semana.
+  await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck_pessoa:${organizacaoId}:${usuarioId}`]);
+  const motivo = await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p);
+  if (motivo) throw new ErroValidacao(motivo);
 }
 
 /**

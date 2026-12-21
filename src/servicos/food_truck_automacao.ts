@@ -4,7 +4,7 @@ import { exigirRegulamentoAceito } from './regulamentos';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
-import { EMOJI_CATEGORIA, categoriaValida, type CategoriaFoodTruck } from './food_truck';
+import { EMOJI_CATEGORIA, categoriaValida, conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
@@ -202,12 +202,14 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
       [organizacaoId, p.usuarioId, p.data],
     )).rowCount;
     if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
+    const parametros = await lerParametros(c, organizacaoId);
+    await conferirLimitesDaPessoa(c, organizacaoId, p.usuarioId, p.data, parametros);
     const ocupadas = (await c.query(
       `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck a WHERE a.organizacao_id = $1 AND a.data = $2 AND a.categoria = $3 AND a.estado IN ('agendada','confirmada')
         AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')}`,
       [organizacaoId, p.data, p.categoria],
     )).rows[0].total as number;
-    if (ocupadas < (await lerParametros(c, organizacaoId)).vagas[p.categoria]) {
+    if (ocupadas < parametros.vagas[p.categoria]) {
       throw new ErroValidacao('Ainda há vaga disponível nesta categoria. Agende a visita diretamente.');
     }
     if (config.maxPorFila !== null) {
@@ -483,6 +485,7 @@ export async function aceitarConvocacao(
       [organizacaoId, f.data, f.categoria, agora, filaId],
     )).rows[0].total as number;
     const parametros = await lerParametros(c, organizacaoId);
+    await conferirLimitesDaPessoa(c, organizacaoId, usuarioId, f.data, parametros);
     if (ocupadas >= parametros.vagas[f.categoria]) throw new ErroValidacao('Esta vaga não está mais disponível.');
     const nome = (opcoes.nome ?? '').trim() || 'Food Truck';
     const eventoId = opcoes.criarEvento

@@ -70,6 +70,12 @@ describe('fila de espera do Food Truck: regras de ingresso (fase 1)', () => {
     await expect(entrarNaFila(app, org.id, { usuarioId: a.id, data, categoria: 'salgado' })).rejects.toThrow('já está na fila');
   });
 
+  it('não permite nova inscrição na fila quando já atingiu o limite semanal', async () => {
+    const p = await comFicha('com-visita-na-semana');
+    await agendarFoodTruck(app, org.id, { data: '2031-05-19', categoria: 'doce', nome: 'Visita semanal', agendadoPor: p.id });
+    await expect(entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'livre' })).rejects.toThrow('nesta semana');
+  });
+
   it('não permite entrar na fila com visita agendada na mesma data', async () => {
     const p = await comFicha('com-visita');
     await comOrganizacao(app, org.id, async (c) => {
@@ -209,6 +215,18 @@ describe('fila de espera do Food Truck: liberação de vagas (fase 3)', () => {
       return x.rows;
     });
     expect(visitas).toEqual([{ estado: 'agendada' }]);
+  });
+
+  it('confirmação da fila respeita o limite semanal se uma visita foi agendada depois da inscrição', async () => {
+    const data = '2031-08-07';
+    const ocupacao = await ocupar(data, 'doce');
+    const p = await comFicha('fila-limite-semana');
+    const fila = await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' });
+    await agendarFoodTruck(app, org.id, { data: '2031-08-06', categoria: 'doce', nome: 'Outra visita', agendadoPor: p.id });
+    await cancelarVisita(app, org.id, ocupacao.id, ocupacao.dono.id, as10(6), async () => {});
+    expect(await estadoFila(fila.id)).toBe('convocada');
+    await expect(aceitarConvocacao(app, org.id, fila.id, p.id, as10(6, 10))).rejects.toThrow('nesta semana');
+    expect(await estadoFila(fila.id)).toBe('convocada');
   });
 
   it('recusar a vaga passa a convocação para o próximo da fila', async () => {
