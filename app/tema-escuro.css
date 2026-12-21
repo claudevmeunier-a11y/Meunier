@@ -3366,6 +3366,19 @@ html[data-tema="escuro"] { color-scheme: dark; }
     background: repeating-linear-gradient(135deg, #40a978 0 4px, #18211c 4px 7px)
 }
 
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-semana {
+    color: hsl(146 44% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-dia.cal-selecionado {
+    background: #07592f;
+    color: #fff;
+    border-color: hsl(149 30% 45%);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-dia.cal-selecionado .cal-numero {
+    color: #fff
+}
+
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
 html[data-tema="escuro"] :is(.botao, .ft-agendar, .ft-agendar-nova, .ft-agendar-minha:not(.ft-agendar-secundario), .ft-pendente-botao, .reservas-botao-reservar) svg { color: #1c1c1c; }
