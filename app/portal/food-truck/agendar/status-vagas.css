@@ -66,3 +66,26 @@
 .ft-agenda-unica .ft-fila-lista-card li { padding: 8px 0; border-bottom: 1px solid #cbdff1; }
 .ft-agenda-unica .ft-fila-lista-card li:last-child { border-bottom: 0; }
 .ft-agenda-unica .ft-fila-lista-card li span { display: block; color: #475569; font-size: .82rem; margin-top: 2px; }
+
+/* Layout aprovado: fichas leves, cabeçalhos discretos e status suaves. */
+.ft-agenda-unica .ft-agenda-instrucao { display: none; }
+.ft-agenda-unica .ft-data-corpo { padding-top: 14px; }
+.ft-agenda-unica .ft-vagas-grupos { gap: 14px; margin-top: 0; }
+.ft-agenda-unica .ft-vagas-grupo { background: #fff; border: 1px solid #e5dfd2; padding: 0; overflow: hidden; box-shadow: 0 2px 5px #162a1b0a; }
+.ft-agenda-unica .ft-vagas-grupo-titulo { background: #f5f1e8; border: 0; margin: 0; padding: 9px 14px; font-size: 1.05rem; color: #202b23; }
+.ft-agenda-unica .ft-vagas-grupo .ft-vagas { padding: 0 14px; }
+.ft-agenda-unica .ft-vaga-status { border-radius: 999px; padding: 7px 11px; }
+.ft-agenda-unica .ft-vaga-status-confirmada { background: #e8f6e9; color: #19612d; border: 1px solid #cde7d0; }
+.ft-agenda-unica .ft-vaga-status-agendada { background: #fff3cc; color: #75520a; border: 1px solid #f4df9d; }
+.ft-agenda-unica .ft-vaga-status-cancelada { background: #fff0f0; color: #a11c1c; border: 1px solid #efb8b8; }
+.ft-agenda-unica .ft-vaga-status-fila { background: #eaf2ff; color: #1454a2; border: 1px solid #b9d3f7; }
+.ft-agenda-unica .ft-fila-lista-card { background: #f1f7ff; border-color: #c6dffb; margin-top: 24px; }
+.ft-agenda-unica .ft-fila-lista-card h3 { background: #e0edff; color: #164b9a; font-size: .98rem; }
+.ft-agenda-unica .ft-fila-lista-card li { border-color: #d7e5f6; }
+.ft-agenda-unica .ft-fila button, .ft-agenda-unica .ft-fila .ft-agendar-minha { background: #0b56b5; color: white; }
+@media (min-width: 1024px) {
+  .ft-agenda-unica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .ft-agenda-unica > .ft-agenda-calendario { grid-column: 1; }
+  .ft-agenda-unica > .ft-agenda-detalhes { grid-column: 2; }
+  .ft-agenda-unica > .ft-aviso, .ft-agenda-unica > .ft-ciente-form { grid-column: 1 / -1; }
+}
