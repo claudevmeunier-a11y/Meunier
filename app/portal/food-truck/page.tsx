@@ -106,10 +106,48 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-inicio">
+      <style>{`
+        .ft-inicio .ft-portal-topo {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          align-items: center;
+          gap: 12px 24px;
+        }
+        .ft-inicio .ft-portal-topo .perfis-titulo { margin: 0; min-width: 0; }
+        .ft-inicio .ft-portal-topo .perfis-titulo h1 { overflow-wrap: anywhere; }
+        .ft-inicio .ft-portal-avaliacao {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          color: var(--ds-texto);
+        }
+        .ft-inicio .ft-portal-estrelas { display: flex; align-items: center; gap: 4px; color: var(--ds-dourado); }
+        .ft-inicio .ft-portal-estrelas svg { width: 24px; height: 24px; flex: 0 0 24px; }
+        .ft-inicio .ft-portal-avaliacao small { font-size: .8rem; line-height: 1.2; }
+        @media (max-width: 650px) {
+          .ft-inicio .ft-portal-topo { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+          .ft-inicio .ft-portal-topo .perfis-titulo { grid-column: 1; grid-row: 1; }
+          .ft-inicio .ft-portal-avaliacao { grid-column: 1; grid-row: 2; align-items: flex-start; }
+          .ft-inicio .ft-portal-foto { grid-column: 2; grid-row: 1 / span 2; }
+          .ft-inicio .ft-portal-estrelas svg { width: 20px; height: 20px; flex-basis: 20px; }
+        }
+      `}</style>
       <div className="ft-portal-topo">
         <div className="perfis-titulo">
           <h1>{ficha.nome}</h1>
           <span className="perfis-titulo-linha" aria-hidden="true" />
+        </div>
+        <div className="ft-portal-avaliacao" role="group" aria-label="Avaliação dos moradores">
+          <div className="ft-portal-estrelas" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <svg key={i} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m12 3 2.8 5.67 6.26.91-4.53 4.42 1.07 6.24L12 17.3l-5.6 2.94 1.07-6.24L2.94 9.58l6.26-.91L12 3Z" />
+              </svg>
+            ))}
+          </div>
+          <small>Sem avaliações</small>
         </div>
         <a href="/portal/food-truck/ficha" className="ft-portal-foto" title="Abrir minha ficha e foto de perfil">
           <FotoFornecedor src={fotoUrl} nome={ficha.nome} />
