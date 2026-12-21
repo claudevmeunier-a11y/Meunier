@@ -14,14 +14,15 @@ export const metadata = { title: 'Fila de espera · Food Truck · Administraçã
 const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 const ROTULO_ESTADO: Record<string, string> = { aguardando: 'Aguardando disponibilidade', convocada: 'Vaga liberada · aguardando confirmação' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para gerenciar a fila do Food Truck.</p>;
-  const { ok, erro } = await searchParams;
+  const { ok, erro, mes: mesPedido } = await searchParams;
+  const mes = mesPedido && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(mesPedido) ? mesPedido : undefined;
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  const { config, resumos, inscricoes, historico } = await painelFilaAdmin(pool, ctx, hoje);
+  const { config, resumos, inscricoes, historico } = await painelFilaAdmin(pool, ctx, hoje, mes);
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -33,11 +34,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
+      <form className="lista-busca ft-filtros" action="/admin/food-truck/fila" role="search">
+        <label>Mês da data pretendida<input type="month" name="mes" defaultValue={mes ?? ''} /></label>
+        <div className="ft-filtros-acoes">
+          <button type="submit" className="botao">Filtrar</button>
+          {mes && <a className="botao botao-secundario" href="/admin/food-truck/fila">Limpar</a>}
+        </div>
+      </form>
+      {mes && <p className="ft-param-nota">Período: {mes.slice(5)}/{mes.slice(0, 4)}. Registros de datas passadas são exibidos somente para consulta.</p>}
+
       {!config.ativa && <p className="perfis-aviso" role="status">A fila de espera está desativada na <a href="/admin/food-truck/parametrizacao">parametrização</a>.</p>}
 
       <section className="painel-cartao" aria-labelledby="ativas-fila">
         <header className="painel-faixa">
-          <h2 id="ativas-fila">Inscrições ativas</h2>
+          <h2 id="ativas-fila">Inscrições ativas</h2><span className="painel-faixa-acao">{inscricoes.length} {inscricoes.length === 1 ? 'inscrição' : 'inscrições'}</span>
         </header>
         {inscricoes.length === 0 ? <p className="perfis-vazio">Nenhuma inscrição ativa.</p> : (
           <div className="ft-tabela-rolagem"><table className="painel-tabela">
@@ -52,14 +62,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <td data-rotulo="Ingresso">{i.ingresso}</td>
                   <td data-rotulo="Convocações">{i.convocacoes}</td>
                   <td>
-                    <details className="ft-fila-cancelar">
+                    {i.data >= hoje ? <details className="ft-fila-cancelar">
                       <summary>Cancelar</summary>
                       <form action={cancelarInscricaoFilaAcao}>
                         <input type="hidden" name="id" value={i.id} />
                         <label>Justificativa<input name="justificativa" required minLength={10} maxLength={500} /></label>
                         <button className="botao botao-perigo" type="submit">Confirmar cancelamento</button>
                       </form>
-                    </details>
+                    </details> : <small>Data passada · consulta</small>}
                   </td>
                 </tr>
               ))}
@@ -70,7 +80,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       <section className="painel-cartao" aria-labelledby="filas-fila">
         <header className="painel-faixa"><h2 id="filas-fila">Resumo por data e categoria</h2></header>
-        {resumos.length === 0 ? <p className="perfis-vazio">Nenhuma inscrição a partir de hoje.</p> : (
+        {resumos.length === 0 ? <p className="perfis-vazio">{mes ? 'Nenhuma inscrição no mês selecionado.' : 'Nenhuma inscrição a partir de hoje.'}</p> : (
           <div className="ft-tabela-rolagem"><table className="painel-tabela">
             <thead><tr><th scope="col">Data</th><th scope="col">Aguardando</th><th scope="col">Convocadas</th><th scope="col">Aceitas</th><th scope="col">Recusadas</th><th scope="col">Expiradas</th><th scope="col">Desistências</th><th scope="col">Encerradas</th></tr></thead>
             <tbody>

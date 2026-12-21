@@ -113,6 +113,23 @@ describe('fila de espera do Food Truck: administração (fase 4)', () => {
     expect(await estadoFila(f.id)).toBe('encerrada');
   });
 
+  it('filtra a fila pelo mês da data pretendida sem mudar a posição ou o estado', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: admin.id };
+    const data = '2031-10-05';
+    await ocupar(data);
+    const p1 = await comFicha('mes-outubro-1');
+    const p2 = await comFicha('mes-outubro-2');
+    const f1 = await entrarNaFila(app, org.id, { usuarioId: p1.id, data, categoria: 'doce' });
+    const f2 = await entrarNaFila(app, org.id, { usuarioId: p2.id, data, categoria: 'doce' });
+    const mensal = await painelFilaAdmin(app, ctx, '2031-10-20', '2031-10');
+    expect(mensal.inscricoes.map((i) => [i.id, i.posicao])).toEqual([[f1.id, 1], [f2.id, 2]]);
+    expect(mensal.resumos.every((r) => r.data.startsWith('2031-10-'))).toBe(true);
+    expect(mensal.historico.every((r) => r.data.startsWith('2031-10-'))).toBe(true);
+    const futuro = await painelFilaAdmin(app, ctx, '2031-10-20');
+    expect(futuro.inscricoes.some((i) => i.id === f1.id)).toBe(false);
+    expect(await estadoFila(f1.id)).toBe('aguardando');
+  });
+
   it('usuário sem permissão não acessa o painel nem encerra filas', async () => {
     const comum = await novoUsuario('comum-adm');
     await expect(painelFilaAdmin(app, { organizacaoId: org.id, usuarioId: comum.id }, '2031-01-01')).rejects.toThrow();
