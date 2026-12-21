@@ -1,0 +1,8 @@
+.fotos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.foto, .ativa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 1.1s ease-in-out; }
+.ativa { opacity: 1; }
+.controles { position: absolute; right: clamp(12px, 3vw, 28px); bottom: 12px; z-index: 3; display: flex; gap: 6px; }
+.controles button { display: grid; place-items: center; padding: 0; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; color: #fff; background: rgba(15,46,32,.8); border: 1px solid rgba(255,255,255,.6); font: 600 1.25rem/1 sans-serif; cursor: pointer; }
+.controles button:focus-visible { outline: 2px solid #d1ad58; outline-offset: 2px; }
+.controles button:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .foto, .ativa { transition: none; } }

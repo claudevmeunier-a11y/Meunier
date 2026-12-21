@@ -85,3 +85,8 @@
   .pub-login > .cartao > p:last-child { margin-bottom:0; }
 }
 /* Sem bloquear rolagem: telas estreitas, avisos e MFA podem ampliar o conteúdo. */
+
+/* Carrossel institucional: a portaria é sempre a primeira foto, sem deslocar cabeçalho ou rodapé. */
+.hero.hero-carrossel { isolation: isolate; background-image: url('/marca/carrossel/portaria.jpg'); }
+.hero-carrossel::before { z-index: 1; pointer-events: none; }
+.hero-carrossel .hero-conteudo { z-index: 2; }
