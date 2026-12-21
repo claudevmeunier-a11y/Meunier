@@ -114,20 +114,22 @@ export default async function Pagina({ searchParams }: {
         }
       `}</style>}
       {modoAgenda && <style>{`
-        /* Calendário mobile: indicadores sempre centralizados abaixo do número do dia. */
+        /* Agenda administrativa: no celular, o número precede os marcadores de vagas. */
         @media (max-width: 650px) {
-          .ft-agenda-unica .cal-dia.cal-dia-neutro {
-            align-items: center;
-            justify-content: center;
-          }
-          .ft-agenda-unica .cal-dia-identidade {
+          .ft-central-agenda .cal-dia.cal-dia-neutro {
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 3px;
+          }
+          .ft-central-agenda .cal-dia-identidade {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
           }
-          .ft-agenda-unica .cal-pontos {
+          .ft-central-agenda .cal-numero { text-align: center; }
+          .ft-central-agenda .cal-pontos {
             display: flex;
             flex-flow: row wrap;
             align-items: center;
@@ -136,10 +138,17 @@ export default async function Pagina({ searchParams }: {
             width: 100%;
             min-width: 0;
           }
-          .ft-agenda-unica .cal-pontos .cal-ponto {
+          .ft-central-agenda .cal-pontos .cal-ponto {
             width: 6px;
             height: 6px;
             flex: 0 0 6px;
+          }
+        }
+        @media (max-width: 380px) {
+          .ft-central-agenda .cal-pontos .cal-ponto {
+            width: 5px;
+            height: 5px;
+            flex-basis: 5px;
           }
         }
       `}</style>}
