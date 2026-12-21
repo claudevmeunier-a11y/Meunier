@@ -117,6 +117,48 @@ export default async function Pagina({ searchParams }: {
         }
       `}</style>}
       {modoAgenda && <style>{`
+        /* Faixas e cartões da agenda administrativa: alinhamento entre colunas. */
+        @media (min-width: 1051px) {
+          .ft-dashboard-grade .ft-central-agenda > .painel-faixa,
+          .ft-dashboard-grade .ft-central-dia .ft-data-faixa {
+            min-height: 64px;
+            padding: 8px 16px;
+            gap: 12px;
+          }
+          .ft-dashboard-grade .ft-central-agenda > .painel-faixa h2,
+          .ft-dashboard-grade .ft-central-dia .ft-data-faixa h2 {
+            font-size: 1.15rem;
+            line-height: 1.25;
+            margin: 0;
+          }
+          .ft-dashboard-grade .ft-central-agenda > .painel-faixa svg,
+          .ft-dashboard-grade .ft-central-dia .ft-data-faixa svg {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+          }
+        }
+        .ft-paineis-apoio { align-items: stretch; }
+        .ft-paineis-apoio > section {
+          margin: 0;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          border: 0;
+        }
+        .ft-paineis-apoio > section > h3 {
+          margin: 0;
+          font-size: 1rem;
+          line-height: 1.25;
+          color: var(--ds-verde-escuro);
+        }
+        .ft-paineis-apoio > section > p { margin: 0; }
+        .ft-paineis-apoio > section > a {
+          margin-top: auto;
+          padding-top: 4px;
+          align-self: flex-start;
+        }
         /* Agenda administrativa: no celular, data e marcadores alinhados à esquerda. */
         @media (max-width: 650px) {
           .ft-central-agenda .cal-dia.cal-dia-neutro {
