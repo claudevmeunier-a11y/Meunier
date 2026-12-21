@@ -18,7 +18,7 @@ export async function executarAcaoLinkAcao(fd: FormData): Promise<void> {
     }
     destino = `${base}?feito=${r.acao}`;
   } catch (erro) {
-    destino = `${base}?erro=${encodeURIComponent(erro instanceof ErroValidacao ? erro.message : 'Não foi possível concluir. Tente pelo portal.')}`;
+    destino = `${base}?erro=${encodeURIComponent(erro instanceof ErroValidacao ? erro.message : 'Não foi possível concluir. Confira o link enviado por e-mail e tente novamente.')}`;
   }
   redirect(destino);
 }

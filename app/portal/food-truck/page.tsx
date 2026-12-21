@@ -10,11 +10,10 @@ import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { minhasVisitas } from '@/src/servicos/food_truck';
-import { podeConfirmarPresenca } from '@/src/servicos/food_truck_automacao';
 import { minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { regulamentoPendente } from '@/src/servicos/regulamentos';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
-import { cancelarVisitaAcao, confirmarVisitaAcao } from './acoes';
+import { cancelarVisitaAcao } from './acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from './componentes';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { AgendamentoCancelavel } from './agendamento-cancelavel';
@@ -191,7 +190,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      <section className="perfis-bloco portal-bloco" aria-labelledby="proximos">
+      <section className="perfis-bloco portal-bloco ft-proximos" aria-labelledby="proximos">
         <header className="perfis-faixa">
           <svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M8 12l3 3 5-6" /></svg>
           <h2 id="proximos">Próximos agendamentos</h2>
@@ -200,6 +199,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {visitas.length === 0 && (
             <p className="perfis-vazio">Você não tem visitas marcadas.</p>
           )}
+          {visitas.some((v) => v.estado === 'agendada') && <p className="ft-proximos-email">A confirmação de presença é feita exclusivamente pelo link enviado por e-mail.</p>}
           {visitas.length > 0 && (
             <ul className="ft-agendamentos">
               {visitas.map((v) => (
@@ -208,10 +208,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   id={v.id}
                   data={new Date(`${v.data}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
                   detalhe={`${ROTULO[v.categoria as keyof typeof ROTULO] ?? v.categoria} · ${v.horario ? `${v.horario.inicio.replace(':00', 'h')} às ${v.horario.fim.replace(':00', 'h')}` : textoHorario(parametros)}`}
-                  horaLimite={parametros.horaLimite}
                   acao={cancelarVisitaAcao}
                   confirmada={v.estado === 'confirmada'}
-                  confirmarAcao={podeConfirmarPresenca(v.data, v.estado, new Date(), parametros.horaLimite) ? confirmarVisitaAcao : undefined}
                 />
               ))}
             </ul>
