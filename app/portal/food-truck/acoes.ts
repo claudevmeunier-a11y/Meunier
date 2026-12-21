@@ -43,7 +43,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       nome: String(fd.get('nome') ?? ''),
       tipoComida: String(fd.get('tipoComida') ?? ''),
       tiposAlimento: fd.getAll('tiposAlimento').map(String),
-      descricao: String(fd.get('descricao') ?? ''),
+      descricao: '',
       whatsapp: String(fd.get('whatsapp') ?? ''),
       cardapioUrl: String(fd.get('cardapioUrl') ?? ''),
       responsavelNome: String(fd.get('responsavelNome') ?? ''),
@@ -62,11 +62,11 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       horario: fd.has('inicio') || fd.has('fim') ? { inicio: String(fd.get('inicio') ?? ''), fim: String(fd.get('fim') ?? '') } : undefined,
       removerDocumento: fd.get('removerDocumento') === 'on',
       preservarEspecialidadeEntrega: true,
+      preservarDescricaoEncomendas: true,
+      somenteDocumentoPdf: true,
       comercial: validarComercial({
         instagram: String(fd.get('instagram') ?? ''),
         formasPagamento: fd.getAll('formasPagamento').map(String),
-        aceitaEncomendas: String(fd.get('aceitaEncomendas') ?? ''),
-        observacaoComercial: String(fd.get('observacaoComercial') ?? ''),
         whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
       }),
     }, documento);

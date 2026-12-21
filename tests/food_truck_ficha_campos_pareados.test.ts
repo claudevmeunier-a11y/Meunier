@@ -5,7 +5,7 @@ it('agrupa os horários na leitura e na edição sem remover as respostas longas
   const form = readFileSync(new URL('../app/portal/food-truck/componentes.tsx', import.meta.url), 'utf8');
   expect(ficha).toContain("['Início do atendimento', horario.inicio, 'curto']");
   expect(ficha).toContain("['Término do atendimento', horario.fim, 'curto']");
-  expect(ficha).toContain("['O que vende', ficha.descricao]");
+  expect(ficha).toContain("['Cardápio', ficha.cardapioUrl || '—']");
   expect(form).toMatch(/className="ft-horario-par"[\s\S]*?name="inicio"[\s\S]*?name="fim"/);
 });
 
@@ -22,4 +22,21 @@ it('não exibe especialidade ou entrega residencial na ficha do fornecedor', () 
   expect(ficha).not.toContain("['Faz entrega nas residências'");
   expect(form).not.toContain('name="especialidade"');
   expect(form).not.toContain('name="fazEntrega"');
+});
+
+it('simplifica a ficha, mantém as respostas alinhadas e oferece seleção múltipla e PDF', () => {
+  const ler = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  const ficha = ler('app/portal/food-truck/ficha/page.tsx');
+  const form = ler('app/portal/food-truck/componentes.tsx');
+  const dropdown = ler('app/portal/food-truck/tipos-comida-dropdown.tsx');
+  const css = ler('app/padrao-portal.css');
+  for (const rotulo of ['O que vende', 'Aceita encomendas antecipadas', 'Observação sobre encomendas']) {
+    expect(ficha).not.toContain(rotulo);
+    expect(form).not.toContain(rotulo);
+  }
+  expect(form).toContain('<TiposComidaDropdown');
+  expect(dropdown).toContain('type="checkbox" name="tiposAlimento"');
+  expect(dropdown).toContain('<details');
+  expect(css).toContain('grid-template-columns: var(--ft-ficha-rotulo) minmax(0, 1fr)');
+  expect(ler('app/portal/food-truck/campo-arquivo.tsx')).toContain('accept="application/pdf,.pdf"');
 });

@@ -64,6 +64,18 @@ describe('ficha do Food Truck', () => {
     expect((await lerFicha(app, org.id, p.id))?.comercial).toMatchObject({ especialidade: 'Bolos', fazEntrega: true, instagram: 'meutruck' });
   });
 
+  it('gera a descrição inicial pelos tipos e preserva os dados antigos ocultos', async () => {
+    const p = await novoUsuario('ficha_tipos_resumo');
+    const base = { nome: 'Truck Comercial', tipoComida: 'doce', descricao: '', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
+    await salvarFicha(app, org.id, p.id, { ...base, aceiteRegulamento: true, tiposAlimento: ['acai', 'wraps'], preservarDescricaoEncomendas: true, comercial: validarComercial({ aceitaEncomendas: 'sim', observacaoComercial: 'Pedidos' }) });
+    expect((await lerFicha(app, org.id, p.id))?.descricao).toBe('Açaí, Wraps');
+    await salvarFicha(app, org.id, p.id, { ...base, tiposAlimento: ['pizza'], preservarDescricaoEncomendas: true, comercial: validarComercial({ instagram: '@meutruck' }) });
+    expect(await lerFicha(app, org.id, p.id)).toMatchObject({ descricao: 'Açaí, Wraps', tiposAlimento: ['pizza'], comercial: { aceitaEncomendas: true, observacaoComercial: 'Pedidos', instagram: 'meutruck' } });
+    await expect(salvarFicha(app, org.id, p.id, { ...base, tiposAlimento: ['pizza'], preservarDescricaoEncomendas: true, somenteDocumentoPdf: true }, { nome: 'documento.pdf', dados: Buffer.from([0xff, 0xd8, 0xff, 0xe0]) })).rejects.toThrow('Anexe um documento PDF');
+    await salvarFicha(app, org.id, p.id, { ...base, tiposAlimento: ['pizza'], preservarDescricaoEncomendas: true, somenteDocumentoPdf: true }, { nome: 'documento.pdf', dados: Buffer.from('%PDF-1.4\n%%EOF') });
+    expect((await lerFicha(app, org.id, p.id))?.documentoNome).toBe('documento.pdf');
+  });
+
   it('valida uma lista padronizada de tipos de comida', () => {
     expect(validarTiposAlimento(['acai', 'wraps', 'acai'])).toEqual(['acai', 'wraps']);
     expect(() => validarTiposAlimento(['inventado'])).toThrow('tipos de comida válidos');

@@ -251,6 +251,8 @@ export async function salvarFicha(
     comercial?: DadosComerciais;
     /** Campos retirados do portal; mantém os valores existentes em edições pelo fornecedor. */
     preservarEspecialidadeEntrega?: boolean;
+    preservarDescricaoEncomendas?: boolean;
+    somenteDocumentoPdf?: boolean;
     /** Horário enviado no mesmo formulário; ausente conserva o horário existente. */
     horario?: { inicio: string; fim: string };
     removerDocumento?: boolean;
@@ -267,11 +269,12 @@ export async function salvarFicha(
       throw new ErroValidacao('O documento deve ter até 5 MB');
     }
     tipoDoc = tipoDocumentoReal(documento.dados);
+    if (dados.somenteDocumentoPdf && tipoDoc !== 'application/pdf') throw new ErroValidacao('Formato não aceito. Anexe um documento PDF.');
     if (!tipoDoc) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG ou PNG');
   }
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const existente = await c.query(
-      'SELECT tipo_comida, cpf_cifrado FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE',
+      'SELECT tipo_comida, cpf_cifrado, descricao FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE',
       [organizacaoId, usuarioId],
     );
     if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
@@ -284,6 +287,7 @@ export async function salvarFicha(
     // Categoria da ficha já criada só pode ser alterada pela Administração.
     // CPF em branco no formulário de edição mantém o CPF já cadastrado.
     const f = validarFicha({ ...dados, tipoComida: atual?.tipo_comida ?? dados.tipoComida,
+      descricao: dados.preservarDescricaoEncomendas ? (atual?.descricao?.trim() || rotulosTiposAlimento(tiposAlimento ?? [])) : dados.descricao,
       cpf: dados.cpf.trim() || (atual?.cpf_cifrado ? decifrar(atual.cpf_cifrado) : '') });
     await c.query(
       `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, cardapio_url,
@@ -307,10 +311,10 @@ export async function salvarFicha(
     if (dados.comercial) {
       const m = dados.comercial;
       await c.query(
-        `UPDATE servicos.fichas_food_truck SET especialidade = CASE WHEN $10::boolean THEN especialidade ELSE $3 END, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
-                faz_entrega = CASE WHEN $10::boolean THEN faz_entrega ELSE $7 END, observacao_comercial = $8, whatsapp_divulgacao = $9
+        `UPDATE servicos.fichas_food_truck SET especialidade = CASE WHEN $10::boolean THEN especialidade ELSE $3 END, instagram = $4, formas_pagamento = $5, aceita_encomendas = CASE WHEN $11::boolean THEN aceita_encomendas ELSE $6 END,
+                faz_entrega = CASE WHEN $10::boolean THEN faz_entrega ELSE $7 END, observacao_comercial = CASE WHEN $11::boolean THEN observacao_comercial ELSE $8 END, whatsapp_divulgacao = $9
           WHERE organizacao_id = $1 AND usuario_id = $2`,
-        [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao, dados.preservarEspecialidadeEntrega === true],
+        [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao, dados.preservarEspecialidadeEntrega === true, dados.preservarDescricaoEncomendas === true],
       );
     }
     if (horario !== undefined) {
