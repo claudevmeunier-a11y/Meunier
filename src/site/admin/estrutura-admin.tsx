@@ -128,7 +128,6 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             })}
             {menuFornecedor && <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>}
           </ul>
-          {menuFornecedor && <div className="admin-tema-lateral"><BotaoTema className="botao-tema admin-tema" /></div>}
           {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
       </aside>
@@ -169,7 +168,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        {menuFornecedor ? <div className="admin-conta-identidade"><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : <details className="admin-conta" ref={contaRef}>
+        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}

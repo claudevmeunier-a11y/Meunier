@@ -200,14 +200,16 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
             )}
           </div>
         </div>
-        <label className="perfis-campo ft-c3">
-          <span className="perfis-campo-rotulo">Início do atendimento</span>
-          <input type="time" name="inicio" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.inicio} required />
-        </label>
-        <label className="perfis-campo ft-c3">
-          <span className="perfis-campo-rotulo">Término do atendimento</span>
-          <input type="time" name="fim" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.fim} required />
-        </label>
+        <div className="ft-horario-par">
+          <label className="perfis-campo ft-c3">
+            <span className="perfis-campo-rotulo">Início do atendimento</span>
+            <input type="time" name="inicio" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.inicio} required />
+          </label>
+          <label className="perfis-campo ft-c3">
+            <span className="perfis-campo-rotulo">Término do atendimento</span>
+            <input type="time" name="fim" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.fim} required />
+          </label>
+        </div>
         <small className="ft-horario-nota">O horário vale para novos agendamentos e deve ficar entre {padrao.inicio} e {padrao.fim}.</small>
       </div>
       {novo && (

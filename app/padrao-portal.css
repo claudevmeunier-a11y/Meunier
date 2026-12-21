@@ -97,3 +97,27 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
 
 .ft-ficha-compacta .ft-horario-nota { grid-column: 1 / -1; font-size: .78rem; }
 .ft-ficha-compacta .ft-editar-acoes { margin-top: 8px; }
+
+/* Ficha única: pares de respostas curtas na mesma linha sem apertar os campos extensos. */
+.ft-ficha-compacta .ft-ficha-editar { container-type: inline-size; }
+.ft-ficha-compacta .ficha-respostas-pareadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+.ft-ficha-compacta .ficha-respostas-pareadas > .perfis-linha { grid-column: 1 / -1; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); min-width: 0; }
+.ft-ficha-compacta .ficha-respostas-pareadas > .ficha-resposta-curta { grid-column: auto; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+.ft-ficha-compacta .ficha-respostas-pareadas .perfis-papel, .ft-ficha-compacta .ficha-respostas-pareadas .ficha-caixa { min-width: 0; overflow-wrap: anywhere; }
+.ft-ficha-compacta .ft-horario-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; grid-column: 1 / -1; }
+.ft-ficha-compacta .ft-horario-par .perfis-campo { min-width: 0; }
+@container (max-width: 650px) {
+  .ft-ficha-compacta .ficha-respostas-pareadas { gap: 4px 8px; }
+  .ft-ficha-compacta .ficha-respostas-pareadas > .perfis-linha { grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: end; }
+}
+@media (max-width: 767px) {
+  .ft-ficha-compacta .ft-horario-par { gap: 8px; }
+  .ft-ficha-compacta .ft-horario-par input { min-width: 0; }
+}
+
+/* O seletor do fornecedor acompanha a identificação no cabeçalho, não o menu lateral. */
+.admin-fornecedor > .admin-topo .admin-tema-fornecedor { width: 40px; height: 40px; flex: 0 0 40px; }
+@media (max-width: 767px) {
+  .admin-fornecedor > .admin-topo .admin-tema-fornecedor { width: 36px; height: 40px; flex-basis: 36px; }
+  .admin-fornecedor > .admin-topo .admin-tema-fornecedor svg { width: 20px; height: 20px; }
+}
