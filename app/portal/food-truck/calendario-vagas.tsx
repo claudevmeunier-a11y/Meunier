@@ -6,7 +6,7 @@ const NOMES_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 
 const CATEGORIAS: { chave: CategoriaFoodTruck; nome: string; classe: string }[] = [
   { chave: 'salgado', nome: 'salgado', classe: 'cal-ponto-salgado' },
   { chave: 'doce', nome: 'doce', classe: 'cal-ponto-doce' },
-  { chave: 'livre', nome: 'diversa', classe: 'cal-ponto-diversa' },
+  { chave: 'livre', nome: 'categoria livre', classe: 'cal-ponto-diversa' },
 ];
 
 function BolinhasVagas({ vagas }: { vagas: Record<CategoriaFoodTruck, number> | undefined }) {
@@ -98,7 +98,7 @@ export function CalendarioVagas({
       <ul className="cal-legenda" aria-label="Legenda">
         <li><span className="cal-ponto cal-ponto-salgado" aria-hidden="true" /> Salgado</li>
         <li><span className="cal-ponto cal-ponto-doce" aria-hidden="true" /> Doce</li>
-        <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversa</li>
+        <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Livre</li>
         {minhasDatas && <li><span className="cal-visita-legenda" aria-hidden="true">✓</span> Minha visita</li>}
       </ul>
 
