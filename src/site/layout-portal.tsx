@@ -23,11 +23,14 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
   ],
 };
 
-/** Menu do perfil Food Truck: visão geral, agenda (agendar) e histórico. O cadastro fica no menu da conta (iniciais). */
+/** Menu do fornecedor na ordem aprovada, com ficha e saída na lateral. */
 const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
-  { id: 'ft-visao', rotulo: 'Início', href: '/portal/food-truck', icone: 'grafico' },
+  { id: 'ft-visao', rotulo: 'Controle', href: '/portal/food-truck', icone: 'grafico' },
   { id: 'ft-agendar', rotulo: 'Agendamento', href: '/portal/food-truck/agendar', icone: 'calendario' },
   { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
+  { id: 'ft-avaliacoes', rotulo: 'Avaliações', href: '/portal/food-truck/avaliacoes', icone: 'estrela' },
+  { id: 'ft-regulamento', rotulo: 'Regulamento', href: '/portal/food-truck/regulamento', icone: 'livro' },
+  { id: 'ft-perfil', rotulo: 'Meu perfil', href: '/portal/food-truck/ficha', icone: 'pessoas' },
 ];
 
 /**
@@ -44,7 +47,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     const fichaFt = await lerFicha(obterPool(), ctx.organizacaoId, ctx.usuarioId).catch(() => null);
     const nomeFt = fichaFt?.nome || await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
     return (
-      <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento="Food Truck" rotuloMenu="Menu do Food Truck" semBuscaMenu inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
+      <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento="Food Truck" rotuloMenu="Menu do Food Truck" menuFornecedor semBuscaMenu inicio="/portal/food-truck" itens={MENU_FOOD_TRUCK} nomeUsuario={nomeFt ?? ''} busca={null}>
         {children}
       </EstruturaAdmin>
     );

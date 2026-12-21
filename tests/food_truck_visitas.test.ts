@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { listarVisitasAdmin } from '../src/servicos/food_truck_visitas.js';
+import { listarVisitasAdmin, visitasMensaisFornecedor } from '../src/servicos/food_truck_visitas.js';
 
 const app = bancos.app;
 const HOJE = '2034-06-20';
@@ -12,6 +12,7 @@ describe('central de Food Trucks (fase 4): comparecimento e histórico', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;
   let gestor: { id: string };
   let morador: { id: string };
+  let fornecedor: { id: string };
 
   beforeAll(async () => {
     org = await novaOrganizacao();
@@ -24,6 +25,8 @@ describe('central de Food Trucks (fase 4): comparecimento e histórico', () => {
     await adicionarParticipante(app, { organizacaoId: org.id, usuarioId: org.admin.id }, { email: m.email, papeis: ['morador'] });
     morador = m;
     const ft = await novoUsuario('ft-visitas');
+    fornecedor = ft;
+    await adicionarParticipante(app, { organizacaoId: org.id, usuarioId: org.admin.id }, { email: ft.email, papeis: ['food_truck'] });
     const linhas: [string, string, string, string][] = [
       ['2034-06-25', 'agendada', 'salgado', 'Truck Agendado'],
       ['2034-06-24', 'confirmada', 'doce', 'Doce Futuro'],
@@ -52,6 +55,11 @@ describe('central de Food Trucks (fase 4): comparecimento e histórico', () => {
     const aguardando = await listarVisitasAdmin(app, ctx, HOJE, { situacao: 'aguardando' });
     expect(aguardando.itens.map((v) => v.nome)).toEqual(['Truck Hoje', 'Livre Recente']);
     expect((await listarVisitasAdmin(app, ctx, HOJE, { situacao: 'realizada' })).itens.map((v) => v.estado)).toEqual(['confirmada']);
+  });
+
+  it('agrupa apenas as visitas realizadas da própria conta por mês e ano', async () => {
+    expect(await visitasMensaisFornecedor(app, { organizacaoId: org.id, usuarioId: fornecedor.id }, HOJE)).toEqual([{ ano: 2034, mes: 5, total: 1 }]);
+    await expect(visitasMensaisFornecedor(app, { organizacaoId: org.id, usuarioId: morador.id }, HOJE)).rejects.toThrow();
   });
 
   it('filtra por período, fornecedor e categoria', async () => {

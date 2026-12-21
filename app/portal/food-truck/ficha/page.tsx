@@ -70,7 +70,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const faixa = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
 
   return (
-    <div className="perfis-tela portal-tela ft-campos">
+    <div className="perfis-tela portal-tela ft-campos ft-ficha-compacta">
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}

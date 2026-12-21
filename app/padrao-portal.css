@@ -1,0 +1,96 @@
+/* Padrão institucional compartilhado pelas telas logadas. O cabeçalho público conserva sua composição. */
+.admin-estrutura > .admin-topo {
+  background: #1d392b;
+  color: #fff;
+  border-bottom: 2px solid #c9a040;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+.admin-estrutura > .admin-topo .admin-departamento {
+  color: #fff;
+  border-left-color: #c9a040;
+  font-size: 1.1rem;
+  align-self: center;
+}
+.admin-estrutura > .admin-topo .admin-marca { background: transparent; border-radius: 0; }
+.admin-estrutura > .admin-topo .admin-alternar, .admin-estrutura > .admin-topo .admin-tema,
+.admin-estrutura > .admin-topo .admin-notif > summary { color: #fff; }
+.admin-estrutura > .admin-topo .admin-conta summary { color: #fff; }
+.admin-estrutura > .admin-topo .admin-conta summary .admin-avatar { order: 1; }
+.admin-estrutura > .admin-topo .admin-conta-menu { color: var(--ds-texto); }
+.admin-estrutura > .admin-topo .admin-conta-identidade {
+  display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto;
+}
+.admin-estrutura > .admin-topo .admin-conta-identidade .admin-avatar {
+  flex: 0 0 42px; border: 1px solid #c9a040;
+}
+.admin-estrutura > .admin-topo .admin-conta-identidade .admin-avatar img { object-fit: contain; }
+.admin-estrutura > .admin-topo .admin-conta-identidade .admin-conta-nome {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 600;
+}
+.admin-fornecedor { --gp-menu-largura: 230px; }
+.admin-fornecedor .admin-menu { gap: 3px; }
+.admin-fornecedor .admin-menu-item { font-size: .9rem; }
+.admin-fornecedor .admin-lateral .admin-saida-form { margin: 0; }
+.admin-fornecedor .admin-lateral .admin-saida {
+  width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;
+}
+.admin-fornecedor .admin-lateral .admin-saida:hover, .admin-fornecedor .admin-lateral .admin-saida:focus-visible {
+  background: var(--ds-status-ok-fundo);
+}
+.admin-tema-lateral { display: flex; justify-content: center; margin-top: 8px; }
+.admin-tema-lateral .admin-tema { color: var(--ds-verde-escuro); }
+html[data-tema="escuro"] .admin-tema-lateral .admin-tema { color: #d9e9df; }
+.admin-fornecedor .admin-conteudo { padding: 16px 20px 24px; }
+.admin-fornecedor .portal-tela { max-width: none; }
+.admin-fornecedor .ft-inicio .painel-data { margin: 0 0 8px; font-size: .84rem; }
+.admin-fornecedor .ft-inicio .ft-indicadores { gap: 8px; margin: 0 0 10px; }
+.admin-fornecedor .ft-inicio .ft-indicador { padding: 10px 12px; }
+.admin-fornecedor .ft-inicio .ft-indicador strong { font-size: 1.45rem; }
+.admin-fornecedor .ft-inicio .ft-indicador span { font-size: .78rem; }
+.ft-grafico { margin: 0 0 12px; padding: 12px 16px; }
+.ft-grafico-topo { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.ft-grafico-topo h2 { font-size: 1rem; margin: 0; padding: 0; color: var(--ds-verde-escuro); }
+.ft-grafico-topo h2::after { content: none; }
+.ft-grafico-ano { display: flex; align-items: center; gap: 5px; font-size: .8rem; white-space: nowrap; }
+.ft-grafico-ano select { width: auto; min-height: 32px; padding: 4px 7px; margin: 0; font-size: .84rem; }
+.ft-grafico-legenda { font-size: .78rem; margin: 3px 0 6px; color: #5e6963; }
+.ft-grafico-barras { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: clamp(3px,1vw,12px); padding-top: 18px; }
+.ft-grafico-coluna { min-width: 0; text-align: center; }
+.ft-grafico-trilho { height: 108px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--ds-borda); }
+.ft-grafico-barra { width: min(66%,44px); position: relative; background: #4f8465; border-radius: 4px 4px 0 0; }
+.ft-grafico-barra span { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.ft-grafico-mes { font-size: .72rem; display: block; margin-top: 5px; }
+html[data-tema="escuro"] .ft-grafico-legenda { color: #c7d3ca; }
+html[data-tema="escuro"] .ft-grafico-topo h2 { color: #d2e6d8; }
+html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
+.ft-ficha-compacta { font-size: .84rem; }
+.ft-ficha-compacta .perfis-corpo { padding: 12px 14px; }
+.ft-ficha-compacta .perfis-faixa { padding-block: 9px; }
+.ft-ficha-compacta .perfis-faixa h2 { font-size: 1rem; }
+.ft-ficha-compacta .ficha-respostas .perfis-linha { gap: 8px; padding: 3px 0; }
+.ft-ficha-compacta .ficha-respostas .perfis-papel { font-size: .82rem; }
+.ft-ficha-compacta .ficha-caixa { min-height: 30px; padding: 6px 9px; font-size: .84rem; line-height: 1.3; }
+.ft-ficha-compacta .ft-ficha-editar { margin-top: 8px; }
+.ft-ficha-compacta .gp-formulario label { font-size: .84rem; margin-top: 6px; }
+.ft-ficha-compacta input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ft-ficha-compacta select, .ft-ficha-compacta textarea { min-height: 34px; height: auto; padding: 6px 9px; font-size: .84rem; margin-top: 2px; }
+.ft-ficha-compacta textarea { min-height: 65px; }
+.ft-ficha-compacta .ft-editar-acoes .ft-acao-btn, .ft-ficha-compacta .ft-senha-form .ft-acao-btn { min-height: 34px; padding: 6px 12px; font-size: .82rem; }
+@media (max-width: 767px) {
+  .admin-fornecedor > .admin-topo { gap: 6px; flex-wrap: nowrap; padding-inline: 8px; }
+  .admin-fornecedor > .admin-topo .admin-marca img { max-width: 94px; height: 42px; }
+  .admin-fornecedor > .admin-topo .admin-topo-espaco { flex: 1 1 0; }
+  .admin-fornecedor > .admin-topo .admin-conta-identidade { gap: 5px; }
+  .admin-fornecedor > .admin-topo .admin-conta-identidade .admin-avatar { flex-basis: 34px; width: 34px; height: 34px; }
+  .admin-fornecedor > .admin-topo .admin-conta-identidade .admin-conta-nome { font-size: .77rem; }
+  .admin-fornecedor .admin-conteudo { padding: 12px 10px 24px; }
+  .admin-fornecedor .ft-inicio .ft-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ft-grafico { padding: 10px 8px; }
+  .ft-grafico-topo h2 { font-size: .9rem; }
+  .ft-grafico-trilho { height: 80px; }
+  .ft-grafico-mes { font-size: .63rem; }
+  .ft-grafico-barra span { font-size: .65rem; }
+  .ft-ficha-compacta input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .ft-ficha-compacta select, .ft-ficha-compacta textarea { min-height: 44px; font-size: 1rem; }
+  .ft-ficha-compacta .ft-editar-acoes .ft-acao-btn, .ft-ficha-compacta .ft-senha-form .ft-acao-btn { min-height: 44px; }
+}

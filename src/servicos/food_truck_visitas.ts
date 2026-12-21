@@ -105,3 +105,19 @@ export async function listarVisitasAdmin(pool: pg.Pool, ctx: Contexto, hoje: str
     };
   });
 }
+
+/** Evolução mensal da própria conta, com a mesma situação de comparecimento usada pela Administração. */
+export async function visitasMensaisFornecedor(pool: pg.Pool, ctx: Contexto, hoje: string): Promise<{ ano: number; mes: number; total: number }[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.agendar');
+    const r = await c.query(
+      `SELECT extract(year from a.data)::int AS ano, extract(month from a.data)::int AS mes, count(*)::int AS total
+         FROM servicos.agendamentos_food_truck a
+        WHERE a.organizacao_id = $3 AND a.agendado_por = $4 AND a.data <= $1::date
+          AND (${SITUACAO_SQL}) = 'realizada'
+        GROUP BY 1, 2 ORDER BY 1, 2`,
+      [hoje, JANELA_FALTAS_DIAS, ctx.organizacaoId, ctx.usuarioId],
+    );
+    return r.rows.map(({ ano, mes, total }) => ({ ano, mes, total }));
+  });
+}
