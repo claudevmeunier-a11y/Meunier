@@ -102,20 +102,6 @@ export default async function Pagina({ searchParams }: {
           icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
       </section>}
 
-      {false && (
-        <section className="painel-cartao" aria-label="Acessos rápidos do Food Truck">
-          <header className="painel-faixa"><h2>Gestão do Food Truck</h2></header>
-          <div className="ft-central-corpo">
-            <p>Consulte os indicadores acima ou escolha uma área para continuar.</p>
-            <div className="ft-central-acoes">
-              <a className="botao" href="/admin/food-truck?aba=agenda#agenda-ft">Consultar agendamentos</a>
-              <a className="botao" href="/admin/food-truck/fornecedores">Consultar fornecedores</a>
-              <a className="botao" href="/admin/food-truck/fila">Ver fila de espera</a>
-            </div>
-          </div>
-        </section>
-      )}
-
       <div className="ft-dashboard-grade">
       <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
         <header className="painel-faixa">
