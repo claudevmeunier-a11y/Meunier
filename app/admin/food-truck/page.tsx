@@ -102,7 +102,7 @@ export default async function Pagina({ searchParams }: {
           icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
       </section>}
 
-      {!modoAgenda && (
+      {false && (
         <section className="painel-cartao" aria-label="Acessos rápidos do Food Truck">
           <header className="painel-faixa"><h2>Gestão do Food Truck</h2></header>
           <div className="ft-central-corpo">
@@ -116,7 +116,8 @@ export default async function Pagina({ searchParams }: {
         </section>
       )}
 
-      {modoAgenda && <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
+      <div className="ft-dashboard-grade">
+      <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
         <header className="painel-faixa">
           <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
           <h2 id="agenda-ft">Agenda</h2>
@@ -124,9 +125,9 @@ export default async function Pagina({ searchParams }: {
         <div className="ft-central-corpo">
           <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho={CAMINHO} diaSelecionado={dataSel} />
         </div>
-      </section>}
+      </section>
 
-      {modoAgenda && dataSel && prog && (
+      {dataSel && prog && (
         <div className="ft-agenda-unica ft-central-dia">
         <section className="ft-data-card" aria-labelledby="dia-ft">
           <header className="ft-data-faixa">
@@ -235,8 +236,9 @@ export default async function Pagina({ searchParams }: {
         </section>
         </div>
       )}
+      </div>
 
-      {modoAgenda && selecionada && dataSel && (
+      {selecionada && dataSel && (
         <section className="painel-cartao ft-central-detalhe" id="detalhe" aria-labelledby="detalhe-ft">
           <header className="painel-faixa">
             <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
