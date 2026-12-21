@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import type { CategoriaFoodTruck } from './food_truck';
+import { fornecedorEspecialSQL } from './food_truck_especiais';
 
 /**
  * Fonte única para ocupação: reservas confirmadas/agendadas no portal,
@@ -19,6 +20,7 @@ WITH reservas AS (
   FROM servicos.agendamentos_food_truck a
   WHERE a.organizacao_id = $1 AND a.data BETWEEN $2::date AND $3::date
     AND a.estado IN ('agendada', 'confirmada')
+    AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')}
 ), google_pendentes AS (
   SELECT g.data, g.categoria, g.fornecedor_id, g.evento_id,
          row_number() OVER (
@@ -30,6 +32,7 @@ WITH reservas AS (
     AND g.data BETWEEN $2::date AND $3::date
     AND g.agenda = 'food_truck' AND g.ativo
     AND g.categoria IN ('salgado', 'doce', 'livre')
+    AND NOT ${fornecedorEspecialSQL('g.organizacao_id', 'g.fornecedor_id', 'g.titulo')}
     AND g.evento_id IS DISTINCT FROM $4::text
     AND NOT EXISTS (
       SELECT 1 FROM servicos.agendamentos_food_truck a
@@ -50,6 +53,7 @@ WITH reservas AS (
    WHERE f.organizacao_id = $1
      AND f.data BETWEEN $2::date AND $3::date
      AND f.estado = 'convocada' AND f.prazo_em > now()
+     AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
 )
 SELECT to_char(data, 'YYYY-MM-DD') AS data, categoria, count(*)::int AS total
 FROM vagas_ocupadas GROUP BY data, categoria

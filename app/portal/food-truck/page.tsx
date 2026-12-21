@@ -124,14 +124,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           color: var(--ds-texto);
         }
         .ft-inicio .ft-portal-estrelas { display: flex; align-items: center; gap: 4px; color: var(--ds-dourado); }
-        .ft-inicio .ft-portal-estrelas svg { width: 24px; height: 24px; flex: 0 0 24px; }
+        .ft-inicio .ft-portal-estrelas svg { width: 34px; height: 34px; flex: 0 0 34px; }
         .ft-inicio .ft-portal-avaliacao small { font-size: .8rem; line-height: 1.2; }
         @media (max-width: 650px) {
-          .ft-inicio .ft-portal-topo { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
-          .ft-inicio .ft-portal-topo .perfis-titulo { grid-column: 1; grid-row: 1; }
-          .ft-inicio .ft-portal-avaliacao { grid-column: 1; grid-row: 2; align-items: flex-start; }
-          .ft-inicio .ft-portal-foto { grid-column: 2; grid-row: 1 / span 2; }
-          .ft-inicio .ft-portal-estrelas svg { width: 20px; height: 20px; flex-basis: 20px; }
+          .ft-inicio .ft-portal-topo { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+          .ft-inicio .ft-portal-topo .perfis-titulo h1 { font-size: clamp(1rem, 4vw, 1.5rem); }
+          .ft-inicio .ft-portal-estrelas { gap: 2px; }
+          .ft-inicio .ft-portal-estrelas svg { width: 23px; height: 23px; flex-basis: 23px; }
+          .ft-inicio .ft-portal-avaliacao small { font-size: .7rem; text-align: center; }
+          .ft-inicio .ft-portal-foto .ft-foto-normal { width: 54px; height: 54px; }
+        }
+        @media (max-width: 380px) {
+          .ft-inicio .ft-portal-estrelas svg { width: 18px; height: 18px; flex-basis: 18px; }
         }
       `}</style>
       <div className="ft-portal-topo">

@@ -5,6 +5,7 @@ import { capacidadeDiaria, lerParametros, textoHorario, type ParametrosFoodTruck
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
+import { fornecedorEspecialSQL } from './food_truck_especiais';
 
 export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
 export type CategoriaFoodTruck = (typeof CATEGORIAS_FOOD_TRUCK)[number];
@@ -203,7 +204,7 @@ export type AgendaDoDia = {
 };
 
 /** Visitas marcadas no mês: nome do Food Truck e categoria. Não expõe quem marcou. `minha` indica a visita da própria pessoa. */
-export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioId: string, ano: number, mes: number): Promise<AgendaDoDia[]> {
+export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioId: string, ano: number, mes: number, incluirEspeciais = false): Promise<AgendaDoDia[]> {
   const inicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const fim = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimo).padStart(2, '0')}`;
@@ -215,6 +216,7 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
            FROM servicos.agendamentos_food_truck a
           WHERE a.organizacao_id = $1 AND a.data BETWEEN $2 AND $3
             AND a.estado IN ('agendada','confirmada')
+            AND ($5::boolean OR NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')})
        ), arquivo AS (
          SELECT g.data, g.titulo, g.categoria, g.fornecedor_id, g.evento_id,
                 row_number() OVER (
@@ -225,6 +227,7 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
           WHERE g.organizacao_id = $1 AND g.data BETWEEN $2 AND $3
             AND g.agenda = 'food_truck' AND g.ativo
             AND g.categoria IN ('salgado','doce','livre')
+            AND ($5::boolean OR NOT ${fornecedorEspecialSQL('g.organizacao_id', 'g.fornecedor_id', 'g.titulo')})
             AND NOT EXISTS (
               SELECT 1 FROM servicos.agendamentos_food_truck a
                WHERE a.organizacao_id = g.organizacao_id AND a.evento_id = g.evento_id
@@ -246,7 +249,7 @@ export async function agendaDoMes(pool: pg.Pool, organizacaoId: string, usuarioI
          FROM arquivo a LEFT JOIN identidade.usuarios u ON u.id = a.fornecedor_id
          LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = $1 AND f.usuario_id = a.fornecedor_id WHERE a.posicao = 1
        ORDER BY data, categoria, nome`,
-      [organizacaoId, inicio, fim, usuarioId],
+      [organizacaoId, inicio, fim, usuarioId, incluirEspeciais],
     );
     return r.rows.map((l) => ({
       data: l.data as string, nome: l.nome as string, categoria: l.categoria as CategoriaFoodTruck,
@@ -280,6 +283,7 @@ export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string
        LEFT JOIN servicos.fichas_food_truck fi ON fi.organizacao_id = f.organizacao_id AND fi.usuario_id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2
         AND (f.estado = 'aguardando' OR (f.estado = 'convocada' AND f.prazo_em > now()))
+        AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
       ORDER BY (f.estado = 'convocada') DESC, f.criado_em, f.id`,
     [organizacaoId, data],
   ));
@@ -290,8 +294,9 @@ export async function filaDoDiaPorCategoria(pool: pg.Pool, organizacaoId: string
 
 export async function reservasDaFilaNoDia(pool: pg.Pool, organizacaoId: string, data: string): Promise<Record<CategoriaFoodTruck, number>> {
   const r = await comOrganizacao(pool, organizacaoId, (c) => c.query(
-    `SELECT categoria, count(*)::int AS total FROM servicos.fila_espera_food_truck
-      WHERE organizacao_id = $1 AND data = $2 AND estado = 'convocada' AND prazo_em > now() GROUP BY categoria`,
+    `SELECT f.categoria, count(*)::int AS total FROM servicos.fila_espera_food_truck f
+      WHERE f.organizacao_id = $1 AND f.data = $2 AND f.estado = 'convocada' AND f.prazo_em > now()
+        AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')} GROUP BY f.categoria`,
     [organizacaoId, data],
   ));
   const res: Record<CategoriaFoodTruck, number> = { salgado: 0, doce: 0, livre: 0 };

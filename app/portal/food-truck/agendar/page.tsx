@@ -94,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
   const bloqueioCadastro = bloqueioPorCadastro(ficha.situacaoCadastro);
   const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
-  const minhasDatas = agenda.filter((a) => a.minha).map((a) => a.data);
+  const minhasVisitas = agenda.flatMap((a) => a.minha && (a.estado === 'agendada' || a.estado === 'confirmada') ? [{ data: a.data, estado: a.estado }] : []);
   const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';
 
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
@@ -152,7 +152,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
 
       <div className="ft-agenda-calendario">
-        <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasDatas={minhasDatas} />
+        <CalendarioVagas parametros={parametros} ano={ano} mes={mes} vagas={vagasMes} hoje={hoje} caminho="/portal/food-truck/agendar" diaSelecionado={dataSelecionada} minhasVisitas={minhasVisitas} />
       </div>
 
       <div className="ft-agenda-detalhes">

@@ -1,13 +1,16 @@
-/* Ficha Food Truck: imagem à esquerda e controles à direita. */
+/* Ficha Food Truck: foto alinhada à esquerda, com opções acessíveis pelo lápis. */
 .ft-foto-editor { margin-bottom: 24px; }
-.ft-foto-editor .foto-perfil-titulo { font-size: 1.1rem; margin-bottom: 12px; }
-.ft-foto-editor .foto-perfil-linha { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ft-foto-editor .foto-perfil-titulo { font-size: 1.1rem; margin: 0 0 12px; text-align: left; }
+.ft-foto-editor .foto-perfil-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ft-foto-editor .ft-foto-com-edicao { position: relative; flex: 0 0 auto; display: inline-flex; }
 .ft-foto-editor .foto-perfil-circulo { width: 108px; height: 108px; border: 2px solid #d0aa49; background: #f5f1e7; }
-.ft-foto-editor .foto-perfil-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.ft-foto-editor .ft-foto-lapis { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 2px solid white; background: var(--ds-verde-escuro); color: white; cursor: pointer; padding: 0; box-shadow: 0 1px 5px #0003; }
+.ft-foto-editor .ft-foto-lapis:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+.ft-foto-editor .foto-perfil-botoes { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; width: min(100%, 240px); }
+.ft-foto-editor .foto-perfil-botoes[hidden] { display: none; }
 .ft-foto-editor .foto-perfil-botoes button { width: 100%; min-height: 40px; font-size: .86rem; padding: 8px; }
 .ft-foto-editor .foto-perfil-botoes form { width: 100%; }
 .ft-foto-editor .foto-perfil-botoes .foto-perfil-remover { background: transparent; color: #a3221b; border: 1px solid #a3221b; }
 @media (max-width: 360px) {
-  .ft-foto-editor .foto-perfil-linha { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
-  .ft-foto-editor .foto-perfil-circulo { width: 80px; height: 80px; }
+  .ft-foto-editor .foto-perfil-circulo { width: 88px; height: 88px; }
 }

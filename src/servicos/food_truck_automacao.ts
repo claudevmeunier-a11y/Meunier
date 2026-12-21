@@ -5,6 +5,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
 import { EMOJI_CATEGORIA, categoriaValida, type CategoriaFoodTruck } from './food_truck';
+import { fornecedorEspecialSQL } from './food_truck_especiais';
 import { exigir } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { comVisual } from './email_visual';
@@ -202,7 +203,8 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     )).rowCount;
     if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
     const ocupadas = (await c.query(
-      "SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada')",
+      `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck a WHERE a.organizacao_id = $1 AND a.data = $2 AND a.categoria = $3 AND a.estado IN ('agendada','confirmada')
+        AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')}`,
       [organizacaoId, p.data, p.categoria],
     )).rows[0].total as number;
     if (ocupadas < (await lerParametros(c, organizacaoId)).vagas[p.categoria]) {
@@ -243,6 +245,7 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
   const r = await c.query(
     `SELECT f.id, u.email FROM servicos.fila_espera_food_truck f JOIN identidade.usuarios u ON u.id = f.usuario_id
       WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'aguardando'
+        AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
         AND NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x
                          WHERE x.organizacao_id = f.organizacao_id AND x.usuario_id = f.usuario_id AND x.bloqueado_ate >= $4::date)
       ORDER BY f.criado_em, f.id LIMIT 1 FOR UPDATE OF f`,
@@ -472,8 +475,10 @@ export async function aceitarConvocacao(
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${dataBr(bloqueio.ate)}, por faltas.`);
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${f.data}`]);
     const ocupadas = (await c.query(
-      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado IN ('agendada','confirmada'))
-            + (SELECT count(*) FROM servicos.fila_espera_food_truck WHERE organizacao_id = $1 AND data = $2 AND categoria = $3 AND estado = 'convocada' AND prazo_em > $4 AND id <> $5)
+      `SELECT (SELECT count(*) FROM servicos.agendamentos_food_truck a WHERE a.organizacao_id = $1 AND a.data = $2 AND a.categoria = $3 AND a.estado IN ('agendada','confirmada')
+               AND NOT ${fornecedorEspecialSQL('a.organizacao_id', 'a.agendado_por', 'a.nome')})
+            + (SELECT count(*) FROM servicos.fila_espera_food_truck f WHERE f.organizacao_id = $1 AND f.data = $2 AND f.categoria = $3 AND f.estado = 'convocada' AND f.prazo_em > $4 AND f.id <> $5
+               AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')})
               AS total`,
       [organizacaoId, f.data, f.categoria, agora, filaId],
     )).rows[0].total as number;
