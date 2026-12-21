@@ -10,7 +10,7 @@ import { SITUACAO_ACOMPANHAMENTO, TabelaVisitasFoodTruck } from '@/src/site/admi
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Histórico de visitas · Food Truck · Administração' };
 
-type Busca = { de?: string; ate?: string; q?: string; categoria?: string; situacao?: string; ok?: string; erro?: string };
+type Busca = { de?: string; ate?: string; q?: string; categoria?: string; situacao?: string; reserva?: string; ok?: string; erro?: string };
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<Busca> }) {
@@ -25,6 +25,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     ate: DATA.test(b.ate ?? '') ? b.ate : undefined,
     busca: b.q?.slice(0, 100) || undefined,
     categoria: ['salgado', 'doce', 'livre'].includes(b.categoria ?? '') ? (b.categoria as FiltrosVisitas['categoria']) : undefined,
+    reserva: b.reserva === 'agendada' || b.reserva === 'confirmada' ? b.reserva : undefined,
     situacao: (SITUACOES_VISITA as readonly string[]).includes(b.situacao ?? '') ? (b.situacao as SituacaoVisita) : undefined,
   };
   const { itens, contagem, limitado } = await listarVisitasAdmin(pool, ctx, hoje, filtros);
@@ -49,6 +50,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <label>Categoria
           <select name="categoria" defaultValue={filtros.categoria ?? ''}>
             <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
+          </select>
+        </label>
+        <label>Estado da reserva
+          <select name="reserva" defaultValue={filtros.reserva ?? ''}>
+            <option value="">Todos</option>
+            <option value="agendada">Aguardando confirmação</option>
+            <option value="confirmada">Confirmada pelo fornecedor</option>
           </select>
         </label>
         <label>Situação

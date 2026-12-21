@@ -32,6 +32,8 @@ export type FiltrosVisitas = {
   busca?: string;
   categoria?: CategoriaFoodTruck;
   situacao?: SituacaoVisita;
+  /** Estado original da reserva (não confundir com situação de comparecimento). */
+  reserva?: 'agendada' | 'confirmada';
 };
 
 export type VisitaAcompanhamento = {
@@ -62,6 +64,7 @@ export async function listarVisitasAdmin(pool: pg.Pool, ctx: Contexto, hoje: str
     const busca = filtros.busca?.trim().slice(0, 100);
     if (busca) { args.push(`%${busca.replace(/[\\%_]/g, (m) => `\\${m}`)}%`); cond.push(`a.nome ILIKE $${args.length}`); }
     if (filtros.categoria) { args.push(filtros.categoria); cond.push(`a.categoria = $${args.length}`); }
+    if (filtros.reserva === 'agendada' || filtros.reserva === 'confirmada') { args.push(filtros.reserva); cond.push(`a.estado = $${args.length}`); }
     const onde = cond.length ? `WHERE ${cond.join(' AND ')}` : '';
     // A contagem considera os demais filtros, mas não a situação, para orientar a escolha do grupo.
     const cont = await c.query(
