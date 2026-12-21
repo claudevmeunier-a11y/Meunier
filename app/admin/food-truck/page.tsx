@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Central do Food Truck · Administração' };
 
 const CAMINHO = '/admin/food-truck';
-const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 const SITUACAO_VISITA: Record<string, string> = {
   agendada: 'Agendada', confirmada: 'Confirmada', cancelada: 'Cancelada', liberada: 'Vaga liberada', falta: 'Falta registrada',
 };
@@ -215,7 +215,7 @@ export default async function Pagina({ searchParams }: {
             <div style={{ overflowX: 'auto', marginTop: 18 }}>
               <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: '.82rem', textAlign: 'right' }}>
                 <thead><tr style={{ background: '#f1f5f1', color: '#24543a' }}>
-                  {['Mês', 'Total', 'Confirmados', 'Pendentes', 'Cancelados', 'Faltas', 'Salgado', 'Doce', 'Livre'].map((h) => <th key={h} scope="col" style={{ padding: '9px 7px', textAlign: h === 'Mês' ? 'left' : 'right' }}>{h}</th>)}
+                  {['Mês', 'Total', 'Confirmados', 'Pendentes', 'Cancelados', 'Faltas', 'Salgado', 'Doce', 'Diversos'].map((h) => <th key={h} scope="col" style={{ padding: '9px 7px', textAlign: h === 'Mês' ? 'left' : 'right' }}>{h}</th>)}
                 </tr></thead>
                 <tbody>{historico.map((h) => <tr key={h.mes} style={{ borderBottom: '1px solid #e5ece7' }}>
                   <th scope="row" style={{ padding: '9px 7px', textAlign: 'left' }}>{h.mes.slice(5)}/{h.mes.slice(0, 4)}</th>

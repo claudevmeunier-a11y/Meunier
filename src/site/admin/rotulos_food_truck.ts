@@ -1,6 +1,6 @@
 import type { SituacaoOperacional } from '../../servicos/food_truck_fornecedores';
 
-export const CATEGORIA_FT: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+export const CATEGORIA_FT: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 export const SITUACAO_VISITA_FT: Record<string, string> = {
   agendada: 'Agendada', confirmada: 'Confirmada', cancelada: 'Cancelada', liberada: 'Vaga liberada', falta: 'Falta registrada',
 };

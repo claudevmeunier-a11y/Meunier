@@ -55,7 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <label>Nome fantasia ou responsável<input name="q" type="search" maxLength={100} defaultValue={filtros.busca ?? ''} /></label>
         <label>Categoria
           <select name="categoria" defaultValue={filtros.categoria ?? ''}>
-            <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+            <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
           </select>
         </label>
         <label>Análise

@@ -151,7 +151,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               <label>Nome fantasia<input name="nome" required maxLength={200} defaultValue={f.nome} /></label>
               <label>Categoria
                 <select name="tipoComida" defaultValue={f.categoria}>
-                  <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+                  <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
                 </select>
               </label>
               <label>Responsável<input name="responsavelNome" maxLength={200} defaultValue={f.responsavel ?? ''} /></label>
