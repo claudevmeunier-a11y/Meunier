@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
+import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, horarioPadraoFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
@@ -39,6 +39,21 @@ describe('ficha do Food Truck', () => {
     // WhatsApp só é publicado com autorização expressa do fornecedor.
     expect(descricaoEvento(f!)).not.toContain('wa.me');
     expect(descricaoEvento({ ...f!, comercial: { ...f!.comercial, whatsappDivulgacao: true } })).toContain('https://wa.me/5519999990000?text=');
+  });
+
+  it('salva dados e horários juntos e rejeita todo o envio se o horário for inválido', async () => {
+    const p = await novoUsuario('ficha_horario_unico');
+    const base = { nome: 'Truck Horário', tipoComida: 'doce', descricao: 'Bolo', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
+    const padrao = horarioPadraoFornecedor({ horaInicio: 18, horaFim: 22 });
+    expect(padrao).toEqual({ inicio: '18:00', fim: '22:00' });
+    await salvarFicha(app, org.id, p.id, { ...base, aceiteRegulamento: true, horario: padrao });
+    expect((await lerFicha(app, org.id, p.id))?.horario).toEqual(padrao);
+    await salvarFicha(app, org.id, p.id, { ...base, descricao: 'Torta', tipoComida: 'salgado', cpf: '', horario: { inicio: '19:00', fim: '21:30' } });
+    expect(await lerFicha(app, org.id, p.id)).toMatchObject({ descricao: 'Torta', tipoComida: 'doce', horario: { inicio: '19:00', fim: '21:30' } });
+    await expect(salvarFicha(app, org.id, p.id, { ...base, descricao: 'Não salvar', horario: { inicio: '17:00', fim: '22:00' } })).rejects.toThrow('entre 18h e 22h');
+    expect(await lerFicha(app, org.id, p.id)).toMatchObject({ descricao: 'Torta', horario: { inicio: '19:00', fim: '21:30' } });
+    await salvarFicha(app, org.id, p.id, { ...base, descricao: 'Bolo de novo' });
+    expect((await lerFicha(app, org.id, p.id))?.horario).toEqual({ inicio: '19:00', fim: '21:30' });
   });
 
   it('valida uma lista padronizada de tipos de comida', () => {

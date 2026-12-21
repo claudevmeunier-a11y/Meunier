@@ -265,7 +265,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <input type="hidden" name="data" value={dataSelecionada} />
                     <label className="ft-ciente">
                       <input type="checkbox" name="cienteRegras" required />
-                      <span>Estou ciente das <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">regras e políticas para agendamento de visitas</a>.</span>
+                      <span>Li o <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">regulamento do Food Truck</a> e estou ciente das regras de agendamento.</span>
                     </label>
                   </form>
                   <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Agendar visita</button>

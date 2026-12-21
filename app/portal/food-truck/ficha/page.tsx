@@ -15,11 +15,11 @@ import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
-import { salvarHorarioAcao } from '../acoes';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
-import { TIPOS_VEICULO, rotulosTiposAlimento, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, rotulosTiposAlimento, FORMAS_PAGAMENTO, horarioPadraoFornecedor, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
-function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null }) {
+function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: string | null; horario: { inicio: string; fim: string } }) {
+  const simNao = (v: boolean | null) => v === null ? 'Não divulgado' : v ? 'Sim' : 'Não';
   const linhas: Array<[string, string]> = [
     ['Nome do Food Truck', ficha.nome],
     ['E-mail', email || '—'],
@@ -36,6 +36,15 @@ function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null 
     ['Cor do veículo', ficha.corVeiculo || '—'],
     ['Placa do veículo', ficha.placa],
     ['Documento', ficha.documentoNome || 'não anexado'],
+    ['Início do atendimento', horario.inicio],
+    ['Término do atendimento', horario.fim],
+    ['Especialidade', ficha.comercial.especialidade || '—'],
+    ['Instagram', ficha.comercial.instagram ? '@' + ficha.comercial.instagram : '—'],
+    ['Formas de pagamento', ficha.comercial.formasPagamento.map((v) => FORMAS_PAGAMENTO[v as keyof typeof FORMAS_PAGAMENTO]).filter(Boolean).join(', ') || '—'],
+    ['Aceita encomendas antecipadas', simNao(ficha.comercial.aceitaEncomendas)],
+    ['Faz entrega nas residências', simNao(ficha.comercial.fazEntrega)],
+    ['Observação sobre encomendas e entrega', ficha.comercial.observacaoComercial || '—'],
+    ['Autoriza divulgar WhatsApp na agenda', ficha.comercial.whatsappDivulgacao ? 'Sim' : 'Não'],
   ];
   return (
     <ul className="perfis-lista ficha-respostas">
@@ -68,6 +77,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const versaoPendente = ficha ? await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId) : null;
   const regulamento = await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck');
   const faixa = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
+  const email = await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null);
+  const horario = ficha?.horario ?? horarioPadraoFornecedor(faixa);
 
   return (
     <div className="perfis-tela portal-tela ft-campos ft-ficha-compacta">
@@ -90,7 +101,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>
             )}
             <EditorFotoPerfil modoFoodTruck fotoUrl={await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null)} iniciais={ficha.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/food-truck/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
-            <EditarFicha leitura={<Linhas ficha={ficha} email={await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null)} />} senha={<div className="ft-senha-quadro">
+            <EditarFicha leitura={<Linhas ficha={ficha} email={email} horario={horario} />} senha={<div className="ft-senha-quadro">
                 <h3 className="ft-senha-titulo">Trocar senha</h3>
                 <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">
                   <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
@@ -102,16 +113,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </div>
                 </form>
               </div>}>
-              <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
+              <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} faixa={faixa} email={email} />
             </EditarFicha>
-            <div style={{ borderTop: '1px solid var(--ds-borda)', marginTop: 18, paddingTop: 12 }}>
-            <p><small>Você escolhe o horário, entre {faixa.horaInicio}h e {faixa.horaFim}h. Ele aparece na agenda da associação nas visitas que você marcar a partir de agora. Deixe em branco para usar {faixa.horaInicio}h às {faixa.horaFim}h.</small></p>
-            <form action={salvarHorarioAcao} className="gp-formulario ft-senha-form">
-              <label>Início<input name="inicio" type="time" step={900} defaultValue={ficha.horario?.inicio ?? ''} /></label>
-              <label>Término<input name="fim" type="time" step={900} defaultValue={ficha.horario?.fim ?? ''} /></label>
-              <button className="ft-acao-btn ft-acao-verde" type="submit">Salvar horário</button>
-            </form>
-            </div>
           </div>
         </section>
       ) : null}
@@ -122,7 +125,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <h2 id="dados-ficha">Cadastro do Food Truck</h2>
           </header>
           <div className="perfis-corpo">
-            <FormularioFicha temRegulamento={Boolean(await infoRegulamento(pool, sessao.ctx.organizacaoId, 'food_truck'))} />
+            <FormularioFicha temRegulamento={Boolean(regulamento)} faixa={faixa} email={email} />
           </div>
         </section>
       )}
