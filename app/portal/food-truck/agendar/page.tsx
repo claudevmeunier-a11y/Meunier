@@ -107,6 +107,47 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="ft-agenda-unica ft-campos">
+      <style>{`
+        /* Agenda do fornecedor: padrão compacto de datas e marcadores no celular. */
+        @media (max-width: 650px) {
+          .ft-agenda-unica .ft-agenda-calendario .cal-dia.cal-dia-neutro {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 3px;
+            min-height: 40px;
+            padding-block: 4px;
+          }
+          .ft-agenda-unica .ft-agenda-calendario .cal-dia-identidade {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+          }
+          .ft-agenda-unica .ft-agenda-calendario .cal-numero { text-align: left; }
+          .ft-agenda-unica .ft-agenda-calendario .cal-pontos {
+            display: flex;
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 2px;
+            width: 100%;
+            min-width: 0;
+          }
+          .ft-agenda-unica .ft-agenda-calendario .cal-pontos .cal-ponto {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 6px;
+          }
+        }
+        @media (max-width: 380px) {
+          .ft-agenda-unica .ft-agenda-calendario .cal-pontos .cal-ponto {
+            width: 5px;
+            height: 5px;
+            flex-basis: 5px;
+          }
+        }
+      `}</style>
       <h1 className="ft-agenda-instrucao">Selecione a data pretendida</h1>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
