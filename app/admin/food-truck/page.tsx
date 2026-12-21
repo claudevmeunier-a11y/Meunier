@@ -3,7 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
-import { indicadoresFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
+import { indicadoresFoodTruck, indicadoresMensaisFoodTruck, programacaoDoDia, fornecedoresComFoto, JANELA_FALTAS_DIAS } from '@/src/servicos/food_truck_central';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
@@ -53,8 +53,9 @@ export default async function Pagina({ searchParams }: {
   const podeDocumento = permissoes.has('food_truck.documentos');
 
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
-  const [ind, vagasMes, fichas, agendaCompleta] = await Promise.all([
+  const [ind, indMes, vagasMes, fichas, agendaCompleta] = await Promise.all([
     indicadoresFoodTruck(pool, ctx, hoje),
+    indicadoresMensaisFoodTruck(pool, ctx, ano, mes),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
@@ -91,15 +92,22 @@ export default async function Pagina({ searchParams }: {
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
-      {!modoAgenda && <section className="painel-indicadores" aria-label="Indicadores do Food Truck">
-        <IndicadorGerencial href="/admin/food-truck/fornecedores?atividade=ativo" rotulo="Fornecedores ativos" valor={ind.fornecedores} periodo="Agendaram nos últimos 90 dias" tom="verde"
-          icone={<svg {...IC}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>} />
-        <IndicadorGerencial href={comVisao('visitas')} ativo={visao === 'visitas'} rotulo="Visitas agendadas" valor={ind.visitasAgendadas} periodo="De hoje em diante" tom="dourado"
-          icone={<svg {...IC}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>} />
-        <IndicadorGerencial href={comVisao('fila')} ativo={visao === 'fila'} rotulo="Na fila de espera" valor={ind.naFila} periodo="Datas de hoje em diante" tom="dourado"
-          icone={<svg {...IC}><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11h4M17 15h4" /></svg>} />
-        <IndicadorGerencial href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas pendentes de tratamento" valor={ind.faltasPendentes} periodo={`Últimos ${JANELA_FALTAS_DIAS} dias`} tom="vermelho"
-          icone={<svg {...IC}><path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" /></svg>} />
+      {!modoAgenda && <section className="ft-indicadores-mensais" aria-label="Indicadores mensais do Food Truck">
+        <a className="ft-indicador-mensal ft-indicador-total" href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>
+          <span>Agendamentos no mês</span><strong>{indMes.total}</strong><small>Todos os estados · {mesLink}</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-confirmados" href={comVisao('visitas')}>
+          <span>Confirmados</span><strong>{indMes.confirmados}</strong><small>Reservas confirmadas</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-aguardando" href={comVisao('visitas')}>
+          <span>Aguardando confirmação</span><strong>{indMes.aguardando}</strong><small>Reservas agendadas</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-cancelados" href="/admin/food-truck/historico">
+          <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
+        </a>
+        <a className="ft-indicador-mensal ft-indicador-fila" href="/admin/food-truck/fila">
+          <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
+        </a>
       </section>}
 
       <div className="ft-dashboard-grade">
