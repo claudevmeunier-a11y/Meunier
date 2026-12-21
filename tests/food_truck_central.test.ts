@@ -3,7 +3,7 @@ import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { definirFotoFornecedorAdmin, fornecedoresComFoto, fotoFornecedor, indicadoresFoodTruck, programacaoDoDia } from '../src/servicos/food_truck_central.js';
+import { definirFotoFornecedorAdmin, fornecedoresComFoto, fotoFornecedor, indicadoresFoodTruck, historicoMensalFoodTruck, periodoHistoricoFoodTruck, programacaoDoDia } from '../src/servicos/food_truck_central.js';
 import { estadosDasVagas } from '../src/site/barra_vagas_food_truck.js';
 import { destinoSeguro } from '../src/site/admin/destino_food_truck.js';
 
@@ -95,6 +95,15 @@ describe('central de Food Trucks (fase 1): indicadores e programação do dia', 
     expect(prog.fila[0]).toMatchObject({ nome: 'Truck Gama', posicao: 1, estado: 'aguardando' });
   });
 
+  it('consulta um período específico, incluindo meses sem visitas', async () => {
+    const ctx = { organizacaoId: org.id, usuarioId: gestor.id };
+    const periodos = await historicoMensalFoodTruck(app, ctx, 2032, 3, '2032-01', '2032-03');
+    expect(periodos.map((m) => [m.mes, m.total])).toEqual([['2032-01', 1], ['2032-02', 0], ['2032-03', 4]]);
+    expect(periodos[2]).toMatchObject({ confirmados: 2, aguardando: 1, cancelados: 1, salgado: 4 });
+    expect((await historicoMensalFoodTruck(app, ctx, 2032, 3)).length).toBe(12);
+    expect((await historicoMensalFoodTruck(app, ctx, 2032, 3, '2032-02', '2032-02')).map(m => m.total)).toEqual([0]);
+  });
+
   it('exige food_truck.gerenciar no servidor', async () => {
     await expect(indicadoresFoodTruck(app, { organizacaoId: org.id, usuarioId: morador.id }, '2032-03-10')).rejects.toThrow();
     await expect(programacaoDoDia(app, { organizacaoId: org.id, usuarioId: morador.id }, '2032-03-12')).rejects.toThrow();
@@ -110,6 +119,14 @@ describe('central de Food Trucks (fase 1): indicadores e programação do dia', 
 });
 
 describe('central de Food Trucks: apoio da tela', () => {
+  it('valida a janela de evolução e o padrão de 12 meses', () => {
+    expect(periodoHistoricoFoodTruck(2026, 12)).toEqual({ inicio: '2026-01', fim: '2026-12' });
+    expect(periodoHistoricoFoodTruck(2026, 2)).toEqual({ inicio: '2025-03', fim: '2026-02' });
+    expect(periodoHistoricoFoodTruck(2026, 12, '2025-11', '2026-02')).toEqual({ inicio: '2025-11', fim: '2026-02' });
+    expect(() => periodoHistoricoFoodTruck(2026, 12, '2026-10', '2026-09')).toThrow('posterior');
+    expect(() => periodoHistoricoFoodTruck(2026, 12, '2020-01', '2026-12')).toThrow('60 meses');
+    expect(() => periodoHistoricoFoodTruck(2026, 12, '2026-13', '2026-12')).toThrow('mês inicial');
+  });
   it('distribui ocupadas, reservadas e livres na barra', () => {
     expect(estadosDasVagas(1, 1, 2)).toEqual(['ocupado', 'reservado']);
     expect(estadosDasVagas(0, 0, 1)).toEqual(['livre']);
