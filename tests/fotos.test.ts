@@ -48,7 +48,7 @@ describe('fotos do site: revisão e publicação', () => {
   it('envia foto como rascunho, sem publicá-la', async () => {
     fotoId = await enviarImagem(app, admin, { nome: 'piscina.png', dados: PNG, legenda: 'Piscina' });
     expect(await imagemPublicada(app, org.id, fotoId)).toBeNull();
-    expect(await fotosPublicadas(app, org.id)).not.toContain(fotoId);
+    expect((await fotosPublicadas(app, org.id)).map(f => f.id)).not.toContain(fotoId);
   });
 
   it.skipIf(!APROVACAO_EM_DUPLA)('o autor não publica a própria foto', async () => {
@@ -60,12 +60,18 @@ describe('fotos do site: revisão e publicação', () => {
     const img = await imagemPublicada(app, org.id, fotoId);
     expect(img?.tipo).toBe('image/png');
     expect(img?.dados.equals(PNG)).toBe(true);
-    expect(await fotosPublicadas(app, org.id)).toContain(fotoId);
+    expect((await fotosPublicadas(app, org.id)).map(f => f.id)).toContain(fotoId);
+  });
+
+  it('prioriza a foto identificada pela legenda Portaria', async () => {
+    const portaria = await enviarImagem(app, admin, { nome: 'portaria.jpg', dados: JPEG, legenda: 'Portaria' });
+    await publicarImagem(app, revisor, portaria);
+    expect((await fotosPublicadas(app, org.id))[0]).toEqual({ id: portaria, principal: true });
   });
 
   it('outra organização não recebe a foto, mesmo com o ID', async () => {
     expect(await imagemPublicada(app, outra.id, fotoId)).toBeNull();
-    expect(await fotosPublicadas(app, outra.id)).not.toContain(fotoId);
+    expect((await fotosPublicadas(app, outra.id)).map(f => f.id)).not.toContain(fotoId);
   });
 
   it('recusa arquivo que não é imagem e arquivo acima de 3 MB', async () => {

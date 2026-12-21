@@ -20,7 +20,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
     <>
       <AvisoProvisorio />
       <section className="hero hero-fundo hero-carrossel" aria-labelledby="titulo">
-        <CarrosselInicio fotos={fotos} />
+        <CarrosselInicio fotos={fotos.map(foto => foto.id)} principal={fotos[0]?.principal ?? false} />
         <div className="hero-conteudo">
           <h1 id="titulo" className="hero-titulo">Onde a natureza é uma extensão da sua casa.</h1>
         </div>
