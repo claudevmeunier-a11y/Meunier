@@ -114,26 +114,26 @@ export default async function Pagina({ searchParams }: {
         }
       `}</style>}
       {modoAgenda && <style>{`
-        /* Agenda administrativa: no celular, o número precede os marcadores de vagas. */
+        /* Agenda administrativa: no celular, data e marcadores alinhados à esquerda. */
         @media (max-width: 650px) {
           .ft-central-agenda .cal-dia.cal-dia-neutro {
             flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
             justify-content: flex-start;
             gap: 3px;
           }
           .ft-central-agenda .cal-dia-identidade {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             width: 100%;
           }
-          .ft-central-agenda .cal-numero { text-align: center; }
+          .ft-central-agenda .cal-numero { text-align: left; }
           .ft-central-agenda .cal-pontos {
             display: flex;
             flex-flow: row wrap;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 2px;
             width: 100%;
             min-width: 0;
