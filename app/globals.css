@@ -2524,3 +2524,42 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
   background: repeating-linear-gradient(135deg, #40a978 0 4px, #fff 4px 7px);
 }
+
+
+/* Food Truck: disposição do dashboard aprovada — fundo claro, agenda lado a lado. */
+.ft-dashboard-grade {
+  display: grid;
+  grid-template-columns: minmax(310px, 1fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 14px;
+}
+.ft-dashboard-grade > * { min-width: 0; margin: 0; }
+.ft-dashboard-grade .ft-central-agenda .ft-central-corpo { padding: 12px; }
+.ft-dashboard-grade .cal-vagas { font-size: .88rem; }
+.ft-dashboard-grade .cal-grade { gap: 4px; }
+.ft-dashboard-grade .cal-dia,
+.ft-dashboard-grade .cal-dia.cal-passado {
+  min-height: 58px;
+  padding: 5px 3px;
+  border-radius: 8px;
+}
+.ft-dashboard-grade .cal-semana { color: #245c3c; }
+.ft-dashboard-grade .cal-dia.cal-selecionado {
+  background: #07592f;
+  color: #fff;
+  border-color: #07592f;
+  outline: none;
+}
+.ft-dashboard-grade .cal-dia.cal-selecionado .cal-numero { color: #fff; }
+.ft-dashboard-grade .ft-central-dia { min-width: 0; }
+.ft-dashboard-grade .ft-data-card { margin: 0; }
+.ft-dashboard-grade .ft-cards-vagas { min-width: 0; }
+@media (max-width: 1050px) {
+  .ft-dashboard-grade { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .ft-dashboard-grade { gap: 12px; }
+  .ft-dashboard-grade .cal-dia,
+  .ft-dashboard-grade .cal-dia.cal-passado { min-height: 48px; }
+  .ft-dashboard-grade .cal-grade { gap: 3px; }
+}

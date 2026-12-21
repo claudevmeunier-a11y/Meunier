@@ -3365,6 +3365,18 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
     background: repeating-linear-gradient(135deg, #40a978 0 4px, #18211c 4px 7px)
 }
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-semana {
+    color: hsl(146 44% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-dia.cal-selecionado {
+    background: #07592f;
+    color: #fff;
+    border-color: hsl(149 30% 45%);
+    outline: none
+}
+:where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-dia.cal-selecionado .cal-numero {
+    color: #fff
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
