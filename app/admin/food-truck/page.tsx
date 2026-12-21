@@ -8,7 +8,7 @@ import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servi
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
-import { CATEGORIAS_FT, NOME_GRUPO_FT } from '@/src/site/barra_vagas_food_truck';
+import { CATEGORIAS_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
@@ -142,46 +142,47 @@ export default async function Pagina({ searchParams }: {
               </div>
             </div>
 
-            <ul className="ft-cards-vagas">
-              {CATEGORIAS_FT.flatMap((c) => {
-                const doGrupo = ativos.filter((a) => a.categoria === c);
-                const doGoogle = eventosGoogleDoDia.filter((e) => e.categoria === c);
-                return Array.from({ length: parametros.vagas[c] }, (_, i) => {
-                  const a = doGrupo[i];
-                  const g = !a ? doGoogle[i - doGrupo.length] : undefined;
-                  const reservada = !a && !g && i < doGrupo.length + doGoogle.length + reservas[c];
-                  const rotulo = `${NOME_GRUPO_FT[c]} · Vaga ${String(i + 1).padStart(2, '0')}`;
-                  return (
-                    <li key={`${c}-${i}`} className={`ft-card-vaga${a || g ? '' : ' ft-card-livre'}${a && a.id === selecionada?.id ? ' ft-card-selecionado' : ''}`}>
-                      <span className="ft-card-rotulo">{rotulo}</span>
-                      {a ? (
-                        <>
-                          <FotoFornecedor src={foto(a.usuarioId)} nome={a.nome} />
-                          <a className="ft-card-nome" href={`${retornoDia}&visita=${a.id}#detalhe`} title={a.nome}>{a.nome}</a>
-                          <span className="ft-card-horario">{horarioVisita(a)}</span>
-                          <StatusVisita estado={a.estado} />
-                        </>
-                      ) : g ? (
-                        <>
-                          <FotoFornecedor src={null} nome={g.nome} />
-                          <span className="ft-card-nome" title={g.nome}>{g.nome}</span>
-                          <span className="ft-card-horario">Agendamento da Agenda Oficial</span>
-                          <StatusVisita estado="agenda_google" />
-                        </>
-                      ) : (
-                        <>
-                          <span className="ft-foto ft-foto-normal ft-foto-vazia" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                          </span>
-                          <span className="ft-card-nome ft-card-nome-vazio">{reservada ? 'Reservada pela fila' : 'Vaga disponível'}</span>
-                          {reservada ? <StatusVisita estado="reservada" /> : <StatusVisita estado="disponivel" />}
-                        </>
-                      )}
-                    </li>
-                  );
-                });
-              })}
-            </ul>
+            <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <table className="ft-agenda-tabela" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.86rem', minWidth: 420 }}>
+                <thead>
+                  <tr style={{ background: '#f1f5f1', color: '#24543a', textAlign: 'left' }}>
+                    <th scope="col" style={{ padding: '11px 10px' }}>Horário</th>
+                    <th scope="col" style={{ padding: '11px 10px' }}>Fornecedor</th>
+                    <th scope="col" style={{ padding: '11px 10px' }}>Categoria</th>
+                    <th scope="col" style={{ padding: '11px 10px' }}>Situação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ativos.map((a) => (
+                    <tr key={a.id} style={{ borderBottom: '1px solid #e5ece7' }}>
+                      <td style={{ padding: '10px' }}>{horarioVisita(a)}</td>
+                      <td style={{ padding: '10px' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <FotoFornecedor src={foto(a.usuarioId)} nome={a.nome} tamanho="pequena" />
+                          <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
+                        </span>
+                      </td>
+                      <td style={{ padding: '10px' }}>{ROTULO[a.categoria]}</td>
+                      <td style={{ padding: '10px' }}><StatusVisita estado={a.estado} /></td>
+                    </tr>
+                  ))}
+                  {eventosGoogleDoDia.map((g, i) => (
+                    <tr key={`google-${i}`} style={{ borderBottom: '1px solid #e5ece7' }}>
+                      <td style={{ padding: '10px' }}>{textoHorario(parametros)}</td>
+                      <td style={{ padding: '10px' }}>{g.nome}</td>
+                      <td style={{ padding: '10px' }}>{ROTULO[g.categoria]}</td>
+                      <td style={{ padding: '10px' }}><StatusVisita estado="agenda_google" /></td>
+                    </tr>
+                  ))}
+                  {ativos.length === 0 && eventosGoogleDoDia.length === 0 && (
+                    <tr><td colSpan={4} style={{ padding: 16, textAlign: 'center', color: '#5a7062' }}>Nenhum agendamento ativo nesta data.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ marginTop: 10, fontSize: '.79rem', color: '#536d5c' }}>
+              {livres} {livres === 1 ? 'vaga disponível' : 'vagas disponíveis'} · {Object.values(reservas).reduce((a, b) => a + b, 0)} reservadas pela fila
+            </p>
 
           </div>
         </section>
