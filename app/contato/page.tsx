@@ -11,7 +11,7 @@ export default async function Pagina() {
   const digitos = site.contato.telefone.replace(/\D/g, '');
   const whatsapp = digitos.length >= 10 ? `https://wa.me/55${digitos}` : null;
   return (
-    <div className="pub-pagina">
+    <div className="pub-pagina pub-viewport pub-contato">
       <TituloPublico titulo="Fale conosco" subtitulo="Estamos à disposição para atendê-lo." />
       <div className="contato-grade">
         <section className="pub-cartao" aria-labelledby="ct-whatsapp">

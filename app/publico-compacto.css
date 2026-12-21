@@ -1,0 +1,87 @@
+/* Cabeçalho e rodapé públicos têm dimensões idênticas em todas as rotas, inclusive a página inicial. */
+.pub-login { width:100%; max-width:520px; margin:0 auto; }
+.pub-login > h1 { margin:0 0 10px; }
+.pub-login > p { margin:8px 0 12px; }
+.pub-login > .cartao { display:block; padding:16px 20px; }
+.pub-login > .cartao > p { margin:0 0 12px; }
+.pub-login > .cartao > p:last-child { margin-bottom:0; }
+.pub-login .campo-mostrar { font-size:.9rem; }
+.pub-login .campo-mostrar input[type="checkbox"] { min-height:0; height:18px; width:18px; margin:0; }
+.pub-login .entrar-botao { min-height:44px; padding:9px 16px; }
+.pub-login > p:last-child { text-align:center; margin:12px 0 0; }
+@media (min-width:900px) {
+  body:has(> main#conteudo > .pub-viewport) {
+    min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+  }
+  html:has(body > .cabecalho) { scrollbar-gutter:stable; }
+  body:has(> .cabecalho) > .cabecalho,
+  body:has(> .cabecalho) > .rodape { flex:none; }
+  body:has(> .cabecalho) > .cabecalho { position:sticky; top:0; z-index:40; }
+  body:has(> .cabecalho) > .cabecalho .cab-linha {
+    padding:8px 16px 6px; justify-content:center;
+  }
+  body:has(> .cabecalho) > .cabecalho .cab-linha .marca img {
+    width:auto; max-width: min(280px,64vw); height:clamp(84px,17dvh,156px); object-fit:contain;
+  }
+  body:has(> .cabecalho) > .cabecalho .menu a {
+    padding:8px 17px; font-size:.95rem;
+  }
+  body:has(> .cabecalho) > .cabecalho .menu .menu-acesso .login-botao {
+    margin:4px 8px; padding:5px 16px;
+  }
+  body:has(> main#conteudo > .pub-viewport) > main#conteudo {
+    flex:1 0 auto; min-height:0; width:100%; max-width:1200px;
+    padding:clamp(12px,2dvh,24px) clamp(18px,3vw,32px);
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  body:has(> .cabecalho) > .rodape {
+    display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 20px;
+    padding:7px 12px; font-size:.78rem; line-height:1.35;
+  }
+  body:has(> .cabecalho) > .rodape p { margin:0; font-size:inherit; }
+  .pub-viewport .pub-titulo { margin:0 0 clamp(12px,2dvh,24px); }
+  .pub-viewport .pub-titulo h1 { font-size:clamp(1.65rem,3vw,2.25rem); line-height:1.2; }
+  .pub-viewport .pub-titulo-linha { margin:7px auto 0; }
+  .pub-viewport .pub-titulo p { margin:8px auto 0; font-size:.95rem; }
+  .pub-viewport .pub-cartao { padding:clamp(14px,2vw,24px); line-height:1.4; }
+  .pub-viewport .pub-cartao-titulo { font-size:1.22rem; margin:0 0 8px; gap:8px; line-height:1.2; }
+  .pub-viewport .pub-cartao-titulo svg { width:20px; height:20px; }
+  .pub-viewport .pub-horarios { gap:8px; }
+  .pub-viewport .pub-horarios dt { font-size:.88rem; }
+  .pub-viewport .pub-horarios dd { margin:1px 0 0; }
+  .pub-viewport .pub-horarios-divisao { padding-top:7px; }
+  .pub-viewport .pub-nota { font-size:.82rem; }
+  .pub-viewport .pub-endereco { gap:0; font-size:.94rem; }
+  .pub-viewport .pub-divisoria { margin:10px 0; }
+  .pub-viewport .pub-acao { padding-top:12px; }
+  .pub-viewport .pub-botao { min-height:42px; padding:6px 16px; font-size:.91rem; }
+  .pub-contato .contato-grade { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .pub-contato .contato-grade > :last-child { grid-column:auto; }
+  .pub-localizacao .local-grade { grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:16px; }
+  .pub-localizacao .local-mapa { position:relative; min-height:clamp(260px,43dvh,420px); }
+  .pub-localizacao .local-mapa iframe { position:absolute; inset:0; min-height:0; height:100%; }
+  .pub-login > h1 { font-size:1.65rem; line-height:1.2; padding-bottom:7px; }
+  .pub-login > p { font-size:.92rem; }
+  .pub-login > .cartao { padding:14px 18px; }
+  .pub-login .campo { font-size:.91rem; line-height:1.35; }
+  .pub-login .campo input:not([type="checkbox"]) { margin-top:4px; min-height:44px; padding:8px 11px; }
+  .pub-login .campo-mostrar { margin-top:6px; }
+}
+@media (min-width:900px) and (max-height:690px) {
+  body:has(> .cabecalho) > .cabecalho .cab-linha {
+    padding-top:5px; padding-bottom:4px;
+  }
+  body:has(> .cabecalho) > .cabecalho .cab-linha .marca img {
+    height:clamp(75px,15dvh,105px);
+  }
+  body:has(> main#conteudo > .pub-viewport) > main#conteudo { padding-top:12px; padding-bottom:12px; }
+  .pub-viewport .pub-cartao { padding:13px 16px; }
+  .pub-viewport .pub-texto { font-size:.93rem; }
+  .pub-viewport .pub-titulo { margin-bottom:12px; }
+  .pub-viewport .pub-horarios dt, .pub-viewport .pub-nota { line-height:1.3; }
+  .pub-viewport .pub-aberto { font-size:1rem; }
+  .pub-viewport .pub-divisoria { margin:8px 0; }
+  .pub-login > .cartao > p { margin-bottom:9px; }
+  .pub-login > .cartao > p:last-child { margin-bottom:0; }
+}
+/* Sem bloquear rolagem: telas estreitas, avisos e MFA podem ampliar o conteúdo. */

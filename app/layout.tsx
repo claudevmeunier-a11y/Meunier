@@ -9,6 +9,7 @@ import { cookies } from 'next/headers';
 import { COOKIE_TEMA, lerTema } from '@/src/site/tema';
 import './globals.css';
 import './tema-escuro.css';
+import './publico-compacto.css';
 
 const corpo = Inter({ subsets: ['latin'], variable: '--fonte-corpo', display: 'swap' });
 

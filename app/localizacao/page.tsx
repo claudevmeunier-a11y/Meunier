@@ -12,7 +12,7 @@ export default async function Pagina() {
   const localMapa = '5HM2+75 Mirassol, São Paulo';
 
   return (
-    <div className="pub-pagina">
+    <div className="pub-pagina pub-viewport pub-localizacao">
       <TituloPublico titulo="Localização" />
       <div className="local-grade">
         <div className="local-mapa">
