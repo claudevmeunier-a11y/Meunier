@@ -3365,7 +3365,6 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
     background: repeating-linear-gradient(135deg, #40a978 0 4px, #18211c 4px 7px)
 }
-
 :where(html[data-tema="escuro"]) .ft-dashboard-grade .cal-semana {
     color: hsl(146 44% 76%)
 }
