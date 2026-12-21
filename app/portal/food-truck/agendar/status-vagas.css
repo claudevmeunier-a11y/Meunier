@@ -53,3 +53,16 @@
   .ft-agenda-unica .ft-vaga-nome { font-size: .83rem; }
   .ft-agenda-unica .ft-vaga-status { font-size: .69rem; padding: 5px 6px; }
 }
+
+/* Categorias em fichas cinza-claro, com separação visual. */
+.ft-agenda-unica .ft-vagas-grupos { display: grid; gap: 12px; margin-top: 18px; }
+.ft-agenda-unica .ft-vagas-grupo { background: #f4f5f6; border: 1px solid #e0e2e4; border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.ft-agenda-unica .ft-vagas-grupo-titulo { margin: 0; padding-bottom: 8px; border-bottom: 1px solid #d9dcdf; }
+.ft-agenda-unica .ft-vagas-grupo .ft-vagas { margin: 0; padding: 0; }
+.ft-agenda-unica .ft-fila-lista-card { margin-top: 24px; border: 1px solid #8fc3ec; border-radius: 16px; background: #eff7ff; overflow: hidden; }
+.ft-agenda-unica .ft-fila-lista-card h3 { margin: 0; padding: 11px 14px; background: #1468a8; color: white; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.ft-agenda-unica .ft-fila-lista-card h3 span { font-size: .9rem; }
+.ft-agenda-unica .ft-fila-lista-card ol { margin: 0; padding: 8px 16px 10px 38px; }
+.ft-agenda-unica .ft-fila-lista-card li { padding: 8px 0; border-bottom: 1px solid #cbdff1; }
+.ft-agenda-unica .ft-fila-lista-card li:last-child { border-bottom: 0; }
+.ft-agenda-unica .ft-fila-lista-card li span { display: block; color: #475569; font-size: .82rem; margin-top: 2px; }
