@@ -35,10 +35,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   return (
     <div className="perfis-tela ft-central ft-campos">
       <div className="perfis-titulo">
-        <h1>Histórico de visitas</h1>
+        <h1>{filtros.situacao === 'cancelada' ? 'Agendamentos cancelados' : 'Histórico de visitas'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <NavegacaoFoodTruck atual="historico" />
+      <NavegacaoFoodTruck atual={filtros.situacao === 'cancelada' ? 'cancelados' : 'historico'} />
       {b.ok && <p role="status" className="perfis-aviso">{b.ok}</p>}
       {b.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{b.erro}</p>}
 
