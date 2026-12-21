@@ -43,6 +43,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
     await salvarFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, {
       nome: String(fd.get('nome') ?? ''),
       tipoComida: String(fd.get('tipoComida') ?? ''),
+      tiposAlimento: fd.getAll('tiposAlimento').map(String),
       descricao: String(fd.get('descricao') ?? ''),
       whatsapp: String(fd.get('whatsapp') ?? ''),
       cardapioUrl: String(fd.get('cardapioUrl') ?? ''),

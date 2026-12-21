@@ -17,13 +17,14 @@ import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componente
 import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
 import { salvarHorarioAcao } from '../acoes';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
-import { TIPOS_VEICULO, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
+import { TIPOS_VEICULO, rotulosTiposAlimento, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 function Linhas({ ficha, email }: { ficha: FichaFoodTruck; email: string | null }) {
   const linhas: Array<[string, string]> = [
     ['Nome do Food Truck', ficha.nome],
     ['E-mail', email || '—'],
-    ['Tipo de comida', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
+    ['Categoria', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida],
+    ['Tipo de comida', rotulosTiposAlimento(ficha.tiposAlimento)],
     ['O que vende', ficha.descricao],
     ['Número de telefone (WhatsApp)', formatarTelefone(ficha.whatsapp)],
     ['Cardápio', ficha.cardapioUrl || '—'],

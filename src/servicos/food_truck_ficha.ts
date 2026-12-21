@@ -8,9 +8,45 @@ import { exigir, type Contexto } from '../autorizacao/permissoes';
 import type { DadosPublicacaoFoodTruck } from './publicacao_agenda/food_truck';
 import type { CategoriaFoodTruck } from './food_truck';
 
+export const TIPOS_ALIMENTO = {
+  acai: 'Açaí',
+  lanches: 'Lanches e hambúrgueres',
+  espetos: 'Espetos e churrasco',
+  wraps: 'Wraps',
+  pastel: 'Pastéis',
+  pizza: 'Pizza',
+  japonesa: 'Comida japonesa',
+  esfiha: 'Esfihas e quibes',
+  crepe: 'Crepes',
+  cachorro_quente: 'Cachorro-quente',
+  batata: 'Batatas',
+  salgadinhos: 'Salgadinhos',
+  pamonha_milho: 'Pamonha e milho',
+  sorvete: 'Sorvetes e paletas',
+  doces: 'Doces, bolos e sobremesas',
+  pudim: 'Pudins',
+  pipoca: 'Pipoca',
+  bebidas: 'Bebidas',
+  hortifruti: 'Hortifruti',
+  outros: 'Outros',
+} as const;
+export type TipoAlimento = keyof typeof TIPOS_ALIMENTO;
+
+export function validarTiposAlimento(valores: string[]): TipoAlimento[] {
+  const unicos = [...new Set(valores)];
+  if (unicos.length === 0) throw new ErroValidacao('Selecione pelo menos um tipo de comida.');
+  if (unicos.some((v) => !Object.hasOwn(TIPOS_ALIMENTO, v))) throw new ErroValidacao('Selecione tipos de comida válidos.');
+  return unicos as TipoAlimento[];
+}
+
+export function rotulosTiposAlimento(valores: readonly TipoAlimento[]): string {
+  return valores.map((v) => TIPOS_ALIMENTO[v]).filter(Boolean).join(', ') || 'Não classificado';
+}
+
 export type FichaFoodTruck = {
   nome: string;
   tipoComida: CategoriaFoodTruck;
+  tiposAlimento: TipoAlimento[];
   descricao: string;
   whatsapp: string;
   cardapioUrl: string | null;
@@ -156,7 +192,7 @@ export function validarFicha(d: {
 export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<FichaFoodTruck | null> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT nome, tipo_comida, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
+      `SELECT nome, tipo_comida, tipos_alimento, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
               tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo, especialidade, instagram, formas_pagamento,
               aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao,
               to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
@@ -170,6 +206,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
   return {
     nome: l.nome,
     tipoComida: l.tipo_comida,
+    tiposAlimento: l.tipos_alimento ?? [],
     descricao: l.descricao,
     whatsapp: l.whatsapp,
     cardapioUrl: l.cardapio_url,
@@ -206,6 +243,8 @@ export async function salvarFicha(
     nome: string; tipoComida: string; descricao: string; whatsapp: string; cardapioUrl?: string;
     responsavelNome: string; cpf: string; endereco: string; placa: string;
     tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string;
+    /** Seleção comercial independente da categoria de vaga. */
+    tiposAlimento?: string[];
     /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
     aceiteRegulamento?: boolean;
     /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
@@ -213,7 +252,7 @@ export async function salvarFicha(
   },
   documento?: { nome: string; dados: Buffer },
 ): Promise<void> {
-  const f = validarFicha(dados);
+  const tiposAlimento = dados.tiposAlimento === undefined ? undefined : validarTiposAlimento(dados.tiposAlimento);
   // O aceite do regulamento é obrigatório só na criação da ficha.
   const aceite = dados.aceiteRegulamento === true;
   let tipoDoc: string | null = null;
@@ -226,17 +265,22 @@ export async function salvarFicha(
   }
   await comOrganizacao(pool, organizacaoId, async (c) => {
     const existente = await c.query(
-      'SELECT 1 FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2',
+      'SELECT tipo_comida, cpf_cifrado FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE',
       [organizacaoId, usuarioId],
     );
     if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
+    const atual = existente.rows[0];
+    // Categoria da ficha já criada só pode ser alterada pela Administração.
+    // CPF em branco no formulário de edição mantém o CPF já cadastrado.
+    const f = validarFicha({ ...dados, tipoComida: atual?.tipo_comida ?? dados.tipoComida,
+      cpf: dados.cpf.trim() || (atual?.cpf_cifrado ? decifrar(atual.cpf_cifrado) : '') });
     await c.query(
       `INSERT INTO servicos.fichas_food_truck (organizacao_id, usuario_id, nome, tipo_comida, descricao, whatsapp, cardapio_url,
                                                 responsavel_nome, cpf_cifrado, endereco, placa, regulamento_aceito_em,
                                                 tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CASE WHEN $12::boolean THEN now() END, $13, $14, $15, $16)
        ON CONFLICT (organizacao_id, usuario_id)
-       DO UPDATE SET nome = EXCLUDED.nome, tipo_comida = EXCLUDED.tipo_comida, descricao = EXCLUDED.descricao,
+       DO UPDATE SET nome = EXCLUDED.nome, descricao = EXCLUDED.descricao,
                      whatsapp = EXCLUDED.whatsapp, cardapio_url = EXCLUDED.cardapio_url,
                      responsavel_nome = EXCLUDED.responsavel_nome, cpf_cifrado = EXCLUDED.cpf_cifrado,
                      endereco = EXCLUDED.endereco, placa = EXCLUDED.placa, tipo_veiculo = EXCLUDED.tipo_veiculo,
@@ -246,6 +290,9 @@ export async function salvarFicha(
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
         f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo, f.corVeiculo],
     );
+    if (tiposAlimento !== undefined) {
+      await c.query('UPDATE servicos.fichas_food_truck SET tipos_alimento = $3 WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId, tiposAlimento]);
+    }
     if (dados.comercial) {
       const m = dados.comercial;
       await c.query(
@@ -262,7 +309,7 @@ export async function salvarFicha(
         [organizacaoId, usuarioId, cifrarBytes(documento.dados), documento.nome.trim().slice(0, 200) || 'documento', tipoDoc, documento.dados.length],
       );
     }
-    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite, comercial: Boolean(dados.comercial) } });
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite, comercial: Boolean(dados.comercial), tiposAlimento: tiposAlimento ?? null } });
   });
 }
 

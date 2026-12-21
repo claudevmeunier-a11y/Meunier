@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
-import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarHorarioFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
+import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAlimento, validarHorarioFornecedor, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia } from '../src/servicos/food_truck.js';
@@ -28,17 +28,23 @@ describe('ficha do Food Truck', () => {
   it('salva, atualiza e lê a ficha da própria pessoa', async () => {
     expect(await lerFicha(app, org.id, pessoa.id)).toBeNull();
     const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
-    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Coxinha', aceiteRegulamento: true });
-    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Brigadeiro', aceiteRegulamento: true });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Bolo', aceiteRegulamento: true, tiposAlimento: ['doces'] });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Brigadeiro', cpf: '', tiposAlimento: ['doces', 'pudim', 'doces'], aceiteRegulamento: true });
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
-      nome: 'Truck Azul', tipoComida: 'doce', descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
+      nome: 'Truck Azul', tipoComida: 'doce', tiposAlimento: ['doces', 'pudim'], descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
       responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null, horario: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
     // WhatsApp só é publicado com autorização expressa do fornecedor.
     expect(descricaoEvento(f!)).not.toContain('wa.me');
     expect(descricaoEvento({ ...f!, comercial: { ...f!.comercial, whatsappDivulgacao: true } })).toContain('https://wa.me/5519999990000?text=');
+  });
+
+  it('valida uma lista padronizada de tipos de comida', () => {
+    expect(validarTiposAlimento(['acai', 'wraps', 'acai'])).toEqual(['acai', 'wraps']);
+    expect(() => validarTiposAlimento(['inventado'])).toThrow('tipos de comida válidos');
+    expect(() => validarTiposAlimento(['constructor'])).toThrow('tipos de comida válidos');
   });
 
   it('a cor do veículo é obrigatória e fica gravada na ficha', async () => {

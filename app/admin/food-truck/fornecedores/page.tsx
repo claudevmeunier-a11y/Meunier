@@ -4,6 +4,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFornecedores, type FiltrosFornecedores } from '@/src/servicos/food_truck_fornecedores';
+import { TIPOS_ALIMENTO, rotulosTiposAlimento, type TipoAlimento } from '@/src/servicos/food_truck_ficha';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
@@ -13,12 +14,13 @@ import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/a
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
 
-type Busca = { ok?: string; q?: string; categoria?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string; atividade?: string };
+type Busca = { ok?: string; q?: string; categoria?: string; tipoAlimento?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string; atividade?: string };
 
 function filtrosDe(b: Busca): FiltrosFornecedores {
   return {
     busca: b.q?.slice(0, 100) || undefined,
     categoria: ['salgado', 'doce', 'livre'].includes(b.categoria ?? '') ? (b.categoria as FiltrosFornecedores['categoria']) : undefined,
+    tipoAlimento: b.tipoAlimento === 'nao_classificado' ? 'nao_classificado' : Object.hasOwn(TIPOS_ALIMENTO, b.tipoAlimento ?? '') ? (b.tipoAlimento as TipoAlimento) : undefined,
     cadastro: b.cadastro === 'completo' || b.cadastro === 'incompleto' ? b.cadastro : undefined,
     documento: b.documento === 'pendente' || b.documento === 'enviado' ? b.documento : undefined,
     operacional: ['liberado', 'bloqueado'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
@@ -56,6 +58,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <label>Categoria
           <select name="categoria" defaultValue={filtros.categoria ?? ''}>
             <option value="">Todas</option><option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
+          </select>
+        </label>
+        <label>Tipo de comida
+          <select name="tipoAlimento" defaultValue={filtros.tipoAlimento ?? ''}>
+            <option value="">Todos</option><option value="nao_classificado">Não classificado</option>
+            {Object.entries(TIPOS_ALIMENTO).map(([k, rotulo]) => <option key={k} value={k}>{rotulo}</option>)}
           </select>
         </label>
         <label>Análise
@@ -104,7 +112,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                   <td data-rotulo="Fornecedor">
                     <span className="ft-forn-identidade">
                       <FotoFornecedor src={comFoto.has(f.usuarioId) ? `/admin/food-truck/foto/${f.usuarioId}` : null} nome={f.nome} tamanho="pequena" />
-                      <span className="ft-forn-identidade-texto"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small></span>
+                      <span className="ft-forn-identidade-texto"><strong>{f.nome}</strong><small>{CATEGORIA_FT[f.categoria]}{f.placa ? ` · placa ${f.placa}` : ''}</small><small>{rotulosTiposAlimento(f.tiposAlimento)}</small></span>
                     </span>
                   </td>
                   <td data-rotulo="Responsável">{f.responsavel ?? 'Não informado'}<small>{telefoneFt(f.whatsapp)}</small></td>
