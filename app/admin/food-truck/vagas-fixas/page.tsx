@@ -11,7 +11,7 @@ import { criarVagaFixaAcao, encerrarVagaFixaAcao } from './acoes';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Vagas fixas · Food Truck · Administração' };
 
-const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -75,7 +75,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <label>Vaga
             <select name="categoria" required defaultValue="">
               <option value="" disabled>Selecione</option>
-              <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Livre</option>
+              <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
             </select>
           </label>
           <label>Início (opcional)<input type="time" name="inicio" /></label>

@@ -11,7 +11,7 @@ import { cancelarInscricaoFilaAcao, encerrarFilaAcao } from './acoes';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fila de espera · Food Truck · Administração' };
 
-const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 const ROTULO_ESTADO: Record<string, string> = { aguardando: 'Aguardando disponibilidade', convocada: 'Vaga liberada · aguardando confirmação' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
@@ -116,7 +116,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <select name="categoria" required>
                   <option value="salgado">Salgado</option>
                   <option value="doce">Doce</option>
-                  <option value="livre">Livre</option>
+                  <option value="livre">Diversos</option>
                 </select>
               </label>
             </div>

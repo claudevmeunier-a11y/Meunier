@@ -7,7 +7,7 @@ import { situacaoDoDia, type AgendaDoDia, type CategoriaFoodTruck } from '@/src/
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const NOMES_DIA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 const DIAS_SEMANA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
-const ROTULO_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const ROTULO_CATEGORIA: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 const CAMINHO = '/portal/food-truck';
 
 export function AgendaMes({
@@ -88,7 +88,7 @@ export function AgendaMes({
             </div>
           ))}
           {detalhe.vagas && (
-            <p className="ft-detalhe-vagas">Vagas: salgado {detalhe.vagas.salgado} · doce {detalhe.vagas.doce} · livre {detalhe.vagas.livre}</p>
+            <p className="ft-detalhe-vagas">Vagas: salgado {detalhe.vagas.salgado} · doce {detalhe.vagas.doce} · diversos {detalhe.vagas.livre}</p>
           )}
           {detalhe.mensagem && <p className="ft-detalhe-vazio">{detalhe.mensagem}</p>}
           {detalhe.podeAgendar && !bloqueado && diaSelecionado && (
