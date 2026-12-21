@@ -94,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const reservas = dataSelecionada ? await reservasDaFilaNoDia(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: 0, doce: 0, livre: 0 };
   const bloqueioCadastro = bloqueioPorCadastro(ficha.situacaoCadastro);
   const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
-  const minhasVisitas = agenda.flatMap((a) => a.minha && (a.estado === 'agendada' || a.estado === 'confirmada') ? [{ data: a.data, estado: a.estado }] : []);
+  const minhasVisitas = agenda.flatMap<{ data: string; estado: 'agendada' | 'confirmada' }>((a) => a.minha && (a.estado === 'agendada' || a.estado === 'confirmada') ? [{ data: a.data, estado: a.estado }] : []);
   const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';
 
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
