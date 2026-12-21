@@ -7,6 +7,7 @@ import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, programacaoDoDia
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
 import { agendaDoMes, vagasDoMes } from '@/src/servicos/food_truck';
+import { nomeFornecedorEspecial } from '@/src/servicos/food_truck_especiais';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
@@ -56,7 +57,7 @@ export default async function Pagina({ searchParams }: {
     indicadoresMensaisFoodTruck(pool, ctx, ano, mes),
     vagasDoMes(pool, ctx.organizacaoId, ano, mes),
     listarFichasAdmin(pool, ctx),
-    agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes),
+    agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes, true),
     historicoMensalFoodTruck(pool, ctx, anoAtual, mesAtual),
   ]);
   const fornecedoresPorCategoria = CATEGORIAS_FT.map((categoria) => ({
@@ -345,7 +346,7 @@ export default async function Pagina({ searchParams }: {
                           <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
                         </span>
                       </td>
-                      <td data-label="Categoria">{ROTULO[a.categoria]}</td>
+                      <td data-label="Categoria">{nomeFornecedorEspecial(a.nome) ? 'Especial' : ROTULO[a.categoria]}</td>
                       <td data-label="Situação"><StatusVisita estado={a.estado} /></td>
                     </tr>
                   ))}
@@ -353,7 +354,7 @@ export default async function Pagina({ searchParams }: {
                     <tr key={`google-${i}`} style={{ borderBottom: '1px solid #e5ece7' }}>
                       <td data-label="Horário">Não informado</td>
                       <td data-label="Fornecedor">{g.nome}</td>
-                      <td data-label="Categoria">{ROTULO[g.categoria]}</td>
+                      <td data-label="Categoria">{nomeFornecedorEspecial(g.nome) ? 'Especial' : ROTULO[g.categoria]}</td>
                       <td data-label="Situação"><StatusVisita estado="agenda_google" /></td>
                     </tr>
                   ))}

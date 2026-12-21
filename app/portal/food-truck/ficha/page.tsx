@@ -103,25 +103,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>}>
               <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} />
             </EditarFicha>
-          </div>
-        </section>
-      ) : null}
-      {ficha && (
-        <section className="perfis-bloco portal-bloco" aria-labelledby="horario-ficha">
-          <header className="perfis-faixa">
-            <svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-            <h2 id="horario-ficha">Horário de atendimento</h2>
-          </header>
-          <div className="perfis-corpo">
+            <div style={{ borderTop: '1px solid var(--ds-borda)', marginTop: 18, paddingTop: 12 }}>
             <p><small>Você escolhe o horário, entre {faixa.horaInicio}h e {faixa.horaFim}h. Ele aparece na agenda da associação nas visitas que você marcar a partir de agora. Deixe em branco para usar {faixa.horaInicio}h às {faixa.horaFim}h.</small></p>
             <form action={salvarHorarioAcao} className="gp-formulario ft-senha-form">
               <label>Início<input name="inicio" type="time" step={900} defaultValue={ficha.horario?.inicio ?? ''} /></label>
               <label>Término<input name="fim" type="time" step={900} defaultValue={ficha.horario?.fim ?? ''} /></label>
               <button className="ft-acao-btn ft-acao-verde" type="submit">Salvar horário</button>
             </form>
+            </div>
           </div>
         </section>
-      )}
+      ) : null}
       {!ficha && (
         <section className="perfis-bloco portal-bloco" aria-labelledby="dados-ficha">
           <header className="perfis-faixa">

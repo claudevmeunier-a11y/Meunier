@@ -24,11 +24,23 @@ function descricaoVagas(vagas: Record<CategoriaFoodTruck, number> | undefined): 
   return partes.length ? partes.join(', ') : 'sem vagas disponíveis';
 }
 
+type EstadoMinhaVisita = 'agendada' | 'confirmada';
+
+function MarcaVisita({ estado }: { estado: EstadoMinhaVisita }) {
+  const confirmada = estado === 'confirmada';
+  return <svg className="cal-visita-estado" width="13" height="13" viewBox="0 0 20 20" aria-hidden="true" style={{ flexShrink: 0 }}>
+    <circle cx="10" cy="10" r="9" fill={confirmada ? '#247844' : '#b57e19'} />
+    {confirmada
+      ? <path d="m5.7 10 2.8 2.8 5.8-5.8" stroke="white" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      : <path d="M10 5.4v4.7l3.1 1.8" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+  </svg>;
+}
+
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function CalendarioVagas({
-  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasDatas,
+  ano, mes, vagas, hoje, caminho = '/portal/food-truck', diaSelecionado = null, minhasVisitas,
 }: {
   parametros: ParametrosFoodTruck;
   ano: number;
@@ -38,9 +50,9 @@ export function CalendarioVagas({
   caminho?: string;
   diaSelecionado?: string | null;
   /** Datas com visita do próprio fornecedor (indicador de visita). Omitido na Administração. */
-  minhasDatas?: string[];
+  minhasVisitas?: { data: string; estado: EstadoMinhaVisita }[];
 }) {
-  const minhas = new Set(minhasDatas ?? []);
+  const minhas = new Map((minhasVisitas ?? []).map((v) => [v.data, v.estado]));
   const primeiroDia = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   const anterior = mes === 1 ? `${ano - 1}-12` : `${ano}-${String(mes - 1).padStart(2, '0')}`;
@@ -65,15 +77,15 @@ export function CalendarioVagas({
           const passado = data < hoje;
           const temVagas = CATEGORIAS.some(({ chave }) => (v?.[chave] ?? 0) > 0);
           const selecionado = !passado && diaSelecionado === data;
-          const selecaoFornecedor = selecionado && minhasDatas !== undefined;
-          const minha = minhas.has(data);
+          const selecaoFornecedor = selecionado && minhasVisitas !== undefined;
+          const minha = minhas.get(data);
           const classes = `cal-dia cal-dia-neutro${selecionado ? ' cal-selecionado' : ''}${selecaoFornecedor ? ' cal-selecao-fornecedor' : ''}${data === hoje ? ' cal-hoje' : ''}${minha ? ' cal-minha' : ''}${passado ? ' cal-passado' : ''}`;
-          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : descricaoVagas(v)}${minha ? ', minha visita' : ''}`;
+          const rotulo = `${dia} de ${NOMES_MES[mes - 1]}: ${passado ? 'data passada' : descricaoVagas(v)}${minha === 'confirmada' ? ', minha visita confirmada' : minha === 'agendada' ? ', minha visita aguardando confirmação' : ''}`;
           const conteudo = (
             <>
               <span className="cal-dia-identidade">
                 <span className="cal-numero">{dia}</span>
-                {minha && <span className="cal-visita-marca" aria-hidden="true">✓</span>}
+                {minha && <MarcaVisita estado={minha} />}
               </span>
               {!passado && temVagas && <BolinhasVagas vagas={v} />}
             </>
@@ -99,7 +111,7 @@ export function CalendarioVagas({
         <li><span className="cal-ponto cal-ponto-salgado" aria-hidden="true" /> Salgado</li>
         <li><span className="cal-ponto cal-ponto-doce" aria-hidden="true" /> Doce</li>
         <li><span className="cal-ponto cal-ponto-diversa" aria-hidden="true" /> Diversos</li>
-        {minhasDatas && <li><span className="cal-visita-legenda" aria-hidden="true">✓</span> Minha visita</li>}
+        {minhasVisitas && <><li><MarcaVisita estado="agendada" /> Aguardando confirmação</li><li><MarcaVisita estado="confirmada" /> Minha visita confirmada</li></>}
       </ul>
 
     </div>

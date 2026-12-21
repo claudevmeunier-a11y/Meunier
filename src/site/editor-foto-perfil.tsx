@@ -20,6 +20,7 @@ export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, m
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [enviando, setEnviando] = useState(false);
+  const [opcoesFoto, setOpcoesFoto] = useState(false);
   const arrasto = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const tela = useRef<HTMLCanvasElement>(null);
   const escolher = useRef<HTMLInputElement>(null);
@@ -76,10 +77,17 @@ export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, m
       <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">{modoFoodTruck ? "Imagem do Food Truck" : "Foto do perfil"}</h3>
       {!img ? (
         <div className="foto-perfil-linha">
-          <span className="foto-perfil-circulo" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
-          <div className="foto-perfil-botoes">
-            <button type="button" className="botao-verde" onClick={() => escolher.current?.click()}>{modoFoodTruck ? (fotoUrl ? 'Trocar imagem' : 'Adicionar imagem') : (fotoUrl ? 'Trocar foto' : 'Adicionar foto')}</button>
-            {fotoUrl && <button type="button" className="botao-verde" onClick={() => abrir(fotoUrl)}>Editar / recortar</button>}
+          {modoFoodTruck ? (
+            <div className="ft-foto-com-edicao">
+              <span className="foto-perfil-circulo" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
+              <button type="button" className="ft-foto-lapis" aria-label="Opções de edição da imagem" aria-expanded={opcoesFoto} aria-controls="ft-foto-opcoes" onClick={() => setOpcoesFoto((v) => !v)}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.8-1 11-11a2.2 2.2 0 0 0-3.1-3.1l-11 11L4 20Z" /></svg>
+              </button>
+            </div>
+          ) : <span className="foto-perfil-circulo" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>}
+          <div className="foto-perfil-botoes" id={modoFoodTruck ? 'ft-foto-opcoes' : undefined} hidden={modoFoodTruck && !opcoesFoto}>
+            <button type="button" className="botao-verde" onClick={() => { escolher.current?.click(); setOpcoesFoto(false); }}>{modoFoodTruck ? (fotoUrl ? 'Trocar imagem' : 'Adicionar imagem') : (fotoUrl ? 'Trocar foto' : 'Adicionar foto')}</button>
+            {fotoUrl && <button type="button" className="botao-verde" onClick={() => { abrir(fotoUrl); setOpcoesFoto(false); }}>Editar / recortar</button>}
             {fotoUrl && (
               <form action={remover} onSubmit={(e) => { if (modoFoodTruck && !window.confirm("Remover a imagem cadastrada?")) e.preventDefault(); }}>
                 <input type="hidden" name="voltar" value={voltar} />
