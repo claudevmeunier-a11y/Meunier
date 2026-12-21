@@ -85,3 +85,8 @@
   .pub-login > .cartao > p:last-child { margin-bottom:0; }
 }
 /* Sem bloquear rolagem: telas estreitas, avisos e MFA podem ampliar o conteúdo. */
+
+/* A fotografia não desloca a frase nem os elementos fixos da página inicial. */
+.hero-carrossel { isolation: isolate; }
+.hero-carrossel::before { z-index: 1; pointer-events: none; }
+.hero-carrossel .hero-conteudo { z-index: 2; }

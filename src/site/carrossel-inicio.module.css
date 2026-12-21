@@ -5,7 +5,4 @@
 .controles button { display: grid; place-items: center; padding: 0; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; color: #fff; background: rgba(15,46,32,.8); border: 1px solid rgba(255,255,255,.6); font: 600 1.25rem/1 sans-serif; cursor: pointer; }
 .controles button:focus-visible { outline: 2px solid #d1ad58; outline-offset: 2px; }
 .controles button:disabled { opacity: .45; cursor: default; }
-:global(.hero-carrossel) { isolation: isolate; }
-:global(.hero-carrossel)::before { z-index: 1; pointer-events: none; }
-:global(.hero-carrossel) :global(.hero-conteudo) { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .foto, .ativa { transition: none; } }
