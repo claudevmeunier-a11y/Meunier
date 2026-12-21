@@ -2592,3 +2592,46 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
   .ft-indicadores-mensais { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .ft-indicador-mensal { min-height: 105px; padding: 12px; }
 }
+
+/* Ajustes mobile do Dashboard do Food Truck: cinco cartões sem lacunas e navegação deslizável. */
+@media (max-width: 650px) {
+  .ft-indicadores-mensais {
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .ft-indicador-mensal {
+    min-height: 0;
+    padding: 12px 11px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .ft-indicador-mensal span {
+    font-size: .79rem;
+    line-height: 1.35;
+  }
+  .ft-indicador-mensal strong {
+    font-size: 1.85rem;
+    line-height: 1.08;
+  }
+  .ft-indicador-mensal small {
+    font-size: .69rem;
+    line-height: 1.35;
+  }
+  .ft-indicadores-mensais > .ft-indicador-mensal:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .ft-adm-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+  }
+  .ft-adm-nav-item {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
