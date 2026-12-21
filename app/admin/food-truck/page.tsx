@@ -108,7 +108,7 @@ export default async function Pagina({ searchParams }: {
         </a>
       </section>}
 
-      <div className="ft-dashboard-grade">
+      {modoAgenda && <div className="ft-dashboard-grade">
       <section className="painel-cartao ft-central-agenda" aria-labelledby="agenda-ft">
         <header className="painel-faixa">
           <svg {...ICONE}><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2v4M16 2v4" /></svg>
@@ -222,9 +222,9 @@ export default async function Pagina({ searchParams }: {
         </div>
         </div>
       )}
-      </div>
+      </div>}
 
-      {selecionada && dataSel && (
+      {modoAgenda && selecionada && dataSel && (
         <section className="painel-cartao ft-central-detalhe" id="detalhe" aria-labelledby="detalhe-ft">
           <header className="painel-faixa">
             <svg {...ICONE}><rect x="2" y="8" width="13" height="9" rx="1" /><path d="M15 11h4l3 3v3h-7" /><circle cx="6" cy="18" r="1.5" /><circle cx="18" cy="18" r="1.5" /></svg>
