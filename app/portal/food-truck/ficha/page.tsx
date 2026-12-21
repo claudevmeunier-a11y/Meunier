@@ -39,12 +39,10 @@ function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: strin
     ['Documento', ficha.documentoNome || 'não anexado'],
     ['Início do atendimento', horario.inicio, 'curto'],
     ['Término do atendimento', horario.fim, 'curto'],
-    ['Especialidade', ficha.comercial.especialidade || '—', 'curto'],
     ['Instagram', ficha.comercial.instagram ? '@' + ficha.comercial.instagram : '—', 'curto'],
-    ['Formas de pagamento', ficha.comercial.formasPagamento.map((v) => FORMAS_PAGAMENTO[v as keyof typeof FORMAS_PAGAMENTO]).filter(Boolean).join(', ') || '—'],
     ['Aceita encomendas antecipadas', simNao(ficha.comercial.aceitaEncomendas), 'curto'],
-    ['Faz entrega nas residências', simNao(ficha.comercial.fazEntrega), 'curto'],
-    ['Observação sobre encomendas e entrega', ficha.comercial.observacaoComercial || '—'],
+    ['Formas de pagamento', ficha.comercial.formasPagamento.map((v) => FORMAS_PAGAMENTO[v as keyof typeof FORMAS_PAGAMENTO]).filter(Boolean).join(', ') || '—'],
+    ['Observação sobre encomendas', ficha.comercial.observacaoComercial || '—'],
     ['Autoriza divulgar WhatsApp na agenda', ficha.comercial.whatsappDivulgacao ? 'Sim' : 'Não'],
   ];
   return (

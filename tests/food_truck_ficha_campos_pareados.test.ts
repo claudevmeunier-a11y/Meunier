@@ -14,3 +14,12 @@ it('mantém o seletor de tema imediatamente antes do nome do fornecedor', () => 
   expect(layout).not.toContain('className="admin-tema-lateral"');
   expect(layout).toContain('className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome"');
 });
+
+it('não exibe especialidade ou entrega residencial na ficha do fornecedor', () => {
+  const ficha = readFileSync(new URL('../app/portal/food-truck/ficha/page.tsx', import.meta.url), 'utf8');
+  const form = readFileSync(new URL('../app/portal/food-truck/componentes.tsx', import.meta.url), 'utf8');
+  expect(ficha).not.toContain("['Especialidade'");
+  expect(ficha).not.toContain("['Faz entrega nas residências'");
+  expect(form).not.toContain('name="especialidade"');
+  expect(form).not.toContain('name="fazEntrega"');
+});

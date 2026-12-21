@@ -101,10 +101,6 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
           <legend>Divulgação na Agenda Oficial (opcional)</legend>
           <p className="ft-divulgacao-nota">Essas informações aparecem no evento da sua visita na agenda dos moradores. Deixe em branco o que não quiser divulgar.</p>
           <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Especialidade (opcional)</span>
-            <input type="text" name="especialidade" maxLength={60} defaultValue={ficha?.comercial.especialidade ?? ''} />
-          </label>
-          <label className="perfis-campo">
             <span className="perfis-campo-rotulo">Instagram</span>
             <input type="text" name="instagram" maxLength={60} placeholder="@meufoodtruck" defaultValue={ficha?.comercial.instagram ? `@${ficha.comercial.instagram}` : ''} />
           </label>
@@ -122,14 +118,8 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
               <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
             </select>
           </label>
-          <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Faz entrega nas residências?</span>
-            <select name="fazEntrega" defaultValue={simNao(ficha?.comercial.fazEntrega)}>
-              <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
-            </select>
-          </label>
           <label className="perfis-campo ft-obs-comercial">
-            <span className="perfis-campo-rotulo">Observação sobre encomendas e entrega</span>
+            <span className="perfis-campo-rotulo">Observação sobre encomendas</span>
             <input type="text" name="observacaoComercial" maxLength={200} defaultValue={ficha?.comercial.observacaoComercial ?? ''} />
           </label>
           <label className="ft-divulgacao-check">
