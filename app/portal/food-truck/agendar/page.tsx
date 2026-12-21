@@ -13,10 +13,9 @@ import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, confirmarVisitaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
-import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
+import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { CalendarioVagas } from '../calendario-vagas';
 import { AceiteRegulamento, ICONE, ROTULO } from '../componentes';
-import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
 const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Livre' };
@@ -25,7 +24,7 @@ const ROTULO_CURTO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', d
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
 
-const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'A confirmar', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
+const ROTULO_STATUS = { confirmada: '✓ Confirmado', agendada: '◷ Aguardando confirmar', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
 
 /** Ícone gastronômico quando o fornecedor ainda não cadastrou foto. */
 function iconeComida(especialidade: string | null, nome: string): string {
@@ -102,12 +101,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const livresCategoria = vagasDoDiaSel?.[tipo] ?? 0;
   const filaDoDia = dataSelecionada ? await filaDoDiaPorCategoria(pool, sessao.ctx.organizacaoId, dataSelecionada) : { salgado: [], doce: [], livre: [] };
   const situacaoDaFila = dataSelecionada ? await situacaoFila(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, tipo) : null;
-  const livres = CATEGORIAS.reduce((t, c) => t + (vagasDoDiaSel?.[c] ?? 0), 0);
-  const capacidade = capacidadeDiaria(parametros);
 
   return (
     <div className="ft-agenda-unica ft-campos">
-      <h1 className="ft-agenda-instrucao">Selecione a data pretendida</h1>
+      <h1 className="ft-agenda-instrucao">Agendamento</h1>
       {ok && <p role="status" className="perfis-aviso ft-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro ft-aviso">{erro}</p>}
       {versaoPendente && <AceiteRegulamento versao={versaoPendente} />}
@@ -124,13 +121,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <h2 id="dia-food"><span className="ft-data-dia">{titulo}</span></h2>
             </header>
             <div className="ft-data-corpo">
-              <p className="ft-data-resumo"><span>Disponibilidade</span><strong>{livres} de {capacidade} vagas livres</strong></p>
-              <BarraVagasFoodTruck
-                limites={parametros.vagas}
-                livres={vagasDoDiaSel}
-                ocupadas={{ salgado: trucksDoDia.filter((t) => t.categoria === 'salgado').length, doce: trucksDoDia.filter((t) => t.categoria === 'doce').length, livre: trucksDoDia.filter((t) => t.categoria === 'livre').length }}
-                reservas={reservas}
-              />
               <div className="ft-vagas-grupos">
                 {CATEGORIAS.map((c) => {
                   const ocupadas = trucksDoDia.filter((t) => t.categoria === c);
@@ -144,12 +134,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   while (linhas.length < parametros.vagas[c]) linhas.push({ nome: 'Vaga disponível', estado: 'livre', minha: false, status: null, fornecedorId: null, temFoto: false, especialidade: null });
                   return (
                     <section className="ft-vagas-grupo" key={c} aria-labelledby={`grupo-${c}`}>
-                      <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]} <span>{parametros.vagas[c]} {parametros.vagas[c] > 1 ? 'vagas' : 'vaga'}</span></h3>
+                      <h3 className="ft-vagas-grupo-titulo" id={`grupo-${c}`}>{NOME_GRUPO[c]}</h3>
                       <ul className="ft-vagas">
                         {linhas.slice(0, parametros.vagas[c]).map((l, i) => (
                           <li key={i} className={`ft-vaga ft-vaga-${l.estado}`}>
                             {l.estado === 'livre' ? (
-                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">✓</span>
+                              <span className="ft-vaga-avatar ft-vaga-avatar-vazio" aria-hidden="true">+</span>
                             ) : l.fornecedorId && l.temFoto ? (
                               <img className="ft-vaga-avatar" src={`/portal/food-truck/foto/${l.fornecedorId}`} alt="" loading="lazy" />
                             ) : (
