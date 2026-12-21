@@ -15,8 +15,10 @@ import { AcaoConfirmada } from '../acao-confirmada';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { CalendarioVagas } from '../calendario-vagas';
-import { AceiteRegulamento, ICONE, ROTULO } from '../componentes';
+import { AceiteRegulamento, ICONE } from '../componentes';
 import { BarraVagasFoodTruck } from '@/src/site/barra_vagas_food_truck';
+import { selecionarDataAgendaFornecedor } from '@/src/site/agenda_food_truck_data';
+import { hojeSaoPaulo } from '@/src/painel/datas';
 
 const CATEGORIAS: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
 const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Diversos' };
@@ -76,17 +78,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   }
 
   const versaoPendente = await regulamentoPendente(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  const [anoAtual, mesAtual] = hoje.split('-').map(Number);
-  const mesPedido = /^\d{4}-\d{2}$/.test(mesParam ?? '') ? mesParam!.split('-').map(Number) : null;
-  const ano = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[0] : anoAtual;
-  const mes = mesPedido && mesPedido[1] >= 1 && mesPedido[1] <= 12 ? mesPedido[1] : mesAtual;
+  const hoje = hojeSaoPaulo();
+  const { ano, mes, dataSelecionada } = selecionarDataAgendaFornecedor(hoje, mesParam, dataParam);
   const parametros = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
   const HORARIO_TEXTO = textoHorario(parametros);
   const vagasMes = await vagasDoMes(pool, sessao.ctx.organizacaoId, ano, mes);
   const agenda = await agendaDoMes(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, ano, mes);
   const tipo = ficha.tipoComida;
-  const dataSelecionada = dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam) && dataParam >= hoje ? dataParam : null;
   const trucksDoDia = dataSelecionada ? agenda.filter((a) => a.data === dataSelecionada) : [];
   const vagasDoDiaSel = dataSelecionada ? vagasMes[dataSelecionada] : undefined;
   const tituloBruto = dataSelecionada
@@ -252,7 +250,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     </label>
                   </form>
                   <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Confirmar agendamento</button>
-                  <a className="ft-btn-par ft-btn-cancelar" href="/portal/food-truck/agendar">Cancelar</a>
+                  <a className="ft-btn-par ft-btn-cancelar" href={`/portal/food-truck/agendar?mes=${ano}-${String(mes).padStart(2, '0')}&data=`}>Cancelar</a>
                 </div>
               ) : situacaoDaFila ? (
                 <div className="ft-fila">

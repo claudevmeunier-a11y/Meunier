@@ -1,7 +1,7 @@
 import type { CategoriaFoodTruck } from '../servicos/food_truck';
 
 export const CATEGORIAS_FT: CategoriaFoodTruck[] = ['salgado', 'doce', 'livre'];
-export const NOME_GRUPO_FT: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Livre' };
+export const NOME_GRUPO_FT: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', doce: 'Doce', livre: 'Diversos' };
 
 /** Estado de cada vaga: ocupadas, reservadas pela fila e livres (mesma conta do servidor). */
 export function estadosDasVagas(ocupadas: number, reservadas: number, limite: number): ('ocupado' | 'reservado' | 'livre')[] {
