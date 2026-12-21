@@ -91,19 +91,19 @@ export default async function Pagina({ searchParams }: {
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
       {!modoAgenda && <section className="ft-indicadores-mensais" aria-label="Indicadores mensais do Food Truck">
-        <a className="ft-indicador-mensal ft-indicador-total" href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>
+        <a className="ft-indicador-mensal ft-indicador-total" style={{ backgroundColor: '#f8f1e3', color: '#19422c' }} href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>
           <span>Agendamentos no mês</span><strong>{indMes.total}</strong><small>Todos os estados · {mesLink}</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-confirmados" href={comVisao('visitas')}>
+        <a className="ft-indicador-mensal ft-indicador-confirmados" style={{ backgroundColor: '#e7f3e9', color: '#19422c' }} href={comVisao('visitas')}>
           <span>Confirmados</span><strong>{indMes.confirmados}</strong><small>Reservas confirmadas</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-aguardando" href={comVisao('visitas')}>
+        <a className="ft-indicador-mensal ft-indicador-aguardando" style={{ backgroundColor: '#fff5d8', color: '#19422c' }} href={comVisao('visitas')}>
           <span>Aguardando confirmação</span><strong>{indMes.aguardando}</strong><small>Reservas agendadas</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-cancelados" href="/admin/food-truck/historico">
+        <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href="/admin/food-truck/historico">
           <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
         </a>
-        <a className="ft-indicador-mensal ft-indicador-fila" href="/admin/food-truck/fila">
+        <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href="/admin/food-truck/fila">
           <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
         </a>
       </section>}
