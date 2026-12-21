@@ -91,11 +91,28 @@ export default async function Pagina({ searchParams }: {
   const horarioVisita = (v: { horario: { inicio: string; fim: string } | null }) => (v.horario ? `${v.horario.inicio.replace(':00', 'h')} às ${v.horario.fim.replace(':00', 'h')}` : textoHorario(parametros));
 
   return (
-    <div className="perfis-tela ft-central ft-campos">
+    <div className={`perfis-tela ft-central ft-campos${modoAgenda ? "" : " ft-dashboard-mobile"}`}>
       <div className="perfis-titulo">
         <h1>Central do Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      {!modoAgenda && <style>{`
+        @media (max-width: 650px) {
+          .ft-dashboard-mobile .ft-indicador-mensal { padding: 10px 9px; gap: 5px; }
+          .ft-dashboard-mobile .ft-indicador-mensal span { font-size: .71rem; line-height: 1.25; }
+          .ft-dashboard-mobile .ft-indicador-mensal strong { font-size: 1.52rem; line-height: 1.08; }
+          .ft-dashboard-mobile .ft-indicador-mensal small { font-size: .63rem; line-height: 1.3; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo h2 { font-size: .98rem !important; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo h3 { font-size: .84rem !important; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo p,
+          .ft-dashboard-mobile .ft-dashboard-conteudo span,
+          .ft-dashboard-mobile .ft-dashboard-conteudo small,
+          .ft-dashboard-mobile .ft-dashboard-conteudo th,
+          .ft-dashboard-mobile .ft-dashboard-conteudo td { font-size: .74rem !important; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo strong { font-size: .82rem; }
+          .ft-dashboard-mobile .ft-dashboard-conteudo .botao { font-size: .74rem; }
+        }
+      `}</style>}
       <NavegacaoFoodTruck atual={modoAgenda ? "visao" : "inicio"} />
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
@@ -119,7 +136,7 @@ export default async function Pagina({ searchParams }: {
       </section>}
 
       {!modoAgenda && (
-        <div style={{ display: 'grid', gap: 16, marginTop: 18 }}>
+        <div className="ft-dashboard-conteudo" style={{ display: 'grid', gap: 16, marginTop: 18 }}>
           <section aria-labelledby="ft-fornecedores-dashboard">
             <h2 id="ft-fornecedores-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 12 }}>Panorama dos fornecedores</h2>
             <div className="ft-indicadores-mensais">
