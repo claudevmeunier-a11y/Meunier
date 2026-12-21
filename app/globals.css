@@ -2524,3 +2524,116 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
 .ft-agenda-unica .ft-barra-vagas .ft-segmento-reservado.ft-segmento-categoria-livre {
   background: repeating-linear-gradient(135deg, #40a978 0 4px, #fff 4px 7px);
 }
+
+
+/* Central do Food Truck — calendário administrativo azul-petróleo.
+   Escopo intencional: não altera o calendário do portal do fornecedor. */
+.ft-central-agenda {
+  max-width: 980px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid #d9e5e5;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(19, 63, 68, .07);
+}
+.ft-central-agenda .painel-faixa {
+  background: #f5f9f8;
+  color: #214f54;
+  border-bottom: 1px solid #e2eceb;
+}
+.ft-central-agenda .ft-central-corpo {
+  padding: clamp(12px, 3vw, 28px);
+}
+.ft-central-agenda .cal-vagas {
+  padding: clamp(14px, 3vw, 28px);
+  background: #164e55;
+  border-radius: 16px;
+  color: #f5faf9;
+  font-size: .95rem;
+}
+.ft-central-agenda .cal-cabecalho {
+  flex-wrap: nowrap;
+  margin-bottom: 20px;
+}
+.ft-central-agenda .cal-cabecalho h3 {
+  color: #f5faf9;
+  font-size: clamp(1.08rem, 2.6vw, 1.4rem);
+  font-weight: 650;
+  text-align: center;
+}
+.ft-central-agenda .cal-seta {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #e9f5f3;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.20);
+  font-size: 1.65rem;
+  text-decoration: none;
+}
+.ft-central-agenda .cal-seta:hover,
+.ft-central-agenda .cal-seta:focus-visible { background: rgba(255,255,255,.23); }
+.ft-central-agenda .cal-grade { gap: clamp(3px, 1vw, 8px); }
+.ft-central-agenda .cal-semana {
+  padding: 9px 0;
+  color: #c8e1de;
+  font-weight: 650;
+  font-size: .78rem;
+}
+.ft-central-agenda .cal-dia,
+.ft-central-agenda .cal-dia.cal-passado {
+  min-width: 0;
+  min-height: clamp(48px, 8vw, 82px);
+  padding: 7px 4px;
+  border: 1px solid rgba(218,240,237,.17);
+  border-radius: 10px;
+  background: #1c5c63;
+  color: #f5faf9;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ft-central-agenda .cal-dia.cal-passado {
+  opacity: .48;
+  background: #17484f;
+}
+.ft-central-agenda .cal-dia.cal-hoje {
+  border-color: #e3c68c;
+}
+.ft-central-agenda .cal-dia.cal-selecionado {
+  background: #e9f4f1;
+  color: #164e55;
+  border-color: #e9f4f1;
+  outline: 2px solid #d6b87b;
+  outline-offset: 1px;
+}
+.ft-central-agenda .cal-dia .cal-numero { color: inherit; font-size: 1rem; }
+.ft-central-agenda .cal-dia .cal-pontos { justify-content: center; max-width: 100%; }
+.ft-central-agenda .cal-dia:hover:not(.cal-passado) { filter: brightness(1.12); }
+.ft-central-agenda .cal-legenda {
+  margin: 18px 0 0;
+  color: #e1f1ee;
+  font-size: .78rem;
+  gap: 8px 16px;
+}
+.ft-central-agenda .cal-legenda li { color: inherit; }
+@media (max-width: 600px) {
+  .ft-central-agenda { border-radius: 12px; }
+  .ft-central-agenda .ft-central-corpo { padding: 8px; }
+  .ft-central-agenda .cal-vagas { padding: 14px 9px; border-radius: 11px; }
+  .ft-central-agenda .cal-grade { gap: 3px; }
+  .ft-central-agenda .cal-dia,
+  .ft-central-agenda .cal-dia.cal-passado {
+    min-height: 50px;
+    padding: 6px 1px;
+    border-radius: 7px;
+  }
+  .ft-central-agenda .cal-dia .cal-numero { font-size: .88rem; }
+  .ft-central-agenda .cal-cabecalho { margin-bottom: 12px; }
+  .ft-central-agenda .cal-seta { flex-basis: 32px; width: 32px; height: 32px; }
+  .ft-central-agenda .cal-ponto { width: 5px; height: 5px; }
+  .ft-central-agenda .cal-legenda { font-size: .7rem; }
+}
