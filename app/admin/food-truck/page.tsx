@@ -4,9 +4,9 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
 import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
-import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
+import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { painelFilaAdmin } from '@/src/servicos/food_truck_fila_admin';
-import { agendaDoMes, reservasDaFilaNoDia, vagasDoMes, type CategoriaFoodTruck } from '@/src/servicos/food_truck';
+import { agendaDoMes, vagasDoMes } from '@/src/servicos/food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
@@ -70,18 +70,12 @@ export default async function Pagina({ searchParams }: {
   const percentualConfirmacao = reservasAtivasMes > 0 ? Math.round((indMes.confirmados / reservasAtivasMes) * 100) : 0;
   const comDocumento = new Set(fichas.filter((f) => f.temDocumento).map((f) => f.usuarioId));
   const prog = dataSel ? await programacaoDoDia(pool, ctx, dataSel) : null;
-  const reservas = dataSel ? await reservasDaFilaNoDia(pool, ctx.organizacaoId, dataSel) : { salgado: 0, doce: 0, livre: 0 };
   const ativos = prog?.agendamentos.filter((a) => a.estado === 'agendada' || a.estado === 'confirmada') ?? [];
   const eventosGoogleDoDia = dataSel ? agendaCompleta.filter((e) => e.data === dataSel && e.estado === 'agenda_google') : [];
   const inativos = prog?.agendamentos.filter((a) => !ativos.includes(a)) ?? [];
-  const ocupadas = Object.fromEntries(CATEGORIAS_FT.map((c) => [c, ativos.filter((a) => a.categoria === c).length])) as Record<CategoriaFoodTruck, number>;
-  const capacidade = capacidadeDiaria(parametros);
-  const livres = dataSel ? CATEGORIAS_FT.reduce((t, c) => t + (vagasMes[dataSel]?.[c] ?? Math.max(0, parametros.vagas[c] - ocupadas[c] - reservas[c])), 0) : 0;
   const selecionada = prog?.agendamentos.find((a) => a.id === sp.visita) ?? null;
   const comFoto = prog ? await fornecedoresComFoto(pool, ctx, [...ativos.map((a) => a.usuarioId), ...prog.fila.map((q) => q.usuarioId)]) : new Set<string>();
   const foto = (id: string) => (comFoto.has(id) ? `/admin/food-truck/foto/${id}` : null);
-  const ocupadasTotal = capacidade - livres;
-  const percentual = capacidade > 0 ? Math.min(100, Math.round((ocupadasTotal / capacidade) * 100)) : 0;
   const tituloBruto = dataSel ? new Date(`${dataSel}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const titulo = tituloBruto.charAt(0).toUpperCase() + tituloBruto.slice(1);
   const mesLink = `${ano}-${String(mes).padStart(2, '0')}`;
@@ -119,6 +113,11 @@ export default async function Pagina({ searchParams }: {
       {modoAgenda && <style>{`
         /* Faixas e cartões da agenda administrativa: alinhamento entre colunas. */
         @media (min-width: 1051px) {
+          .ft-dashboard-grade { align-items: stretch; }
+          .ft-dashboard-grade .ft-central-dia { display: contents; }
+          .ft-dashboard-grade .ft-central-agenda { grid-column: 1; grid-row: 1; }
+          .ft-dashboard-grade .ft-data-card { grid-column: 2; grid-row: 1; }
+          .ft-dashboard-grade .ft-paineis-apoio { grid-column: 2; grid-row: 2; margin-top: 0 !important; }
           .ft-dashboard-grade .ft-central-agenda > .painel-faixa,
           .ft-dashboard-grade .ft-central-dia .ft-data-faixa {
             min-height: 64px;
@@ -159,37 +158,40 @@ export default async function Pagina({ searchParams }: {
           padding-top: 4px;
           align-self: flex-start;
         }
-        /* Agenda administrativa: no celular, data e marcadores alinhados à esquerda. */
+        /* Datas e marcadores em duas linhas, alinhados à esquerda em qualquer tela. */
+        .ft-central-agenda .cal-dia.cal-dia-neutro {
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: flex-start;
+          gap: 3px;
+          min-height: 48px;
+          padding-block: 4px;
+        }
+        .ft-central-agenda .cal-dia-identidade {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: flex-start;
+          width: 100%;
+        }
+        .ft-central-agenda .cal-numero { text-align: left; }
+        .ft-central-agenda .cal-pontos {
+          display: flex;
+          flex-flow: row wrap;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 2px;
+          width: 100%;
+          min-width: 0;
+        }
+        .ft-central-agenda .cal-pontos .cal-ponto {
+          width: 7px;
+          height: 7px;
+          flex: 0 0 7px;
+        }
         @media (max-width: 650px) {
-          .ft-central-agenda .cal-dia.cal-dia-neutro {
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: flex-start;
-            gap: 3px;
-            min-height: 40px;
-            padding-block: 4px;
-          }
-          .ft-central-agenda .cal-dia-identidade {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            width: 100%;
-          }
-          .ft-central-agenda .cal-numero { text-align: left; }
-          .ft-central-agenda .cal-pontos {
-            display: flex;
-            flex-flow: row wrap;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 2px;
-            width: 100%;
-            min-width: 0;
-          }
-          .ft-central-agenda .cal-pontos .cal-ponto {
-            width: 6px;
-            height: 6px;
-            flex: 0 0 6px;
-          }
+          .ft-central-agenda .cal-dia.cal-dia-neutro { min-height: 40px; }
+          .ft-central-agenda .cal-pontos .cal-ponto { width: 6px; height: 6px; flex-basis: 6px; }
         }
         @media (max-width: 380px) {
           .ft-central-agenda .cal-pontos .cal-ponto {
@@ -323,19 +325,6 @@ export default async function Pagina({ searchParams }: {
             </h2>
           </header>
           <div className="ft-data-corpo">
-            <div className="ft-ocupacao">
-              <div className="ft-ocupacao-texto">
-                <span className="ft-ocupacao-rotulo">Ocupação das vagas</span>
-                {livres === 0
-                  ? <span className="ft-chip ft-chip-completa">Agenda completa</span>
-                  : <span className="ft-chip ft-chip-livres">{livres} {livres === 1 ? 'vaga disponível' : 'vagas disponíveis'}</span>}
-              </div>
-              <strong className="ft-ocupacao-numero" aria-label={`${ocupadasTotal} de ${capacidade} vagas ocupadas`}>{ocupadasTotal}/{capacidade}</strong>
-              <div className="ft-ocupacao-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentual} aria-label="Ocupação do dia">
-                <span style={{ width: `${percentual}%` }} />
-              </div>
-            </div>
-
             <div className="ft-agenda-tabela-conteiner">
               <table className="ft-agenda-tabela">
                 <thead>
@@ -374,9 +363,6 @@ export default async function Pagina({ searchParams }: {
                 </tbody>
               </table>
             </div>
-            <p style={{ marginTop: 10, fontSize: '.79rem', color: '#536d5c' }}>
-              {livres} {livres === 1 ? 'vaga disponível' : 'vagas disponíveis'} · {Object.values(reservas).reduce((a, b) => a + b, 0)} reservadas pela fila
-            </p>
 
           </div>
         </section>
