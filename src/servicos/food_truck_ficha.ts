@@ -249,6 +249,9 @@ export async function salvarFicha(
     aceiteRegulamento?: boolean;
     /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
     comercial?: DadosComerciais;
+    /** Horário enviado no mesmo formulário; ausente conserva o horário existente. */
+    horario?: { inicio: string; fim: string };
+    removerDocumento?: boolean;
   },
   documento?: { nome: string; dados: Buffer },
 ): Promise<void> {
@@ -256,6 +259,7 @@ export async function salvarFicha(
   // O aceite do regulamento é obrigatório só na criação da ficha.
   const aceite = dados.aceiteRegulamento === true;
   let tipoDoc: string | null = null;
+  if (documento && dados.removerDocumento) throw new ErroValidacao('Escolha substituir ou excluir o documento, não os dois.');
   if (documento) {
     if (documento.dados.length === 0 || documento.dados.length > LIMITE_BYTES_DOCUMENTO_FICHA) {
       throw new ErroValidacao('O documento deve ter até 5 MB');
@@ -270,6 +274,11 @@ export async function salvarFicha(
     );
     if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
     const atual = existente.rows[0];
+    let horario: ReturnType<typeof validarHorarioFornecedor> | undefined;
+    if (dados.horario !== undefined) {
+      const par = (await c.query('SELECT hora_inicio, hora_fim FROM servicos.parametros_food_truck WHERE organizacao_id = $1', [organizacaoId])).rows[0];
+      horario = validarHorarioFornecedor(dados.horario.inicio, dados.horario.fim, { horaInicio: par?.hora_inicio ?? 18, horaFim: par?.hora_fim ?? 22 });
+    }
     // Categoria da ficha já criada só pode ser alterada pela Administração.
     // CPF em branco no formulário de edição mantém o CPF já cadastrado.
     const f = validarFicha({ ...dados, tipoComida: atual?.tipo_comida ?? dados.tipoComida,
@@ -301,6 +310,14 @@ export async function salvarFicha(
           WHERE organizacao_id = $1 AND usuario_id = $2`,
         [organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao],
       );
+    }
+    if (horario !== undefined) {
+      await c.query('UPDATE servicos.fichas_food_truck SET hora_inicio = $3, hora_fim = $4 WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId, horario?.inicio ?? null, horario?.fim ?? null]);
+      await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_horario', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { horario } });
+    }
+    if (dados.removerDocumento) {
+      const r = await c.query('UPDATE servicos.fichas_food_truck SET documento = NULL, documento_nome = NULL, documento_tipo = NULL, documento_tamanho = NULL WHERE organizacao_id = $1 AND usuario_id = $2 AND documento IS NOT NULL', [organizacaoId, usuarioId]);
+      if (r.rowCount) await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_documento_removido', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
     }
     if (documento && tipoDoc) {
       await c.query(
@@ -378,6 +395,11 @@ export function partesEndereco(endereco: string | undefined): { rua: string; num
   const p = texto.split(SEPARADOR_ENDERECO);
   if (p.length !== 4) return { rua: texto, numero: '', bairro: '', cidade: '' };
   return { rua: p[0], numero: p[1], bairro: p[2], cidade: p[3] };
+}
+
+/** Faixa padrão exibida quando a ficha ainda não tem horário próprio. */
+export function horarioPadraoFornecedor(faixa: { horaInicio: number; horaFim: number }): { inicio: string; fim: string } {
+  return { inicio: `${String(faixa.horaInicio).padStart(2, '0')}:00`, fim: `${String(faixa.horaFim).padStart(2, '0')}:00` };
 }
 
 const HORA_HHMM = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;

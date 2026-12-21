@@ -1,6 +1,6 @@
-import { aceitarRegulamentoAcao, salvarFichaAcao, removerDocumentoFichaAcao } from './acoes';
+import { aceitarRegulamentoAcao, salvarFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
-import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_ALIMENTO, TIPOS_VEICULO, partesEndereco, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
+import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_ALIMENTO, TIPOS_VEICULO, partesEndereco, horarioPadraoFornecedor, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoTelefone } from './campo-telefone';
 import { CampoCpf } from './campo-cpf';
@@ -51,9 +51,11 @@ export function AceiteRegulamento({ versao }: { versao: string }) {
 
 const simNao = (v: boolean | null | undefined) => (v === true ? 'sim' : v === false ? 'nao' : '');
 
-export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTruck; temRegulamento: boolean }) {
+export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 18, horaFim: 22 }, email }: { ficha?: FichaFoodTruck; temRegulamento: boolean; faixa?: { horaInicio: number; horaFim: number }; email?: string | null }) {
   const novo = !ficha;
   const end0 = partesEndereco(ficha?.endereco);
+  const padrao = horarioPadraoFornecedor(faixa);
+  const horario = ficha?.horario ?? padrao;
   return (
     <form action={salvarFichaAcao} className="perfis-form" id="form-ficha">
       <div className="perfis-novo-campos">
@@ -63,6 +65,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
             <span className="perfis-campo-rotulo">Nome do Food Truck</span>
             <input type="text" name="nome" required maxLength={200} defaultValue={ficha?.nome} />
           </label>
+          {email && <label className="perfis-campo ft-c3"><span className="perfis-campo-rotulo">E-mail de acesso</span><input type="email" readOnly value={email} /></label>}
           <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Categoria</span>
             {ficha ? <>
@@ -97,6 +100,10 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
         <fieldset className="ft-divulgacao">
           <legend>Divulgação na Agenda Oficial (opcional)</legend>
           <p className="ft-divulgacao-nota">Essas informações aparecem no evento da sua visita na agenda dos moradores. Deixe em branco o que não quiser divulgar.</p>
+          <label className="perfis-campo">
+            <span className="perfis-campo-rotulo">Especialidade (opcional)</span>
+            <input type="text" name="especialidade" maxLength={60} defaultValue={ficha?.comercial.especialidade ?? ''} />
+          </label>
           <label className="perfis-campo">
             <span className="perfis-campo-rotulo">Instagram</span>
             <input type="text" name="instagram" maxLength={60} placeholder="@meufoodtruck" defaultValue={ficha?.comercial.instagram ? `@${ficha.comercial.instagram}` : ''} />
@@ -189,10 +196,19 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           <div className="ft-documento-acoes">
             <CampoArquivo anexado={ficha?.documentoNome ?? undefined} />
             {ficha?.documentoNome && (
-              <button className="ft-documento-excluir" type="submit" formAction={removerDocumentoFichaAcao} formNoValidate>Excluir documento anexado</button>
+              <label className="ft-divulgacao-check"><input type="checkbox" name="removerDocumento" /> Excluir documento anexado ao salvar</label>
             )}
           </div>
         </div>
+        <label className="perfis-campo ft-c3">
+          <span className="perfis-campo-rotulo">Início do atendimento</span>
+          <input type="time" name="inicio" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.inicio} required />
+        </label>
+        <label className="perfis-campo ft-c3">
+          <span className="perfis-campo-rotulo">Término do atendimento</span>
+          <input type="time" name="fim" step={900} min={padrao.inicio} max={padrao.fim} defaultValue={horario.fim} required />
+        </label>
+        <small className="ft-horario-nota">O horário vale para novos agendamentos e deve ficar entre {padrao.inicio} e {padrao.fim}.</small>
       </div>
       {novo && (
         <div className="ft-aceite">
@@ -211,7 +227,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           </label>
         </div>
       )}
-      <button className="perfis-cadastrar" type="submit" disabled={novo && !temRegulamento}>Salvar ficha</button>
+      {novo && <button className="perfis-cadastrar" type="submit" disabled={!temRegulamento}>Salvar ficha</button>}
     </form>
   );
 }

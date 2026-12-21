@@ -59,6 +59,8 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       ...veiculoDoFormulario(fd),
       corVeiculo: String(fd.get('corVeiculo') ?? ''),
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
+      horario: fd.has('inicio') || fd.has('fim') ? { inicio: String(fd.get('inicio') ?? ''), fim: String(fd.get('fim') ?? '') } : undefined,
+      removerDocumento: fd.get('removerDocumento') === 'on',
       comercial: validarComercial({
         especialidade: String(fd.get('especialidade') ?? ''),
         instagram: String(fd.get('instagram') ?? ''),
@@ -70,10 +72,10 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       }),
     }, documento);
   } catch (erro) {
-    voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.');
+    redirect(`${CAMINHO}/ficha?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.')}`);
   }
   // Primeiro envio: "Cadastro enviado". Alteração de uma ficha existente: "Cadastro atualizado".
-  if (atualizacao) redirect(`${CAMINHO}?enviado=atualizado`);
+  if (atualizacao) redirect(`${CAMINHO}/ficha?ok=${encodeURIComponent('Ficha atualizada, incluindo o horário de atendimento. O horário vale para novos agendamentos.')}`);
   redirect(`${CAMINHO}?ok=${encodeURIComponent('Ficha salva. Agora escolha a data da visita.')}&enviado=1`);
 }
 

@@ -94,3 +94,6 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
   .ft-ficha-compacta input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .ft-ficha-compacta select, .ft-ficha-compacta textarea { min-height: 44px; font-size: 1rem; }
   .ft-ficha-compacta .ft-editar-acoes .ft-acao-btn, .ft-ficha-compacta .ft-senha-form .ft-acao-btn { min-height: 44px; }
 }
+
+.ft-ficha-compacta .ft-horario-nota { grid-column: 1 / -1; font-size: .78rem; }
+.ft-ficha-compacta .ft-editar-acoes { margin-top: 8px; }
