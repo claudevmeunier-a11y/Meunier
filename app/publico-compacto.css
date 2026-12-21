@@ -90,3 +90,27 @@
 .hero.hero-carrossel { isolation: isolate; background-image: url('/marca/carrossel/portaria.jpg'); }
 .hero-carrossel::before { z-index: 1; pointer-events: none; }
 .hero-carrossel .hero-conteudo { z-index: 2; }
+
+/* A frase institucional permanece legível e elegante sobre todas as fotos. */
+.hero.hero-carrossel::before {
+  background: radial-gradient(ellipse at center, rgba(9,23,17,.53) 0%, rgba(9,23,17,.28) 36%, transparent 73%),
+              linear-gradient(180deg, rgba(8,25,18,.03) 0%, rgba(8,25,18,.10) 50%, rgba(8,25,18,.53) 100%);
+}
+.hero-carrossel .hero-titulo {
+  max-width: 850px; margin: 0 auto; padding: 0;
+  font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.1rem, 4.6vw, 4rem);
+  font-size-adjust: none; font-weight: 500; line-height: 1.13; letter-spacing: -.025em;
+  color: #fffdf5; text-shadow: 0 2px 8px rgba(0,0,0,.70), 0 5px 28px rgba(0,0,0,.42);
+  text-wrap: balance;
+}
+.hero-carrossel .hero-titulo::after {
+  display: block; position: static; width: 64px; height: 2px; margin: 18px auto 0;
+  transform: none; background: #d5b76b; box-shadow: 0 1px 6px rgba(0,0,0,.35);
+}
+@media (max-width: 600px) {
+  .hero-carrossel .hero-titulo { font-size: clamp(1.9rem, 7vw, 2.55rem); }
+  .hero-carrossel .hero-titulo::after { margin-top: 12px; width: 48px; }
+}
+@media (max-height: 690px) and (min-width: 900px) {
+  .hero-carrossel .hero-titulo { font-size: clamp(2.1rem, 4.2vw, 3.5rem); }
+}
