@@ -12,7 +12,7 @@ export function CampoArquivo({ anexado }: { anexado?: string }) {
         id="ft-documento"
         type="file"
         name="documento"
-        accept="application/pdf,image/jpeg,image/png"
+        accept="application/pdf,.pdf"
         required={!anexado}
         onChange={(e) => setEscolhido(e.target.files?.[0]?.name ?? '')}
       />

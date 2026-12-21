@@ -1,5 +1,6 @@
 import { aceitarRegulamentoAcao, salvarFichaAcao } from './acoes';
 import { CampoArquivo } from './campo-arquivo';
+import { TiposComidaDropdown } from './tipos-comida-dropdown';
 import { CORES_VEICULO, FORMAS_PAGAMENTO, TIPOS_ALIMENTO, TIPOS_VEICULO, partesEndereco, horarioPadraoFornecedor, type FichaFoodTruck, type TipoVeiculo } from '@/src/servicos/food_truck_ficha';
 import { SeletorVeiculo } from './seletor-veiculo';
 import { CampoTelefone } from './campo-telefone';
@@ -49,8 +50,6 @@ export function AceiteRegulamento({ versao }: { versao: string }) {
   );
 }
 
-const simNao = (v: boolean | null | undefined) => (v === true ? 'sim' : v === false ? 'nao' : '');
-
 export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 18, horaFim: 22 }, email }: { ficha?: FichaFoodTruck; temRegulamento: boolean; faixa?: { horaInicio: number; horaFim: number }; email?: string | null }) {
   const novo = !ficha;
   const end0 = partesEndereco(ficha?.endereco);
@@ -77,21 +76,14 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
               ))}
             </select>}
           </label>
-          <fieldset className="ft-divulgacao ft-c6" style={{ minWidth: 0 }}>
-            <legend>Tipo de comida</legend>
-            <p className="ft-divulgacao-nota">Selecione todos os tipos de alimento que você vende.</p>
-            <div className="ft-divulgacao-opcoes" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: '6px 12px' }}>
-              {Object.entries(TIPOS_ALIMENTO).map(([k, rotulo]) => <label key={k}><input type="checkbox" name="tiposAlimento" value={k} defaultChecked={ficha?.tiposAlimento?.includes(k as keyof typeof TIPOS_ALIMENTO)} /> {rotulo}</label>)}
-            </div>
-          </fieldset>
-          <label className="perfis-campo ft-c3">
-            <span className="perfis-campo-rotulo">O que vende (descrição)</span>
-            <input type="text" name="descricao" required maxLength={500} defaultValue={ficha?.descricao} />
-          </label>
           <label className="perfis-campo ft-c3">
             <span className="perfis-campo-rotulo">Número de telefone (WhatsApp)</span>
             <CampoTelefone name="whatsapp" required valorInicial={ficha?.whatsapp} />
           </label>
+          <div className="perfis-campo ft-c6 ft-tipos-campo">
+            <span className="perfis-campo-rotulo">Tipos de comida</span>
+            <TiposComidaDropdown opcoes={Object.entries(TIPOS_ALIMENTO).map(([valor, rotulo]) => ({ valor, rotulo }))} selecionados={ficha?.tiposAlimento ?? []} />
+          </div>
           <label className="perfis-campo ft-c6">
             <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
             <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
@@ -112,16 +104,6 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
               ))}
             </div>
           </div>
-          <label className="perfis-campo">
-            <span className="perfis-campo-rotulo">Aceita encomendas antecipadas?</span>
-            <select name="aceitaEncomendas" defaultValue={simNao(ficha?.comercial.aceitaEncomendas)}>
-              <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
-            </select>
-          </label>
-          <label className="perfis-campo ft-obs-comercial">
-            <span className="perfis-campo-rotulo">Observação sobre encomendas</span>
-            <input type="text" name="observacaoComercial" maxLength={200} defaultValue={ficha?.comercial.observacaoComercial ?? ''} />
-          </label>
           <label className="ft-divulgacao-check">
             <input type="checkbox" name="whatsappDivulgacao" defaultChecked={ficha?.comercial.whatsappDivulgacao} />
             <span>Autorizo divulgar meu WhatsApp na Agenda Oficial, com um link para os moradores fazerem pedidos.</span>
@@ -182,8 +164,9 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
           </label>
         </fieldset>
         <div className="perfis-campo ft-documento">
-          <label htmlFor="ft-documento" className="perfis-campo-rotulo ft-documento-rotulo">Documento de identificação (PDF, JPEG ou PNG, até 5 MB){ficha?.documentoNome ? ` · anexado: ${ficha.documentoNome}` : ''}</label>
+          <label htmlFor="ft-documento" className="perfis-campo-rotulo ft-documento-rotulo">Documento (PDF, até 5 MB)</label>
           <div className="ft-documento-acoes">
+            <span className="ficha-caixa ft-documento-atual">{ficha?.documentoNome || 'Nenhum documento anexado'}</span>
             <CampoArquivo anexado={ficha?.documentoNome ?? undefined} />
             {ficha?.documentoNome && (
               <label className="ft-divulgacao-check"><input type="checkbox" name="removerDocumento" /> Excluir documento anexado ao salvar</label>

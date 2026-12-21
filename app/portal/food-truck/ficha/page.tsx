@@ -19,15 +19,13 @@ import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { TIPOS_VEICULO, rotulosTiposAlimento, FORMAS_PAGAMENTO, horarioPadraoFornecedor, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
 function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: string | null; horario: { inicio: string; fim: string } }) {
-  const simNao = (v: boolean | null) => v === null ? 'Não divulgado' : v ? 'Sim' : 'Não';
   // Pares curtos ocupam a mesma linha. Respostas longas conservam a largura total.
   const linhas: Array<[string, string, 'curto'?]> = [
     ['Nome do Food Truck', ficha.nome],
     ['E-mail', email || '—'],
     ['Categoria', ROTULO[ficha.tipoComida as keyof typeof ROTULO] ?? ficha.tipoComida, 'curto'],
     ['Número de telefone (WhatsApp)', formatarTelefone(ficha.whatsapp), 'curto'],
-    ['Tipo de comida', rotulosTiposAlimento(ficha.tiposAlimento)],
-    ['O que vende', ficha.descricao],
+    ['Tipos de comida', rotulosTiposAlimento(ficha.tiposAlimento)],
     ['Cardápio', ficha.cardapioUrl || '—'],
     ['Responsável', ficha.responsavelNome, 'curto'],
     ['CPF do responsável', ficha.cpfMascarado || `***.***.***-${ficha.cpfFinal}`, 'curto'],
@@ -40,10 +38,8 @@ function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: strin
     ['Início do atendimento', horario.inicio, 'curto'],
     ['Término do atendimento', horario.fim, 'curto'],
     ['Instagram', ficha.comercial.instagram ? '@' + ficha.comercial.instagram : '—', 'curto'],
-    ['Aceita encomendas antecipadas', simNao(ficha.comercial.aceitaEncomendas), 'curto'],
+    ['Autoriza divulgar WhatsApp na agenda', ficha.comercial.whatsappDivulgacao ? 'Sim' : 'Não', 'curto'],
     ['Formas de pagamento', ficha.comercial.formasPagamento.map((v) => FORMAS_PAGAMENTO[v as keyof typeof FORMAS_PAGAMENTO]).filter(Boolean).join(', ') || '—'],
-    ['Observação sobre encomendas', ficha.comercial.observacaoComercial || '—'],
-    ['Autoriza divulgar WhatsApp na agenda', ficha.comercial.whatsappDivulgacao ? 'Sim' : 'Não'],
   ];
   return (
     <ul className="perfis-lista ficha-respostas ficha-respostas-pareadas">

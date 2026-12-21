@@ -100,9 +100,9 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
 
 /* Ficha única: pares de respostas curtas na mesma linha sem apertar os campos extensos. */
 .ft-ficha-compacta .ft-ficha-editar { container-type: inline-size; }
-.ft-ficha-compacta .ficha-respostas-pareadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
-.ft-ficha-compacta .ficha-respostas-pareadas > .perfis-linha { grid-column: 1 / -1; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); min-width: 0; }
-.ft-ficha-compacta .ficha-respostas-pareadas > .ficha-resposta-curta { grid-column: auto; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+.ft-ficha-compacta .ficha-respostas-pareadas { --ft-ficha-rotulo: clamp(110px, 21cqi, 230px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+.ft-ficha-compacta .ficha-respostas-pareadas > .perfis-linha { grid-column: 1 / -1; grid-template-columns: var(--ft-ficha-rotulo) minmax(0, 1fr); min-width: 0; }
+.ft-ficha-compacta .ficha-respostas-pareadas > .ficha-resposta-curta { grid-column: auto; }
 .ft-ficha-compacta .ficha-respostas-pareadas .perfis-papel, .ft-ficha-compacta .ficha-respostas-pareadas .ficha-caixa { min-width: 0; overflow-wrap: anywhere; }
 .ft-ficha-compacta .ft-horario-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; grid-column: 1 / -1; }
 .ft-ficha-compacta .ft-horario-par .perfis-campo { min-width: 0; }
@@ -120,4 +120,23 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
 @media (max-width: 767px) {
   .admin-fornecedor > .admin-topo .admin-tema-fornecedor { width: 36px; height: 40px; flex-basis: 36px; }
   .admin-fornecedor > .admin-topo .admin-tema-fornecedor svg { width: 20px; height: 20px; }
+}
+
+/* Seleção múltipla compacta e anexo PDF na ficha do fornecedor. */
+.ft-ficha-compacta .ft-tipos-campo { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.ft-ficha-compacta .ft-tipos-dropdown { min-width: 0; border: 1px solid var(--ds-borda); border-radius: 8px; }
+.ft-ficha-compacta .ft-tipos-dropdown summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 6px 9px; cursor: pointer; list-style: none; }
+.ft-ficha-compacta .ft-tipos-dropdown summary::-webkit-details-marker { display: none; }
+.ft-ficha-compacta .ft-tipos-dropdown summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-ficha-compacta .ft-tipos-dropdown summary::after { content: '▾'; flex: none; }
+.ft-ficha-compacta .ft-tipos-dropdown[open] summary::after { content: '▴'; }
+.ft-ficha-compacta .ft-tipos-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 8px 12px; padding: 10px; max-height: 250px; overflow-y: auto; border-top: 1px solid var(--ds-borda); }
+.ft-ficha-compacta .ft-tipos-opcoes label { display: flex; align-items: center; gap: 7px; cursor: pointer; text-align: left; }
+.ft-ficha-compacta .perfis-form fieldset.ft-quadro-campos .ft-tipos-opcoes input[type="checkbox"] { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; accent-color: #2d6148; }
+.ft-ficha-compacta .ft-tipos-concluir { margin: 4px 10px 10px; }
+.ft-ficha-compacta .ft-documento-acoes { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ft-ficha-compacta .ft-documento-acoes .ft-arquivo { min-height: 34px; }
+.ft-ficha-compacta .ft-documento-acoes .ft-arquivo input[type="file"] { min-height: 34px; }
+@media (max-width: 767px) {
+  .ft-ficha-compacta .ft-tipos-dropdown summary { min-height: 44px; }
 }
