@@ -138,7 +138,7 @@ export function FormularioFicha({ ficha, temRegulamento }: { ficha?: FichaFoodTr
           </label>
           <label className="perfis-campo ft-c2">
             <span className="perfis-campo-rotulo">CPF</span>
-            <CampoCpf placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
+            <CampoCpf required={!ficha?.cpfFinal} placeholder={ficha ? `Terminado em ${ficha.cpfFinal}, digite para trocar` : '000.000.000-00'} />
           </label>
           <label className="perfis-campo ft-q1">
             <span className="perfis-campo-rotulo">CEP</span>

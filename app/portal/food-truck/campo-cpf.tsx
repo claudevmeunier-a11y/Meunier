@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 /** Campo de CPF que mostra os pontos e o traço enquanto a pessoa digita (000.000.000-00). */
-export function CampoCpf({ placeholder }: { placeholder?: string }) {
+export function CampoCpf({ placeholder, required = true }: { placeholder?: string; required?: boolean }) {
   const [valor, setValor] = useState('');
   function formatar(entrada: string): string {
     const d = entrada.replace(/\D/g, '').slice(0, 11);
@@ -15,7 +15,7 @@ export function CampoCpf({ placeholder }: { placeholder?: string }) {
     <input
       type="text"
       name="cpf"
-      required
+      required={required}
       inputMode="numeric"
       autoComplete="off"
       maxLength={14}
