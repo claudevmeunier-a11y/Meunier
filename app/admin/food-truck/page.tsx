@@ -142,8 +142,8 @@ export default async function Pagina({ searchParams }: {
               </div>
             </div>
 
-            <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-              <table className="ft-agenda-tabela" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.86rem', minWidth: 420 }}>
+            <div className="ft-agenda-tabela-conteiner">
+              <table className="ft-agenda-tabela">
                 <thead>
                   <tr style={{ background: '#f1f5f1', color: '#24543a', textAlign: 'left' }}>
                     <th scope="col" style={{ padding: '11px 10px' }}>Horário</th>
@@ -155,23 +155,23 @@ export default async function Pagina({ searchParams }: {
                 <tbody>
                   {ativos.map((a) => (
                     <tr key={a.id} style={{ borderBottom: '1px solid #e5ece7' }}>
-                      <td style={{ padding: '10px' }}>{horarioVisita(a)}</td>
-                      <td style={{ padding: '10px' }}>
+                      <td data-label="Horário">{horarioVisita(a)}</td>
+                      <td data-label="Fornecedor">
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                           <FotoFornecedor src={foto(a.usuarioId)} nome={a.nome} tamanho="pequena" />
                           <a href={`${retornoDia}&visita=${a.id}#detalhe`}>{a.nome}</a>
                         </span>
                       </td>
-                      <td style={{ padding: '10px' }}>{ROTULO[a.categoria]}</td>
-                      <td style={{ padding: '10px' }}><StatusVisita estado={a.estado} /></td>
+                      <td data-label="Categoria">{ROTULO[a.categoria]}</td>
+                      <td data-label="Situação"><StatusVisita estado={a.estado} /></td>
                     </tr>
                   ))}
                   {eventosGoogleDoDia.map((g, i) => (
                     <tr key={`google-${i}`} style={{ borderBottom: '1px solid #e5ece7' }}>
-                      <td style={{ padding: '10px' }}>{textoHorario(parametros)}</td>
-                      <td style={{ padding: '10px' }}>{g.nome}</td>
-                      <td style={{ padding: '10px' }}>{ROTULO[g.categoria]}</td>
-                      <td style={{ padding: '10px' }}><StatusVisita estado="agenda_google" /></td>
+                      <td data-label="Horário">Não informado</td>
+                      <td data-label="Fornecedor">{g.nome}</td>
+                      <td data-label="Categoria">{ROTULO[g.categoria]}</td>
+                      <td data-label="Situação"><StatusVisita estado="agenda_google" /></td>
                     </tr>
                   ))}
                   {ativos.length === 0 && eventosGoogleDoDia.length === 0 && (
