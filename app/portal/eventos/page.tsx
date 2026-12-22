@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title:'Agenda Oficial · Golden Park Ecolazer Residence' };
 export default async function Pagina({searchParams}:{searchParams:Promise<{data?:string;modo?:string;agenda?:string;ok?:string;erro?:string}>}) {
   const s=await sessaoBase();
-  if(!s) redirect('/entrar/morador');
+  if(!s) redirect('/entrar');
   const pool=obterPool();
   const p=await comOrganizacao(pool,s.ctx.organizacaoId,c=>permissoesEfetivas(c,s.ctx));
   if(perfilInicial(p)==='administracao') redirect('/admin/agenda');
