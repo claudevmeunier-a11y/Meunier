@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { comOrganizacao } from '../src/nucleo/db.js';
 import {
@@ -73,7 +73,7 @@ describe('automação do Food Truck', () => {
     }
   }
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     org = await novaOrganizacao();
     truck1 = await novoUsuario('auto1');
     truck2 = await novoUsuario('auto2');
@@ -130,8 +130,8 @@ describe('automação do Food Truck', () => {
     const p3 = await pessoaComFicha('fila3');
     const f1 = (await entrarNaFila(app, org.id, { usuarioId: p2.id, data, categoria: 'salgado' })).id;
     const f2 = (await entrarNaFila(app, org.id, { usuarioId: p3.id, data, categoria: 'salgado' })).id;
-    await processarPrazos(app, org.id, dia(16, 5), async () => {}); // convoca truck2 (libera nada, mas fila salgado já existe)
-    // Garante convocação de f1 mesmo sem visita liberada: convoca via cancelamento.
+    // Substitui uma visita do lote para que o cancelamento realmente abra vaga.
+    await comOrganizacao(app, org.id, c => c.query(`UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE id = (SELECT id FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND categoria = 'salgado' AND nome = 'Lote sintético' LIMIT 1)`, [org.id]));
     const visita = await criarVisita(truck1.id, 'Para cancelar');
     await cancelarVisita(app, org.id, visita, truck1.id, dia(12), async () => {});
     expect(await estadoFila(f1)).toBe('convocada');
@@ -145,9 +145,23 @@ describe('automação do Food Truck', () => {
   it('cancelamento pela própria pessoa libera a vaga e convoca o próximo', async () => {
     const p = await pessoaComFicha('filaL');
     const f = (await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'livre' })).id;
+    await comOrganizacao(app, org.id, c => c.query(`UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada' WHERE organizacao_id = $1 AND categoria = 'livre' AND nome = 'Lote sintético'`, [org.id]));
     const visita = await criarVisita(truck2.id, 'Livre', 'livre');
     await cancelarVisita(app, org.id, visita, truck2.id, dia(12), async () => {});
     expect((await estadoVisita(visita)).estado).toBe('cancelada');
+    expect(await estadoFila(f)).toBe('convocada');
+  });
+
+  it('excesso legado: só convoca após o segundo cancelamento abrir uma vaga de salgado', async () => {
+    const p = await pessoaComFicha('filaExcesso');
+    const f = (await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'salgado' })).id;
+    const extra = await criarVisita(truck1.id, 'Legado');
+    await cancelarVisita(app, org.id, extra, truck1.id, dia(12), async () => {});
+    expect(await estadoFila(f)).toBe('aguardando');
+    const lote = await comOrganizacao(app, org.id, async c => (await c.query(
+      `SELECT id, agendado_por FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND categoria = 'salgado' AND nome = 'Lote sintético' AND estado = 'confirmada' LIMIT 1`, [org.id]
+    )).rows[0]);
+    await cancelarVisita(app, org.id, lote.id, lote.agendado_por, dia(12), async () => {});
     expect(await estadoFila(f)).toBe('convocada');
   });
 

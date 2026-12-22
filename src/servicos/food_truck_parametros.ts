@@ -3,13 +3,16 @@ import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { dataCivilValida } from './food_truck_janela';
 import type { CategoriaFoodTruck } from './food_truck';
 
 /** Regras de agendamento do Food Truck, editáveis pela administração do Food Truck (food_truck.gerenciar) na tela Parametrização. */
 export type ParametrosFoodTruck = {
   /** Vagas por dia em cada categoria. */
   vagas: Record<CategoriaFoodTruck, number>;
+  /** Regra fixa: uma visita semanal. */
   visitasSemana: number;
+  /** Campo legado da base; não é utilizado para limitar agendamentos. */
   visitasMes: number;
   /** Horas cheias, em Brasília. */
   horaInicio: number;
@@ -22,19 +25,21 @@ export type ParametrosFoodTruck = {
   cancelaApartir: number;
   /** Data (AAAA-MM-DD) a partir da qual a confirmação de presença vale: lembrete, falta automática e faltas pendentes. Null = sempre. */
   confirmacaoDesde: string | null;
+  /** Data de início oficial das regras de recorrência e da janela de 30 dias. */
+  regrasOficiaisDesde?: string | null;
 };
 
 /** Vigentes enquanto a organização não salva os próprios parâmetros. */
 export const PARAMETROS_PADRAO: ParametrosFoodTruck = {
   vagas: { salgado: 2, doce: 1, livre: 1 },
-  visitasSemana: 1, visitasMes: 4, horaInicio: 18, horaFim: 22, horaLimite: 16, mesesBloqueio: [1, 3, 6], cancelaApartir: 2, confirmacaoDesde: null,
+  visitasSemana: 1, visitasMes: 31, horaInicio: 18, horaFim: 22, horaLimite: 16, mesesBloqueio: [1, 3, 6], cancelaApartir: 2, confirmacaoDesde: null, regrasOficiaisDesde: null,
 };
 
 /** Opções das caixas de seleção. O servidor só aceita valores destas listas. */
 const faixa = (de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, i) => de + i);
 export const OPCOES_PARAMETROS = {
   vagas: faixa(0, 6),
-  visitasSemana: faixa(1, 7),
+  visitasSemana: [1],
   visitasMes: faixa(1, 31),
   horaInicio: faixa(12, 22),
   horaFim: faixa(13, 23),
@@ -45,14 +50,14 @@ export const OPCOES_PARAMETROS = {
 } as const;
 
 export async function lerParametros(c: pg.PoolClient, organizacaoId: string): Promise<ParametrosFoodTruck> {
-  const l = (await c.query("SELECT *, to_char(confirmacao_desde, 'YYYY-MM-DD') AS confirmacao_desde_txt FROM servicos.parametros_food_truck WHERE organizacao_id = $1", [organizacaoId])).rows[0];
+  const l = (await c.query("SELECT *, to_char(confirmacao_desde, 'YYYY-MM-DD') AS confirmacao_desde_txt, to_char(regras_oficiais_desde, 'YYYY-MM-DD') AS regras_oficiais_desde_txt FROM servicos.parametros_food_truck WHERE organizacao_id = $1", [organizacaoId])).rows[0];
   if (!l) return PARAMETROS_PADRAO;
   return {
     vagas: { salgado: l.vagas_salgado, doce: l.vagas_doce, livre: l.vagas_livre },
-    visitasSemana: l.visitas_semana, visitasMes: l.visitas_mes,
+    visitasSemana: 1, visitasMes: 31,
     horaInicio: l.hora_inicio, horaFim: l.hora_fim, horaLimite: l.hora_limite,
     mesesBloqueio: [l.meses_falta_1, l.meses_falta_2, l.meses_falta_3], cancelaApartir: l.cancela_a_partir,
-    confirmacaoDesde: l.confirmacao_desde_txt ?? null,
+    confirmacaoDesde: l.confirmacao_desde_txt ?? null, regrasOficiaisDesde: l.regras_oficiais_desde_txt ?? null,
   };
 }
 
@@ -80,8 +85,6 @@ function validar(p: ParametrosFoodTruck): void {
   for (const [c, v] of Object.entries(p.vagas)) em(v, OPCOES_PARAMETROS.vagas, `Vagas (${c})`);
   if (capacidadeDiaria(p) < 1) throw new ErroValidacao('É preciso ter pelo menos 1 vaga por dia.');
   em(p.visitasSemana, OPCOES_PARAMETROS.visitasSemana, 'Visitas por semana');
-  em(p.visitasMes, OPCOES_PARAMETROS.visitasMes, 'Visitas por mês');
-  if (p.visitasMes < p.visitasSemana) throw new ErroValidacao('O limite por mês não pode ser menor que o limite por semana.');
   em(p.horaInicio, OPCOES_PARAMETROS.horaInicio, 'Início do atendimento');
   em(p.horaFim, OPCOES_PARAMETROS.horaFim, 'Fim do atendimento');
   em(p.horaLimite, OPCOES_PARAMETROS.horaLimite, 'Limite para confirmar ou cancelar');
@@ -90,6 +93,7 @@ function validar(p: ParametrosFoodTruck): void {
   for (const m of p.mesesBloqueio) em(m, OPCOES_PARAMETROS.meses, 'Meses de bloqueio');
   if (p.mesesBloqueio[1] < p.mesesBloqueio[0] || p.mesesBloqueio[2] < p.mesesBloqueio[1]) throw new ErroValidacao('O bloqueio não pode diminuir de uma falta para a seguinte.');
   em(p.cancelaApartir, OPCOES_PARAMETROS.cancelaApartir, 'Cancelamento das visitas marcadas');
+  if (p.regrasOficiaisDesde && !dataCivilValida(p.regrasOficiaisDesde)) throw new ErroValidacao('Data de início oficial inválida.');
   if (p.confirmacaoDesde !== null && !/^\d{4}-\d{2}-\d{2}$/.test(p.confirmacaoDesde)) throw new ErroValidacao('Data de início da confirmação inválida.');
 }
 
@@ -115,13 +119,13 @@ export async function salvarParametros(pool: pg.Pool, ctx: Contexto, p: Parametr
     if (conflito) throw new ErroValidacao(`Não é possível reduzir as vagas de ${conflito.categoria} para ${p.vagas[conflito.categoria]}: em ${conflito.data} já há ${pl(conflito.total, 'visita marcada', 'visitas marcadas')}.`);
     await c.query(
       `INSERT INTO servicos.parametros_food_truck (organizacao_id, vagas_salgado, vagas_doce, vagas_livre, visitas_semana, visitas_mes,
-         hora_inicio, hora_fim, hora_limite, meses_falta_1, meses_falta_2, meses_falta_3, cancela_a_partir, atualizado_por, confirmacao_desde)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+         hora_inicio, hora_fim, hora_limite, meses_falta_1, meses_falta_2, meses_falta_3, cancela_a_partir, atualizado_por, confirmacao_desde, regras_oficiais_desde)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
        ON CONFLICT (organizacao_id) DO UPDATE SET vagas_salgado = EXCLUDED.vagas_salgado, vagas_doce = EXCLUDED.vagas_doce, vagas_livre = EXCLUDED.vagas_livre,
          visitas_semana = EXCLUDED.visitas_semana, visitas_mes = EXCLUDED.visitas_mes, hora_inicio = EXCLUDED.hora_inicio, hora_fim = EXCLUDED.hora_fim,
          hora_limite = EXCLUDED.hora_limite, meses_falta_1 = EXCLUDED.meses_falta_1, meses_falta_2 = EXCLUDED.meses_falta_2, meses_falta_3 = EXCLUDED.meses_falta_3,
-         cancela_a_partir = EXCLUDED.cancela_a_partir, confirmacao_desde = EXCLUDED.confirmacao_desde, atualizado_por = EXCLUDED.atualizado_por, atualizado_em = now()`,
-      [ctx.organizacaoId, p.vagas.salgado, p.vagas.doce, p.vagas.livre, p.visitasSemana, p.visitasMes, p.horaInicio, p.horaFim, p.horaLimite, ...p.mesesBloqueio, p.cancelaApartir, ctx.usuarioId, p.confirmacaoDesde],
+         cancela_a_partir = EXCLUDED.cancela_a_partir, confirmacao_desde = EXCLUDED.confirmacao_desde, regras_oficiais_desde = EXCLUDED.regras_oficiais_desde, atualizado_por = EXCLUDED.atualizado_por, atualizado_em = now()`,
+      [ctx.organizacaoId, p.vagas.salgado, p.vagas.doce, p.vagas.livre, 1, 31, p.horaInicio, p.horaFim, p.horaLimite, ...p.mesesBloqueio, p.cancelaApartir, ctx.usuarioId, p.confirmacaoDesde, p.regrasOficiaisDesde === undefined ? anterior.regrasOficiaisDesde ?? null : p.regrasOficiaisDesde],
     );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.parametros_alterados', alvoTipo: 'food_truck', dados: { anterior, novo: p } });
     return { horarioMudou: anterior.horaInicio !== p.horaInicio || anterior.horaFim !== p.horaFim };

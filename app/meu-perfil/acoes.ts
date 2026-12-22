@@ -1,4 +1,6 @@
 'use server';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
+import { enviarEmail } from '@/src/seguranca/email';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { trocarSenha } from '@/src/identidade/servico';
@@ -64,6 +66,7 @@ export async function salvarFotoPerfilAcao(fd: FormData): Promise<void> {
   try {
     if (!(foto instanceof File) || foto.size === 0) throw new ErroValidacao('Escolha a foto do perfil');
     await salvarFotoPerfil(obterPool(), sessao.ctx, Buffer.from(await foto.arrayBuffer()));
+    await tentarNotificacoesFoodTruck(obterPool(), sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     if (erro instanceof ErroValidacao) redirect(`${destinoFoto(fd)}?erro=${encodeURIComponent(erro.message)}`);
     throw erro;
@@ -76,5 +79,6 @@ export async function removerFotoPerfilAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar');
   await removerFotoPerfil(obterPool(), sessao.ctx);
+  await tentarNotificacoesFoodTruck(obterPool(), sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   redirect(`${destinoFoto(fd)}?ok=${encodeURIComponent('Foto do perfil removida.')}`);
 }

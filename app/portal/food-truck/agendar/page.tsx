@@ -94,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const bloqueioCadastro = bloqueioPorCadastro(ficha.situacaoCadastro);
   const minhaVisita = trucksDoDia.find((t) => t.minha) ?? null;
   const motivoLimite = dataSelecionada && !minhaVisita
-    ? await motivoLimiteAgendamentoFoodTruck(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, parametros)
+    ? await motivoLimiteAgendamentoFoodTruck(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, dataSelecionada, parametros, hoje)
     : null;
   const minhasVisitas = agenda.flatMap<{ data: string; estado: 'agendada' | 'confirmada' }>((a) => a.minha && (a.estado === 'agendada' || a.estado === 'confirmada') ? [{ data: a.data, estado: a.estado }] : []);
   const dataBr = dataSelecionada ? dataSelecionada.split('-').reverse().join('/') : '';

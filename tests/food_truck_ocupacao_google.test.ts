@@ -43,7 +43,7 @@ describe('disponibilidade integrada com a agenda Google', () => {
       .toEqual({salgado:0,doce:0,livre:1});
     await expect(agendarFoodTruck(bancos.app,org.id,{
       data:'2030-07-10',categoria:'salgado',nome:'Terceiro',agendadoPor:c.id,
-    })).rejects.toThrow('completa');
+    })).rejects.toThrow('Não há vaga disponível');
 
     await agendarFoodTruck(bancos.app,org.id,{data:'2030-07-11',categoria:'salgado',nome:'Original',agendadoPor:a.id});
     await registrar('evento-mesmo-fornecedor','2030-07-11','salgado',a.id);

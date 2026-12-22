@@ -158,6 +158,7 @@ export async function editarPessoa(pool: pg.Pool, ctx: Contexto, participacaoId:
   if (nome.length < 2 || nome.length > 120) throw new ErroValidacao('Informe o nome (de 2 a 120 caracteres)');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErroValidacao('Informe um e-mail válido');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'usuarios.gerenciar');
     const p = await buscarPessoa(c, ctx, participacaoId, true);
     if (p) await exigirEdicao(c, ctx, p.usuarioId);

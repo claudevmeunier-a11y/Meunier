@@ -1,4 +1,6 @@
 'use server';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
+import { enviarEmail } from '@/src/seguranca/email';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { editarPessoa, novaSenhaTemporaria } from '@/src/identidade/gestao_usuarios';
@@ -16,6 +18,7 @@ export async function editarPessoaAcao(fd: FormData): Promise<void> {
   let erroMsg: string | null = null;
   try {
     await editarPessoa(obterPool(), ctx, id, { nome: String(fd.get('nome') ?? ''), email: String(fd.get('email') ?? '') });
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail);
   } catch (erro) {
     if (!(erro instanceof ErroValidacao || erro instanceof ErroAutorizacao)) throw erro;
     erroMsg = erro.message;

@@ -20,9 +20,10 @@ export async function salvarParametrosAcao(fd: FormData): Promise<void> {
   try {
     const { horarioMudou } = await salvarParametros(obterPool(), ctx, {
       vagas: { salgado: n('vagasSalgado'), doce: n('vagasDoce'), livre: n('vagasLivre') },
-      visitasSemana: n('visitasSemana'), visitasMes: n('visitasMes'),
+      visitasSemana: 1, visitasMes: 31,
       horaInicio: n('horaInicio'), horaFim: n('horaFim'), horaLimite: n('horaLimite'),
       mesesBloqueio: [n('meses1'), n('meses2'), n('meses3')], cancelaApartir: n('cancelaApartir'),
+      regrasOficiaisDesde: String(fd.get('regrasOficiaisDesde') ?? '').trim() || null,
       confirmacaoDesde: String(fd.get('confirmacaoDesde') ?? '').trim() || null,
     }, hoje);
     if (horarioMudou) {

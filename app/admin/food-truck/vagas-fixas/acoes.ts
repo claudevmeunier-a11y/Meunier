@@ -1,4 +1,6 @@
 'use server';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
+import { enviarEmail } from '@/src/seguranca/email';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
@@ -29,10 +31,13 @@ export async function criarVagaFixaAcao(fd: FormData): Promise<void> {
       usuarioId: String(fd.get('usuario') ?? ''),
       diaSemana: Number(fd.get('dia')),
       categoria: String(fd.get('categoria') ?? '') as CategoriaFoodTruck,
+      frequenciaSemanas: Number(fd.get('frequencia') ?? 1),
+      dataReferencia: String(fd.get('referencia') ?? ''),
       horaInicio: String(fd.get('inicio') ?? ''),
       horaFim: String(fd.get('fim') ?? ''),
     }, hojeSaoPaulo());
-    return 'Vaga fixa criada. As visitas das próximas semanas já foram marcadas.';
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, String(fd.get('usuario') ?? ''));
+    return 'Vaga fixa criada. O sistema gera apenas datas válidas e com capacidade.';
   });
 }
 
@@ -40,6 +45,7 @@ export async function encerrarVagaFixaAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   await executar(async () => {
     await encerrarVagaFixa(obterPool(), ctx, String(fd.get('id') ?? ''));
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail);
     return 'Vaga fixa encerrada. As visitas já marcadas continuam na agenda.';
   });
 }

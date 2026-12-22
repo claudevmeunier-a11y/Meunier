@@ -5,6 +5,7 @@ import { capacidadeDiaria, lerParametros, textoHorario, type ParametrosFoodTruck
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
+import { motivoJanelaFornecedor, regrasOficiaisAtivas } from './food_truck_janela';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
 
 export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
@@ -34,8 +35,8 @@ export function intervalosDoLimite(data: string): { semanaIni: string; semanaFim
   };
 }
 
-/** Limites por pessoa: por semana (domingo a sábado) e por mês, conforme a Parametrização. */
-async function motivoLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<string | null> {
+/** Uma reserva por pessoa por semana (domingo a sábado), sem teto mensal. */
+async function motivoLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<string | null> {
   const mesmoDia = (await c.query(
     `SELECT 1 FROM servicos.agendamentos_food_truck
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data = $3 AND estado IN ('agendada','confirmada')`,
@@ -50,30 +51,32 @@ async function motivoLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, us
       WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
     [organizacaoId, usuarioId, i.semanaIni, i.semanaFim],
   )).rows[0].total as number;
-  if (semana >= p.visitasSemana) {
-    return p.visitasSemana === 1
-      ? 'Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.'
-      : `Você já atingiu o limite de ${p.visitasSemana} visitas por semana (domingo a sábado).`;
-  }
-  const mes = (await c.query(
-    `SELECT count(*)::int AS total FROM servicos.agendamentos_food_truck
-      WHERE organizacao_id = $1 AND agendado_por = $2 AND data BETWEEN $3 AND $4 AND estado <> 'cancelada'`,
-    [organizacaoId, usuarioId, i.mesIni, i.mesFim],
-  )).rows[0].total as number;
-  if (mes >= p.visitasMes) return `Você já atingiu o limite de ${p.visitasMes} ${p.visitasMes === 1 ? 'visita' : 'visitas'} neste mês.`;
+  if (semana >= 1) return 'Você já tem uma visita marcada nesta semana (domingo a sábado). Só é permitida 1 visita por semana.';
   return null;
 }
 
+/** A janela só entra em vigor na data oficial; reserva fixa é exclusiva da administração. */
+export async function motivoJanelaAgendamento(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje: string): Promise<string | null> {
+  if (!regrasOficiaisAtivas(hoje, p.regrasOficiaisDesde)) return motivoJanelaFornecedor(hoje, data, 'avulso', p.regrasOficiaisDesde);
+  const r = await c.query('SELECT modalidade_agendamento FROM servicos.fichas_food_truck WHERE organizacao_id=$1 AND usuario_id=$2', [organizacaoId, usuarioId]);
+  return motivoJanelaFornecedor(hoje, data, r.rows[0]?.modalidade_agendamento ?? 'avulso', p.regrasOficiaisDesde);
+}
+
+export async function conferirJanelaAgendamento(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje: string): Promise<void> {
+  const motivo = await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje);
+  if (motivo) throw new ErroValidacao(motivo);
+}
+
 /** A interface consulta exatamente os mesmos limites aplicados ao salvar uma visita. */
-export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<string | null> {
-  return comOrganizacao(pool, organizacaoId, (c) => motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p));
+export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje = new Date().toLocaleDateString('en-CA', {timeZone:'America/Sao_Paulo'})): Promise<string | null> {
+  return comOrganizacao(pool, organizacaoId, async (c) => (await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje)) ?? motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data));
 }
 
 /** Validação obrigatória no servidor, inclusive na confirmação de uma vaga da fila. */
-export async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<void> {
+export async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, _p: ParametrosFoodTruck): Promise<void> {
   // A trava por fornecedor impede duas reservas simultâneas em dias diferentes da mesma semana.
   await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck_pessoa:${organizacaoId}:${usuarioId}`]);
-  const motivo = await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p);
+  const motivo = await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data);
   if (motivo) throw new ErroValidacao(motivo);
 }
 
@@ -101,6 +104,7 @@ export async function agendarFoodTruck(
   if (nome.length < 1 || nome.length > 200) throw new ErroValidacao('Informe o nome do Food Truck');
 
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
     const bloqueio = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck
@@ -112,11 +116,12 @@ export async function agendarFoodTruck(
     await exigirCadastroAprovado(c, organizacaoId, p.agendadoPor);
     await exigirRegulamentoAceito(c, organizacaoId, p.agendadoPor);
     const parametros = await lerParametros(c, organizacaoId);
+    await conferirJanelaAgendamento(c, organizacaoId, p.agendadoPor, p.data, parametros, (p.agora ?? new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }));
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data, parametros);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
-    if ((ocupadas?.[p.categoria] ?? 0) >= parametros.vagas[p.categoria]) {
-      throw new ErroLimite('Esta data já está completa para esta categoria. Escolha outra data.');
+    if (vagasRestantes(parametros.vagas, ocupadas)[p.categoria] <= 0) {
+      throw new ErroLimite('Não há vaga disponível nesta data conforme a capacidade e as categorias do regulamento. Escolha outra data.');
     }
     // Evento existente no Google com a mesma ficha e data também ocupa uma visita.
     const compromissoGoogle = await c.query(

@@ -34,13 +34,14 @@ export async function exigirCadastroAprovado(c: pg.PoolClient, organizacaoId: st
  * solicitar correção exige motivo. Fica na auditoria e o fornecedor é avisado.
  */
 export async function decidirCadastro(
-  pool: pg.Pool, ctx: Contexto, p: { usuarioId: string; decisao: 'aprovar' | 'correcao'; motivo?: string }, enviar: Envio,
+  pool: pg.Pool, ctx: Contexto, p: { usuarioId: string; decisao: 'aprovar' | 'correcao'; motivo?: string; notificarPersistente?: boolean }, enviar: Envio,
 ): Promise<void> {
   const motivo = (p.motivo ?? '').trim();
   if (p.decisao === 'correcao' && (motivo.length < 10 || motivo.length > 500)) throw new ErroValidacao('Informe o que precisa ser corrigido (de 10 a 500 caracteres).');
   const avisos: Aviso[] = [];
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.gerenciar');
+    if (p.notificarPersistente) await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     const f = (await c.query(
       `SELECT f.nome, f.situacao_cadastro, u.email,
               (f.responsavel_nome IS NOT NULL AND f.cpf_cifrado IS NOT NULL AND f.endereco IS NOT NULL AND f.placa IS NOT NULL AND f.documento IS NOT NULL) AS completo
@@ -60,7 +61,7 @@ export async function decidirCadastro(
       organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: nova === 'aprovado' ? 'ficha_food_truck_aprovada' : 'ficha_food_truck_correcao_solicitada',
       alvoTipo: 'pessoa', alvoId: p.usuarioId, dados: { anterior: f.situacao_cadastro, ...(nova === 'correcao' ? { motivo } : {}) },
     });
-    if (f.email) {
+    if (f.email && !p.notificarPersistente) {
       avisos.push(nova === 'aprovado'
         ? { para: f.email, assunto: 'Cadastro do Food Truck aprovado', texto: `O cadastro de ${f.nome} foi aprovado pela Administração do Golden Park. Você já pode agendar suas visitas pelo portal.` }
         : { para: f.email, assunto: 'Correção no cadastro do Food Truck', texto: `A Administração do Golden Park pediu correções no cadastro de ${f.nome}:\n\n${motivo}\n\nAcesse o portal, em Meu cadastro, para corrigir.` });

@@ -14,7 +14,8 @@ import { ehPdf } from '@/src/site/tipo_documento';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
-import { decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
+import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
+import { definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
@@ -42,6 +43,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const f = await fichaFornecedorAdmin(pool, ctx, usuarioId, hoje);
   if (!f) notFound();
+  const modalidade = await lerModalidadeFornecedor(pool, ctx, usuarioId);
   const parametros = await parametrosFoodTruck(pool, ctx.organizacaoId);
   const podeDocumento = permissoes.has('food_truck.documentos');
   const temFoto = (await fornecedoresComFoto(pool, ctx, [usuarioId])).has(usuarioId);
@@ -127,6 +129,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <dl className="ft-central-dados">
             <div><dt>Nome fantasia</dt><dd>{f.nome}</dd></div>
             <div><dt>Categoria</dt><dd>{CATEGORIA_FT[f.categoria]}</dd></div>
+            <div><dt>Modalidade de agendamento</dt><dd>{MODALIDADES_FOOD_TRUCK[modalidade]}</dd></div>
             <div><dt>Responsável</dt><dd>{f.responsavel ?? 'Não informado'}</dd></div>
             <div><dt>WhatsApp</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
             <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Não informado'}</dd></div>
@@ -145,6 +148,17 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
+          <details className="ft-editar-admin" id="modalidade">
+            <summary>Editar modalidade de agendamento</summary>
+            <form action={definirModalidadeAcao} className="ft-editar-admin-form">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <label>Modalidade<select name="modalidade" defaultValue={modalidade}>
+                {Object.entries(MODALIDADES_FOOD_TRUCK).map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+              </select></label>
+              <p className="ft-param-nota">Salvar não cria nem cancela visitas. Regras fixas incompatíveis deixam de gerar novas datas; a administração define o agendamento em Vagas fixas.</p>
+              <button className="botao" type="submit">Salvar modalidade</button>
+            </form>
+          </details>
           <details className="ft-editar-admin" id="editar-ficha" open={Boolean(erro && sp.editar)}>
             <summary>Editar ficha a pedido do fornecedor</summary>
             <form action={editarFichaAdminAcao} className="ft-editar-admin-form">

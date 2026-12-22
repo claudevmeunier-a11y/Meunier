@@ -30,19 +30,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <NavegacaoFoodTruck atual="vagas_fixas" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
-      <p className="perfis-dica">Food trucks com dia certo toda semana. O sistema marca as visitas das próximas {SEMANAS_A_FRENTE} semanas, já confirmadas. Se o fornecedor cancelar uma data, ela não é marcada de novo.</p>
+      <p className="perfis-dica">Food trucks com frequência semanal ou quinzenal. A partir do início oficial definido na Parametrização, o sistema marca as visitas até 31 de dezembro do ano corrente; até lá, as próximas {SEMANAS_A_FRENTE} semanas. Se o fornecedor cancelar uma data, ela não é marcada de novo.</p>
 
       <section className="painel-cartao" aria-labelledby="vagas-ativas">
         <header className="painel-faixa"><h2 id="vagas-ativas">Vagas fixas ativas</h2></header>
         {vagas.length === 0 ? <p className="perfis-vazio">Nenhuma vaga fixa.</p> : (
           <div className="ft-tabela-rolagem"><table className="painel-tabela">
-            <thead><tr><th scope="col">Dia</th><th scope="col">Food Truck</th><th scope="col">Vaga</th><th scope="col">Horário</th><th scope="col"><span className="sr-only">Ação</span></th></tr></thead>
+            <thead><tr><th scope="col">Dia</th><th scope="col">Food Truck</th><th scope="col">Vaga</th><th scope="col">Frequência</th><th scope="col">Horário</th><th scope="col"><span className="sr-only">Ação</span></th></tr></thead>
             <tbody>
               {vagas.map((v) => (
                 <tr key={v.id}>
                   <td data-rotulo="Dia"><strong>{DIAS_SEMANA[v.diaSemana]}</strong></td>
                   <td data-rotulo="Food Truck">{v.nome}</td>
                   <td data-rotulo="Vaga">{ROTULO[v.categoria]}</td>
+                  <td data-rotulo="Frequência">{v.frequenciaSemanas === 2 ? "Quinzenal" : "Semanal"}{v.dataReferencia ? ` · ${v.dataReferencia.split("-").reverse().join("/")}` : ""}</td>
                   <td data-rotulo="Horário">{v.horaInicio ? `${v.horaInicio} às ${v.horaFim}` : 'Padrão'}</td>
                   <td>
                     <form action={encerrarVagaFixaAcao}>
@@ -78,6 +79,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <option value="salgado">Salgado</option><option value="doce">Doce</option><option value="livre">Diversos</option>
             </select>
           </label>
+          <label>Frequência<select name="frequencia" defaultValue="1"><option value="1">Semanal</option><option value="2">Quinzenal</option></select></label>
+          <label>Data de referência (obrigatória para quinzenal)<input type="date" name="referencia" /></label>
           <label>Início (opcional)<input type="time" name="inicio" /></label>
           <label>Fim (opcional)<input type="time" name="fim" /></label>
           <button className="botao" type="submit">Criar vaga fixa</button>

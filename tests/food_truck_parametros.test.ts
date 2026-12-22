@@ -54,17 +54,18 @@ describe('parametrização do Food Truck', () => {
     await expect(salvar({ horaInicio: 20, horaFim: 19 })).rejects.toThrow('depois do início');
     await expect(salvar({ horaLimite: 18 })).rejects.toThrow('antes do início');
     await expect(salvar({ mesesBloqueio: [3, 1, 6] })).rejects.toThrow('diminuir');
-    await expect(salvar({ visitasSemana: 5, visitasMes: 4 })).rejects.toThrow('menor');
+    await expect(salvar({ visitasSemana: 5 })).rejects.toThrow('lista');
   });
 
   it('vagas e limites passam a valer no agendamento; não reduz abaixo do que já está marcado', async () => {
-    await salvar({ vagas: { salgado: 2, doce: 3, livre: 1 }, visitasSemana: 2, visitasMes: 3 });
+    await salvar({ vagas: { salgado: 2, doce: 3, livre: 1 }, visitasSemana: 1, visitasMes: 3 });
     expect((await vagasDoDia(app, org.id, '2033-01-05')).doce).toBe(3);
     await agendar('2033-01-03');
-    await agendar('2033-01-04');
-    await expect(agendar('2033-01-05')).rejects.toThrow('2 visitas por semana');
+    await expect(agendar('2033-01-04')).rejects.toThrow('nesta semana');
     await agendar('2033-01-10');
-    await expect(agendar('2033-01-20')).rejects.toThrow('3 visitas neste mês');
+    await agendar('2033-01-20');
+    await agendar('2033-01-27');
+    await agendar('2033-01-31');
     await expect(salvar({ vagas: { salgado: 2, doce: 0, livre: 1 } })).rejects.toThrow('03/01/2033');
   });
 

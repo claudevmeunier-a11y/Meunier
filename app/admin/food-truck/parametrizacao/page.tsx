@@ -73,12 +73,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <p className="ft-param-nota">Antes desta data não há lembrete, falta automática nem falta pendente. Em branco: vale sempre.</p>
               </fieldset>
               <fieldset>
-                <legend>Limites por fornecedor</legend>
-                <div className="ft-param-linha">
-                  <Caixa rotulo="Por semana (domingo a sábado)" nome="visitasSemana" valor={p.visitasSemana} opcoes={OPCOES_PARAMETROS.visitasSemana} texto={visitas} />
-                  <Caixa rotulo="Por mês" nome="visitasMes" valor={p.visitasMes} opcoes={OPCOES_PARAMETROS.visitasMes} texto={visitas} />
-                </div>
-                <p className="ft-param-nota">Visitas canceladas não contam.</p>
+                <legend>Início oficial das regras de agenda</legend>
+                <label>Data de entrada em vigor<input type="date" name="regrasOficiaisDesde" defaultValue={p.regrasOficiaisDesde ?? ''} /></label>
+                <p className="ft-param-nota">Em branco: regras novas desativadas. A partir da data definida, fixos são agendados pela administração até 31 de dezembro do ano corrente; avulsos podem agendar nos próximos 30 dias. Visitas existentes serão preservadas.</p>
+              </fieldset>
+              <fieldset>
+                <legend>Limite de agendamento</legend>
+                <p><strong>1 reserva por fornecedor por semana (domingo a sábado).</strong></p>
+                <p className="ft-param-nota">Não existe limite mensal. Visitas canceladas não contam.</p>
               </fieldset>
               <fieldset>
                 <legend>Faltas: tempo sem novos agendamentos</legend>
@@ -98,7 +100,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <dl className="ft-central-dados">
                 <div><dt>Capacidade diária</dt><dd>{plural(capacidadeDiaria(p), 'vaga', 'vagas')}: {plural(p.vagas.salgado, 'salgado', 'salgados')}, {plural(p.vagas.doce, 'doce', 'doces')} e {p.vagas.livre} da categoria Diversos</dd></div>
                 <div><dt>Faixa de horário permitida</dt><dd>{textoHorario(p)} (cada fornecedor escolhe o seu dentro dela, na ficha)</dd></div>
-                <div><dt>Limites por fornecedor</dt><dd>{plural(p.visitasSemana, 'visita', 'visitas')} por semana (domingo a sábado) e até {p.visitasMes} por mês; canceladas não contam</dd></div>
+                <div><dt>Início oficial das regras de agenda</dt><dd>{p.regrasOficiaisDesde ? p.regrasOficiaisDesde.split('-').reverse().join('/') : 'Não definido'}</dd></div>
+                <div><dt>Limite de agendamento</dt><dd>1 reserva por semana (domingo a sábado), sem limite mensal; canceladas não contam.</dd></div>
                 <div><dt>Confirmação e cancelamento</dt><dd>Até as {p.horaLimite}h do dia da visita{p.confirmacaoDesde ? `, a partir de ${p.confirmacaoDesde.split('-').reverse().join('/')}` : ''}</dd></div>
                 <div className="ft-dado-largo"><dt>Faltas e penalidades</dt><dd>{textoRegraFaltas(p)}</dd></div>
               </dl>

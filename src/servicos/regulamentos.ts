@@ -85,6 +85,7 @@ export async function exigirRegulamentoAceito(c: pg.PoolClient, organizacaoId: s
 /** A pessoa aceita a versão que foi exibida a ela. Se o PDF mudou nesse meio-tempo, o aceite é recusado. */
 export async function aceitarRegulamentoFoodTruck(pool: pg.Pool, ctx: Contexto, versao: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     await exigir(c, ctx, 'food_truck.agendar');
     const r = (await c.query(
       `SELECT atualizado_em::text AS versao, arquivo_nome, encode(sha256(arquivo), 'hex') AS sha256

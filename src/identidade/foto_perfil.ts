@@ -14,6 +14,7 @@ export async function salvarFotoPerfil(pool: pg.Pool, ctx: Contexto, dados: Buff
   const tipo = tipoDocumentoReal(dados);
   if (!tipo || !tipo.startsWith('image/')) throw new ErroValidacao('A foto deve ser JPEG, PNG ou WebP');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     await c.query('UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = $3 WHERE id = $1', [ctx.usuarioId, dados, tipo]);
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'foto_perfil_enviada', alvoTipo: 'usuario', alvoId: ctx.usuarioId, dados: {} });
   });
@@ -22,6 +23,7 @@ export async function salvarFotoPerfil(pool: pg.Pool, ctx: Contexto, dados: Buff
 /** Remove a foto do próprio perfil. */
 export async function removerFotoPerfil(pool: pg.Pool, ctx: Contexto): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     await c.query('UPDATE identidade.usuarios SET foto_perfil = NULL, foto_perfil_tipo = NULL WHERE id = $1', [ctx.usuarioId]);
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'foto_perfil_removida', alvoTipo: 'usuario', alvoId: ctx.usuarioId, dados: {} });
   });

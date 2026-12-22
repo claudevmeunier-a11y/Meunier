@@ -24,7 +24,7 @@ describe('agendamento de Food Truck', () => {
     await agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck B', agendadoPor: b.id });
     await expect(
       agendarFoodTruck(app, org.id, { data, categoria: 'salgado', nome: 'Truck C', agendadoPor: c.id }),
-    ).rejects.toThrow('completa');
+    ).rejects.toThrow('Não há vaga disponível');
     expect((await vagasDoDia(app, org.id, data)).salgado).toBe(0);
   });
 
@@ -47,7 +47,7 @@ describe('agendamento de Food Truck', () => {
     ).resolves.toBeTruthy();
   });
 
-  it('limita a 1 visita por semana (domingo a sábado) por pessoa, e a 4 por mês', async () => {
+  it('limita a 1 visita por semana (domingo a sábado), sem teto mensal', async () => {
     const o = await novaOrganizacao();
     const pessoa = await novoUsuario('ft_semana');
     // 2030-03-10 é domingo: a semana vai de 10 a 16 de março.
@@ -60,12 +60,15 @@ describe('agendamento de Food Truck', () => {
     // Mais duas visitas em março, em semanas diferentes: 1 de março e 24 de março. Total: 4 no mês.
     await agendarFoodTruck(app, o.id, { data: '2030-03-01', categoria: 'livre', nome: 'Mes1', agendadoPor: pessoa.id });
     await agendarFoodTruck(app, o.id, { data: '2030-03-24', categoria: 'livre', nome: 'Mes2', agendadoPor: pessoa.id });
-    // Quinta visita em março (31/3, semana livre): limite mensal de 4 atingido.
+    // Quinta visita em março (31/3): nova semana, mesmo mês.
     await expect(
       agendarFoodTruck(app, o.id, { data: '2030-03-31', categoria: 'livre', nome: 'Mes3', agendadoPor: pessoa.id }),
-    ).rejects.toThrow('limite de 4 visitas');
-    // Abril é outro mês e a visita de 31/03 não foi marcada: pode.
-    await agendarFoodTruck(app, o.id, { data: '2030-04-01', categoria: 'livre', nome: 'Abr1', agendadoPor: pessoa.id });
+    ).resolves.toBeTruthy();
+    // Março de 2030 atravessa seis semanas civis: a semana de 3/3 também está livre.
+    await expect(agendarFoodTruck(app, o.id, { data: '2030-03-03', categoria: 'livre', nome: 'Mes4', agendadoPor: pessoa.id })).resolves.toBeTruthy();
+    // Abril começa na mesma semana de 31/03; mudar o mês não libera outra reserva.
+    await expect(agendarFoodTruck(app, o.id, { data: '2030-04-01', categoria: 'livre', nome: 'Abr1', agendadoPor: pessoa.id })).rejects.toThrow('nesta semana');
+    await expect(agendarFoodTruck(app, o.id, { data: '2030-04-07', categoria: 'livre', nome: 'Abr2', agendadoPor: pessoa.id })).resolves.toBeTruthy();
   });
 
   it('consulta o mesmo aviso da interface inclusive em semana que atravessa dois meses', async () => {
