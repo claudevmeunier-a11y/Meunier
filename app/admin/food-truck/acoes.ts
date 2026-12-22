@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cancelarVisitaDaAdministracao, marcarFaltaDaAdministracao, registrarPresencaAdmin, type Envio } from '@/src/servicos/food_truck_automacao';
 import { excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -31,6 +32,7 @@ export async function cancelarVisitaAdminAcao(fd: FormData): Promise<void> {
   let aviso = 'Visita cancelada e vaga liberada.';
   try {
     const { eventoId } = await cancelarVisitaDaAdministracao(obterPool(), ctx, String(fd.get('id') ?? ''), new Date(), email.enviar);
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail);
     if (eventoId) {
       try {
         await excluirEventoAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, eventoId });
@@ -71,6 +73,7 @@ export async function registrarPresencaAdminAcao(fd: FormData): Promise<void> {
   const { ctx } = await exigirAdministracao();
   try {
     await registrarPresencaAdmin(obterPool(), ctx, String(fd.get('id') ?? ''), new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }));
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) voltar('erro', erro.message, fd.get('retorno'));
     throw erro;

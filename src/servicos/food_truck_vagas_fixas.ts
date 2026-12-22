@@ -75,6 +75,7 @@ export async function criarVagaFixa(pool: pg.Pool, ctx: Contexto, d: DadosVagaFi
   const { frequencia, referencia } = validarFrequenciaVagaFixa(d);
   const modalidade = frequencia === 2 ? 'quinzenal' : 'semanal';
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const ficha = await c.query('SELECT nome, modalidade_agendamento FROM servicos.fichas_food_truck WHERE usuario_id = $1 FOR UPDATE', [d.usuarioId]);
     if (!ficha.rowCount) throw new ErroValidacao('Food truck não encontrado');
@@ -101,6 +102,7 @@ export async function criarVagaFixa(pool: pg.Pool, ctx: Contexto, d: DadosVagaFi
 /** Encerra a vaga fixa. As visitas já criadas continuam; novas deixam de ser geradas. */
 export async function encerrarVagaFixa(pool: pg.Pool, ctx: Contexto, id: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query('UPDATE servicos.vagas_fixas_food_truck SET ativo = false WHERE id = $1 AND ativo RETURNING usuario_id, dia_semana', [id]);
     if (!r.rowCount) throw new ErroValidacao('Vaga fixa não encontrada');
@@ -119,6 +121,7 @@ export async function encerrarVagaFixa(pool: pg.Pool, ctx: Contexto, id: string)
 export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string, hoje: string): Promise<number> {
   const parametros = await lerParametros(c,organizacaoId);
   const regrasAtivas = regrasOficiaisAtivas(hoje,parametros.regrasOficiaisDesde);
+  if (regrasAtivas) await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
   const fim = fimGeracaoFixa(hoje,parametros.regrasOficiaisDesde);
   const candidatos = await c.query(
     `SELECT v.organizacao_id,to_char(d,'YYYY-MM-DD') AS data,v.categoria,f.nome,v.usuario_id,

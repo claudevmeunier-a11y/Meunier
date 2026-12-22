@@ -271,6 +271,7 @@ export async function definirFotoFornecedorAdmin(pool: pg.Pool, ctx: Contexto, u
     if (!tipo || !tipo.startsWith('image/')) throw new ErroValidacao('A foto deve ser JPEG, PNG ou WebP.');
   }
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const ficha = (await c.query('SELECT 1 FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, usuarioId])).rowCount;
     if (!ficha) throw new ErroValidacao('Fornecedor não encontrado.');

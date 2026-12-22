@@ -438,6 +438,7 @@ export async function confirmarVisita(pool: pg.Pool, organizacaoId: string, agen
 export async function cancelarVisita(pool: pg.Pool, organizacaoId: string, agendamentoId: string, usuarioId: string, agora: Date, enviar: Envio): Promise<void> {
   const envios: Aviso[] = [];
   await comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     const r = await c.query(
       `UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada', estado_em = $4
         WHERE organizacao_id = $1 AND id = $2 AND agendado_por = $3 AND estado IN ('agendada','confirmada')
@@ -468,6 +469,7 @@ export async function aceitarConvocacao(
   opcoes: { nome?: string; criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string> } = {},
 ): Promise<{ data: string; categoria: CategoriaFoodTruck; agendamentoId: string }> {
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     // Mesma ordem de travas que a convocação: data antes da linha da fila.
     const dataFila = (await c.query(
       "SELECT to_char(data, 'YYYY-MM-DD') AS data FROM servicos.fila_espera_food_truck WHERE organizacao_id=$1 AND id=$2 AND usuario_id=$3",
@@ -538,6 +540,7 @@ export async function cancelarVisitaDaAdministracao(
   const envios: Aviso[] = [];
   let eventoId: string | null = null;
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(
       `UPDATE servicos.agendamentos_food_truck SET estado = 'cancelada', estado_em = $2
@@ -659,6 +662,7 @@ export async function cancelarInscricaoAdmin(
 /** Administração registra que o food truck compareceu (food_truck.gerenciar). Só visita confirmada cuja data já chegou. */
 export async function registrarPresencaAdmin(pool: pg.Pool, ctx: { organizacaoId: string; usuarioId: string }, visitaId: string, hoje: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(
       `UPDATE servicos.agendamentos_food_truck SET presenca_registrada_em = now(), presenca_registrada_por = $3

@@ -4,6 +4,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { agendarFoodTruck, minhasVisitas, CategoriaFoodTruck } from '@/src/servicos/food_truck';
 import { aceitarConvocacao, cancelarVisita, entrarNaFila, recusarConvocacao, type Envio } from '@/src/servicos/food_truck_automacao';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
 import { enviarEmail } from '@/src/seguranca/email';
 import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_fila';
 import { lerFicha, salvarFicha, salvarHorarioFicha, removerDocumentoFicha, montarEndereco, validarComercial, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
@@ -70,6 +71,7 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
         whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
       }),
     }, documento);
+    await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     redirect(`${CAMINHO}/ficha?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Não foi possível salvar a ficha.')}`);
   }
@@ -84,6 +86,7 @@ export async function removerDocumentoFichaAcao(): Promise<void> {
   try {
     await comOrganizacao(obterPool(), sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     await removerDocumentoFicha(obterPool(), sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
+    await tentarNotificacoesFoodTruck(obterPool(), sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível excluir o documento.');
   }
@@ -97,6 +100,7 @@ export async function aceitarRegulamentoAcao(fd: FormData): Promise<void> {
   try {
     if (fd.get('aceite') !== 'on') throw new ErroValidacao('Marque que leu e concorda com o regulamento.');
     await aceitarRegulamentoFoodTruck(obterPool(), sessao.ctx, String(fd.get('versao') ?? ''));
+    await tentarNotificacoesFoodTruck(obterPool(), sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível registrar o aceite.');
   }
@@ -119,6 +123,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
       agendadoPor: sessao.ctx.usuarioId,
       criarEvento: ({ data }) => publicarVisita(ficha, data, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
+    await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
   }
@@ -141,6 +146,7 @@ export async function cancelarVisitaAcao(fd: FormData): Promise<void> {
     // O banco confere de novo que a visita é da própria pessoa antes de liberar a vaga.
     // O aviso da fila de espera ainda não tem canal de envio; por enquanto não é enviado.
     await cancelarVisita(pool, organizacaoId, id, usuarioId, new Date(), enviarAviso);
+    await tentarNotificacoesFoodTruck(pool, organizacaoId, enviarEmail, usuarioId);
     if (visita.eventoId) {
       try {
         await excluirEventoAgenda({ calendarId: AGENDA_ASSOCIACAO_ID, eventoId: visita.eventoId });
@@ -235,6 +241,7 @@ export async function confirmarVagaAcao(fd: FormData): Promise<void> {
       nome: ficha.nome,
       criarEvento: ({ data: dataEvento }) => publicarVisita(ficha, dataEvento, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
+    await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
     voltarAgenda(r.data, 'ok', 'Visita confirmada. Ela já aparece na agenda da associação.');
   } catch (erro) {
     if (erro instanceof Error && 'digest' in erro) throw erro;
@@ -266,6 +273,7 @@ export async function salvarHorarioAcao(fd: FormData): Promise<void> {
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     await salvarHorarioFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId, String(fd.get('inicio') ?? ''), String(fd.get('fim') ?? ''));
+    await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     redirect(`/portal/food-truck/ficha?erro=${encodeURIComponent(erro instanceof Error ? erro.message : 'Não foi possível salvar o horário.')}`);
   }

@@ -247,6 +247,7 @@ export async function cadastrarFornecedorAdmin(
   const id = usuarioId;
   // Vínculo (só o papel fixo food_truck) e ficha na mesma transação, com a auditoria.
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const vinculo = (await c.query('SELECT id, excluido_em FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2', [ctx.organizacaoId, id])).rows[0];
     if (vinculo && !vinculo.excluido_em) throw new ErroValidacao('Este e-mail já está cadastrado na organização.');

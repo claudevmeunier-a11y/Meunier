@@ -6,6 +6,7 @@ import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos
 import { editarFichaAdmin, montarEndereco, validarComercial } from '@/src/servicos/food_truck_ficha';
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { definirModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
+import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -25,13 +26,14 @@ export async function decidirCadastroAcao(fd: FormData): Promise<void> {
   const caminho = UUID.test(usuarioId) ? `/admin/food-truck/fornecedores/${usuarioId}` : '/admin/food-truck/fornecedores';
   try {
     if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
-    await decidirCadastro(obterPool(), ctx, { usuarioId, decisao, motivo: String(fd.get('motivo') ?? '') }, enviarAviso);
+    await decidirCadastro(obterPool(), ctx, { usuarioId, decisao, motivo: String(fd.get('motivo') ?? ''), notificarPersistente: true }, enviarAviso);
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, usuarioId);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}#ficha-analise`);
     throw erro;
   }
   revalidatePath(caminho);
-  redirect(`${caminho}?ok=${encodeURIComponent(decisao === 'aprovar' ? 'Cadastro aprovado. O fornecedor foi avisado.' : 'Correção solicitada. O fornecedor foi avisado.')}#ficha-analise`);
+  redirect(`${caminho}?ok=${encodeURIComponent(decisao === 'aprovar' ? 'Cadastro aprovado. Notificação registrada para o fornecedor.' : 'Correção solicitada. Notificação registrada para o fornecedor.')}#ficha-analise`);
 }
 
 export async function cadastrarFornecedorAcao(fd: FormData): Promise<void> {
@@ -43,6 +45,7 @@ export async function cadastrarFornecedorAcao(fd: FormData): Promise<void> {
       nome: campo('nome'), categoria: campo('categoria'), email: campo('email'),
       whatsapp: campo('whatsapp'), responsavel: campo('responsavel'), descricao: campo('descricao'),
     });
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, id);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`/admin/food-truck/fornecedores/novo?erro=${encodeURIComponent(erro.message)}`);
     throw erro;
@@ -83,6 +86,7 @@ export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
         whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
       }),
     });
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, usuarioId);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?editar=1&erro=${encodeURIComponent(erro.message)}#editar-ficha`);
     throw erro;
@@ -101,6 +105,7 @@ export async function fotoFornecedorAcao(fd: FormData): Promise<void> {
     const arquivo = fd.get('foto');
     const dados = remover ? null : arquivo instanceof File && arquivo.size > 0 ? Buffer.from(await arquivo.arrayBuffer()) : Buffer.alloc(0);
     await definirFotoFornecedorAdmin(obterPool(), ctx, usuarioId, dados);
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, usuarioId);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}`);
     throw erro;
@@ -141,6 +146,7 @@ export async function definirModalidadeAcao(fd: FormData): Promise<void> {
   try {
     if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
     await definirModalidadeFornecedor(obterPool(), ctx, usuarioId, String(fd.get('modalidade') ?? ''));
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, usuarioId);
   } catch (erro) {
     if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}#modalidade`);
     throw erro;

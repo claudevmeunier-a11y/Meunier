@@ -19,6 +19,7 @@ export async function lerModalidadeFornecedor(pool: pg.Pool, ctx: Contexto, usua
 export async function definirModalidadeFornecedor(pool: pg.Pool, ctx: Contexto, usuarioId: string, modalidade: string): Promise<void> {
   if (!Object.hasOwn(MODALIDADES_FOOD_TRUCK, modalidade)) throw new ErroValidacao('Modalidade inválida');
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query('SELECT modalidade_agendamento FROM servicos.fichas_food_truck WHERE organizacao_id=$1 AND usuario_id=$2 FOR UPDATE', [ctx.organizacaoId, usuarioId]);
     if (!r.rowCount) throw new ErroValidacao('Fornecedor não encontrado');

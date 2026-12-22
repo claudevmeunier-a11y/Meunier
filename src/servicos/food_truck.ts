@@ -104,6 +104,7 @@ export async function agendarFoodTruck(
   if (nome.length < 1 || nome.length > 200) throw new ErroValidacao('Informe o nome do Food Truck');
 
   return comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${p.data}`]);
     const bloqueio = (await c.query(
       `SELECT to_char(bloqueado_ate, 'YYYY-MM-DD') AS ate FROM servicos.fichas_food_truck

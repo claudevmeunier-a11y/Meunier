@@ -273,6 +273,7 @@ export async function salvarFicha(
     if (!tipoDoc) throw new ErroValidacao('Formato não aceito. Use PDF, JPEG ou PNG');
   }
   await comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     const existente = await c.query(
       'SELECT tipo_comida, cpf_cifrado, descricao FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE',
       [organizacaoId, usuarioId],
@@ -303,7 +304,7 @@ export async function salvarFicha(
                      -- Correção enviada pelo fornecedor volta para análise da Administração.
                      situacao_cadastro = CASE WHEN fichas_food_truck.situacao_cadastro = 'correcao' THEN 'em_analise' ELSE fichas_food_truck.situacao_cadastro END`,
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
-        f.responsavelNome, cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo, f.corVeiculo],
+        f.responsavelNome, atual?.cpf_cifrado && decifrar(atual.cpf_cifrado) === f.cpf ? atual.cpf_cifrado : cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo, f.corVeiculo],
     );
     if (tiposAlimento !== undefined) {
       await c.query('UPDATE servicos.fichas_food_truck SET tipos_alimento = $3 WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId, tiposAlimento]);
@@ -378,6 +379,7 @@ export function dadosPublicacaoDaFicha(f: FichaFoodTruck, data: string): DadosPu
 /** Remove o documento de identificação anexado à ficha. Só a própria conta; grava auditoria na mesma transação. */
 export async function removerDocumentoFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<void> {
   await comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     const r = await c.query(
       `UPDATE servicos.fichas_food_truck SET documento = NULL, documento_nome = NULL, documento_tipo = NULL, documento_tamanho = NULL
         WHERE organizacao_id = $1 AND usuario_id = $2 AND documento IS NOT NULL`,
@@ -429,6 +431,7 @@ export function validarHorarioFornecedor(inicio: string, fim: string, faixa: { h
 /** Grava o horário de atendimento da própria ficha (dentro da faixa da Parametrização). Auditado. */
 export async function salvarHorarioFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string, inicio: string, fim: string): Promise<void> {
   await comOrganizacao(pool, organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'fornecedor', true)");
     const par = (await c.query('SELECT hora_inicio, hora_fim FROM servicos.parametros_food_truck WHERE organizacao_id = $1', [organizacaoId])).rows[0];
     const h = validarHorarioFornecedor(inicio, fim, { horaInicio: par?.hora_inicio ?? 18, horaFim: par?.hora_fim ?? 22 });
     const r = await c.query(
@@ -489,6 +492,7 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
   if (cpf && !cpfValido(cpf)) throw new ErroValidacao('CPF inválido');
 
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
     await exigir(c, ctx, 'food_truck.gerenciar');
     if (cpf || enderecoInformado) await exigir(c, ctx, 'food_truck.documentos');
     const atual = (await c.query(
