@@ -92,7 +92,10 @@ describe('agenda completa', () => {
     expect(await fotoVisitaAgenda(bancos.app, { organizacaoId: outra.id, usuarioId: outra.admin.id }, id)).toBeNull();
     const morador = await novoUsuario('morador-agenda-foto');
     await adicionarParticipante(bancos.app, ctx, { email: morador.email, papeis: ['morador'] });
-    await expect(fotoVisitaAgenda(bancos.app, { organizacaoId: org.id, usuarioId: morador.id }, id)).rejects.toThrow('agenda.ver');
+    const ctxMorador = { organizacaoId: org.id, usuarioId: morador.id };
+    expect(await fotoVisitaAgenda(bancos.app, ctxMorador, id, true)).toBeNull();
+    await bancos.dono.query("UPDATE servicos.agendamentos_food_truck SET estado = 'confirmada' WHERE id = $1", [id]);
+    expect(await fotoVisitaAgenda(bancos.app, ctxMorador, id, true)).toEqual({ tipo: 'image/png', dados: png });
     await bancos.dono.query('UPDATE identidade.usuarios SET foto_perfil = NULL, foto_perfil_tipo = NULL WHERE id = $1', [fornecedor.id]);
     expect(await fotoVisitaAgenda(bancos.app, ctx, id)).toBeNull();
     await bancos.dono.query("UPDATE identidade.usuarios SET foto_perfil = $2, foto_perfil_tipo = 'image/png' WHERE id = $1", [fornecedor.id, png]);

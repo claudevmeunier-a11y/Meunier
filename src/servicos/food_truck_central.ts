@@ -281,7 +281,7 @@ export async function definirFotoFornecedorAdmin(pool: pg.Pool, ctx: Contexto, u
 }
 
 /** Somente a logomarca vinculada a uma visita visível na agenda da organização. */
-export async function fotoVisitaAgenda(pool: pg.Pool, ctx: Contexto, visitaId: string): Promise<{ tipo: string; dados: Buffer } | null> {
+export async function fotoVisitaAgenda(pool: pg.Pool, ctx: Contexto, visitaId: string, somenteConfirmada = false): Promise<{ tipo: string; dados: Buffer } | null> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'agenda.ver');
     const r = await c.query(
@@ -289,9 +289,9 @@ export async function fotoVisitaAgenda(pool: pg.Pool, ctx: Contexto, visitaId: s
          FROM servicos.agendamentos_food_truck a
          JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
          JOIN identidade.usuarios u ON u.id = f.usuario_id
-        WHERE a.organizacao_id = $1 AND a.id = $2 AND a.estado IN ('agendada','confirmada')
+        WHERE a.organizacao_id = $1 AND a.id = $2 AND a.estado IN ('agendada','confirmada') AND (NOT $3::boolean OR a.estado = 'confirmada')
           AND u.foto_perfil IS NOT NULL AND u.foto_perfil_tipo IN ('image/jpeg','image/png','image/webp')`,
-      [ctx.organizacaoId, visitaId],
+      [ctx.organizacaoId, visitaId, somenteConfirmada],
     );
     const l = r.rows[0];
     return l ? { tipo: l.foto_perfil_tipo as string, dados: l.foto_perfil as Buffer } : null;
