@@ -149,7 +149,7 @@ export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string,
     if (!legado.rowCount && !nomeFornecedorEspecial(v.nome)) {
       const ocupadas=(await ocupacaoFoodTruck(c,organizacaoId,v.data,v.data))[v.data];
       if (vagasRestantes(parametros.vagas,ocupadas)[v.categoria as CategoriaFoodTruck] <= 0) continue;
-      try { await conferirLimitesDaPessoa(c,organizacaoId,v.usuario_id,v.data,regrasAtivas ? { ...parametros, visitasMes: 31 } : parametros); }
+      try { await conferirLimitesDaPessoa(c,organizacaoId,v.usuario_id,v.data,parametros); }
       catch (e) { if (e instanceof ErroValidacao) continue; throw e; }
     }
     const r=await c.query(`INSERT INTO servicos.agendamentos_food_truck

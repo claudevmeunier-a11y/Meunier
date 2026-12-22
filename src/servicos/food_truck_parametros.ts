@@ -10,7 +10,9 @@ import type { CategoriaFoodTruck } from './food_truck';
 export type ParametrosFoodTruck = {
   /** Vagas por dia em cada categoria. */
   vagas: Record<CategoriaFoodTruck, number>;
+  /** Regra fixa: uma visita semanal. */
   visitasSemana: number;
+  /** Campo legado da base; não é utilizado para limitar agendamentos. */
   visitasMes: number;
   /** Horas cheias, em Brasília. */
   horaInicio: number;
@@ -30,14 +32,14 @@ export type ParametrosFoodTruck = {
 /** Vigentes enquanto a organização não salva os próprios parâmetros. */
 export const PARAMETROS_PADRAO: ParametrosFoodTruck = {
   vagas: { salgado: 2, doce: 1, livre: 1 },
-  visitasSemana: 1, visitasMes: 4, horaInicio: 18, horaFim: 22, horaLimite: 16, mesesBloqueio: [1, 3, 6], cancelaApartir: 2, confirmacaoDesde: null, regrasOficiaisDesde: null,
+  visitasSemana: 1, visitasMes: 31, horaInicio: 18, horaFim: 22, horaLimite: 16, mesesBloqueio: [1, 3, 6], cancelaApartir: 2, confirmacaoDesde: null, regrasOficiaisDesde: null,
 };
 
 /** Opções das caixas de seleção. O servidor só aceita valores destas listas. */
 const faixa = (de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, i) => de + i);
 export const OPCOES_PARAMETROS = {
   vagas: faixa(0, 6),
-  visitasSemana: faixa(1, 7),
+  visitasSemana: [1],
   visitasMes: faixa(1, 31),
   horaInicio: faixa(12, 22),
   horaFim: faixa(13, 23),
@@ -52,7 +54,7 @@ export async function lerParametros(c: pg.PoolClient, organizacaoId: string): Pr
   if (!l) return PARAMETROS_PADRAO;
   return {
     vagas: { salgado: l.vagas_salgado, doce: l.vagas_doce, livre: l.vagas_livre },
-    visitasSemana: l.visitas_semana, visitasMes: l.visitas_mes,
+    visitasSemana: 1, visitasMes: 31,
     horaInicio: l.hora_inicio, horaFim: l.hora_fim, horaLimite: l.hora_limite,
     mesesBloqueio: [l.meses_falta_1, l.meses_falta_2, l.meses_falta_3], cancelaApartir: l.cancela_a_partir,
     confirmacaoDesde: l.confirmacao_desde_txt ?? null, regrasOficiaisDesde: l.regras_oficiais_desde_txt ?? null,
@@ -83,8 +85,6 @@ function validar(p: ParametrosFoodTruck): void {
   for (const [c, v] of Object.entries(p.vagas)) em(v, OPCOES_PARAMETROS.vagas, `Vagas (${c})`);
   if (capacidadeDiaria(p) < 1) throw new ErroValidacao('É preciso ter pelo menos 1 vaga por dia.');
   em(p.visitasSemana, OPCOES_PARAMETROS.visitasSemana, 'Visitas por semana');
-  em(p.visitasMes, OPCOES_PARAMETROS.visitasMes, 'Visitas por mês');
-  if (p.visitasMes < p.visitasSemana) throw new ErroValidacao('O limite por mês não pode ser menor que o limite por semana.');
   em(p.horaInicio, OPCOES_PARAMETROS.horaInicio, 'Início do atendimento');
   em(p.horaFim, OPCOES_PARAMETROS.horaFim, 'Fim do atendimento');
   em(p.horaLimite, OPCOES_PARAMETROS.horaLimite, 'Limite para confirmar ou cancelar');
@@ -125,7 +125,7 @@ export async function salvarParametros(pool: pg.Pool, ctx: Contexto, p: Parametr
          visitas_semana = EXCLUDED.visitas_semana, visitas_mes = EXCLUDED.visitas_mes, hora_inicio = EXCLUDED.hora_inicio, hora_fim = EXCLUDED.hora_fim,
          hora_limite = EXCLUDED.hora_limite, meses_falta_1 = EXCLUDED.meses_falta_1, meses_falta_2 = EXCLUDED.meses_falta_2, meses_falta_3 = EXCLUDED.meses_falta_3,
          cancela_a_partir = EXCLUDED.cancela_a_partir, confirmacao_desde = EXCLUDED.confirmacao_desde, regras_oficiais_desde = EXCLUDED.regras_oficiais_desde, atualizado_por = EXCLUDED.atualizado_por, atualizado_em = now()`,
-      [ctx.organizacaoId, p.vagas.salgado, p.vagas.doce, p.vagas.livre, p.visitasSemana, p.visitasMes, p.horaInicio, p.horaFim, p.horaLimite, ...p.mesesBloqueio, p.cancelaApartir, ctx.usuarioId, p.confirmacaoDesde, p.regrasOficiaisDesde === undefined ? anterior.regrasOficiaisDesde ?? null : p.regrasOficiaisDesde],
+      [ctx.organizacaoId, p.vagas.salgado, p.vagas.doce, p.vagas.livre, 1, 31, p.horaInicio, p.horaFim, p.horaLimite, ...p.mesesBloqueio, p.cancelaApartir, ctx.usuarioId, p.confirmacaoDesde, p.regrasOficiaisDesde === undefined ? anterior.regrasOficiaisDesde ?? null : p.regrasOficiaisDesde],
     );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.parametros_alterados', alvoTipo: 'food_truck', dados: { anterior, novo: p } });
     return { horarioMudou: anterior.horaInicio !== p.horaInicio || anterior.horaFim !== p.horaFim };
