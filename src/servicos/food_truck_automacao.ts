@@ -4,7 +4,7 @@ import { exigirRegulamentoAceito } from './regulamentos';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
-import { EMOJI_CATEGORIA, categoriaValida, conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
+import { EMOJI_CATEGORIA, categoriaValida, conferirJanelaAgendamento, conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 import { exigir } from '../autorizacao/permissoes';
@@ -12,6 +12,7 @@ import { registrar } from '../auditoria/registro';
 import { comVisual } from './email_visual';
 import { regrasDoLembrete, type DadosLembrete } from './email_lembrete';
 import { linksDaVisita } from './food_truck_link_email';
+import { regrasOficiaisAtivas, somarDias } from './food_truck_janela';
 import { lerParametros, textoHorario, textoRegraFaltas } from './food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
 
@@ -204,6 +205,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     )).rowCount;
     if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
     const parametros = await lerParametros(c, organizacaoId);
+    await conferirJanelaAgendamento(c, organizacaoId, p.usuarioId, p.data, parametros, agoraLocal.data);
     await conferirLimitesDaPessoa(c, organizacaoId, p.usuarioId, p.data, parametros);
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
     if (vagasRestantes(parametros.vagas, ocupadas)[p.categoria] > 0) {
@@ -244,6 +246,8 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
   const parametros = await lerParametros(c, organizacaoId);
   const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, data, data, null, null, agora))[data];
   if (vagasRestantes(parametros.vagas, ocupadas)[categoria] <= 0) return;
+  const regrasAtivas = regrasOficiaisAtivas(horaLocal(agora).data, parametros.regrasOficiaisDesde);
+  if (regrasAtivas && (data < horaLocal(agora).data || data > somarDias(horaLocal(agora).data,30))) return;
   const { horaInicio } = parametros;
   const inicioVisita = new Date(`${data}T${String(horaInicio).padStart(2, '0')}:00:00-03:00`);
   if ((inicioVisita.getTime() - agora.getTime()) / 3600000 < config.antecedenciaHoras) return;
@@ -253,8 +257,9 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
         AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
         AND NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x
                          WHERE x.organizacao_id = f.organizacao_id AND x.usuario_id = f.usuario_id AND x.bloqueado_ate >= $4::date)
+        AND (NOT $5::boolean OR NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x WHERE x.organizacao_id=f.organizacao_id AND x.usuario_id=f.usuario_id AND x.modalidade_agendamento IN ('semanal','quinzenal')))
       ORDER BY f.criado_em, f.id LIMIT 1 FOR UPDATE OF f`,
-    [organizacaoId, data, categoria, horaLocal(agora).data],
+    [organizacaoId, data, categoria, horaLocal(agora).data, regrasAtivas],
   );
   const proximo = r.rows[0];
   if (!proximo) return;
@@ -486,6 +491,7 @@ export async function aceitarConvocacao(
     )).rows[0];
     if (bloqueio) throw new ErroValidacao(`Seu Food Truck está bloqueado para novos agendamentos até ${dataBr(bloqueio.ate)}, por faltas.`);
     const parametros = await lerParametros(c, organizacaoId);
+    await conferirJanelaAgendamento(c, organizacaoId, usuarioId, f.data, parametros, horaLocal(agora).data);
     await conferirLimitesDaPessoa(c, organizacaoId, usuarioId, f.data, parametros);
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, f.data, f.data, null, filaId, agora))[f.data];
     if (vagasRestantes(parametros.vagas, ocupadas)[f.categoria] <= 0) throw new ErroValidacao('Esta vaga não está mais disponível.');

@@ -5,6 +5,7 @@ import { capacidadeDiaria, lerParametros, textoHorario, type ParametrosFoodTruck
 import { comOrganizacao } from '../nucleo/db';
 import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
+import { motivoJanelaFornecedor, regrasOficiaisAtivas } from './food_truck_janela';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
 
 export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
@@ -64,9 +65,21 @@ async function motivoLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, us
   return null;
 }
 
+/** A janela só entra em vigor na data oficial; reserva fixa é exclusiva da administração. */
+export async function motivoJanelaAgendamento(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje: string): Promise<string | null> {
+  if (!regrasOficiaisAtivas(hoje, p.regrasOficiaisDesde)) return motivoJanelaFornecedor(hoje, data, 'avulso', p.regrasOficiaisDesde);
+  const r = await c.query('SELECT modalidade_agendamento FROM servicos.fichas_food_truck WHERE organizacao_id=$1 AND usuario_id=$2', [organizacaoId, usuarioId]);
+  return motivoJanelaFornecedor(hoje, data, r.rows[0]?.modalidade_agendamento ?? 'avulso', p.regrasOficiaisDesde);
+}
+
+export async function conferirJanelaAgendamento(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje: string): Promise<void> {
+  const motivo = await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje);
+  if (motivo) throw new ErroValidacao(motivo);
+}
+
 /** A interface consulta exatamente os mesmos limites aplicados ao salvar uma visita. */
-export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck): Promise<string | null> {
-  return comOrganizacao(pool, organizacaoId, (c) => motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p));
+export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje = new Date().toLocaleDateString('en-CA', {timeZone:'America/Sao_Paulo'})): Promise<string | null> {
+  return comOrganizacao(pool, organizacaoId, async (c) => (await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje)) ?? motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data, p));
 }
 
 /** Validação obrigatória no servidor, inclusive na confirmação de uma vaga da fila. */
@@ -112,6 +125,7 @@ export async function agendarFoodTruck(
     await exigirCadastroAprovado(c, organizacaoId, p.agendadoPor);
     await exigirRegulamentoAceito(c, organizacaoId, p.agendadoPor);
     const parametros = await lerParametros(c, organizacaoId);
+    await conferirJanelaAgendamento(c, organizacaoId, p.agendadoPor, p.data, parametros, (p.agora ?? new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }));
     await conferirLimitesDaPessoa(c, organizacaoId, p.agendadoPor, p.data, parametros);
     // Vagas reservadas para convocados da fila (com prazo ainda aberto) também contam como ocupadas.
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];

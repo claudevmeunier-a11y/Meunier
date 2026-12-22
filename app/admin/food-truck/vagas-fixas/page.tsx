@@ -30,7 +30,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <NavegacaoFoodTruck atual="vagas_fixas" />
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
-      <p className="perfis-dica">Food trucks com frequência semanal ou quinzenal. O sistema marca as visitas das próximas {SEMANAS_A_FRENTE} semanas, já confirmadas. Se o fornecedor cancelar uma data, ela não é marcada de novo.</p>
+      <p className="perfis-dica">Food trucks com frequência semanal ou quinzenal. A partir do início oficial definido na Parametrização, o sistema marca as visitas até 31 de dezembro do ano corrente; até lá, as próximas {SEMANAS_A_FRENTE} semanas. Se o fornecedor cancelar uma data, ela não é marcada de novo.</p>
 
       <section className="painel-cartao" aria-labelledby="vagas-ativas">
         <header className="painel-faixa"><h2 id="vagas-ativas">Vagas fixas ativas</h2></header>
