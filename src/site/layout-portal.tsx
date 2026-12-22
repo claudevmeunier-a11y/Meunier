@@ -60,7 +60,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     const itens: ItemMenuAdmin[] = perfil === 'restaurante' ? [
       {id:'rest-controle',rotulo:'Controle',href:'/portal/restaurante',icone:'grafico'},
       {id:'rest-agenda',rotulo:'Agenda',href:'/portal/restaurante/agenda',icone:'calendario'},
-      {id:'rest-eventos',rotulo:'Eventos',href:'/portal/restaurante/historico',icone:'relogio'},
+      {id:'rest-eventos',rotulo:'Histórico de eventos',href:'/portal/restaurante/historico',icone:'relogio'},
       {id:'rest-avaliacoes',rotulo:'Avaliações',href:'/portal/restaurante/avaliacoes',icone:'estrela'},
       {id:'rest-perfil',rotulo:'Meu perfil',href:'/portal/restaurante/ficha',icone:'pessoas'},
     ] : [{id:'agenda-oficial',rotulo:'Agenda Oficial',href:'/portal/eventos',icone:'calendario'}];

@@ -172,3 +172,16 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
   .rest-controle .ft-ficha-valor { font-size: .85rem; }
   .rest-controle > .perfis-aviso { margin: 0 0 8px; font-size: .85rem; }
 }
+
+/* Ficha do restaurante usa a ficha compacta do Food Truck. */
+.rest-ficha-identificacao { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.rest-ficha-identificacao .ft-ficha-identificacao { flex: 0 1 auto; margin: 0; min-width: 0; }
+.rest-ficha-nome { min-width: 0; overflow-wrap: anywhere; font-size: 1.25rem; line-height: 1.25; margin-top: 38px; }
+.rest-ficha .perfis-form fieldset.ft-quadro-campos { padding: 8px; gap: 8px 12px; }
+.rest-ficha .perfis-campo-rotulo { font-size: .82rem; }
+.rest-ficha .perfis-form fieldset.ft-quadro-campos label.perfis-campo { gap: 3px; }
+@media(max-width: 767px) {
+  .rest-ficha-identificacao { gap: 10px; flex-wrap: wrap; }
+  .rest-ficha-nome { font-size: 1.05rem; }
+  .rest-ficha .perfis-form fieldset.ft-quadro-campos { padding: 6px; }
+}

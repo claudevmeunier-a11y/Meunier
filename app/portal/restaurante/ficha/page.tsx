@@ -1,10 +1,16 @@
+import '../../food-truck/ficha/foto-food-truck.css';
 import { notFound } from 'next/navigation';
+import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
+import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
+import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
+import { EditarFicha } from '../../food-truck/ficha/editar-ficha';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { lerFichaRestaurante } from '@/src/servicos/restaurante';
+import { lerFichaRestaurante, primeiroCadastroRestaurante } from '@/src/servicos/restaurante';
 import { salvarFichaRestauranteAcao } from '../acoes';
 
 export const dynamic = 'force-dynamic';
@@ -22,56 +28,55 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     throw e;
   }
   const ficha = await lerFichaRestaurante(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
-  const linhas: Array<[string, string]> = ficha ? [
+  const nome = ficha?.nomeFantasia || await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
+  const cadastroDesde = ficha ? await primeiroCadastroRestaurante(pool, sessao.ctx) : null;
+  const fotoUrl = await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null);
+  const linhas: Array<[string, string, 'curto'?]> = ficha ? [
     ['Nome fantasia', ficha.nomeFantasia],
     ['Razão social', ficha.razaoSocial],
-    ['CNPJ', ficha.cnpj],
-    ['Responsável', ficha.responsavelNome],
-    ['Telefone', ficha.telefone ?? '—'],
-    ['WhatsApp', ficha.whatsapp],
+    ['CNPJ', ficha.cnpj, 'curto'],
+    ['Responsável', ficha.responsavelNome, 'curto'],
+    ['Telefone', ficha.telefone ?? '—', 'curto'],
+    ['WhatsApp', ficha.whatsapp, 'curto'],
     ['E-mail', ficha.email ?? '—'],
     ['Horário de funcionamento', ficha.horarioFuncionamento ?? '—'],
   ] : [];
 
+  const formulario = (
+    <form id="form-ficha" action={salvarFichaRestauranteAcao} className="perfis-form gp-formulario">
+      <fieldset className="ft-quadro-campos">
+        <legend>Dados do restaurante</legend>
+        <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">Nome fantasia</span><input name="nomeFantasia" required maxLength={200} defaultValue={ficha?.nomeFantasia} /></label>
+              <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">Razão social</span><input name="razaoSocial" required maxLength={200} defaultValue={ficha?.razaoSocial} /></label>
+              <label className="perfis-campo ft-q2"><span className="perfis-campo-rotulo">CNPJ (só números)</span><input name="cnpj" required inputMode="numeric" maxLength={18} defaultValue={ficha?.cnpj} /></label>
+              <label className="perfis-campo ft-q2"><span className="perfis-campo-rotulo">Responsável</span><input name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} /></label>
+              <label className="perfis-campo ft-q2"><span className="perfis-campo-rotulo">Telefone (opcional, com DDD)</span><input name="telefone" type="tel" maxLength={20} defaultValue={ficha?.telefone ?? ''} /></label>
+              <label className="perfis-campo ft-q2"><span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span><input name="whatsapp" type="tel" required maxLength={20} defaultValue={ficha?.whatsapp} /></label>
+              <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">E-mail (opcional)</span><input name="email" type="email" maxLength={200} defaultValue={ficha?.email ?? ''} /></label>
+              <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">Horário de funcionamento (opcional)</span><input name="horarioFuncionamento" maxLength={300} defaultValue={ficha?.horarioFuncionamento ?? ''} /></label>
+      </fieldset>
+      {!ficha && <button className="perfis-cadastrar" type="submit">Salvar cadastro</button>}
+    </form>
+  );
   return (
-    <div className="perfis-tela portal-tela ft-campos">
-      <div className="perfis-titulo">
-        <h1>Minha ficha</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-      </div>
+    <div className="perfis-tela portal-tela ft-campos ft-ficha-compacta rest-ficha">
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <section className="perfis-bloco portal-bloco" aria-labelledby="dados-restaurante">
         <header className="perfis-faixa">
-          <h2 id="dados-restaurante">{ficha ? 'Dados do restaurante' : 'Cadastro do restaurante'}</h2>
+          <h2 id="dados-restaurante">Ficha de cadastro</h2>
         </header>
         <div className="perfis-corpo">
-          {ficha && (
-            <ul className="ft-ficha-linhas">
-              {linhas.map(([rotulo, valor]) => (
-                <li className="ft-ficha-linha" key={rotulo}>
-                  <span className="ft-ficha-rotulo">{rotulo}</span>
-                  <span className="ft-ficha-valor">{valor}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <details className="ft-ficha-editar" open={!ficha}>
-            <summary>
-              <span>{ficha ? 'Editar dados' : 'Preencher cadastro'}</span>
-            </summary>
-            <form action={salvarFichaRestauranteAcao} className="perfis-form">
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">Nome fantasia</span><input name="nomeFantasia" required maxLength={200} defaultValue={ficha?.nomeFantasia} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">Razão social</span><input name="razaoSocial" required maxLength={200} defaultValue={ficha?.razaoSocial} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">CNPJ (só números)</span><input name="cnpj" required inputMode="numeric" maxLength={18} defaultValue={ficha?.cnpj} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">Responsável</span><input name="responsavelNome" required maxLength={200} defaultValue={ficha?.responsavelNome} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">Telefone (opcional, com DDD)</span><input name="telefone" type="tel" maxLength={20} defaultValue={ficha?.telefone ?? ''} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">WhatsApp com DDD (só números)</span><input name="whatsapp" type="tel" required maxLength={20} defaultValue={ficha?.whatsapp} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">E-mail (opcional)</span><input name="email" type="email" maxLength={200} defaultValue={ficha?.email ?? ''} /></label>
-              <label className="perfis-campo"><span className="perfis-campo-rotulo">Horário de funcionamento (opcional)</span><input name="horarioFuncionamento" maxLength={300} defaultValue={ficha?.horarioFuncionamento ?? ''} /></label>
-              <button className="perfis-cadastrar" type="submit">Salvar cadastro</button>
-            </form>
-          </details>
+          <div className="rest-ficha-identificacao">
+            <div className="ft-ficha-identificacao">
+              <EditorFotoPerfil modoFoodTruck rotuloImagem="Foto de perfil do restaurante" fotoUrl={fotoUrl} iniciais={nome.split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]!.toUpperCase()).join('') || '?'} voltar="/portal/restaurante/ficha" salvar={salvarFotoPerfilAcao} remover={removerFotoPerfilAcao} />
+              <p className="ft-cadastro-desde"><span>Cadastro desde: </span>{cadastroDesde ? <time dateTime={cadastroDesde}>{cadastroDesde.split('-').reverse().join('/')}</time> : <span>{ficha ? 'Data não registrada' : 'Cadastro pendente'}</span>}</p>
+            </div>
+            <strong className="rest-ficha-nome">{nome}</strong>
+          </div>
+          {ficha ? <EditarFicha leitura={<ul className="perfis-lista ficha-respostas ficha-respostas-pareadas">
+            {linhas.map(([rotulo,valor,tamanho])=><li className={`perfis-linha${tamanho==='curto'?' ficha-resposta-curta':''}`} key={rotulo}><span className="perfis-papel">{rotulo}</span><span className="ficha-caixa">{valor}</span></li>)}
+          </ul>}>{formulario}</EditarFicha> : formulario}
         </div>
       </section>
     </div>

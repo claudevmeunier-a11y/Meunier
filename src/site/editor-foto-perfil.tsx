@@ -8,13 +8,14 @@ const SAIDA = 512; // foto final quadrada (px)
  * Foto do perfil dentro da ficha de cadastro: adicionar, trocar, editar/recortar (arrastar e aproximar) e remover.
  * O recorte é feito no navegador e enviado como JPEG quadrado; o servidor confere tipo e tamanho.
  */
-export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, modoFoodTruck = false }: {
+export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, modoFoodTruck = false, rotuloImagem = 'Imagem do Food Truck' }: {
   fotoUrl: string | null;
   iniciais: string;
   voltar: string;
   salvar: (fd: FormData) => Promise<void>;
   remover: (fd: FormData) => Promise<void>;
   modoFoodTruck?: boolean;
+  rotuloImagem?: string;
 }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -73,7 +74,7 @@ export function EditorFotoPerfil({ fotoUrl, iniciais, voltar, salvar, remover, m
   }
 
   return (
-    <section className={`foto-perfil-editor${modoFoodTruck ? " ft-foto-editor" : ""}`} aria-labelledby={modoFoodTruck ? undefined : "foto-perfil-titulo"} aria-label={modoFoodTruck ? "Imagem do Food Truck" : undefined}>
+    <section className={`foto-perfil-editor${modoFoodTruck ? " ft-foto-editor" : ""}`} aria-labelledby={modoFoodTruck ? undefined : "foto-perfil-titulo"} aria-label={modoFoodTruck ? rotuloImagem : undefined}>
       {!modoFoodTruck && <h3 id="foto-perfil-titulo" className="foto-perfil-titulo">Foto do perfil</h3>}
       {!img ? (
         <div className="foto-perfil-linha">
