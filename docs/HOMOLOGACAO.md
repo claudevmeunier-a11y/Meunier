@@ -7,9 +7,16 @@
 
 Nunca usar dados reais nos testes. Contas de demonstração locais usam o domínio `@demo.invalid`.
 
+## Banco de homologação
+- Ramo `homologacao` do Neon (criado em 22/12/2026 só com a estrutura, sem dados reais; processamento mínimo de 0,25).
+- Preparar ou zerar: GitHub → Actions → "Preparar homologação" → Run workflow, digitando `ZERAR HOMOLOGACAO`. A ação aplica as migrações, cria dados fictícios (`@demo.invalid`) e recusa o banco de produção.
+- Segredos do GitHub (Settings → Secrets and variables → Actions): `HOMOLOGACAO_DATABASE_OWNER_URL`, `HOMOLOGACAO_APP_SENHA`, `HOMOLOGACAO_PLATAFORMA_SENHA`, `HOMOLOGACAO_CHAVE_CIFRA`. Nunca no código.
+- Vercel, ambiente **Preview**: `DATABASE_URL` (papel meunier_app no ramo homologacao), `DATABASE_PLATAFORMA_URL`, `MEUNIER_CHAVE_CIFRA` (a mesma do segredo) e `MEUNIER_ORG_ID` (mostrado no fim da ação).
+
 ## Registro
 | Data | Agente | Atividade / PR | Testes | Resultado |
 |---|---|---|---|---|
 | 17/12/2026 | Claude Code | #24 Food Truck: confirmar agendamento no dia | 114 arquivos de teste ok; typecheck ok; tela conferida no celular (390 px) | Publicado. Agendamento ponta a ponta não testado localmente (sem credenciais do Google) |
 | 17/12/2026 | Claude Code | #25 Agenda: vínculo por telefone | 570 testes ok (6 ignorados); typecheck ok | Publicado, deploy ok |
-| 22/12/2026 | Claude Code | Estrutura de colaboração ChatGPT + Claude Code (só documentação) | `npm test` e typecheck | Ver PR |
+| 22/12/2026 | Claude Code | #149 Estrutura de colaboração ChatGPT + Claude Code | `npm test` e typecheck | Publicado |
+| 22/12/2026 | Claude Code | Ação "Preparar homologação" | YAML validado; ainda não executada (aguarda segredos) | Ver PR |

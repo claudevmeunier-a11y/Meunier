@@ -1,0 +1,69 @@
+name: Preparar homologação
+
+# Disparo manual (Actions → Preparar homologação → Run workflow).
+# Zera SOMENTE o banco de homologação (ramo "homologacao" do Neon), aplica todas as migrações
+# e cria dados fictícios (@demo.invalid). Nunca usa dados reais. Recusa o banco de produção.
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Digite ZERAR HOMOLOGACAO para confirmar'
+        required: true
+
+jobs:
+  preparar:
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    env:
+      OWNER_URL: ${{ secrets.HOMOLOGACAO_DATABASE_OWNER_URL }}
+      MEUNIER_APP_SENHA: ${{ secrets.HOMOLOGACAO_APP_SENHA }}
+      MEUNIER_PLATAFORMA_SENHA: ${{ secrets.HOMOLOGACAO_PLATAFORMA_SENHA }}
+      MEUNIER_CHAVE_CIFRA: ${{ secrets.HOMOLOGACAO_CHAVE_CIFRA }}
+      # Ponto de acesso do banco de PRODUÇÃO: a ação se recusa a rodar contra ele.
+      PRODUCAO_ENDPOINT: ep-aged-pond-bedrpx46
+    steps:
+      - name: Conferências de segurança
+        run: |
+          [ "${{ inputs.confirmar }}" = "ZERAR HOMOLOGACAO" ] || { echo "Confirmação incorreta."; exit 1; }
+          for v in OWNER_URL MEUNIER_APP_SENHA MEUNIER_PLATAFORMA_SENHA MEUNIER_CHAVE_CIFRA; do
+            [ -n "${!v}" ] || { echo "Segredo ausente: $v"; exit 1; }
+          done
+          case "$OWNER_URL" in *"$PRODUCAO_ENDPOINT"*) echo "Recusado: é o banco de produção."; exit 1;; esac
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get install -y postgresql-client-16
+      - run: npm ci
+
+      - name: Montar endereços dos papéis
+        run: |
+          base="${OWNER_URL#*@}"
+          echo "::add-mask::$base"
+          echo "DATABASE_OWNER_URL=$OWNER_URL" >> "$GITHUB_ENV"
+          echo "DATABASE_URL=postgresql://meunier_app:${MEUNIER_APP_SENHA}@${base}" >> "$GITHUB_ENV"
+          echo "DATABASE_PLATAFORMA_URL=postgresql://meunier_plataforma:${MEUNIER_PLATAFORMA_SENHA}@${base}" >> "$GITHUB_ENV"
+
+      - name: Zerar o banco de homologação
+        run: |
+          psql "$DATABASE_OWNER_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ DECLARE s text; BEGIN
+            FOR s IN SELECT nspname FROM pg_namespace
+                     WHERE nspname NOT LIKE 'pg\_%' AND nspname NOT IN ('information_schema','public') LOOP
+              EXECUTE format('DROP SCHEMA %I CASCADE', s);
+            END LOOP;
+            FOR s IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+              EXECUTE format('DROP TABLE public.%I CASCADE', s);
+            END LOOP;
+          END $$;
+          SQL
+
+      - name: Aplicar migrações
+        run: node --import tsx scripts/migrar.ts
+
+      - name: Criar dados fictícios
+        env: { MEUNIER_DEMO: '1', NODE_ENV: development }
+        run: node --import tsx scripts/demo_sintetico.ts
+
+      - name: Organização de teste (usar em MEUNIER_ORG_ID na Vercel, ambiente Preview)
+        run: psql "$DATABASE_OWNER_URL" -Atc "SELECT id || '  ' || nome FROM plataforma.organizacoes ORDER BY criado_em DESC LIMIT 1"
