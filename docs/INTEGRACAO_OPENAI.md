@@ -1,6 +1,6 @@
 # Avaliação: comunicação programática entre Claude Code e modelos da OpenAI
 
-Situação: **avaliação, nada implementado**. Qualquer opção paga só com autorização expressa do proprietário.
+Situação: **decidido em 22/12/2026 pelo proprietário: opção A (colaboração pelo GitHub)**. Opções B e C não implementadas. Qualquer opção paga só com autorização expressa do proprietário.
 
 ## Opções de arquitetura
 
