@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
-import { EditarFicha } from '../../food-truck/ficha/editar-ficha';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -16,8 +15,8 @@ import { salvarFichaRestauranteAcao } from '../acoes';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Minha ficha · Restaurante · Golden Park Ecolazer Residence' };
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
-  const { ok, erro } = await searchParams;
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; editar?: string }> }) {
+  const { ok, erro, editar } = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
   const pool = obterPool();
@@ -30,6 +29,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const ficha = await lerFichaRestaurante(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const nome = ficha?.nomeFantasia || await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const cadastroDesde = ficha ? await primeiroCadastroRestaurante(pool, sessao.ctx) : null;
+  const editando = !ficha || editar === '1' || Boolean(erro && editar !== '0');
   const fotoUrl = await urlFotoPerfil(pool, sessao.ctx.usuarioId).catch(() => null);
   const linhas: Array<[string, string, 'curto'?]> = ficha ? [
     ['Nome fantasia', ficha.nomeFantasia],
@@ -55,7 +55,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">E-mail (opcional)</span><input name="email" type="email" maxLength={200} defaultValue={ficha?.email ?? ''} /></label>
               <label className="perfis-campo ft-c6"><span className="perfis-campo-rotulo">Horário de funcionamento (opcional)</span><input name="horarioFuncionamento" maxLength={300} defaultValue={ficha?.horarioFuncionamento ?? ''} /></label>
       </fieldset>
-      {!ficha && <button className="perfis-cadastrar" type="submit">Salvar cadastro</button>}
+      <div className="ft-editar-acoes rest-ficha-acoes">
+        <button className="ft-acao-btn ft-acao-azul" type="submit">{ficha ? 'Salvar' : 'Salvar cadastro'}</button>
+        {ficha && <a className="ft-acao-btn ft-acao-vermelho" href="/portal/restaurante/ficha">Cancelar</a>}
+      </div>
     </form>
   );
   return (
@@ -74,9 +77,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </div>
             <strong className="rest-ficha-nome">{nome}</strong>
           </div>
-          {ficha ? <EditarFicha leitura={<ul className="perfis-lista ficha-respostas ficha-respostas-pareadas">
-            {linhas.map(([rotulo,valor,tamanho])=><li className={`perfis-linha${tamanho==='curto'?' ficha-resposta-curta':''}`} key={rotulo}><span className="perfis-papel">{rotulo}</span><span className="ficha-caixa">{valor}</span></li>)}
-          </ul>}>{formulario}</EditarFicha> : formulario}
+          {editando ? formulario : <div className="ft-ficha-editar">
+            <ul className="perfis-lista ficha-respostas ficha-respostas-pareadas">
+              {linhas.map(([rotulo,valor,tamanho])=><li className={`perfis-linha${tamanho==='curto'?' ficha-resposta-curta':''}`} key={rotulo}><span className="perfis-papel">{rotulo}</span><span className="ficha-caixa">{valor}</span></li>)}
+            </ul>
+            <div className="ft-editar-acoes rest-ficha-acoes">
+              <a className="ft-acao-btn ft-acao-ouro" href="/portal/restaurante/ficha?editar=1">Editar dados</a>
+            </div>
+          </div>}
         </div>
       </section>
     </div>

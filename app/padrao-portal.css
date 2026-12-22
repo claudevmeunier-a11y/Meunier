@@ -185,3 +185,9 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
   .rest-ficha-nome { font-size: 1.05rem; }
   .rest-ficha .perfis-form fieldset.ft-quadro-campos { padding: 6px; }
 }
+
+/* A edição da ficha do restaurante é navegação real e não depende de hidratação JS. */
+.rest-ficha .rest-ficha-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.rest-ficha .rest-ficha-acoes .ft-acao-btn { text-decoration: none; min-height: 36px; }
+.rest-ficha .rest-ficha-acoes .ft-acao-btn:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: 2px; }
+@media (max-width: 767px) { .rest-ficha .rest-ficha-acoes .ft-acao-btn { min-height: 44px; } }
