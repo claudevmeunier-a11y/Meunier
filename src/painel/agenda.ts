@@ -113,10 +113,13 @@ export async function listarAgenda(
     }
     const corPorEvento = new Map((google ?? []).map((e) => [e.id, e.colorId]));
     const ev = await c.query(
-      `SELECT id, titulo, tipo, agenda, to_char(data, 'YYYY-MM-DD') AS data, to_char(hora_inicio, 'HH24:MI') AS hi,
-              to_char(hora_fim, 'HH24:MI') AS hf, local, responsavel, descricao, imagem IS NOT NULL AS tem_imagem
-         FROM servicos.eventos_associacao
-        WHERE organizacao_id = $1 AND cancelado_em IS NULL AND data BETWEEN $2 AND $3 AND ($4::text IS NULL OR agenda = $4)`,
+      `SELECT e.id, e.titulo, e.tipo, e.agenda, to_char(e.data, 'YYYY-MM-DD') AS data,
+              to_char(${somentePublicados ? 'coalesce(r.hora_inicio,e.hora_inicio)' : 'e.hora_inicio'}, 'HH24:MI') AS hi,
+              to_char(${somentePublicados ? 'coalesce(r.hora_fim,e.hora_fim)' : 'e.hora_fim'}, 'HH24:MI') AS hf, e.local, e.responsavel, e.descricao, e.imagem IS NOT NULL AS tem_imagem
+         FROM servicos.eventos_associacao e
+         ${somentePublicados ? "LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id" : ''}
+        WHERE e.organizacao_id = $1 AND e.cancelado_em IS NULL AND e.data BETWEEN $2 AND $3 AND ($4::text IS NULL OR e.agenda = $4)
+         ${somentePublicados ? "AND (r.id IS NULL OR r.estado='publicado')" : ''}`,
       [ctx.organizacaoId, de, ate, cal],
     );
     const itens: ItemAgenda[] = ev.rows.map((l) => ({

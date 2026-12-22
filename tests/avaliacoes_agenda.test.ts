@@ -1,0 +1,35 @@
+import { afterAll, describe, it, expect } from 'vitest';
+import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
+import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
+import { adicionarParticipante } from '../src/identidade/participacoes.js';
+import { criarUnidade, vincularPessoa } from '../src/cadastro/servico.js';
+import { criarCompromisso } from '../src/painel/agenda.js';
+import { avaliarAgenda, listarAvaliacoes, moderarAvaliacao } from '../src/servicos/avaliacoes-agenda.js';
+afterAll(fecharBancos);
+describe('avaliações reais da agenda',()=>{
+ it('restringe a moradores identificados, impede duplicação e permite moderar',async()=>{
+ const org=await novaOrganizacao();
+ await criarLicenca(bancos.plataforma,{organizacaoId:org.id,tipo:'especial',modulos:['portal_morador','cadastro_basico'],validaDe:'2020-01-01'});
+ await definirModulo(bancos.plataforma,org.id,'portal_morador',true);
+ await definirModulo(bancos.plataforma,org.id,'cadastro_basico',true);
+ const admin={organizacaoId:org.id,usuarioId:org.admin.id};
+ const u=await novoUsuario('avaliacao-morador');
+ await bancos.dono.query("UPDATE identidade.usuarios SET nome='Maria Teste Souza' WHERE id=$1",[u.id]);
+ await adicionarParticipante(bancos.app,admin,{email:u.email,papeis:['morador']});
+ const morador={organizacaoId:org.id,usuarioId:u.id};
+ const unidade=await criarUnidade(bancos.app,admin,{identificador:'Q01 L02',tipo:'lote',agrupamento:'01',numero:'02'});
+ await vincularPessoa(bancos.app,admin,{unidadeId:unidade,email:u.email,tipo:'morador'});
+ const passado=await criarCompromisso(bancos.app,admin,{titulo:'Evento de teste',tipo:'outro',data:'2020-01-01',horaInicio:'10:00',horaFim:'11:00'});
+ const futuro=await criarCompromisso(bancos.app,admin,{titulo:'Evento futuro',tipo:'outro',data:'2099-01-01',horaInicio:'10:00',horaFim:'11:00'});
+ await expect(avaliarAgenda(bancos.app,morador,'evento',futuro,5,'',unidade)).rejects.toThrow();
+ await avaliarAgenda(bancos.app,morador,'evento',passado,5,'Excelente',unidade);
+ await expect(avaliarAgenda(bancos.app,morador,'evento',passado,4,'',unidade)).rejects.toThrow('já avaliou');
+ const lista=await listarAvaliacoes(bancos.app,morador,'morador',[passado]);
+ expect(lista).toHaveLength(1);expect(lista[0]).toMatchObject({nota:5,nome_exibicao:'Maria Souza',unidade_exibicao:'Quadra 01 · Lote 02'});
+ await expect(moderarAvaliacao(bancos.app,morador,lista[0].id,true)).rejects.toThrow();
+ await moderarAvaliacao(bancos.app,admin,lista[0].id,true);
+ expect(await listarAvaliacoes(bancos.app,morador,'morador',[passado])).toHaveLength(0);
+ await moderarAvaliacao(bancos.app,admin,lista[0].id,false);
+ expect(await listarAvaliacoes(bancos.app,morador,'morador',[passado])).toHaveLength(1);
+ });
+});

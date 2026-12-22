@@ -3,6 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { nomeDeBoasVindas } from '../identidade/nomes';
+import { lerParametros } from './food_truck_parametros';
 import { registrar } from '../auditoria/registro';
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,8 +18,9 @@ export async function avaliarAgenda(pool:pg.Pool,ctx:Contexto,origem:string,id:s
  await exigir(c,ctx,'agenda.ver');await exigir(c,ctx,'portal.acessar');
  const morador=(await c.query("SELECT u.nome,un.identificador,un.agrupamento,un.numero FROM cadastro.vinculos v JOIN cadastro.unidades un ON un.organizacao_id=v.organizacao_id AND un.id=v.unidade_id JOIN identidade.usuarios u ON u.id=v.usuario_id WHERE v.organizacao_id=$1 AND v.usuario_id=$2 AND v.tipo='morador' AND v.fim IS NULL AND un.desativada_em IS NULL AND un.id=$3",[ctx.organizacaoId,ctx.usuarioId,unidadeId])).rows[0];
  if(!morador||!nomeDeBoasVindas(morador.nome))throw new ErroAutorizacao('Somente moradores identificados podem avaliar.');
+ const par=origem==='food_truck'?await lerParametros(c,ctx.organizacaoId):null;
  const alvo=origem==='food_truck'?
- await c.query("SELECT id FROM servicos.agendamentos_food_truck WHERE organizacao_id=$1 AND id=$2 AND estado='confirmada' AND ((data + COALESCE(hora_fim, '22:00'::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() FOR SHARE",[ctx.organizacaoId,id]):
+ await c.query("SELECT id FROM servicos.agendamentos_food_truck WHERE organizacao_id=$1 AND id=$2 AND estado='confirmada' AND ((data + COALESCE(hora_fim, $3::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() FOR SHARE",[ctx.organizacaoId,id,par!.horaFim]):
  await c.query("SELECT e.id FROM servicos.eventos_associacao e LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id WHERE e.organizacao_id=$1 AND e.id=$2 AND e.cancelado_em IS NULL AND ((e.data + COALESCE(r.hora_fim,e.hora_fim,'24:00'::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() AND (r.id IS NULL OR r.estado='publicado') FOR SHARE OF e",[ctx.organizacaoId,id]);
  if(!alvo.rowCount)throw new ErroValidacao('A avaliação estará disponível após o término do evento confirmado.');
  const unidade=morador.agrupamento&&morador.numero?'Quadra '+morador.agrupamento+' · Lote '+morador.numero:morador.identificador;
