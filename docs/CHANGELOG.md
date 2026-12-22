@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Homologação: ramo `homologacao` no Neon (sem dados reais) e ação manual "Preparar homologação" no GitHub (zera só esse banco, aplica as migrações e cria dados fictícios; recusa a produção).
 - Colaboração ChatGPT + Claude Code: AGENTS.md com regras comuns; documentos de projeto em `docs/` (regras de negócio, status, homologação, pendências, registro de atividades e avaliação da integração com a OpenAI). `ARQUITETURA.md` e `CHANGELOG.md` passam para `docs/`. Nenhum código ou regra alterado.
 - Lembrete do Food Truck por e-mail: uma só família de fonte (Arial/Helvetica) em todo o e-mail; o nome do food truck deixa de usar fonte e cor diferentes, ficando só em negrito.
 - Lembrete de confirmação do Food Truck com template institucional próprio (`src/servicos/email_lembrete.ts`): logo oficial centralizada, título e subtítulo, card com a logomarca do fornecedor (ou iniciais), data, horário, nome e situação; botões "Confirmar presença" (verde #1E3B2C) e "Cancelar visita" (vermelho #B91C1C) lado a lado no computador e empilhados no celular; faixa dourada com o prazo da Parametrização; orientações e penalidades montadas a partir da Parametrização; botão "Abrir o Portal do Food Truck"; rodapé verde com linha dourada. Tabelas e estilos em linha, largura até 640 px, sem scripts, imagens HTTPS com texto alternativo. A marca de teste só aparece no e-mail de teste. Logomarca do fornecedor servida por link assinado só de imagem (`/visita-food-truck/foto/<token>`, 30 dias).
