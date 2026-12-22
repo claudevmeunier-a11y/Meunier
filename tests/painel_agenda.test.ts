@@ -120,6 +120,24 @@ describe('agenda completa', () => {
     await alterarImagemEventoAgenda(bancos.app, ctx, id, undefined, true);
     expect(await imagemEventoAgenda(bancos.app, ctx, id)).toBeNull();
   });
+  it('não publica compromissos internos ou sem classificação, mesmo com link direto da imagem', async () => {
+    const org=await orgComModulos();
+    const ctx={organizacaoId:org.id,usuarioId:org.admin.id};
+    const m=await novoUsuario('morador-privacidade-agenda');
+    await adicionarParticipante(bancos.app,ctx,{email:m.email,papeis:['morador']});
+    const morador={organizacaoId:org.id,usuarioId:m.id};
+    const dia=hojeSaoPaulo();
+    const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex');
+    const interno=await criarCompromisso(bancos.app,ctx,{titulo:'Reunião interna',tipo:'outro',data:dia,imagem:png});
+    const publico=await criarCompromisso(bancos.app,ctx,{titulo:'Evento público',tipo:'outro',data:dia,visibilidade:'publico',imagem:png});
+    expect((await listarAgenda(bancos.app,morador,dia,dia,undefined,true)).itens.map(i=>i.id)).toContain(publico);
+    expect((await listarAgenda(bancos.app,morador,dia,dia,undefined,true)).itens.map(i=>i.id)).not.toContain(interno);
+    expect(await imagemEventoAgenda(bancos.app,morador,interno,true)).toBeNull();
+    expect(await imagemEventoAgenda(bancos.app,morador,publico,true)).not.toBeNull();
+    await expect(listarAgenda(bancos.app,morador,dia,dia)).rejects.toThrow('agenda.ver');
+    expect((await listarAgenda(bancos.app,ctx,dia,dia)).itens.map(i=>i.id)).toContain(interno);
+  });
+
   it('não altera eventos do Restaurante, isola organizações e exige permissão', async () => {
     const org = await orgComModulos();
     const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };

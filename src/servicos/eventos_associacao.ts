@@ -3,6 +3,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
 import { ErroValidacao } from '../nucleo/erros';
+import { podeConsultarAgendaInterna, EVENTO_PUBLICO_SQL } from '../painel/agenda-acesso';
 
 export const TIPOS_EVENTO = {
   festa_natal: 'Festa de Natal',
@@ -60,11 +61,12 @@ export async function cadastrarEvento(
 export async function listarEventos(pool: pg.Pool, ctx: Contexto, ano: number): Promise<EventoAssociacao[]> {
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'agenda.ver');
+    const p = await permissoesEfetivas(c, ctx);
     const r = await c.query(
-      `SELECT id, titulo, tipo, to_char(data, 'YYYY-MM-DD') AS data, descricao, agenda
-         FROM servicos.eventos_associacao
-        WHERE data BETWEEN $1 AND $2 AND cancelado_em IS NULL
-        ORDER BY data, titulo`,
+      `SELECT e.id, e.titulo, e.tipo, to_char(e.data, 'YYYY-MM-DD') AS data, e.descricao, e.agenda
+         FROM servicos.eventos_associacao e LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id
+        WHERE e.data BETWEEN $1 AND $2 AND e.cancelado_em IS NULL ${podeConsultarAgendaInterna(p) ? '' : 'AND '+EVENTO_PUBLICO_SQL}
+        ORDER BY e.data, e.titulo`,
       [`${ano}-01-01`, `${ano}-12-31`],
     );
     return r.rows.map((l) => ({ id: l.id as string, titulo: l.titulo as string, tipo: l.tipo as TipoEvento, data: l.data as string, descricao: (l.descricao as string | null) ?? null, agenda: l.agenda as Calendario }));

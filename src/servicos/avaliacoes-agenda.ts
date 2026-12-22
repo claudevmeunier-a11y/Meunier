@@ -5,6 +5,7 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { nomeDeBoasVindas } from '../identidade/nomes';
 import { lerParametros } from './food_truck_parametros';
 import { registrar } from '../auditoria/registro';
+import { EVENTO_PUBLICO_SQL } from '../painel/agenda-acesso';
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type OrigemAvaliacao='evento'|'food_truck';
@@ -21,7 +22,7 @@ export async function avaliarAgenda(pool:pg.Pool,ctx:Contexto,origem:string,id:s
  const par=origem==='food_truck'?await lerParametros(c,ctx.organizacaoId):null;
  const alvo=origem==='food_truck'?
  await c.query("SELECT id FROM servicos.agendamentos_food_truck WHERE organizacao_id=$1 AND id=$2 AND estado='confirmada' AND ((data + COALESCE(hora_fim, $3::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() FOR SHARE",[ctx.organizacaoId,id,par!.horaFim]):
- await c.query("SELECT e.id FROM servicos.eventos_associacao e LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id WHERE e.organizacao_id=$1 AND e.id=$2 AND e.cancelado_em IS NULL AND ((e.data + COALESCE(r.hora_fim,e.hora_fim,'24:00'::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() AND (r.id IS NULL OR r.estado='publicado') FOR SHARE OF e",[ctx.organizacaoId,id]);
+ await c.query("SELECT e.id FROM servicos.eventos_associacao e LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id WHERE e.organizacao_id=$1 AND e.id=$2 AND e.cancelado_em IS NULL AND ((e.data + COALESCE(r.hora_fim,e.hora_fim,'24:00'::time)) AT TIME ZONE 'America/Sao_Paulo') <= now() AND "+EVENTO_PUBLICO_SQL+" FOR SHARE OF e",[ctx.organizacaoId,id]);
  if(!alvo.rowCount)throw new ErroValidacao('A avaliação estará disponível após o término do evento confirmado.');
  const unidade=morador.agrupamento&&morador.numero?'Quadra '+morador.agrupamento+' · Lote '+morador.numero:morador.identificador;
  const r=await c.query("INSERT INTO servicos.avaliacoes_agenda(organizacao_id,usuario_id,evento_id,visita_id,nota,comentario,nome_exibicao,unidade_exibicao) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id",[ctx.organizacaoId,ctx.usuarioId,origem==='evento'?id:null,origem==='food_truck'?id:null,nota,comentario.trim()||null,nomeDeBoasVindas(morador.nome),unidade]);
@@ -37,9 +38,9 @@ export async function listarAvaliacoes(pool:pg.Pool,ctx:Contexto,perfil:'food_tr
  else {await exigir(c,ctx,'agenda.ver');const p=await permissoesEfetivas(c,ctx);if(!p.has('cadastro.gerenciar')&&!p.has('sistema.configurar'))throw new ErroAutorizacao('Sem acesso às avaliações administrativas.');}
  // Uma aplicação de homologação anterior à migração mostra estado vazio, não dados fictícios.
  if(!(await c.query("SELECT to_regclass('servicos.avaliacoes_agenda') IS NOT NULL AS ok")).rows[0]?.ok)return [];
- const filtro=perfil==='food_truck'?'a.oculta_em IS NULL AND v.agendado_por=$2':perfil==='restaurante'?"a.oculta_em IS NULL AND e.agenda='restaurante' AND (r.usuario_id=$2 OR (r.id IS NULL AND e.criado_por=$2))":perfil==='morador'?'a.oculta_em IS NULL AND (a.evento_id=ANY($3::uuid[]) OR a.visita_id=ANY($3::uuid[]))':'$2::uuid IS NOT NULL';
+ const filtro=perfil==='food_truck'?'a.oculta_em IS NULL AND v.agendado_por=$2':perfil==='restaurante'?"a.oculta_em IS NULL AND e.agenda='restaurante' AND (r.usuario_id=$2 OR (r.id IS NULL AND e.criado_por=$2))":perfil==='morador'?"a.oculta_em IS NULL AND ((a.evento_id=ANY($3::uuid[]) AND e.cancelado_em IS NULL AND "+EVENTO_PUBLICO_SQL+") OR (a.visita_id=ANY($3::uuid[]) AND v.estado='confirmada'))":'$2::uuid IS NOT NULL';
  const args=perfil==='morador'?[ctx.organizacaoId,ctx.usuarioId,ids??[]]:[ctx.organizacaoId,ctx.usuarioId];
- const sql=`SELECT a.id,a.nota,a.comentario,a.nome_exibicao,a.unidade_exibicao,a.criado_em,a.oculta_em,a.evento_id,a.visita_id, a.usuario_id=$2 AS minha, COALESCE(e.titulo,f.nome,v.nome) AS titulo FROM servicos.avaliacoes_agenda a LEFT JOIN servicos.eventos_associacao e ON e.organizacao_id=a.organizacao_id AND e.id=a.evento_id LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id LEFT JOIN servicos.agendamentos_food_truck v ON v.organizacao_id=a.organizacao_id AND v.id=a.visita_id LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id=v.organizacao_id AND f.usuario_id=v.agendado_por WHERE a.organizacao_id=$1 AND ${filtro} ORDER BY a.criado_em DESC`;
+ const sql=`SELECT a.id,a.nota,a.comentario,a.nome_exibicao,a.unidade_exibicao,a.criado_em,a.oculta_em,a.evento_id,a.visita_id, a.usuario_id=$2 AS minha, COALESCE(e.titulo,f.nome,v.nome) AS titulo FROM servicos.avaliacoes_agenda a LEFT JOIN servicos.eventos_associacao e ON e.organizacao_id=a.organizacao_id AND e.id=a.evento_id LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id LEFT JOIN servicos.agendamentos_food_truck v ON v.organizacao_id=a.organizacao_id AND v.id=a.visita_id LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id=v.organizacao_id AND f.usuario_id=v.agendado_por WHERE a.organizacao_id=$1 AND (${filtro}) ORDER BY a.criado_em DESC`;
  return (await c.query(sql,args)).rows;
  });
 }

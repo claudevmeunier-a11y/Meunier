@@ -6,6 +6,7 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { obterPool } from '@/src/nucleo/pool';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { listarAgenda, type ItemAgenda } from '@/src/painel/agenda';
+import { podeConsultarAgendaInterna } from '@/src/painel/agenda-acesso';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario } from '@/src/servicos/eventos_associacao';
 import { dataCurta, dataPorExtenso, dataValida, gradeDoMes, hojeSaoPaulo, mesPorExtenso, semanaDe, somarDias, somarMeses } from '@/src/painel/datas';
 import { alterarImagemEventoAcao, cancelarCompromissoAcao, criarCompromissoAcao, editarCompromissoAcao } from './acoes';
@@ -18,7 +19,7 @@ const MODOS: Record<Modo, string> = { dia: 'Dia', semana: 'Semana', mes: 'Mês',
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const HORAS = Array.from({ length: 18 }, (_, i) => String(i + 6).padStart(2, '0')); // 06h às 23h
 
-type Busca = { modo?: string; data?: string; cal?: string; evento?: string; novo?: string; ok?: string; erro?: string };
+type Busca = { visibilidade?: string; modo?: string; data?: string; cal?: string; evento?: string; novo?: string; ok?: string; erro?: string };
 
 function periodo(modo: Modo, data: string): { de: string; ate: string; titulo: string; anterior: string; proximo: string } {
   if (modo === 'dia') return { de: data, ate: data, titulo: dataPorExtenso(data), anterior: somarDias(data, -1), proximo: somarDias(data, 1) };
@@ -36,7 +37,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const { ctx } = await exigirAdministracao();
   const b = await searchParams;
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (!permissoes.has('agenda.ver')) {
+  if (!podeConsultarAgendaInterna(permissoes)) {
     return <><p className="perfis-aviso perfis-aviso-erro" role="alert">Sua conta não tem permissão para ver a agenda.</p></>;
   }
   const hoje = hojeSaoPaulo();
@@ -46,11 +47,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const p = periodo(modo, data);
   let agenda: Awaited<ReturnType<typeof listarAgenda>> | null = null;
   try { agenda = await listarAgenda(obterPool(), ctx, p.de, p.ate, cal); } catch { /* aviso abaixo */ }
-  const itens = agenda?.itens ?? [];
+  const visibilidade = ['interno','publico'].includes(b.visibilidade || '') ? b.visibilidade : undefined;
+  const itens = (agenda?.itens ?? []).filter(i => !visibilidade || (i.visibilidade ?? (i.origem==='food_truck'?'publico':'interno'))===visibilidade);
   const doDia = (d: string) => itens.filter((i) => i.data === d);
   const selecionado = b.evento ? itens.find((i) => i.id === b.evento) ?? null : null;
   const link = (extra: Partial<Busca>) => {
-    const q = new URLSearchParams(Object.entries({ modo, data, cal, ...extra }).filter(([, v]) => v) as [string, string][]);
+    const q = new URLSearchParams(Object.entries({ modo, data, cal, visibilidade, ...extra }).filter(([, v]) => v) as [string, string][]);
     return `/admin/agenda?${q}`;
   };
   const horario = (i: ItemAgenda) => i.horaInicio ? `${i.horaInicio}${i.horaFim ? `–${i.horaFim}` : ''}` : 'Dia todo';
@@ -91,6 +93,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           <input type="hidden" name="modo" value={modo} />
           <label htmlFor="ag-data">Data</label>
           <input id="ag-data" type="date" name="data" defaultValue={data} />
+          <label htmlFor="ag-visibilidade">Visibilidade</label><select id="ag-visibilidade" name="visibilidade" defaultValue={visibilidade ?? ''}><option value="">Todas</option><option value="publico">Pública</option><option value="interno">Interna</option></select>
           <label htmlFor="ag-cal">Agenda</label>
           <select id="ag-cal" name="cal" defaultValue={cal ?? ''}>
             <option value="">Todas</option>
@@ -207,6 +210,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                 <div><dt>Data</dt><dd>{dataCurta(selecionado.data)}</dd></div>
                 <div><dt>Horário</dt><dd>{selecionado.horaInicio ? `${selecionado.horaInicio}${selecionado.horaFim ? ` às ${selecionado.horaFim}` : ''}` : 'Dia todo'}</dd></div>
                 <div><dt>Agenda</dt><dd>{CALENDARIOS[selecionado.calendario]}</dd></div>
+                <div><dt>Visibilidade</dt><dd>{(selecionado.visibilidade ?? (selecionado.origem==='food_truck'?'publico':'interno'))==='publico'?'Pública':'Interna'}</dd></div>
                 {selecionado.tipo && <div><dt>Categoria</dt><dd>{TIPOS_EVENTO[selecionado.tipo]}</dd></div>}
                 {selecionado.local && <div><dt>Local</dt><dd>{selecionado.local}</dd></div>}
                 {selecionado.responsavel && <div><dt>Responsável</dt><dd>{selecionado.responsavel}</dd></div>}
@@ -232,6 +236,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                     <select id="c-cal" name="calendario">{agenda.calendariosGravaveis.map((c) => <option key={c} value={c}>{CALENDARIOS[c]}</option>)}</select>
                   </>
                 )}
+                <label htmlFor="c-visibilidade">Visibilidade *</label>
+                <select id="c-visibilidade" name="visibilidade" defaultValue={selecionado?.visibilidade ?? 'interno'} required><option value="interno">Interna — somente Administração</option><option value="publico">Pública — Agenda Oficial</option></select>
                 <label htmlFor="c-data">Data *</label>
                 <input id="c-data" type="date" name="data" required defaultValue={selecionado?.data ?? data} />
                 <div className="agenda-horarios">

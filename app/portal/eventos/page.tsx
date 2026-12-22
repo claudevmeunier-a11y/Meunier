@@ -12,6 +12,7 @@ import { listarAvaliacoes } from '@/src/servicos/avaliacoes-agenda';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { avaliarAcao } from './avaliar';
 import { perfilInicial } from '@/src/site/perfil-inicial';
+import { podeConsultarAgendaOficial, podeAvaliarAgendaOficial } from '@/src/painel/agenda-acesso';
 import '../../admin/agenda/agenda-oficial.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title:'Agenda Oficial · Golden Park Ecolazer Residence' };
@@ -21,7 +22,8 @@ export default async function Pagina({searchParams}:{searchParams:Promise<{data?
   const pool=obterPool();
   const p=await comOrganizacao(pool,s.ctx.organizacaoId,c=>permissoesEfetivas(c,s.ctx));
   if(perfilInicial(p)==='administracao') redirect('/admin/agenda');
-  if(!p.has('portal.acessar')||!p.has('agenda.ver')) return <p role="alert">Sua conta não tem acesso à agenda do morador.</p>;
+  if(!podeConsultarAgendaOficial(p)) return <p role="alert">Sua conta não tem acesso à Agenda Oficial.</p>;
+  const morador=podeAvaliarAgendaOficial(p);
   const q=await searchParams, hoje=hojeSaoPaulo(), data=dataValida(q.data)||hoje;
   const modo=['dia','semana','mes','lista'].includes(q.modo||'') ? q.modo! : 'mes';
   const agenda=q.agenda && Object.hasOwn(CALENDARIOS,q.agenda)?q.agenda:'';
@@ -32,8 +34,8 @@ export default async function Pagina({searchParams}:{searchParams:Promise<{data?
   const anterior=modo==='dia'?somarDias(data,-1):modo==='semana'?somarDias(data,-7):somarMeses(data,-1);
   const posterior=modo==='dia'?somarDias(data,1):modo==='semana'?somarDias(data,7):somarMeses(data,1);
   const lista=modo==='mes'||modo==='dia'?itens.filter(e=>e.data===data):modo==='lista'?itens.filter(e=>e.data.slice(0,7)===data.slice(0,7)):itens;
-  const avaliacoes=await listarAvaliacoes(pool,s.ctx,'morador',lista.map(e=>e.id));
-  const unidades=(await minhasUnidades(pool,s.ctx)).filter(u=>u.tipo==='morador');
+  const avaliacoes=morador?await listarAvaliacoes(pool,s.ctx,'morador',lista.map(e=>e.id)):[];
+  const unidades=morador?(await minhasUnidades(pool,s.ctx)).filter(u=>u.tipo==='morador'):[];
   const agora=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
   const teveFim=(e:typeof lista[number])=>e.data<hoje||(e.data===hoje&&Boolean(e.horaFim)&&e.horaFim!.slice(0,5)<=agora);
   return <div className="perfis-tela portal-tela ft-compacto">

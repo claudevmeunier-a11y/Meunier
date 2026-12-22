@@ -29,6 +29,7 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
 const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
   { id: 'ft-visao', rotulo: 'Controle', href: '/portal/food-truck', icone: 'grafico' },
   { id: 'ft-agendar', rotulo: 'Agendamento', href: '/portal/food-truck/agendar', icone: 'calendario' },
+  { id: 'ft-agenda-oficial', rotulo: 'Agenda Oficial', href: '/portal/eventos', icone: 'calendario' },
   { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
   { id: 'ft-avaliacoes', rotulo: 'Avaliações', href: '/portal/food-truck/avaliacoes', icone: 'estrela' },
   { id: 'ft-perfil', rotulo: 'Meu perfil', href: '/portal/food-truck/ficha', icone: 'pessoas' },
@@ -59,7 +60,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     const ficha = perfil === 'restaurante' ? await lerFichaRestaurante(obterPool(), ctx.organizacaoId, ctx.usuarioId) : null;
     const itens: ItemMenuAdmin[] = perfil === 'restaurante' ? [
       {id:'rest-controle',rotulo:'Controle',href:'/portal/restaurante',icone:'grafico'},
-      {id:'rest-agenda',rotulo:'Agenda',href:'/portal/restaurante/agenda',icone:'calendario'},
+      {id:'rest-agenda',rotulo:'Agenda',href:'/portal/eventos',icone:'calendario'},
       {id:'rest-eventos',rotulo:'Histórico de eventos',href:'/portal/restaurante/historico',icone:'relogio'},
       {id:'rest-avaliacoes',rotulo:'Avaliações',href:'/portal/restaurante/avaliacoes',icone:'estrela'},
       {id:'rest-perfil',rotulo:'Meu perfil',href:'/portal/restaurante/ficha',icone:'pessoas'},

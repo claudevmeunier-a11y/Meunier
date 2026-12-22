@@ -19,8 +19,8 @@ describe('avaliações reais da agenda',()=>{
  const morador={organizacaoId:org.id,usuarioId:u.id};
  const unidade=await criarUnidade(bancos.app,admin,{identificador:'Q01 L02',tipo:'lote',agrupamento:'01',numero:'02'});
  await vincularPessoa(bancos.app,admin,{unidadeId:unidade,email:u.email,tipo:'morador'});
- const passado=await criarCompromisso(bancos.app,admin,{titulo:'Evento de teste',tipo:'outro',data:'2020-01-01',horaInicio:'10:00',horaFim:'11:00'});
- const futuro=await criarCompromisso(bancos.app,admin,{titulo:'Evento futuro',tipo:'outro',data:'2099-01-01',horaInicio:'10:00',horaFim:'11:00'});
+ const passado=await criarCompromisso(bancos.app,admin,{titulo:'Evento de teste',tipo:'outro',visibilidade:'publico',data:'2020-01-01',horaInicio:'10:00',horaFim:'11:00'});
+ const futuro=await criarCompromisso(bancos.app,admin,{titulo:'Evento futuro',tipo:'outro',visibilidade:'publico',data:'2099-01-01',horaInicio:'10:00',horaFim:'11:00'});
  await expect(avaliarAgenda(bancos.app,morador,'evento',futuro,5,'',unidade)).rejects.toThrow();
  await avaliarAgenda(bancos.app,morador,'evento',passado,5,'Excelente',unidade);
  await expect(avaliarAgenda(bancos.app,morador,'evento',passado,4,'',unidade)).rejects.toThrow('já avaliou');
