@@ -1,23 +1,3 @@
-import { FormularioEntrada } from './formulario';
-import { destinoSeguro } from '@/src/site/destino';
-import { sessaoBase } from '@/src/site/sessao';
-import { areaInicialDoContexto } from '@/src/site/area_inicial';
-import { redirect } from 'next/navigation';
-
+import { Entrada, type ParametrosEntrada } from './entrada';
 export const metadata = { title: 'Entrar · Golden Park Ecolazer Residence' };
-
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ destino?: string; redefinida?: string; senha?: string }> }) {
-  const { destino, redefinida, senha } = await searchParams;
-  const sessao = await sessaoBase();
-  if (sessao) redirect(destino ? destinoSeguro(destino) : await areaInicialDoContexto(sessao.ctx));
-  return (
-    <section className="pub-login pub-viewport" aria-labelledby="login-titulo">
-      <h1 id="login-titulo">Entrar</h1>
-      <p>Entre com seu e-mail e sua senha cadastrados na Associação.</p>
-      {redefinida && <p role="status">Senha alterada. Entre com a nova senha.</p>}
-      {senha === 'nova' && <p role="status">Senha criada. Entre com a nova senha.</p>}
-      <FormularioEntrada destino={destino ? destinoSeguro(destino) : ''} />
-      <p><a href="/entrar/esqueci">Esqueci minha senha</a></p>
-    </section>
-  );
-}
+export default function Pagina({searchParams}: {searchParams: ParametrosEntrada}) { return <Entrada searchParams={searchParams}/>; }

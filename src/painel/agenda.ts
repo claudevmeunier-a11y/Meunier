@@ -95,19 +95,19 @@ function calendariosGravaveis(p: ReadonlySet<string>): Calendario[] {
 }
 
 export async function listarAgenda(
-  pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string,
+  pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string, somentePublicados = false,
 ): Promise<{ itens: ItemAgenda[]; podeCriar: boolean; calendariosGravaveis: Calendario[] }> {
   if (!dataValida(de) || !dataValida(ate) || ate < de) throw new ErroValidacao('Período inválido.');
   const cal = calendario && Object.hasOwn(CALENDARIOS, calendario) ? (calendario as Calendario) : null;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'agenda.ver');
     const p = await permissoesEfetivas(c, ctx);
-    const gravaveis = calendariosGravaveis(p);
+    const gravaveis = somentePublicados ? [] : calendariosGravaveis(p);
     const cores = await coresDaOrganizacao(c);
     // Eventos do Google no período: cor dos publicados pelo sistema e lista dos lançados à mão.
     let google: EventoGoogleDetalhado[] | null = null;
     try {
-      google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
+      if (!somentePublicados) google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
     } catch (erro) {
       console.error('Agenda: não foi possível ler o Google Agenda', erro);
     }
@@ -136,7 +136,7 @@ export async function listarAgenda(
            FROM servicos.agendamentos_food_truck a
            LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
            LEFT JOIN identidade.usuarios u ON u.id = f.usuario_id
-          WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3`,
+          WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3 ${somentePublicados ? "AND a.estado = 'confirmada'" : ''}`,
         [ctx.organizacaoId, de, ate],
       );
       for (const l of ft.rows) if (l.evento_id) eventosDeVisitas.add(l.evento_id as string);
@@ -151,7 +151,7 @@ export async function listarAgenda(
     // Histórico importado: consulta apenas nos perfis administrativos autorizados.
     // O arquivo não cria reservas nem expõe compromissos a outros perfis.
     const eventosDoArquivo = new Set<string>();
-    if (p.has('sistema.configurar') || p.has('cadastro.gerenciar')) {
+    if (!somentePublicados && (p.has('sistema.configurar') || p.has('cadastro.gerenciar'))) {
       // Permite publicar a aplicação sem interromper a agenda durante a instalação da migração.
       const instalada = (await c.query("SELECT to_regclass('servicos.agenda_google_arquivo') IS NOT NULL AS ok")).rows[0]?.ok;
       if (instalada) {

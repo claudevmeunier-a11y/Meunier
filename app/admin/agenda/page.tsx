@@ -72,6 +72,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           <h1 className="painel-titulo">Agenda Oficial</h1>
           <p className="painel-data">{p.titulo}</p>
         </div>
+        {(permissoes.has('cadastro.gerenciar') || permissoes.has('sistema.configurar')) && <Link href="/admin/agenda/avaliacoes" className="botao">Avaliações</Link>}
         {agenda?.podeCriar && <Link href={link({ novo: '1' })} className="botao agenda-novo">＋ Novo compromisso</Link>}
       </div>
       {b.ok && <p className="perfis-aviso" role="status">{b.ok}</p>}
