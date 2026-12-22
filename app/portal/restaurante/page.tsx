@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { Saudacao } from '@/src/site/saudacao';
 import { comOrganizacao } from '@/src/nucleo/db';
@@ -14,7 +14,7 @@ export const metadata = { title: 'Restaurante · Golden Park Ecolazer Residence'
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar/restaurante');
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'restaurante.gerenciar'));
