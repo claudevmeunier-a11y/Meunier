@@ -198,7 +198,7 @@ describe('fila de espera do Food Truck: liberação de vagas (fase 3)', () => {
     const fila = await entrarNaFila(app, org.id, { usuarioId: p.id, data, categoria: 'doce' });
     await cancelarVisita(app, org.id, ocupacao.id, ocupacao.dono.id, as10(1), async () => {});
     expect(await estadoFila(fila.id)).toBe('convocada');
-    await expect(agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Food Truck sintético', agendadoPor: q.id })).rejects.toThrow('completa');
+    await expect(agendarFoodTruck(app, org.id, { data, categoria: 'doce', nome: 'Food Truck sintético', agendadoPor: q.id })).rejects.toThrow('Não há vaga disponível');
   });
 
   it('confirmar a vaga cria a visita e marca a fila como aceita', async () => {
