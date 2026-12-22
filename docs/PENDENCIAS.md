@@ -4,7 +4,6 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 
 ## Aguardando decisão do proprietário
 - [ ] Ativar a rotina de prazos do Food Truck em produção (falta automática às 16h, lembretes, expiração da fila) — `processarPrazos` não está agendada.
-- [ ] Integração programática com a OpenAI: avaliar a proposta em [INTEGRACAO_OPENAI.md](INTEGRACAO_OPENAI.md) (envolve custo).
 - [ ] Banco de homologação separado: hoje a pré-visualização da Vercel não tem banco próprio confirmado. Sugestão: ramo `homologacao` no Neon (sem custo no plano atual, a confirmar).
 - [ ] Conta de teste "Administração (teste sintético)" (`teste-administracao@teste.invalid`) está ativa em produção: desativar?
 - [ ] Coleta de CPF/RG e documentos da ficha: base legal (LGPD).
