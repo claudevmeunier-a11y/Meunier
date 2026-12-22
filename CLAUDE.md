@@ -2,6 +2,12 @@
 
 Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a especificação prevalece.
 
+## Colaboração com ChatGPT e outros desenvolvedores
+- Regras comuns a todas as IAs em [AGENTS.md](AGENTS.md); seguir também aqui.
+- Antes de começar: `git pull`, ler os commits recentes (`git log -20`), `docs/PENDENCIAS.md`, `docs/STATUS_PROJETO.md` e o fim de `docs/REGISTRO_ATIVIDADES.md`.
+- Ramos do Claude Code: `claude/<assunto>`. Em conflito, manter as duas alterações; nunca descartar trabalho de outro agente.
+- Ao concluir: atualizar `docs/CHANGELOG.md` e `docs/REGISTRO_ATIVIDADES.md` (e os demais documentos de `docs/` afetados) no mesmo pull request.
+
 ## Regras de trabalho
 - Implementar uma fase por vez. Aguardar aprovação antes de iniciar a próxima.
 - Não declarar funcionalidade pronta sem testes.
@@ -21,7 +27,7 @@ Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a e
 - Toda nova interface deve respeitar o [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Usar os componentes e tokens centralizados, nunca cores ou estilos soltos por página.
 
 ## Arquitetura de módulos
-Hierarquia recomendada (ver [ARQUITETURA.md](ARQUITETURA.md)):
+Hierarquia recomendada (ver [ARQUITETURA.md](docs/ARQUITETURA.md)):
 - **Dashboard do Gestor do Sistema** (System Admin Dashboard): módulo Gestor do Sistema, de governança tecnológica da plataforma.
 - **Plataforma de Gestão Integrada**, com os módulos da Associação: Diretoria, Administrativo, Obras, Jurídico, Manutenção, Segurança, Food Truck, Restaurante e Morador.
 - O Gestor do Sistema é independente dos módulos administrativos e operacionais da Associação.

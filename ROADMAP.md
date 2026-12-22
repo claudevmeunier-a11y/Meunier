@@ -64,7 +64,7 @@
 - [ ] Armazenamento externo (depende de escolha de local e aprovação de custo)
 
 ## Requisitos futuros: Gestor do Sistema
-Módulo de governança tecnológica, com página principal Dashboard do Gestor do Sistema. Ainda não implementado. Ver [ARQUITETURA.md](ARQUITETURA.md).
+Módulo de governança tecnológica, com página principal Dashboard do Gestor do Sistema. Ainda não implementado. Ver [ARQUITETURA.md](docs/ARQUITETURA.md).
 
 - [ ] Gestão de usuários, perfis e permissões.
 - [ ] Gestão de módulos e funcionalidades.

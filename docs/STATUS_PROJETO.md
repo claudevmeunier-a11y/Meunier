@@ -1,0 +1,20 @@
+# Status do projeto
+
+Atualizado em 22/12/2026. As fases e os critérios de aceite estão em [ROADMAP.md](../ROADMAP.md); este documento mostra o estado prático de cada módulo em produção (https://goldenpark.eco.br).
+
+| Módulo | Estado | Observação |
+|---|---|---|
+| Fundação (autenticação, organizações, permissões, auditoria, backup) | Em produção | Fase 1 aceita em 10/12/2026 |
+| Site público e CMS | Em produção | Falta o conteúdo oficial completo |
+| Portal do morador | Em produção | Visão geral da unidade, ficha completa (responsável, cônjuge, dependentes), comunicados, serviços online |
+| Administração (painel, cadastros, unidades, usuários) | Em produção | Menu lateral único em todas as telas |
+| Contratos | Em produção (parcial) | Ver ROADMAP, Fase 5 |
+| Biblioteca documental | Em andamento | |
+| Food Truck (Central administrativa, portal do fornecedor, fila, notificações por e-mail) | Em produção | Integração com o Google Agenda (publicação, cores, conciliação) |
+| Agenda Oficial (Google Agenda) | Em produção | Padronização de cores dos eventos existentes, com vínculo por nome e telefone |
+| Reservas | Em andamento | Depende da definição com o Sentinel |
+| Financeiro, frotas, processos | Pendente | Fases 6 a 8 |
+| Olívia e integrações | Pendente | Fase 10 |
+| Gestor do Sistema (dashboard de governança) | Parcial | Recursos futuros no ROADMAP |
+
+Banco de produção: migrações aplicadas até `0116_notificacoes_food_truck.sql` (conferir em `public.schema_migrations` antes de aplicar novas).
