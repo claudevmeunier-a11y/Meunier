@@ -114,3 +114,86 @@
 @media (max-height: 690px) and (min-width: 900px) {
   .hero-carrossel .hero-titulo { font-size: clamp(2.1rem, 4.2vw, 3.5rem); }
 }
+
+/* Entrada em smartphones: a página usa a altura disponível, sem bloquear rolagem
+   quando o teclado, mensagens ou a autenticação em duas etapas exigirem espaço. */
+@media (max-width: 899px) {
+  body:has(> main#conteudo > .pub-login) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho,
+  body:has(> main#conteudo > .pub-login) > .rodape { flex: 0 0 auto; }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .cab-linha {
+    padding: 6px 12px 4px;
+    gap: 0;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .cab-linha .marca img {
+    width: auto;
+    height: clamp(72px, 14dvh, 112px);
+    max-width: 64vw;
+    object-fit: contain;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .menu {
+    margin-top: 0;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .menu a {
+    justify-content: center;
+    gap: 4px;
+    padding: 8px clamp(5px, 1.7vw, 12px);
+    font-size: .8rem;
+    line-height: 1.2;
+    min-height: 44px;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .menu a svg {
+    width: 14px;
+    height: 14px;
+  }
+  body:has(> main#conteudo > .pub-login) > .cabecalho .menu .menu-acesso .login-botao {
+    margin: 2px 4px;
+    padding: 6px 10px;
+    min-height: 36px;
+    font-size: .82rem;
+  }
+  body:has(> main#conteudo > .pub-login) > main#conteudo {
+    flex: 1 0 auto;
+    min-height: 0;
+    width: 100%;
+    padding: clamp(10px, 2dvh, 18px) 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pub-login > h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    margin: 0 0 5px;
+    padding-bottom: 5px;
+  }
+  .pub-login > p { font-size: .875rem; line-height: 1.35; margin: 5px 0 9px; }
+  .pub-login > .cartao { padding: 12px 14px; }
+  .pub-login > .cartao > p { margin: 0 0 8px; }
+  .pub-login > .cartao > p:last-child { margin-bottom: 0; }
+  .pub-login .campo { font-size: .9rem; line-height: 1.3; }
+  .pub-login .campo input:not([type="checkbox"]) {
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 7px 10px;
+    font-size: 16px; /* evita zoom automático do iOS ao digitar */
+  }
+  .pub-login .campo-mostrar { margin-top: 4px; min-height: 28px; font-size: .85rem; }
+  .pub-login .entrar-botao { min-height: 44px; padding: 8px 14px; font-size: 1rem; }
+  .pub-login > p:last-child { margin: 8px 0 0; }
+  .pub-login > p:last-child a { display: inline-flex; align-items: center; min-height: 32px; }
+  body:has(> main#conteudo > .pub-login) > .rodape {
+    padding: 6px 10px;
+    gap: 2px;
+    font-size: .72rem;
+    line-height: 1.25;
+  }
+  body:has(> main#conteudo > .pub-login) > .rodape p { margin: 0; font-size: inherit; }
+}
