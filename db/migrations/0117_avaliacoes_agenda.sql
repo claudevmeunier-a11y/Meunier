@@ -2,8 +2,8 @@ CREATE TABLE servicos.avaliacoes_agenda (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  organizacao_id uuid NOT NULL,
  usuario_id uuid NOT NULL REFERENCES identidade.usuarios(id),
- evento_id uuid REFERENCES servicos.eventos_associacao(id),
- visita_id uuid REFERENCES servicos.agendamentos_food_truck(id),
+ evento_id uuid,
+ visita_id uuid,
  nota integer NOT NULL CHECK (nota BETWEEN 1 AND 5),
  comentario varchar(1000),
  nome_exibicao text NOT NULL,
@@ -11,6 +11,8 @@ CREATE TABLE servicos.avaliacoes_agenda (
  criado_em timestamptz NOT NULL DEFAULT now(),
  oculta_em timestamptz,
  oculta_por uuid REFERENCES identidade.usuarios(id),
+ FOREIGN KEY (organizacao_id,evento_id) REFERENCES servicos.eventos_associacao(organizacao_id,id),
+ FOREIGN KEY (organizacao_id,visita_id) REFERENCES servicos.agendamentos_food_truck(organizacao_id,id),
  CHECK ((evento_id IS NOT NULL) <> (visita_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX avaliacoes_agenda_evento_unico ON servicos.avaliacoes_agenda(organizacao_id,usuario_id,evento_id) WHERE evento_id IS NOT NULL;
