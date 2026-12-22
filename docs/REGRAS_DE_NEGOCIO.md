@@ -1,0 +1,28 @@
+# Regras de negócio aprovadas
+
+Somente regras aprovadas pela administração (diretoria). Alterar qualquer regra exige autorização expressa do proprietário, registrada aqui com a data.
+A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em conflito, ela prevalece. Os valores configuráveis (horários, prazos, vagas por categoria) ficam na Parametrização do sistema, não neste documento.
+
+## Gerais
+- É uma **associação**, não um condomínio: usar "associação" nos textos.
+- Cada organização vê só os próprios dados. O Gestor do Sistema não acessa automaticamente dados financeiros, jurídicos, pessoais ou administrativos.
+- Inclusões na ficha da unidade são validadas por outra pessoa. Quem escreve conteúdo no site não é quem publica.
+
+## Food Truck (PROMPT_MESTRE §15 e decisões posteriores)
+- A agenda oficial fica no **Google Agenda**, fonte de verdade usada nas demais agendas. O evento é publicado ao agendar.
+- O nome do cadastro é o que aparece nos agendamentos. Eventos não levam logomarca; cardápio, Instagram e WhatsApp são links do cadastro.
+- Cadastro: número de registro, CPF do responsável (obrigatório) e CNPJ (opcional para food truck, obrigatório para restaurante). O cadastro precisa estar aprovado para agendar.
+- Não há bloqueio de agendamento por data (a regra de abril de 2027 foi cancelada). O limite de 90 dias fica para planejamento; agendamentos já feitos além de 90 dias permanecem.
+- **Visita cancelada não conta** nos limites semanal e mensal (aprovado em dez/2026).
+- Uma reserva por semana, sem teto mensal (dez/2026).
+- O perfil Food Truck vê só a própria área: Visão geral, Agendamento, Histórico de visitas e Meu cadastro.
+- Agendamento pela página inicial: escolher o dia no calendário e tocar em "Confirmar agendamento".
+
+## Cores dos eventos no Google Agenda (dez/2026)
+- Cores padrão: Food Truck salgado Tangerina · doce Flamingo · livre Manjericão · Restaurante Banana · Associação Mirtilo. A cor vigente é a salva em Identidade visual dos eventos; alteração só pelo Gestor do Sistema, com auditoria.
+- No Food Truck vale a categoria cadastrada do fornecedor, mesmo quando ele ocupa a vaga livre.
+- Hortifrutigranjeiros (ex.: "Cido verduras") são categoria Livre.
+- Eventos existentes: a padronização muda só a cor. O fornecedor é reconhecido pelo nome no título; em segundo lugar, pelo telefone (WhatsApp) cadastrado no título ou na descrição, quando o número aponta para um único fornecedor.
+
+## Reservas
+Áreas: tênis 01–04, areia 01–04, Golden Gourmet e Golden Kids, conforme regras aprovadas (PROMPT_MESTRE §15). Não ativar reservas paralelas ao Sentinel sem definir integração ou migração.

@@ -29,10 +29,12 @@ Os arquivos `.env*` nunca são versionados.
 | `scripts/restaurar.sh <arquivo> <url>` | Restaura backup após verificar integridade |
 
 ## Documentação
+- [AGENTS.md](AGENTS.md): regras comuns para ChatGPT, Claude Code e demais desenvolvedores
+- `docs/`: [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md), [STATUS_PROJETO](docs/STATUS_PROJETO.md), [HOMOLOGACAO](docs/HOMOLOGACAO.md), [PENDENCIAS](docs/PENDENCIAS.md), [REGISTRO_ATIVIDADES](docs/REGISTRO_ATIVIDADES.md), [INTEGRACAO_OPENAI](docs/INTEGRACAO_OPENAI.md)
 - [CLAUDE.md](CLAUDE.md): instruções operacionais do projeto
 - [PROMPT_MESTRE.md](PROMPT_MESTRE.md): especificação principal
-- [ARQUITETURA.md](ARQUITETURA.md), [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md), [SEGURANCA.md](SEGURANCA.md)
-- [BACKUP_RECUPERACAO.md](BACKUP_RECUPERACAO.md), [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)
+- [ARQUITETURA.md](docs/ARQUITETURA.md), [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md), [SEGURANCA.md](SEGURANCA.md)
+- [BACKUP_RECUPERACAO.md](BACKUP_RECUPERACAO.md), [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](docs/CHANGELOG.md)
 - [MANUAL_ADMINISTRATIVO.md](MANUAL_ADMINISTRATIVO.md), [MANUAL_TRANSICAO.md](MANUAL_TRANSICAO.md)
 
 ## Site e administração do conteúdo (Fase 2)
