@@ -5,6 +5,7 @@ import { decidirCadastro, type Envio } from '@/src/servicos/food_truck_aprovacao
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos/food_truck_fornecedores';
 import { editarFichaAdmin, montarEndereco, validarComercial } from '@/src/servicos/food_truck_ficha';
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
+import { definirModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -131,4 +132,20 @@ function enderecoDoFormulario(fd: FormData): string | undefined {
   if (!Object.values(partes).some((v) => v.trim())) return '';
   if (!partes.rua.trim() || !partes.numero.trim() || !partes.bairro.trim() || !partes.cidade.trim()) throw new ErroValidacao('Endereço: informe rua, número, bairro e cidade.');
   return montarEndereco(partes);
+}
+
+export async function definirModalidadeAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const caminho = UUID.test(usuarioId) ? `/admin/food-truck/fornecedores/${usuarioId}` : '/admin/food-truck/fornecedores';
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    await definirModalidadeFornecedor(obterPool(), ctx, usuarioId, String(fd.get('modalidade') ?? ''));
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}#modalidade`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  revalidatePath('/admin/food-truck/vagas-fixas');
+  redirect(`${caminho}?ok=${encodeURIComponent('Modalidade atualizada. Nenhuma visita foi criada ou cancelada.')}#modalidade`);
 }

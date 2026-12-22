@@ -29,10 +29,12 @@ export async function criarVagaFixaAcao(fd: FormData): Promise<void> {
       usuarioId: String(fd.get('usuario') ?? ''),
       diaSemana: Number(fd.get('dia')),
       categoria: String(fd.get('categoria') ?? '') as CategoriaFoodTruck,
+      frequenciaSemanas: Number(fd.get('frequencia') ?? 1),
+      dataReferencia: String(fd.get('referencia') ?? ''),
       horaInicio: String(fd.get('inicio') ?? ''),
       horaFim: String(fd.get('fim') ?? ''),
     }, hojeSaoPaulo());
-    return 'Vaga fixa criada. As visitas das próximas semanas já foram marcadas.';
+    return 'Vaga fixa criada. O sistema gera apenas datas válidas e com capacidade.';
   });
 }
 

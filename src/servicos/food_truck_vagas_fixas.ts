@@ -9,12 +9,12 @@ import { lerParametros } from './food_truck_parametros';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 
 /**
- * Vaga fixa semanal: o mesmo food truck, no mesmo dia da semana, com horário próprio opcional.
+ * Vaga fixa semanal ou quinzenal: o mesmo food truck, no mesmo dia da semana, com horário próprio opcional.
  * A rotina diária cria as visitas das próximas semanas (já confirmadas). Visita cancelada não é recriada.
  */
 export type VagaFixa = {
   id: string; usuarioId: string; nome: string; diaSemana: number; categoria: CategoriaFoodTruck;
-  horaInicio: string | null; horaFim: string | null; eventoRecorrenteId: string | null;
+  horaInicio: string | null; horaFim: string | null; eventoRecorrenteId: string | null; frequenciaSemanas: number; dataReferencia: string | null;
 };
 
 export const DIAS_SEMANA = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const;
@@ -27,21 +27,21 @@ export async function listarVagasFixas(pool: pg.Pool, ctx: Contexto): Promise<Va
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(
       `SELECT v.id, v.usuario_id, coalesce(f.nome, '—') AS nome, v.dia_semana, v.categoria,
-              to_char(v.hora_inicio, 'HH24:MI') AS hi, to_char(v.hora_fim, 'HH24:MI') AS hf, v.evento_recorrente_id
+              to_char(v.hora_inicio, 'HH24:MI') AS hi, to_char(v.hora_fim, 'HH24:MI') AS hf, v.evento_recorrente_id, v.frequencia_semanas, to_char(v.data_referencia,'YYYY-MM-DD') AS referencia
          FROM servicos.vagas_fixas_food_truck v
          LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = v.organizacao_id AND f.usuario_id = v.usuario_id
         WHERE v.ativo ORDER BY v.dia_semana, nome`,
     );
     return r.rows.map((l) => ({
       id: l.id, usuarioId: l.usuario_id, nome: l.nome, diaSemana: Number(l.dia_semana), categoria: l.categoria,
-      horaInicio: l.hi ?? null, horaFim: l.hf ?? null, eventoRecorrenteId: l.evento_recorrente_id ?? null,
+      horaInicio: l.hi ?? null, horaFim: l.hf ?? null, eventoRecorrenteId: l.evento_recorrente_id ?? null, frequenciaSemanas: Number(l.frequencia_semanas ?? 1), dataReferencia: l.referencia ?? null,
     }));
   });
 }
 
 export type DadosVagaFixa = {
   usuarioId: string; diaSemana: number; categoria: CategoriaFoodTruck;
-  horaInicio?: string | null; horaFim?: string | null;
+  horaInicio?: string | null; horaFim?: string | null; frequenciaSemanas?: number; dataReferencia?: string | null;
 };
 
 export function validarVagaFixa(d: DadosVagaFixa): { hi: string | null; hf: string | null } {
@@ -57,24 +57,40 @@ export function validarVagaFixa(d: DadosVagaFixa): { hi: string | null; hf: stri
   return { hi, hf };
 }
 
+export function validarFrequenciaVagaFixa(d: DadosVagaFixa) {
+  const frequencia = d.frequenciaSemanas ?? 1;
+  const referencia = d.dataReferencia?.trim() || null;
+  if (frequencia !== 1 && frequencia !== 2) throw new ErroValidacao('Frequência inválida');
+  if (frequencia === 2 && !referencia) throw new ErroValidacao('Informe a primeira data da frequência quinzenal');
+  if (referencia) {
+    const data = new Date(referencia + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(referencia) || !Number.isFinite(data.getTime()) || data.toISOString().slice(0,10) !== referencia || (data.getUTCDay() || 7) !== d.diaSemana) throw new ErroValidacao('A data de referência deve corresponder ao dia da semana escolhido');
+  }
+  return { frequencia, referencia };
+}
+
 export async function criarVagaFixa(pool: pg.Pool, ctx: Contexto, d: DadosVagaFixa, hoje: string): Promise<string> {
   const { hi, hf } = validarVagaFixa(d);
+  const { frequencia, referencia } = validarFrequenciaVagaFixa(d);
+  const modalidade = frequencia === 2 ? 'quinzenal' : 'semanal';
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'food_truck.gerenciar');
-    const ficha = await c.query('SELECT nome FROM servicos.fichas_food_truck WHERE usuario_id = $1', [d.usuarioId]);
+    const ficha = await c.query('SELECT nome, modalidade_agendamento FROM servicos.fichas_food_truck WHERE usuario_id = $1 FOR UPDATE', [d.usuarioId]);
     if (!ficha.rowCount) throw new ErroValidacao('Food truck não encontrado');
+    if (ficha.rows[0].modalidade_agendamento !== 'avulso' && ficha.rows[0].modalidade_agendamento !== modalidade) throw new ErroValidacao('A frequência deve corresponder à modalidade da ficha do fornecedor.');
     const existe = await c.query(
       'SELECT 1 FROM servicos.vagas_fixas_food_truck WHERE usuario_id = $1 AND dia_semana = $2 AND ativo', [d.usuarioId, d.diaSemana]);
     if (existe.rowCount) throw new ErroValidacao('Este food truck já tem vaga fixa nesse dia');
     const r = await c.query(
-      `INSERT INTO servicos.vagas_fixas_food_truck (organizacao_id, usuario_id, dia_semana, categoria, hora_inicio, hora_fim)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [ctx.organizacaoId, d.usuarioId, d.diaSemana, d.categoria, hi, hf],
+      `INSERT INTO servicos.vagas_fixas_food_truck (organizacao_id, usuario_id, dia_semana, categoria, hora_inicio, hora_fim, frequencia_semanas, data_referencia)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [ctx.organizacaoId, d.usuarioId, d.diaSemana, d.categoria, hi, hf, frequencia, referencia],
     );
     const id = r.rows[0].id as string;
+    await c.query('UPDATE servicos.fichas_food_truck SET modalidade_agendamento=$2 WHERE usuario_id=$1', [d.usuarioId, modalidade]);
     await registrar(c, {
       organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck_vaga_fixa_criada', alvoTipo: 'vaga_fixa', alvoId: id,
-      dados: { fornecedor: d.usuarioId, diaSemana: d.diaSemana, categoria: d.categoria, horaInicio: hi, horaFim: hf },
+      dados: { fornecedor: d.usuarioId, diaSemana: d.diaSemana, categoria: d.categoria, horaInicio: hi, horaFim: hf, frequencia, referencia },
     });
     await gerarVisitasFixas(c, ctx.organizacaoId, hoje);
     return id;
@@ -108,6 +124,7 @@ export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string,
        JOIN servicos.fichas_food_truck f ON f.organizacao_id=v.organizacao_id AND f.usuario_id=v.usuario_id
        CROSS JOIN generate_series($2::date,$2::date + ($3::int * 7),interval '1 day') d
       WHERE v.organizacao_id=$1 AND v.ativo AND extract(isodow FROM d)=v.dia_semana
+        AND (v.data_referencia IS NULL OR (d::date>=v.data_referencia AND (d::date-v.data_referencia) % (7*v.frequencia_semanas)=0))
         AND NOT EXISTS (SELECT 1 FROM servicos.agendamentos_food_truck a
                          WHERE a.organizacao_id=v.organizacao_id AND a.agendado_por=v.usuario_id AND a.data=d::date)
       ORDER BY d,v.id`, [organizacaoId,hoje,SEMANAS_A_FRENTE]);
