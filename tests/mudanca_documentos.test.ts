@@ -22,6 +22,15 @@ describe('documentos aceitos', () => {
     expect(tipoDocumentoReal(PNG)).toBe('image/png');
     expect(tipoDocumentoReal(Buffer.from('<html><script>x</script></html>'))).toBeNull();
   });
+
+  it('aceita PDF com quebras de linha antes do cabeçalho e recusa outro conteúdo antes dele', () => {
+    expect(tipoDocumentoReal(Buffer.concat([Buffer.from('\n\n'), PDF]))).toBe('application/pdf');
+    expect(tipoDocumentoReal(Buffer.concat([Buffer.from('\r\n \t'), PDF]))).toBe('application/pdf');
+    // Conteúdo de outro formato antes do cabeçalho não passa por PDF.
+    expect(tipoDocumentoReal(Buffer.concat([Buffer.from('<html>x</html>'), PDF]))).toBeNull();
+    // Cabeçalho além dos 1024 bytes iniciais também não.
+    expect(tipoDocumentoReal(Buffer.concat([Buffer.alloc(1200, 0x20), PDF]))).toBeNull();
+  });
 });
 
 describe('autorização de mudança: documentos, checklist e PDF', () => {
