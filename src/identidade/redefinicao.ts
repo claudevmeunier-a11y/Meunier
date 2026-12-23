@@ -60,7 +60,8 @@ export async function redefinirSenha(pool: pg.Pool, token: string, novaSenha: st
     ).rows[0];
     if (!r) throw new ErroValidacao('Link inválido ou expirado. Solicite um novo.');
     await c.query('UPDATE identidade.redefinicoes_senha SET usado_em = now() WHERE id = $1', [r.id]);
-    await c.query('UPDATE identidade.usuarios SET senha_hash = $2 WHERE id = $1', [r.usuario_id, senhaHash]);
+    // A senha nova desfaz o bloqueio por tentativas incorretas.
+    await c.query('UPDATE identidade.usuarios SET senha_hash = $2, tentativas_falhas = 0, bloqueado_ate = NULL WHERE id = $1', [r.usuario_id, senhaHash]);
     await c.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE usuario_id = $1 AND revogada_em IS NULL', [r.usuario_id]);
     await registrar(c, { usuarioId: r.usuario_id, acao: 'senha_redefinida' });
   });

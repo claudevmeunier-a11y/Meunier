@@ -2,6 +2,13 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Desbloqueio pela redefinição de senha
+- Atividade: caso de fornecedor que redefiniu a senha e seguia recusado por bloqueio de 15 min. A redefinição agora zera o bloqueio; o login informa conta bloqueada.
+- Arquivos modificados: `src/identidade/servico.ts`, `src/identidade/redefinicao.ts`, `tests/redefinicao.test.ts`.
+- Decisões técnicas: aviso de bloqueio aprovado pelo responsável, ciente de que indica a existência da conta.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Agenda em duas colunas iguais
 - Atividade: retiradas as bolinhas e a legenda do calendário; calendário e lista com a mesma largura.
 - Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
