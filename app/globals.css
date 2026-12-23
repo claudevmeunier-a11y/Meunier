@@ -1283,7 +1283,7 @@ body:has(main#conteudo > .hero:first-child) main#conteudo > .hero.hero-fundo .he
 }
 
 /* Layout administrativo compartilhado e Painel administrativo (usa os tokens --ds-*). */
-:root { --gp-menu-largura: 260px; --gp-menu-recolhido: 76px; --gp-topo-altura: 72px; --gp-transicao: 200ms ease; }
+:root { --gp-menu-largura: 276px; --gp-menu-recolhido: 76px; --gp-topo-altura: 72px; --gp-transicao: 200ms ease; }
 main#conteudo:has(> .admin-estrutura) { max-width: none; padding: 0; }
 .admin-estrutura { display: grid; grid-template-columns: var(--gp-menu-largura) minmax(0, 1fr); grid-template-rows: var(--gp-topo-altura) 1fr; min-height: 100dvh; background: var(--ds-bege); transition: grid-template-columns var(--gp-transicao); }
 .admin-estrutura.is-recolhido { grid-template-columns: var(--gp-menu-recolhido) minmax(0, 1fr); }

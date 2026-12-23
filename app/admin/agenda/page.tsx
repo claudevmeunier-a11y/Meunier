@@ -53,7 +53,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     const q = new URLSearchParams(Object.entries({ modo, data, cal, ...extra }).filter(([, v]) => v) as [string, string][]);
     return `/admin/agenda?${q}`;
   };
-  const horario = (i: ItemAgenda) => i.horaInicio ? `${i.horaInicio}${i.horaFim ? `–${i.horaFim}` : ''}` : 'Dia todo';
+  /** Horário sempre em horas e minutos (sem segundos). */
+  const hm = (h: string | null | undefined) => (h ?? '').slice(0, 5);
+  const horario = (i: ItemAgenda) => i.horaInicio ? `${hm(i.horaInicio)}${i.horaFim ? `–${hm(i.horaFim)}` : ''}` : 'Dia todo';
   const tituloItem = (i: ItemAgenda) => i.nomeExibicao ?? i.titulo;
   const Item = ({ i }: { i: ItemAgenda }) => (
     <Link href={link({ evento: i.id })} className={`agenda-item agenda-cal-${i.calendario} agenda-item-imagem`} style={i.cor ? { borderLeftColor: i.cor, background: `${i.cor}26` } : undefined} aria-current={selecionado?.id === i.id ? 'true' : undefined}>
@@ -204,7 +206,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
               <dl className="processo-dados">
                 <div><dt>Evento</dt><dd className="agenda-oficial-evento-link"><ImagemAgenda src={selecionado.imagemUrl} titulo={tituloItem(selecionado)} calendario={selecionado.calendario} /><span>{tituloItem(selecionado)}</span></dd></div>
                 <div><dt>Data</dt><dd>{dataCurta(selecionado.data)}</dd></div>
-                <div><dt>Horário</dt><dd>{selecionado.horaInicio ? `${selecionado.horaInicio}${selecionado.horaFim ? ` às ${selecionado.horaFim}` : ''}` : 'Dia todo'}</dd></div>
+                <div><dt>Horário</dt><dd>{selecionado.horaInicio ? `${hm(selecionado.horaInicio)}${selecionado.horaFim ? ` às ${hm(selecionado.horaFim)}` : ''}` : 'Dia todo'}</dd></div>
                 <div><dt>Agenda</dt><dd>{CALENDARIOS[selecionado.calendario]}</dd></div>
                 {selecionado.tipo && <div><dt>Categoria</dt><dd>{TIPOS_EVENTO[selecionado.tipo]}</dd></div>}
                 {selecionado.local && <div><dt>Local</dt><dd>{selecionado.local}</dd></div>}
