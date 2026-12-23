@@ -258,7 +258,7 @@ export default async function Pagina({ searchParams }: {
               </section>
               <section className="ig-painel" aria-labelledby="ig-reservas">
                 <h3 id="ig-reservas">Reservas do mês · {mesBr(mesLink)}</h3>
-                <Rosca titulo="Reservas do mês por situação" centro={indMes.total} legendaCentro="agendamentos"
+                <Rosca titulo="Reservas do mês por situação" centro={indMes.total} legendaCentro="reservas"
                   fatias={[
                     { rotulo: 'Confirmadas', valor: indMes.confirmados, cor: '#3f8a5c', href: `${historicoMes}&reserva=confirmada` },
                     { rotulo: 'Aguardando', valor: indMes.aguardando, cor: '#c9a040', href: `${historicoMes}&reserva=agendada` },
@@ -407,7 +407,7 @@ export default async function Pagina({ searchParams }: {
 
           </div>
         </section>
-        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 12, marginTop: 12 }}>
+        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, marginTop: 12 }}>
           <section className="ft-central-fila" aria-labelledby="fila-dia" style={{ margin: 0, padding: 14, borderRadius: 12, background: '#e8f2fa' }}>
             <h3 id="fila-dia" className="ft-fila-titulo">
               <span>Fila de espera</span>

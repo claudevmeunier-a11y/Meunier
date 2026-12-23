@@ -39,7 +39,7 @@ export function Rosca({ fatias, centro, legendaCentro, titulo }: { fatias: Fatia
           return el;
         })}
         <text x="55" y="54" textAnchor="middle" className="ig-rosca-num">{centro}</text>
-        <text x="55" y="70" textAnchor="middle" className="ig-rosca-leg">{legendaCentro}</text>
+        <text x="55" y="70" textAnchor="middle" className="ig-rosca-leg" {...(legendaCentro.length > 9 ? { textLength: 56, lengthAdjust: 'spacingAndGlyphs' } : {})}>{legendaCentro}</text>
       </svg>
       <ul className="ig-legenda">
         {fatias.map((f) => {
@@ -129,17 +129,18 @@ export function BarrasEvolucao({ meses }: { meses: MesEvolucao[] }) {
   );
 }
 
-/** Barra única dividida em partes (ex.: categorias dos agendamentos no período). */
+/** Barra única dividida em partes: percentual dentro de cada cor, à esquerda, e o nome da categoria logo abaixo. */
 export function BarraDividida({ partes }: { partes: Fatia[] }) {
   const total = partes.reduce((s, p) => s + p.valor, 0);
+  const visiveis = partes.filter((p) => p.valor > 0);
   return (
-    <div className="ig-dividida">
-      <div className="ig-dividida-trilho" role="img" aria-label={partes.map((p) => `${p.rotulo}: ${p.valor}`).join('; ')}>
-        {total > 0 && partes.map((p) => p.valor > 0 && <span key={p.rotulo} className="ig-barra-cheia" style={{ flexGrow: p.valor, background: p.cor }} />)}
-      </div>
-      <ul className="ig-dividida-legenda">
-        {partes.map((p) => <li key={p.rotulo}><i style={{ background: p.cor }} aria-hidden="true" />{p.rotulo} <strong>{p.valor}</strong> <small>{total ? Math.round((p.valor * 100) / total) : 0}%</small></li>)}
-      </ul>
+    <div className="ig-dividida" role="img" aria-label={partes.map((p) => `${p.rotulo}: ${p.valor} (${total ? Math.round((p.valor * 100) / total) : 0}%)`).join('; ')}>
+      {total === 0 ? <div className="ig-dividida-vazia">Sem agendamentos no período</div> : visiveis.map((p) => (
+        <div key={p.rotulo} className="ig-dividida-parte" style={{ flexGrow: p.valor }}>
+          <span className="ig-dividida-cor ig-barra-cheia" style={{ background: p.cor }}>{Math.round((p.valor * 100) / total)}%</span>
+          <span className="ig-dividida-nome">{p.rotulo} <strong>{p.valor}</strong></span>
+        </div>
+      ))}
     </div>
   );
 }
