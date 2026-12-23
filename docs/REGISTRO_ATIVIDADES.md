@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Agenda em duas colunas iguais
+- Atividade: retiradas as bolinhas e a legenda do calendário; calendário e lista com a mesma largura.
+- Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Caixa em flash na agenda da administração e do restaurante
 - Atividade: mesma caixa em flash do morador no topo de /admin/agenda e /portal/eventos.
 - Arquivos modificados: `src/site/destaques-agenda.ts` (novo), `app/admin/agenda/page.tsx`, `app/portal/eventos/page.tsx`, docs/CHANGELOG.md.

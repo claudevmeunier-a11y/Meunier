@@ -153,18 +153,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                     {DIAS.map((dia) => <span key={dia} className="agenda-oficial-dia-semana">{dia}</span>)}
                     {diasDoMes.map((d, k) => {
                       const eventos = doDia(d);
-                      const contagem = (Object.keys(CALENDARIOS) as Calendario[]).map(c => ({ c, n: eventos.filter(i => i.calendario === c).length })).filter(x => x.n);
                       return (
                         <Link href={link({ data: d })} key={d} className={`agenda-oficial-dia${d === data ? ' selecionado' : ''}${d === hoje ? ' hoje' : ''}`} style={k === 0 ? { gridColumnStart: primeiraColuna } : undefined}
                           aria-current={d === data ? 'date' : undefined} aria-label={`${dataPorExtenso(d)}, ${eventos.length} eventos`}>
                           <strong>{Number(d.slice(8))}</strong>
-                          <span className="agenda-oficial-bolinhas">{contagem.map(({ c, n }) => <span key={c} className="agenda-oficial-grupo" title={`${CALENDARIOS[c]}: ${n}`}><i className={`agenda-oficial-bolinha bolinha-${c}`} />{n > 1 && <small>{n}</small>}</span>)}</span>
                         </Link>
                       );
                     })}
-                  </div>
-                  <div className="agenda-oficial-legenda">
-                    {(Object.keys(CALENDARIOS) as Calendario[]).map(c => <span key={c}><i className={`agenda-oficial-bolinha bolinha-${c}`} />{CALENDARIOS[c]}</span>)}
                   </div>
                 </div>
               </section>

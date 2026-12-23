@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Agenda da administração (mês): sem as bolinhas no calendário e calendário e lista em duas colunas iguais.
 - Caixa em flash (eventos de hoje com logos, artes e efeito flash) também no topo da Agenda da administração e da Agenda do portal (usada pelo Restaurante). Na administração, o toque abre o detalhe do evento na própria agenda; no portal, a tela de detalhes do evento.
 - Dashboard do Food Truck: o quadro "Categorias no período" passa a se chamar "Reservas por categorias no período".
 - Biblioteca com 8 pastas, sempre visíveis conforme o perfil: Documentos institucionais, Regulamentos de áreas comuns, Leis, Decretos, Projetos da associação, Comunicação interna e Guias (só funcionários) e Comunicados (geral). O estatuto foi para "Documentos institucionais"; o regulamento das áreas comuns fica dentro da sua pasta. Envio pela administração já oferece as novas pastas. Migração 0119.
