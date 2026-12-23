@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Fila de espera e cancelamentos empilhados
+- Atividade: quadros do dia na agenda do Food Truck, um por linha.
+- Arquivos modificados: `app/admin/food-truck/page.tsx`, docs/CHANGELOG.md.
+- Decisões técnicas: só layout.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Dashboard do Food Truck em tela única
 - Atividade: Panorama, Evolução e Desempenho reunidos em uma tela, com gráficos animados.
 - Arquivos modificados: `app/admin/food-truck/page.tsx`, `app/admin/food-truck/infograficos.tsx` e `.css`, docs/CHANGELOG.md.

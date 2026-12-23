@@ -407,7 +407,7 @@ export default async function Pagina({ searchParams }: {
 
           </div>
         </section>
-        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))', gap: 12, marginTop: 12 }}>
+        <div className="ft-paineis-apoio" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, marginTop: 12 }}>
           <section className="ft-central-fila" aria-labelledby="fila-dia" style={{ margin: 0, padding: 14, borderRadius: 12, background: '#e8f2fa' }}>
             <h3 id="fila-dia" className="ft-fila-titulo">
               <span>Fila de espera</span>
