@@ -3,8 +3,8 @@
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
 ### 2026-12-23 — Claude Code — Ajustes da agenda no portal do morador
-- Atividade: horário sem segundos na agenda dinâmica; quadro "Agenda da associação" lendo a Agenda Oficial.
-- Arquivos modificados: `app/portal/page.tsx`, `src/painel/morador.ts`, docs/CHANGELOG.md.
+- Atividade: horário sem segundos na agenda dinâmica; quadro "Agenda da associação" lendo a Agenda Oficial; agenda dinâmica maior com logomarca do fornecedor e arte do evento.
+- Arquivos modificados: `app/portal/page.tsx`, `src/painel/morador.ts`, `app/portal/destaques-rotativos.tsx` e `.css`, docs/CHANGELOG.md.
 - Decisões técnicas: usa `listarAgenda` (mesma fonte da administração); sem migração.
 - Testes realizados: `npm test`, `npm run typecheck`.
 - Resultado da publicação: PR aberto.
