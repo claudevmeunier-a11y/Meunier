@@ -55,7 +55,7 @@ function Linhas({ ficha, email, horario }: { ficha: FichaFoodTruck; email: strin
 }
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Minha ficha · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Meu perfil · Golden Park Ecolazer Residence' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;

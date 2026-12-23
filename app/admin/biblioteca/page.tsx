@@ -10,7 +10,7 @@ import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Biblioteca de documentos · Administração' };
+export const metadata = { title: 'Biblioteca · Administração' };
 
 const ROTULO_CATEGORIA: Record<string, string> = {
   estatuto_regulamentos: 'Estatuto e Regulamentos',
@@ -45,7 +45,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Biblioteca de documentos</h1>
+        <h1>Biblioteca</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M6 17h13" /></svg>
       </div>

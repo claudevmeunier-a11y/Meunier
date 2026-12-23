@@ -19,7 +19,7 @@ import { GraficoVisitas } from './grafico-visitas';
 import { visitasMensaisFornecedor } from '@/src/servicos/food_truck_visitas';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Food Truck · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Controle · Golden Park Ecolazer Residence' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; mes?: string; dia?: string; enviado?: string }> }) {
   const { ok, erro, enviado } = await searchParams;

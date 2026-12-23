@@ -9,7 +9,7 @@ import { BotaoVisualizarDocumento } from '@/src/site/document-viewer';
 import { ICONES_DOC } from '@/src/site/icones_documento';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Projetos · Setor de Obras' };
+export const metadata = { title: 'Setor de Obras · Administração' };
 
 const ROTULO_TIPO: Record<string, string> = {
   arquitetonico: 'Arquitetônico', estrutural: 'Estrutural', eletrico: 'Elétrico', hidraulico: 'Hidráulico', outro: 'Outro',
@@ -26,7 +26,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
     <div className="perfis-titulo">
-        <h1>Projetos</h1>
+        <h1>Setor de Obras</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       </div>

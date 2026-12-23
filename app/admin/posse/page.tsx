@@ -7,7 +7,7 @@ import { BarraProgresso } from '@/src/site/barra_progresso';
 import { verificarPosseAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Posse e aluguel · Administração' };
+export const metadata = { title: 'Verificação de posse · Administração' };
 
 const ROTULO = { aceita: 'Aceita', reprovada: 'Reprovada' } as const;
 
@@ -24,7 +24,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Documento de posse e de aluguel</h1>
+        <h1>Verificação de posse</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /></svg>
       </div>

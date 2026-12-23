@@ -27,7 +27,7 @@ export const dynamic = 'force-dynamic';
 const OUTROS_MODULOS_NO_INICIO = false;
 
 const IC = { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-export const metadata = { title: 'Início · Central do Food Truck · Administração' };
+export const metadata = { title: 'Food Truck · Administração' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<BuscaOcorrencias> }) {
   const { ctx } = await exigirAdministracao();
@@ -75,7 +75,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   return (
     <div className={`perfis-tela ft-central ft-campos${verFoodTruck && !OUTROS_MODULOS_NO_INICIO ? ' admin-inicio-ft' : ''}`}>
       <div className="perfis-titulo">
-        <h1>{verFoodTruck ? 'Central do Food Truck' : 'Início'}</h1>
+        <h1>{verFoodTruck ? 'Food Truck' : 'Início'}</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {verFoodTruck && <NavegacaoFoodTruck atual="inicio" />}
