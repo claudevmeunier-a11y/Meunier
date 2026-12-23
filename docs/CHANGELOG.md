@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Ficha do fornecedor (administração): os botões "Trocar foto", "Editar / recortar" e "Remover foto" dão lugar ao lápis sobre a foto, como no portal do Food Truck; as opções aparecem ao tocar no lápis.
 - Botão de olho para mostrar/ocultar a senha em todos os campos de senha (login, redefinição, nova senha, cadastro, Meu perfil e ficha do Food Truck), no lugar da caixa "Mostrar senha". Componente único `src/site/input-senha.tsx`.
 - Senha (todos os perfis): mínimo de 6 caracteres, com ao menos uma letra e um número (antes: mínimo de 8, de qualquer tipo). Vale para cadastro, troca, redefinição e senha temporária; regra única em `src/identidade/politica_senha.ts`. Senhas atuais continuam valendo; a regra se aplica na próxima troca.
 - Ficha do Food Truck: botão "Trocar e-mail" ao lado de "Trocar senha". O fornecedor troca o próprio e-mail de acesso informando o novo e-mail (duas vezes) e a senha atual; a troca encerra as sessões, invalida links de redefinição pendentes, avisa o e-mail anterior e fica na auditoria. A tela de login mostra o aviso da troca de senha e de e-mail.
