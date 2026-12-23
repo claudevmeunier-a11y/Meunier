@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Ficha do Food Truck: botão "Trocar e-mail" ao lado de "Trocar senha". O fornecedor troca o próprio e-mail de acesso informando o novo e-mail (duas vezes) e a senha atual; a troca encerra as sessões, invalida links de redefinição pendentes, avisa o e-mail anterior e fica na auditoria. A tela de login mostra o aviso da troca de senha e de e-mail.
 - Ficha do Food Truck: o cardápio pode ser informado por link ou anexado em PDF (até 5 MB). O PDF ganha um link público (`/cardapio/<token assinado>`) que abre no navegador; com PDF anexado, a Agenda Oficial mostra o PDF no lugar do link. A administração vê os dois na ficha do fornecedor. Migração `0117` (só inclui colunas).
 - Ficha do Food Truck: a caixa "Excluir documento anexado ao salvar" fica com tamanho normal e alinhada à esquerda, junto do texto.
 - Food Truck, "Tipos de comida": novas opções (Curau, Linguiça artesanal, Queijos, Vinhos, Cervejas artesanais, Cafés, Pães, Tapioca, Churros, Caldos e sopas, Massas, Frutos do mar, Comida árabe, mexicana, nordestina e mineira, Chocolates, Empanadas, Frios e embutidos, Mel e produtos naturais). Lista em ordem alfabética, com "Outros" por último. Seleções já gravadas não mudam.
