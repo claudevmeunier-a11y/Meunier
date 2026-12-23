@@ -2753,3 +2753,8 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
   .fin-resumo dl { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .fin-destaque { animation: none; } .fin-barra, .fin-coluna, .fin-grupo summary { transition: none; } }
+
+/* Minha unidade: atalhos em ícones; "Em breve" para o que ainda não está ligado. */
+.unidade-atalhos { margin: 8px 0 20px; }
+.unidade-atalho-breve { position: relative; opacity: .6; cursor: default; }
+.unidade-atalho-selo { position: absolute; top: 8px; right: 8px; font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--ds-dourado); color: var(--ds-verde-escuro); }
