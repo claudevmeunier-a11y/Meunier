@@ -1,5 +1,5 @@
 import { comOrganizacao } from '@/src/nucleo/db';
-import { Anel, BarraParte, IconeKpi, NumeroAnimado, Rosca, Tendencia } from './infograficos';
+import { Anel, BarraDividida, BarraParte, BarrasEvolucao, IconeKpi, NumeroAnimado, Rosca, Tendencia } from './infograficos';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -43,13 +43,7 @@ export default async function Pagina({ searchParams }: {
   const sp = await searchParams;
   // Dashboard e agenda são áreas distintas. Links antigos com data/mês continuam abrindo a agenda.
   const modoAgenda = sp.aba === 'agenda' || Boolean(sp.mes || sp.data || sp.visita || sp.ver);
-  const abasDashboard = [
-    { id: 'fornecedores', rotulo: 'Panorama dos fornecedores' },
-    { id: 'evolucao', rotulo: 'Evolução' },
-    { id: 'desempenho', rotulo: 'Desempenho' },
-  ] as const;
-  const detalhe = abasDashboard.find((a) => a.id === sp.detalhe)?.id ??
-    (sp.evolucaoDe || sp.evolucaoAte ? 'evolucao' : 'fornecedores');
+  // Dashboard em tela única: panorama, evolução e desempenho juntos (links antigos com ?detalhe= continuam abrindo esta tela).
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const [anoAtual, mesAtual] = hoje.split('-').map(Number);
   const periodoPadrao = periodoHistoricoFoodTruck(anoAtual, mesAtual);
@@ -251,13 +245,9 @@ export default async function Pagina({ searchParams }: {
       </section>}
 
       {!modoAgenda && (
-        <div className="ft-dashboard-detalhes">
-          <nav className="ft-dashboard-abas" aria-label="Detalhes do dashboard">
-            {abasDashboard.map((a) => <a key={a.id} href={`${CAMINHO}?aba=dashboard&detalhe=${a.id}${periodoPersonalizado ? `&evolucaoDe=${periodoEvolucao.inicio}&evolucaoAte=${periodoEvolucao.fim}` : ''}`} aria-current={detalhe === a.id ? 'page' : undefined}>{a.rotulo}</a>)}
-          </nav>
-          <div className="ft-dashboard-conteudo" tabIndex={0} role="region" aria-label={abasDashboard.find(a => a.id === detalhe)?.rotulo}>
-          {detalhe === 'fornecedores' && <section aria-labelledby="ft-fornecedores-dashboard">
-            <h2 id="ft-fornecedores-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 12 }}>Panorama dos fornecedores</h2>
+        <div className="ft-dashboard-unico">
+          <section aria-labelledby="ft-fornecedores-dashboard">
+            <h2 id="ft-fornecedores-dashboard" className="sr-only">Panorama dos fornecedores</h2>
             <div className="ig-paineis">
               <section className="ig-painel" aria-labelledby="ig-categorias">
                 <h3 id="ig-categorias">Fornecedores por categoria</h3>
@@ -288,34 +278,53 @@ export default async function Pagina({ searchParams }: {
                 <p className="ig-painel-rodape"><a href="/admin/food-truck/fornecedores?documento=enviado">Com documento ›</a></p>
               </section>
             </div>
-          </section>}
-          {detalhe === 'evolucao' && <section id="evolucao" className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff', scrollMarginTop: 130 }}>
-            <h2 id="ft-historico-12" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 6 }}>{periodoPersonalizado ? 'Evolução no período' : 'Evolução dos últimos 12 meses'}</h2>
-            <p style={{ fontSize: '.83rem', color: '#536d5c', marginBottom: 12 }}>{mesBr(periodoEvolucao.inicio)} a {mesBr(periodoEvolucao.fim)} · Histórico de agendamentos, categorias e faltas.</p>
-            <form action={`${CAMINHO}#evolucao`} method="get" className="lista-busca ft-filtros" style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 12 }}>
-              <input type="hidden" name="aba" value="dashboard" />
-              <input type="hidden" name="detalhe" value="evolucao" />
-              <label>Mês inicial<input type="month" name="evolucaoDe" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.inicio} /></label>
-              <label>Mês final<input type="month" name="evolucaoAte" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.fim} /></label>
-              <button type="submit" className="botao">Filtrar</button>
-              {(periodoPersonalizado || erroEvolucao) && <a className="botao botao-secundario" href={`${CAMINHO}?aba=dashboard&detalhe=evolucao#evolucao`}>Últimos 12 meses</a>}
-            </form>
+          </section>
+
+          <section id="evolucao" className="ig-secao" aria-labelledby="ft-evolucao" style={{ scrollMarginTop: 130 }}>
+            <div className="ig-secao-topo">
+              <div>
+                <h2 id="ft-evolucao">Evolução e desempenho</h2>
+                <p>{mesBr(periodoEvolucao.inicio)} a {mesBr(periodoEvolucao.fim)} · agendamentos por mês, situação, categorias e faltas</p>
+              </div>
+              <form action={`${CAMINHO}#evolucao`} method="get" className="ig-periodo">
+                <input type="hidden" name="aba" value="dashboard" />
+                <label>De<input type="month" name="evolucaoDe" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.inicio} /></label>
+                <label>Até<input type="month" name="evolucaoAte" required min="1900-01" max="9999-12" defaultValue={periodoEvolucao.fim} /></label>
+                <button type="submit" className="botao">Filtrar</button>
+                {(periodoPersonalizado || erroEvolucao) && <a className="botao botao-secundario" href={`${CAMINHO}?aba=dashboard#evolucao`}>Últimos 12 meses</a>}
+              </form>
+            </div>
             {erroEvolucao && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erroEvolucao} Exibindo os últimos 12 meses.</p>}
-            <div style={{ overflowX: 'auto' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, historico.length)}, minmax(42px, 1fr))`, alignItems: 'end', gap: 9, minWidth: Math.max(0, historico.length * 51), height: 190, paddingTop: 12 }}>
-                {historico.map((item) => {
-                  const maximo = Math.max(1, ...historico.map((h) => h.total));
-                  return (
-                    <div key={item.mes} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'end', alignItems: 'center', height: '100%', gap: 5 }}>
-                      <strong style={{ fontSize: '.77rem', color: '#19422c' }}>{item.total}</strong>
-                      <div role="img" aria-label={`${item.mes}: ${item.total} agendamentos`} style={{ width: '100%', maxWidth: 36, minHeight: item.total ? 5 : 2, height: `${item.total ? Math.max(5, (item.total / maximo) * 125) : 2}px`, borderRadius: '5px 5px 0 0', background: '#77ad8c' }} />
-                      <small style={{ color: '#536d5c', fontSize: '.69rem' }}>{item.mes.slice(5)}/{item.mes.slice(2, 4)}</small>
-                    </div>
-                  );
-                })}
+            <div className="ig-grade-evolucao">
+              <section className="ig-painel" aria-labelledby="ig-evolucao-t">
+                <h3 id="ig-evolucao-t">Agendamentos por mês</h3>
+                <BarrasEvolucao meses={historico} />
+              </section>
+              <div className="ig-lado">
+                <section className="ig-painel" aria-labelledby="ig-taxa-t">
+                  <h3 id="ig-taxa-t">Desempenho · {mesBr(mesLink)}</h3>
+                  <div className="ig-mini">
+                    <Anel valor={indMes.confirmados} total={reservasAtivasMes} cor="#3f8a5c" titulo="Taxa de confirmação das reservas ativas" />
+                    <div className="ig-mini-texto"><span>Taxa de confirmação</span><NumeroAnimado valor={reservasAtivasMes} /><span>reservas ativas no mês</span></div>
+                  </div>
+                </section>
+                <section className="ig-painel" aria-labelledby="ig-cat-t">
+                  <h3 id="ig-cat-t">Categorias no período</h3>
+                  <BarraDividida partes={[
+                    { rotulo: 'Salgado', valor: historico.reduce((s, h) => s + h.salgado, 0), cor: '#c9a040' },
+                    { rotulo: 'Doce', valor: historico.reduce((s, h) => s + h.doce, 0), cor: '#d97b7b' },
+                    { rotulo: 'Diversos', valor: historico.reduce((s, h) => s + h.livre, 0), cor: '#3f8a5c' },
+                  ]} />
+                </section>
+                <section className="ig-painel" aria-labelledby="ig-faltas-t">
+                  <h3 id="ig-faltas-t">Faltas no período</h3>
+                  <div className="ig-mini-texto"><NumeroAnimado valor={historico.reduce((s, h) => s + h.faltas, 0)} /><span>registros de falta de {mesBr(periodoEvolucao.inicio)} a {mesBr(periodoEvolucao.fim)}</span></div>
+                </section>
               </div>
             </div>
-            <div style={{ overflowX: 'auto', marginTop: 18 }}>
+            <details className="ig-tabela">
+              <summary>Ver tabela mês a mês</summary>
+            <div style={{ overflowX: 'auto', marginTop: 10 }}>
               <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse', fontSize: '.82rem', textAlign: 'right' }}>
                 <thead><tr style={{ background: '#f1f5f1', color: '#24543a' }}>
                   {['Mês', 'Total', 'Confirmados', 'Pendentes', 'Cancelados', 'Faltas', 'Salgado', 'Doce', 'Diversos'].map((h) => <th key={h} scope="col" style={{ padding: '9px 7px', textAlign: h === 'Mês' ? 'left' : 'right' }}>{h}</th>)}
@@ -326,38 +335,13 @@ export default async function Pagina({ searchParams }: {
                 </tr>)}</tbody>
               </table>
             </div>
-            <p style={{ color: '#536d5c', fontSize: '.77rem', marginTop: 12 }}>Categorias referentes aos agendamentos registrados, não à quantidade de fornecedores únicos. Faltas são registros com situação de falta.</p>
-          </section>}
-          {detalhe === 'desempenho' && <section aria-labelledby="ft-desempenho-dashboard" className="painel-cartao" style={{ padding: 20, background: '#fff' }}>
-            <h2 id="ft-desempenho-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 16 }}>Desempenho dos agendamentos · {mesLink}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 14, marginBottom: 18 }}>
-              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Reservas ativas no mês</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{reservasAtivasMes}</strong></div>
-              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Taxa de confirmação das reservas ativas</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{percentualConfirmacao}%</strong></div>
-              <div><span style={{ display: 'block', color: '#536d5c', fontSize: '.85rem' }}>Fornecedores sem documento anexado</span><strong style={{ fontSize: '1.8rem', color: '#19422c' }}>{fornecedoresSemDocumento}</strong></div>
-            </div>
-            <h3 style={{ fontSize: '.95rem', color: '#19422c', marginBottom: 12 }}>Distribuição das reservas por situação</h3>
-            {[
-              { nome: 'Confirmadas', valor: indMes.confirmados, cor: '#76b48a' },
-              { nome: 'Aguardando confirmação', valor: indMes.aguardando, cor: '#e3c56d' },
-              { nome: 'Canceladas ou liberadas', valor: indMes.cancelados, cor: '#df9b9b' },
-            ].map(({ nome, valor, cor }) => (
-              <div key={nome} style={{ marginBottom: 13 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: '.86rem', marginBottom: 5 }}>
-                  <span>{nome}</span><strong>{valor} · {indMes.total ? Math.round(valor * 100 / indMes.total) : 0}%</strong>
-                </div>
-                <div style={{ background: '#edf1ee', height: 10, borderRadius: 999, overflow: 'hidden' }} role="progressbar" aria-label={nome} aria-valuemin={0} aria-valuemax={indMes.total} aria-valuenow={valor}>
-                  <div style={{ width: `${indMes.total ? valor * 100 / indMes.total : 0}%`, height: '100%', background: cor, borderRadius: 999 }} />
-                </div>
-              </div>
-            ))}
-            <p style={{ color: '#536d5c', fontSize: '.78rem', marginTop: 8 }}>Percentuais calculados sobre os agendamentos registrados no mês. A fila de espera é contabilizada separadamente.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
+              <p style={{ color: '#536d5c', fontSize: '.77rem', marginTop: 10 }}>Categorias referentes aos agendamentos registrados, não à quantidade de fornecedores únicos. Faltas são registros com situação de falta.</p>
+            </details>
+            <div className="ig-acoes">
               <a className="botao" href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>Consultar agendamentos</a>
               <a className="botao" href="/admin/food-truck/fornecedores">Gerenciar fornecedores</a>
-              <a className="botao" href="/admin/food-truck/fila">Consultar fila de espera</a>
             </div>
-          </section>}
-          </div>
+          </section>
         </div>
       )}
 

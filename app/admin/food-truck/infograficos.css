@@ -75,3 +75,46 @@ html[data-tema="escuro"] .ig-barra-trilho { background: rgba(0,0,0,.25); }
   .ig-kpi, .ig-painel, .ig-fatia, .ig-barra-cheia, .ig-linha, .ig-area, .ig-ponto, .ig-num-anim { animation: none !important; }
 }
 html[data-tema="escuro"] .ig-kpi { background: #17211b; border-color: #2b3a31; box-shadow: none; }
+
+/* ---- Evolução e desempenho (tela única) ---- */
+.ig-secao { margin-top: 18px; }
+.ig-secao-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.ig-secao-topo h2 { margin: 0; font-size: 1.12rem; color: var(--ig-texto); }
+.ig-secao-topo p { margin: 2px 0 0; font-size: .8rem; color: var(--ig-suave); }
+.ig-periodo { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.ig-periodo label { display: grid; gap: 2px; font-size: .74rem; color: var(--ig-suave); }
+.ig-periodo input { min-height: 36px; padding: 4px 8px; border: 1px solid var(--ds-borda); border-radius: 8px; font: inherit; font-size: .85rem; }
+.ig-periodo .botao { min-height: 36px; padding: 6px 14px; }
+.ig-grade-evolucao { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; }
+@media (max-width: 980px) { .ig-grade-evolucao { grid-template-columns: minmax(0, 1fr); } }
+.ig-lado { display: grid; gap: 14px; align-content: start; }
+.ig-mini { display: flex; align-items: center; gap: 14px; }
+.ig-mini svg { width: 92px !important; height: 92px !important; }
+.ig-mini-texto { display: grid; gap: 2px; font-size: .84rem; color: var(--ig-suave); }
+.ig-mini-texto .ig-num { font-size: 1.7rem; }
+.ig-evolucao-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; padding: 0; font-size: .78rem; color: var(--ig-suave); }
+.ig-evolucao-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.ig-evolucao-legenda .ig-falta { background: #fff; border: 2px solid #7a3e8f; border-radius: 50%; }
+.ig-colunas { display: grid; grid-template-columns: repeat(var(--ig-qtd), minmax(28px, 1fr)); gap: 8px; align-items: end; height: 220px; overflow-x: auto; padding-top: 6px; }
+.ig-coluna { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; min-width: 0; }
+.ig-coluna-total { font-size: .74rem; color: var(--ig-texto); animation: ig-aparecer .4s ease both; animation-delay: calc(.5s + var(--ig-i) * 60ms); }
+.ig-coluna-pilha { width: min(100%, 34px); min-height: 3px; display: flex; flex-direction: column-reverse; border-radius: 7px 7px 3px 3px; overflow: hidden; background: var(--ig-trilho);
+  transform-origin: bottom; animation: ig-subir .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--ig-i) * 60ms); }
+.ig-coluna-pilha > span { display: block; flex-basis: 0; }
+@keyframes ig-subir { from { transform: scaleY(0); } }
+.ig-coluna-falta { position: absolute; bottom: 26px; right: 2px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 999px; font-size: .66rem; font-weight: 700; background: #fff; color: #7a3e8f; border: 2px solid #7a3e8f; }
+.ig-coluna small { font-size: .68rem; color: var(--ig-suave); white-space: nowrap; }
+.ig-dividida-trilho { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--ig-trilho); gap: 2px; }
+.ig-dividida-trilho > span { display: block; }
+.ig-dividida-legenda { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: .84rem; color: var(--ig-texto); }
+.ig-dividida-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.ig-dividida-legenda small { color: var(--ig-suave); }
+.ig-tabela { margin-top: 14px; }
+.ig-tabela summary { cursor: pointer; font-weight: 600; color: var(--ds-verde-escuro); font-size: .88rem; }
+.ig-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .ig-coluna-pilha, .ig-coluna-total { animation: none !important; } }
+html[data-tema="escuro"] .ig-periodo input { background: #17211b; color: #e3efe7; border-color: #2b3a31; }
+html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
+.ig-grade-evolucao > .ig-painel { display: flex; flex-direction: column; }
+.ig-evolucao { flex: 1; display: flex; flex-direction: column; }
+.ig-colunas { flex: 1; height: auto; min-height: 220px; align-items: stretch; }
