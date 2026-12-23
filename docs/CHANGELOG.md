@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- "Sair" passa do menu da foto de perfil (cabeçalho) para o menu lateral, como último item, em todos os perfis, no mesmo padrão do Food Truck. A conta no cabeçalho mantém "Meu perfil" onde já existia; na Administração, sem outras opções, mostra só nome e foto.
 - Ação "Preparar homologação": a trava que recusa o banco de produção apontava para `ep-aged-pond-bedrpx46`, endpoint que não existe neste projeto; passa a apontar para o endpoint real da produção (`ep-plain-night-bejfgrap`). Sem essa correção a proteção não teria efeito algum.
 - Dados fictícios de homologação (`scripts/demo_sintetico.ts`): a conta de demonstração passa a receber também o papel "Gestor do sistema" (o vínculo do papel grava também `organizacao_id`, exigido pela tabela `identidade.participacao_papeis`). Sem ele, a ação "Preparar homologação" parava em "Sem permissão: unidades.dados", porque cadastrar unidade exige `unidades.dados` e vincular perfis exige `usuarios.gerenciar`, permissões que o papel "Administrador" não tem. Nenhuma permissão de produção foi alterada.
 - Homologação: ramo `homologacao` no Neon (sem dados reais) e ação manual "Preparar homologação" no GitHub (zera só esse banco, aplica as migrações e cria dados fictícios; recusa a produção).

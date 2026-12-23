@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — "Sair" no menu lateral em todos os perfis
+- Atividade: o botão "Sair" sai do menu da foto de perfil (cabeçalho) e passa a ser o último item do menu lateral em todos os perfis, como já era no Food Truck.
+- Arquivos modificados: `src/site/admin/estrutura-admin.tsx`, `app/padrao-portal.css`, `tests/menu_sair_lateral.test.ts`, CLAUDE.md (regra 17), docs/CHANGELOG.md.
+- Decisões técnicas: alteração no componente compartilhado `EstruturaAdmin`; "Meu perfil" continua no menu da conta (regra 19); sem "Meu perfil" (Administração), a conta do cabeçalho fica estática.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual com dados fictícios (computador e celular).
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: autorização do proprietário para publicar.
+
 ### 2026-12-23 — Claude Code — Homologação em funcionamento e correção da trava de produção
 - Atividade: ação "Preparar homologação" executada com sucesso (#4 e #5); variáveis de Preview criadas na Vercel (DATABASE_URL, DATABASE_PLATAFORMA_URL, MEUNIER_CHAVE_CIFRA, MEUNIER_ORG_ID) e as de produção restringidas a Production; chave de cifra de homologação regerada e igualada entre GitHub e Vercel.
 - Arquivos modificados: `.github/workflows/preparar-homologacao.yml`, docs/CHANGELOG.md, docs/HOMOLOGACAO.md, docs/REGISTRO_ATIVIDADES.md.

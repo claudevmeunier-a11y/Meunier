@@ -24,7 +24,7 @@ export type AvisosAdmin = {
 export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
-  /** Fornecedor: conta estática no topo e perfil/saída no menu lateral. */
+  /** Fornecedor: conta estática no topo e perfil no menu lateral. */
   menuFornecedor?: boolean;
   /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
   semBuscaMenu?: boolean;
@@ -40,7 +40,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   rotuloMenu?: string;
   /** Substitui a busca da administração. */
   busca?: ReactNode | null;
-  /** Destino de "Meu perfil" no menu da conta (Food Truck: o cadastro do fornecedor). */
+  /** Destino de "Meu perfil" no menu da conta. Nulo: conta estática, sem menu. */
   perfilHref?: string | null;
   perfilRotulo?: string;
   children: ReactNode;
@@ -126,7 +126,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
                 </li>
               );
             })}
-            {menuFornecedor && <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>}
+            {/* Sair: sempre o último item, em todos os perfis. */}
+            <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>
           </ul>
           {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
@@ -168,14 +169,16 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : <details className="admin-conta" ref={contaRef}>
+        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : !perfilHref ? <div className="admin-conta admin-conta-fixa">
+          <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
+          {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
+        </div> : <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
-            {perfilHref && <Link href={perfilHref}>{perfilRotulo}</Link>}
-            <form action={sairAcao}><button type="submit">Sair</button></form>
+            <Link href={perfilHref}>{perfilRotulo}</Link>
           </div>
         </details>}
       </header>
