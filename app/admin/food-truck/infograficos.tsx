@@ -1,6 +1,22 @@
 import './infograficos.css';
 
-/** Pequenos infográficos do dashboard do Food Truck (SVG puro, sem dependências). */
+/** Pequenos infográficos animados do dashboard do Food Truck (SVG e CSS puros, sem dependências). */
+
+/** Número que conta de 0 até o valor (CSS). O valor real fica disponível para leitores de tela. */
+export function NumeroAnimado({ valor }: { valor: number }) {
+  return <strong className="ig-num"><span className="ig-num-anim" aria-hidden="true" style={{ ['--ig-n' as string]: valor }} /><span className="sr-only">{valor}</span></strong>;
+}
+
+const ICONES = {
+  calendario: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+  confirmado: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.5 2.5 4.5-5',
+  relogio: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  cancelado: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
+  fila: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+} as const;
+export function IconeKpi({ chave }: { chave: keyof typeof ICONES }) {
+  return <span className="ig-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[chave]} /></svg></span>;
+}
 
 export type Fatia = { rotulo: string; valor: number; cor: string; href?: string };
 
@@ -13,11 +29,12 @@ export function Rosca({ fatias, centro, legendaCentro, titulo }: { fatias: Fatia
   return (
     <div className="ig-rosca">
       <svg viewBox="0 0 110 110" width="118" height="118" role="img" aria-label={`${titulo}. ${descricao}`}>
-        <circle cx="55" cy="55" r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth="14" />
+        <circle cx="55" cy="55" r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth="16" />
         {total > 0 && fatias.map((f) => {
           const parte = (f.valor / total) * C;
-          const el = parte > 0 ? <circle key={f.rotulo} cx="55" cy="55" r={R} fill="none" stroke={f.cor} strokeWidth="14"
-            strokeDasharray={`${parte} ${C - parte}`} strokeDashoffset={-acumulado} transform="rotate(-90 55 55)" /> : null;
+          const el = parte > 0 ? <circle key={f.rotulo} className="ig-fatia" cx="55" cy="55" r={R} fill="none" stroke={f.cor} strokeWidth="16"
+            strokeDasharray={`${parte} ${C - parte}`} strokeDashoffset={-acumulado} transform="rotate(-90 55 55)"
+            style={{ ['--ig-c' as string]: C, ['--ig-o' as string]: -acumulado }} /> : null;
           acumulado += parte;
           return el;
         })}
@@ -40,7 +57,7 @@ export function BarraParte({ valor, total, cor, rotulo }: { valor: number; total
   const pct = total ? Math.round((valor * 100) / total) : 0;
   return (
     <span className="ig-barra" role="img" aria-label={`${rotulo}: ${pct}% do mês`}>
-      <span className="ig-barra-trilho"><span style={{ width: `${pct}%`, background: cor }} /></span>
+      <span className="ig-barra-trilho"><span className="ig-barra-cheia" style={{ width: `${pct}%`, background: cor }} /></span>
       <em>{pct}%</em>
     </span>
   );
@@ -56,9 +73,9 @@ export function Tendencia({ pontos, rotulos, cor = '#2f6b49' }: { pontos: number
   return (
     <svg className="ig-tendencia" viewBox={`-3 0 ${L + 6} ${A}`} preserveAspectRatio="none" role="img"
       aria-label={`Tendência: ${pontos.map((v, i) => `${rotulos[i]} ${v}`).join(', ')}`}>
-      <path d={`${linha} L${L} ${A} L0 ${A} Z`} fill={cor} opacity=".12" />
-      <path d={linha} fill="none" stroke={cor} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={ux} cy={uy} r="2.6" fill={cor} />
+      <path className="ig-area" d={`${linha} L${L} ${A} L0 ${A} Z`} fill={cor} opacity=".14" />
+      <path className="ig-linha" pathLength={1} d={linha} fill="none" stroke={cor} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle className="ig-ponto" cx={ux} cy={uy} r="2.8" fill={cor} />
     </svg>
   );
 }
@@ -70,7 +87,7 @@ export function Anel({ valor, total, cor, titulo }: { valor: number; total: numb
   return (
     <svg viewBox="0 0 110 110" width="118" height="118" role="img" aria-label={`${titulo}: ${pct}%`}>
       <circle cx="55" cy="55" r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth="12" />
-      {parte > 0 && <circle cx="55" cy="55" r={R} fill="none" stroke={cor} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${parte} ${C - parte}`} transform="rotate(-90 55 55)" />}
+      {parte > 0 && <circle className="ig-fatia" cx="55" cy="55" r={R} fill="none" stroke={cor} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${parte} ${C - parte}`} transform="rotate(-90 55 55)" style={{ ['--ig-c' as string]: C, ['--ig-o' as string]: 0 }} />}
       <text x="55" y="61" textAnchor="middle" className="ig-rosca-num">{pct}%</text>
     </svg>
   );
