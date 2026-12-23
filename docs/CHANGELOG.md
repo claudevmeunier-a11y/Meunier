@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Food Truck: só fornecedores sem vaga fixa recebem o e-mail de confirmação de presença (e a falta automática). Quem tem vaga fixa não recebe e-mail e cancela pelo portal quando não puder vir.
 - Agendamento do Food Truck: calendário e quadro do dia ocupam toda a largura da tela.
 - Login: redefinir a senha pelo link do e-mail desbloqueia a conta travada por tentativas incorretas; durante o bloqueio, a tela avisa "Conta bloqueada temporariamente" em vez de "Credenciais inválidas".
 - Agenda da administração (mês): sem as bolinhas no calendário e calendário e lista em duas colunas iguais.

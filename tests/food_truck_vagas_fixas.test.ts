@@ -4,6 +4,7 @@ import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
+import { processarPrazos } from '../src/servicos/food_truck_automacao.js';
 import { criarVagaFixa, encerrarVagaFixa, gerarVisitasFixas, listarVagasFixas, validarVagaFixa } from '../src/servicos/food_truck_vagas_fixas.js';
 
 const app = bancos.app;
@@ -73,6 +74,18 @@ describe('vagas fixas semanais do Food Truck', () => {
     expect(await comOrganizacao(app, org.id, (c) => gerarVisitasFixas(c, org.id, '2032-04-30'))).toBe(0);
     const aud = await bancos.dono.query("SELECT acao FROM auditoria.eventos WHERE organizacao_id = $1 AND acao LIKE 'food_truck_vaga_fixa_%'", [org.id]);
     expect(aud.rows.map((l) => l.acao).sort()).toEqual(['food_truck_vaga_fixa_criada', 'food_truck_vaga_fixa_encerrada']);
+  });
+
+  it('vaga fixa não recebe e-mail de confirmação nem vira falta automática', async () => {
+    const t = await ficha('Fixo Sem Confirmação');
+    await criarVagaFixa(app, admin, { usuarioId: t.id, diaSemana: 3, categoria: 'doce' }, '2033-05-01');
+    const dia = (await visitas(t))[0].data;
+    // Mesmo que a visita fixa fique "agendada", a rotina não manda lembrete nem marca falta.
+    await comOrganizacao(app, org.id, (c) => c.query("UPDATE servicos.agendamentos_food_truck SET estado = 'agendada', lembrete_enviado_em = NULL WHERE agendado_por = $1 AND data = $2", [t.id, dia]));
+    const enviados: string[] = [];
+    await processarPrazos(app, org.id, new Date(`${dia}T23:30:00-03:00`), async (a) => { enviados.push(a.para); });
+    expect(enviados).not.toContain(t.email);
+    expect((await visitas(t))[0].estado).toBe('agendada');
   });
 
   it('liga a visita à ocorrência do evento recorrente do Google', async () => {
