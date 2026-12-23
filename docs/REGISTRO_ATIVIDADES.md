@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Caixa "Excluir documento" da ficha do Food Truck
+- Atividade: checkbox com tamanho normal, à esquerda e junto do texto.
+- Arquivos modificados: `app/padrao-portal.css`, docs/CHANGELOG.md.
+- Decisões técnicas: só CSS; comportamento de exclusão inalterado.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Mais tipos de comida no Food Truck
 - Atividade: 20 novas opções em "Tipos de comida"; lista em ordem alfabética, "Outros" por último.
 - Arquivos modificados: `src/servicos/food_truck_ficha.ts`, docs/CHANGELOG.md.
