@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Agendamento do Food Truck: calendário e quadro do dia ocupam toda a largura da tela.
 - Login: redefinir a senha pelo link do e-mail desbloqueia a conta travada por tentativas incorretas; durante o bloqueio, a tela avisa "Conta bloqueada temporariamente" em vez de "Credenciais inválidas".
 - Agenda da administração (mês): sem as bolinhas no calendário e calendário e lista em duas colunas iguais.
 - Caixa em flash (eventos de hoje com logos, artes e efeito flash) também no topo da Agenda da administração e da Agenda do portal (usada pelo Restaurante). Na administração, o toque abre o detalhe do evento na própria agenda; no portal, a tela de detalhes do evento.
