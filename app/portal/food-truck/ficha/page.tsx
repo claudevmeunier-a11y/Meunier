@@ -1,5 +1,4 @@
 import { InputSenha } from '@/src/site/input-senha';
-import './foto-food-truck.css';
 import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';

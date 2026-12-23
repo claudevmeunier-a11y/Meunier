@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Lápis na foto do perfil em todos os perfis
+- Atividade: o `EditorFotoPerfil` passa a usar o lápis sobre a foto em todas as telas (antes só no Food Truck).
+- Arquivos modificados: `src/site/editor-foto-perfil.tsx`, `app/portal/food-truck/ficha/foto-food-truck.css`, páginas que importavam o CSS, docs/CHANGELOG.md.
+- Decisões técnicas: o CSS do lápis é importado pelo próprio componente; `modoFoodTruck` só ajusta os textos. Ações e auditoria inalteradas.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Lápis na foto da ficha do fornecedor (administração)
 - Atividade: botões de foto substituídos pelo lápis sobre a imagem, no mesmo padrão do portal do Food Truck.
 - Arquivos modificados: `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, docs/CHANGELOG.md.

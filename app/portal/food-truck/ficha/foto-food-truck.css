@@ -1,4 +1,4 @@
-/* Ficha Food Truck: foto alinhada à esquerda, com opções acessíveis pelo lápis. */
+/* Foto do perfil (todos os perfis): foto alinhada à esquerda, com opções acessíveis pelo lápis. */
 .ft-ficha-identificacao { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 12px; }
 .ft-ficha-identificacao .ft-foto-editor { margin: 0; min-width: 0; max-width: 100%; }
 .ft-cadastro-desde { margin: 0; text-align: left; font-size: .84rem; overflow-wrap: anywhere; }
