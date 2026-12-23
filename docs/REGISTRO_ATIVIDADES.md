@@ -9,6 +9,25 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Testes realizados: `npm test` (723), `npm run typecheck`; os 15 PDFs reais da administradora foram lidos localmente e os 10 meses de 2026 bateram com o que está publicado; fluxo completo conferido no navegador (envio, rascunho, publicação e visão do morador).
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: habilitar o módulo `financeiro` da organização e definir qual conta recebe `financeiro.lancar` (hoje nenhuma conta ativa tem).
+### 2026-12-23 — Claude Code — Aceitar PDF com quebras de linha antes do cabeçalho
+- Atividade: 21 das 26 atas vindas do Sentinel foram recusadas com "Formato não aceito" porque começam com uma ou duas quebras de linha antes de `%PDF-`.
+- Arquivos modificados: `src/servicos/servico.ts`, `tests/mudanca_documentos.test.ts`.
+- Decisões técnicas: `tipoDocumentoReal` passa a pular espaço em branco (espaço, tabulação, CR e LF) antes do cabeçalho, dentro dos primeiros 1024 bytes, como admite a norma do PDF. Qualquer outro byte antes do cabeçalho continua recusado, para que um arquivo de outro formato não se passe por PDF. Vale também para os documentos de mudança enviados pelos moradores.
+- Testes realizados: `npm run typecheck` e `npm test` (716 passaram; as 3 falhas de backup são as conhecidas deste ambiente, por falta de `MEUNIER_CHAVE_BACKUP`).
+- Resultado da publicação: autorizado pelo proprietário.
+- Pendências e próxima etapa: enviar as 21 atas restantes para a pasta Atas.
+
+### 2026-12-23 — Claude Code — Prestação de contas e etiquetas em desenvolvimento
+- Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/financeiro/page.tsx`, `app/portal/unidade/page.tsx`, `src/site/layout-portal.tsx`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
+### 2026-12-23 — Claude Code — Atalhos em ícones na Minha unidade
+- Atividade: grade de ícones no lugar da lista de seções; botão Aviso de saída virou atalho; "Documentos de obras" renomeado "Documentos da unidade" (mesmo conteúdo).
+- Decisões técnicas: Boletos aparece como "Em breve" até a integração por API (regra 11); cada tela de destino confere as permissões no servidor.
+- Arquivos modificados: `app/portal/unidade/page.tsx`, `app/globals.css`, `app/tema-escuro.css`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
 
 ### 2026-12-23 — Claude Code — Agenda do mês no início do morador
 - Atividade: componente compartilhado `AgendaMesConsulta` (somente consulta) com o visual da Agenda da administração, usado no início do morador.
