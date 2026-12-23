@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Confirmação por e-mail só para quem não é fixo
+- Atividade: regra explícita na rotina de prazos: visitas de vaga fixa ficam fora do lembrete de confirmação e da falta automática; o fornecedor fixo cancela se não puder vir.
+- Arquivos modificados: `src/servicos/food_truck_automacao.ts`, `tests/food_truck_vagas_fixas.test.ts`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Agendamento do Food Truck em largura total
 - Atividade: retirado o limite de 1100 px da tela de agendamento.
 - Arquivos modificados: `app/globals.css`, `app/tema-escuro.css`.
