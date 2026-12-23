@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Aceitar PDF com quebras de linha antes do cabeçalho
+- Atividade: 21 das 26 atas vindas do Sentinel foram recusadas com "Formato não aceito" porque começam com uma ou duas quebras de linha antes de `%PDF-`.
+- Arquivos modificados: `src/servicos/servico.ts`, `tests/mudanca_documentos.test.ts`.
+- Decisões técnicas: `tipoDocumentoReal` passa a pular espaço em branco (espaço, tabulação, CR e LF) antes do cabeçalho, dentro dos primeiros 1024 bytes, como admite a norma do PDF. Qualquer outro byte antes do cabeçalho continua recusado, para que um arquivo de outro formato não se passe por PDF. Vale também para os documentos de mudança enviados pelos moradores.
+- Testes realizados: `npm run typecheck` e `npm test` (716 passaram; as 3 falhas de backup são as conhecidas deste ambiente, por falta de `MEUNIER_CHAVE_BACKUP`).
+- Resultado da publicação: autorizado pelo proprietário.
+- Pendências e próxima etapa: enviar as 21 atas restantes para a pasta Atas.
+
 ### 2026-12-23 — Claude Code — Prestação de contas e etiquetas em desenvolvimento
 - Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/financeiro/page.tsx`, `app/portal/unidade/page.tsx`, `src/site/layout-portal.tsx`.
 - Testes realizados: `npm test`, `npm run typecheck`.
