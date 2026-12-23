@@ -14,3 +14,5 @@
 html[data-tema="escuro"] .evento-cartao { background: #17211b; border-color: #2b3a31; }
 html[data-tema="escuro"] .evento-corpo h1 { color: #e3efe7; }
 html[data-tema="escuro"] .evento-quando, html[data-tema="escuro"] .evento-dados dt { color: #b9c9be; }
+.evento-acoes .botao-secundario { color: var(--ds-verde-escuro); border-color: var(--ds-dourado); background: transparent; }
+html[data-tema="escuro"] .evento-acoes .botao-secundario { color: #e3efe7; }
