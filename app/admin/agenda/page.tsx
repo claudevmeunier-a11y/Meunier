@@ -167,7 +167,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                 {faixa(dataPorExtenso(data))}
                 <div className="agenda-oficial-eventos-corpo">
                   {doDia(data).length === 0 ? <p className="perfis-vazio">Nenhum evento cadastrado nesta data.</p> :
-                    <div className="agenda-oficial-tabela-scroll"><table className="agenda-oficial-tabela">
+                    <div className="agenda-oficial-tabela-scroll"><table className={`agenda-oficial-tabela${doDia(data).length > 12 ? ' linhas-muitas' : doDia(data).length > 8 ? ' linhas-medias' : ''}`}>
                       <thead><tr><th scope="col">Horário</th><th scope="col">Evento</th><th scope="col">Agenda</th></tr></thead>
                       <tbody>{doDia(data).map(i => <tr key={i.id}>
                         <td>{horario(i)}</td>
