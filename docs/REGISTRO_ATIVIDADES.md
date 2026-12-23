@@ -10,6 +10,11 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto. Aplicar a migração 0121 ANTES do merge.
 - Pendências e próxima etapa: autorização para migração, carga dos meses e merge; tela da administração para enviar e publicar o demonstrativo de cada mês.
 
+### 2026-12-23 — Claude Code — Painel Evento na agenda
+- Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Confirmação por e-mail opcional na vaga fixa
 - Atividade: coluna `confirmacao_email` (padrão desligado) na vaga fixa; caixa no cadastro e chave por linha na lista; visitas futuras já criadas seguem a nova regra; auditoria `food_truck_vaga_fixa_confirmacao_email`.
 - Arquivos modificados: `db/migrations/0120_vaga_fixa_confirmacao_email.sql`, `src/servicos/food_truck_vagas_fixas.ts`, `src/servicos/food_truck_automacao.ts`, `app/admin/food-truck/vagas-fixas/*`, `tests/food_truck_vagas_fixas.test.ts`.
