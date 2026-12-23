@@ -58,7 +58,7 @@ export function DestaquesRotativos({ itens, dataHoje }: { itens: Destaque[]; dat
         </div>
         {!pausado && itens.length > 1 && <span className="dr-progresso" aria-hidden="true" style={{ animationDuration: `${INTERVALO}ms` }} />}
         {/* O evento inteiro é clicável e leva à agenda completa. */}
-        {item.tipo === 'evento' && item.href && <a className="dr-link-total" href={item.href} aria-label={`Ver a agenda completa: ${item.titulo}`} />}
+        {item.tipo === 'evento' && item.href && <a className="dr-link-total" href={item.href} aria-label={`Ver detalhes: ${item.titulo}`} />}
       </div>
       {itens.length > 1 && (
         <div className="dr-controles">
