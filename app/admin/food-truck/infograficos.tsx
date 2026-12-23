@@ -92,3 +92,54 @@ export function Anel({ valor, total, cor, titulo }: { valor: number; total: numb
     </svg>
   );
 }
+
+export type MesEvolucao = { mes: string; total: number; confirmados: number; aguardando: number; cancelados: number; faltas: number };
+
+/** Colunas empilhadas por mês (confirmados, aguardando, cancelados), crescendo em sequência ao abrir a tela. */
+export function BarrasEvolucao({ meses }: { meses: MesEvolucao[] }) {
+  const max = Math.max(1, ...meses.map((m) => m.confirmados + m.aguardando + m.cancelados));
+  const partes = [
+    { chave: 'confirmados' as const, cor: '#3f8a5c', rotulo: 'Confirmados' },
+    { chave: 'aguardando' as const, cor: '#c9a040', rotulo: 'Aguardando' },
+    { chave: 'cancelados' as const, cor: '#c0504d', rotulo: 'Cancelados' },
+  ];
+  return (
+    <div className="ig-evolucao">
+      <ul className="ig-evolucao-legenda" aria-hidden="true">
+        {partes.map((p) => <li key={p.chave}><i style={{ background: p.cor }} />{p.rotulo}</li>)}
+        <li><i className="ig-falta" />Faltas</li>
+      </ul>
+      <div className="ig-colunas" style={{ ['--ig-qtd' as string]: meses.length }}>
+        {meses.map((m, i) => {
+          const soma = m.confirmados + m.aguardando + m.cancelados;
+          return (
+            <div key={m.mes} className="ig-coluna" style={{ ['--ig-i' as string]: i }}
+              role="img" aria-label={`${m.mes.slice(5)}/${m.mes.slice(0, 4)}: ${m.total} agendamentos, ${m.confirmados} confirmados, ${m.aguardando} aguardando, ${m.cancelados} cancelados, ${m.faltas} faltas`}>
+              <strong className="ig-coluna-total">{m.total}</strong>
+              <div className="ig-coluna-pilha" style={{ height: `${(soma / max) * 100}%` }}>
+                {partes.map((p) => m[p.chave] > 0 && <span key={p.chave} style={{ flexGrow: m[p.chave], background: p.cor }} />)}
+              </div>
+              {m.faltas > 0 && <span className="ig-coluna-falta" title={`${m.faltas} faltas`}>{m.faltas}</span>}
+              <small>{m.mes.slice(5)}/{m.mes.slice(2, 4)}</small>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Barra única dividida em partes (ex.: categorias dos agendamentos no período). */
+export function BarraDividida({ partes }: { partes: Fatia[] }) {
+  const total = partes.reduce((s, p) => s + p.valor, 0);
+  return (
+    <div className="ig-dividida">
+      <div className="ig-dividida-trilho" role="img" aria-label={partes.map((p) => `${p.rotulo}: ${p.valor}`).join('; ')}>
+        {total > 0 && partes.map((p) => p.valor > 0 && <span key={p.rotulo} className="ig-barra-cheia" style={{ flexGrow: p.valor, background: p.cor }} />)}
+      </div>
+      <ul className="ig-dividida-legenda">
+        {partes.map((p) => <li key={p.rotulo}><i style={{ background: p.cor }} aria-hidden="true" />{p.rotulo} <strong>{p.valor}</strong> <small>{total ? Math.round((p.valor * 100) / total) : 0}%</small></li>)}
+      </ul>
+    </div>
+  );
+}

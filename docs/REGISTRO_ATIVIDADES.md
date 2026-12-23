@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Dashboard do Food Truck em tela única
+- Atividade: Panorama, Evolução e Desempenho reunidos em uma tela, com gráficos animados.
+- Arquivos modificados: `app/admin/food-truck/page.tsx`, `app/admin/food-truck/infograficos.tsx` e `.css`, docs/CHANGELOG.md.
+- Decisões técnicas: mesmas consultas e números; SVG/CSS próprios; filtro de período mantido (parâmetros evolucaoDe/evolucaoAte); links antigos com `detalhe=` abrem a tela única.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual com números fictícios.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Infográficos no dashboard do Food Truck
 - Atividade: tela inicial da administração mais visual: tendência, barras de participação, roscas e anel.
 - Arquivos modificados: `app/admin/food-truck/page.tsx`, `app/admin/food-truck/infograficos.tsx` e `.css` (novos), docs/CHANGELOG.md.
