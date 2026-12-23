@@ -2,6 +2,11 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Prestação de contas e etiquetas em desenvolvimento
+- Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/financeiro/page.tsx`, `app/portal/unidade/page.tsx`, `src/site/layout-portal.tsx`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Atalhos em ícones na Minha unidade
 - Atividade: grade de ícones no lugar da lista de seções; botão Aviso de saída virou atalho; "Documentos de obras" renomeado "Documentos da unidade" (mesmo conteúdo).
 - Decisões técnicas: Boletos aparece como "Em breve" até a integração por API (regra 11); cada tela de destino confere as permissões no servidor.
