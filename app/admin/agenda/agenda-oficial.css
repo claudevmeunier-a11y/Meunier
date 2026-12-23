@@ -51,3 +51,6 @@
 .agenda-item-texto { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 @media(max-width: 850px) { .agenda-oficial-mes { grid-template-columns: minmax(0,1fr); } }
 @media(max-width: 480px) { .agenda-oficial-tabela td, .agenda-oficial-tabela th { padding: 6px 4px; font-size: .74rem; } .agenda-oficial-categoria { gap: 3px; } .agenda-oficial-imagem { width: 30px; height: 30px; flex-basis: 30px; } .agenda-oficial-dia { min-height: 44px; } }
+
+.agenda-ficha-ft { padding-top: 0; }
+.agenda-ficha-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
