@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Administração: tela "Financeiro". A administradora envia o PDF do demonstrativo mensal, o sistema lê os totais (contas, receitas e grupos de despesa) e guarda como rascunho; a Diretoria confere e publica para os moradores. Nomes e lançamentos individuais não são guardados.
 - Envio de documentos: PDF digitalizado que começa com quebras de linha antes do cabeçalho passa a ser aceito, na biblioteca e nos documentos de mudança. Só espaço em branco é tolerado antes do cabeçalho, e só nos primeiros 1024 bytes.
 - Portal do morador: o botão "Financeiro" do menu passa a se chamar "Prestação de contas" (título da tela igual). Na Minha unidade, Boletos, Encomendas e Reservas ficam com a etiqueta "Em desenvolvimento".
 - Minha unidade: atalhos em ícones (Documentos da unidade, Boletos — em breve, Ocorrências e reclamações, Notificações e infrações, Dependentes, Encomendas, Reservas, Aviso de saída, Prestação de contas, Histórico).

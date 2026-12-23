@@ -3,7 +3,7 @@ import type { ChaveIcone } from '../site/areas';
 /**
  * Configuração central dos ambientes internos (layout administrativo compartilhado).
  * Só entram no menu as telas que já existem; cada uma continua conferindo a permissão no servidor.
- * Itens sem tela pronta (Moradores, Manutenção, Financeiro, Relatórios) não aparecem até serem implementados.
+ * Itens sem tela pronta (Moradores, Manutenção, Relatórios) não aparecem até serem implementados.
  */
 export interface ItemNavegacao {
   id: string;
@@ -41,6 +41,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'reservas', rotulo: 'Reservas', href: '/admin/reservas', icone: 'calendario', permissoes: ['reservas.gerenciar'] },
       { id: 'food_trucks', rotulo: 'Food Truck', href: '/admin/food-truck', icone: 'food_truck', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
       { id: 'obras', rotulo: 'Setor de Obras', href: '/admin/projetos', icone: 'escudo', permissoes: ['projetos.ver'] },
+      { id: 'financeiro', rotulo: 'Financeiro', href: '/admin/financeiro', icone: 'moeda', permissoes: ['financeiro.ver'] },
       { id: 'perfis', rotulo: 'Perfis e acessos', href: '/admin/usuarios', icone: 'pessoas', permissoes: ['usuarios.ver'] },
       { id: 'contratos', rotulo: 'Contratos', href: '/admin/contratos', icone: 'doc', permissoes: ['contratos.ver'] },
       { id: 'biblioteca', rotulo: 'Biblioteca', href: '/admin/biblioteca', icone: 'livro', permissoes: ['biblioteca.enviar'] },
@@ -67,7 +68,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
  * existindo e protegidas por permissão; para liberar de novo, inclua o id aqui.
  */
 // O Início (/admin/painel) fica como primeira aba da Central do Food, não no menu lateral (decisão de 19/12/2026).
-export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'perfis', 'food_trucks'];
+export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'financeiro', 'perfis', 'food_trucks'];
 
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));

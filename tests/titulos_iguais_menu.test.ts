@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 const casos: [string, string][] = [
   ['app/admin/agenda/page.tsx', 'Agenda'],
   ['app/admin/biblioteca/page.tsx', 'Biblioteca'],
+  ['app/admin/financeiro/page.tsx', 'Financeiro'],
   ['app/admin/estoque/page.tsx', 'Controle de estoque'],
   ['app/admin/usuarios/page.tsx', 'Perfis e acessos'],
   ['app/admin/reservas/page.tsx', 'Reservas'],
