@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Ajustes de layout (Agenda e menu lateral)
+- Atividade: horários sem segundos na Agenda; "Sair" no rodapé do menu; menu lateral mais largo.
+- Arquivos modificados: `app/admin/agenda/page.tsx`, `app/globals.css`, `app/padrao-portal.css`, `tests/menu_sair_lateral.test.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: formatação só na exibição (dados não mudam); estilos no CSS compartilhado.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: proposta visual (Canva) para revisão das telas, se aprovada.
+
 ### 2026-12-23 — Claude Code — Busca retirada do cabeçalho
 - Atividade: a caixa de busca do cabeçalho sai, por enquanto, de todos os perfis logados.
 - Arquivos modificados: `src/site/admin/estrutura-admin.tsx`, `tests/cabecalho_sem_busca.test.ts`, docs/CHANGELOG.md.
