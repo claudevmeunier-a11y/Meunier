@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Menu do morador: "Meu perfil" com ícone de uma pessoa.
+- Tela inicial do morador fica só com a saudação e a agenda dinâmica: saem os indicadores (solicitações, reservas, ocorrências), "Minhas solicitações", "Próximas reservas" e "Agenda da associação". As telas dessas áreas continuam existindo.
 - Portal do morador: tocar em um evento (agenda dinâmica ou quadro "Agenda da associação") abre a tela de detalhes do evento (/portal/agenda/evento), com a arte ou a logomarca em destaque, data e horário e as informações da ficha: do evento (local, responsável, descrição) ou do food truck (tipos de comida, especialidade, formas de pagamento, encomendas, entrega, cardápio, Instagram e WhatsApp se autorizado). Sem CPF, endereço ou documentos.
 - Portal do morador: "Meu perfil" sai do menu da foto no cabeçalho (continua no menu lateral).
 - Agenda dinâmica do morador com transição em flash (clarão dourado rápido, imagem entrando com zoom e texto deslizando) a cada troca; clicar em qualquer ponto de um evento abre a agenda completa.

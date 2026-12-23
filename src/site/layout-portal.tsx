@@ -59,7 +59,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
       { id: a.href, rotulo: a.titulo, href: a.href, icone: a.icone as ChaveIcone },
       ...(SUBITENS[a.href] ?? []),
     ]),
-    { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
+    { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'pessoa' },
     // Aplicativo externo do ranking de tênis do Golden Park (abre em nova aba).
     ...(permissoes.has('portal.acessar') ? [{ id: 'ranking-tenis', rotulo: 'Ranking do tênis', href: 'https://ranking-de-tenis-golden-park.web.app/login', icone: 'tenis' as ChaveIcone }] : []),
   ];

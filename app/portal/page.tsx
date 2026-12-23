@@ -82,63 +82,7 @@ export default async function Pagina() {
           </div>
         </div>
         {temPortal && <DestaquesRotativos itens={destaques} dataHoje={hoje.split('-').reverse().join('/')} />}
-        {visao && (
-          <>
-            <section className="painel-indicadores" aria-label="Resumo da unidade">
-              {visao.solicitacoes && <IndicadorGerencial href="#minhas-solicitacoes" rotulo="Solicitações em andamento" valor={emAndamento} periodo="Mudança, saída e ocorrências" tom="dourado" icone={<Icone chave="doc" />} />}
-              {visao.reservas && <IndicadorGerencial href="/portal/reservas" rotulo="Próximas reservas" valor={visao.reservas.length} periodo="De hoje em diante" tom="verde" icone={<Icone chave="calendario" />} />}
-              {visao.ocorrenciasAbertas !== null && <IndicadorGerencial href="/portal/servicos" rotulo="Ocorrências abertas" valor={visao.ocorrenciasAbertas} periodo="Aguardando resposta" tom="vermelho" icone={<Icone chave="megafone" />} />}
-              {visao.fichaEmAnalise !== null && <IndicadorGerencial href="/portal/unidade" rotulo="Ficha em análise" valor={visao.fichaEmAnalise} periodo={unidade ? `Unidade ${unidade}` : 'Minha unidade'} tom="dourado" icone={<Icone chave="predio" />} />}
-            </section>
-
-            {visao.solicitacoes && (
-              <section className="painel-cartao" id="minhas-solicitacoes" aria-labelledby="sol-morador">
-                <header className="painel-faixa"><Icone chave="doc" /><h2 id="sol-morador">Minhas solicitações</h2></header>
-                {visao.solicitacoes.length === 0 ? <p className="perfis-vazio">Nenhuma solicitação feita até agora.</p> : (
-                  <table className="painel-tabela">
-                    <thead><tr><th scope="col">Solicitação</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead>
-                    <tbody>
-                      {visao.solicitacoes.slice(0, 6).map((x) => (
-                        <tr key={`${x.tipo}-${x.protocolo}`}>
-                          <td data-rotulo="Solicitação"><strong>{x.tipo}</strong><small>{x.protocolo}</small></td>
-                          <td data-rotulo="Situação"><span className={`status ${x.andamento ? 'status-andamento' : 'status-ok'}`}>{x.situacao}</span></td>
-                          <td><a href={x.href} className="painel-analisar">Acompanhar ›</a></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </section>
-            )}
-
-            <div className="painel-morador-colunas">
-              {visao.reservas && (
-                <section className="painel-cartao" aria-labelledby="res-morador">
-                  <header className="painel-faixa"><Icone chave="calendario" /><h2 id="res-morador">Próximas reservas</h2><a className="painel-faixa-acao" href="/portal/reservas">Reservar</a></header>
-                  {visao.reservas.length === 0 ? <p className="perfis-vazio">Nenhuma reserva marcada.</p> : (
-                    <ul className="painel-morador-lista">
-                      {visao.reservas.slice(0, 5).map((r, i) => (
-                        <li key={i}><strong>{r.espaco}</strong><span>{r.data.split('-').reverse().join('/')} · {String(r.hora).padStart(2, '0')}h{r.estado === 'pendente' ? ' · aguardando aprovação' : ''}</span></li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )}
-              {visao.eventos && (
-                <section className="painel-cartao" aria-labelledby="ev-morador">
-                  <header className="painel-faixa"><Icone chave="megafone" /><h2 id="ev-morador">Agenda da associação</h2><a className="painel-faixa-acao" href="/portal/eventos">Ver agenda</a></header>
-                  {visao.eventos.length === 0 ? <p className="perfis-vazio">Nenhum evento programado.</p> : (
-                    <ul className="painel-morador-lista">
-                      {visao.eventos.map((e, i) => (
-                        <li key={i}><a href={e.href} className="painel-morador-evento"><strong>{e.titulo}</strong><span>{e.data.split('-').reverse().join('/')}</span></a></li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )}
-            </div>
-          </>
-        )}
+        {/* Tela inicial do morador (dez/2026): só a saudação e a agenda dinâmica. Indicadores, solicitações, reservas e o quadro de agenda saíram desta tela. */}
         {/* Morador: sem o quadro "Acesso rápido" (as áreas ficam no menu lateral). */}
         {mostrarAtalhos && !visao && grupos.map((g) => (
           <section className="painel-cartao painel-atalhos" aria-labelledby={g.id} key={g.id}>
