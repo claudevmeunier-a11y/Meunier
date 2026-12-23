@@ -60,3 +60,6 @@
 .agenda-ficha-acoes .botao.agenda-botao-instagram.agenda-botao-instagram.agenda-botao-instagram { background: var(--ds-verde-escuro); border-color: var(--ds-verde-escuro); color: #fff; }
 .agenda-ficha-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 0; }
 .agenda-ficha-acoes:empty { display: none; }
+.agenda-whatsapp { display: flex; align-items: center; gap: 8px; }
+.agenda-whatsapp-icone { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #25d366; color: #fff; }
+.agenda-whatsapp-icone:hover { background: #1da851; }
