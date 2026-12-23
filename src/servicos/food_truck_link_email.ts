@@ -5,6 +5,7 @@ import { ErroValidacao } from '../nucleo/erros';
 import { registrar } from '../auditoria/registro';
 import { confirmarVisita, cancelarVisita, type Envio } from './food_truck_automacao';
 import { lerParametros } from './food_truck_parametros';
+import { urlPublica } from '../site/url_publica';
 
 /**
  * Links de ação do e-mail (confirmar ou cancelar a visita) sem login.
@@ -60,10 +61,7 @@ export function limiteDaVisita(data: string, horaLimite: number): Date {
   return new Date(`${data}T${String(horaLimite).padStart(2, '0')}:00:00-03:00`);
 }
 
-const urlSite = () => {
-  const u = (process.env.MEUNIER_URL_PUBLICA ?? '').trim().replace(/\/+$/, '');
-  return /^https:\/\//.test(u) ? u : 'https://www.goldenpark.eco.br';
-};
+const urlSite = urlPublica;
 
 export function linksDaVisita(organizacaoId: string, agendamentoId: string, data: string, horaLimite: number): { confirmar: string; cancelar: string; foto: string } {
   const expiraEm = limiteDaVisita(data, horaLimite);
