@@ -6,7 +6,14 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { cifrarBytes, decifrarBytes } from '../seguranca/cripto';
 import { tipoDocumentoReal } from '../servicos/servico';
 
+/** Pastas em uso (aprovadas em dez/2026), na ordem da tela. */
+export const PASTAS_BIBLIOTECA = [
+  'documentos_institucionais', 'regulamentos_areas_comuns', 'leis', 'decretos', 'projetos_associacao',
+  'comunicacao_interna', 'guias', 'comunicados',
+] as const;
+/** Todas as categorias aceitas (as antigas ficam para o histórico). */
 export const CATEGORIAS_BIBLIOTECA = [
+  ...PASTAS_BIBLIOTECA,
   'estatuto_regulamentos', 'assembleias', 'transparencia', 'formularios',
   'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria',
   'atas', 'regulamento_interno', 'decretos_leis', 'notas_fiscais', 'contratos',
@@ -236,5 +243,17 @@ export async function salvarLeituraPorPerfil(pool: pg.Pool, ctx: Contexto, pares
       await c.query('INSERT INTO servicos.biblioteca_leitura (organizacao_id, categoria, papel_id) VALUES ($1, $2, $3)', [ctx.organizacaoId, p.categoria, p.papelId]);
     }
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'biblioteca_leitura_alterada', alvoTipo: 'organizacao', alvoId: ctx.organizacaoId, dados: { marcacoes: pares.length } });
+  });
+}
+
+/** Pastas que a conta pode abrir (mesmo vazias): administração vê todas; os demais, as liberadas para o seu perfil. */
+export async function pastasLegiveis(pool: pg.Pool, ctx: Contexto): Promise<CategoriaBiblioteca[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const p = await permissoesEfetivas(c, ctx);
+    if (p.has('biblioteca.enviar') || p.has('biblioteca.publicar')) return [...PASTAS_BIBLIOTECA];
+    if (!p.has('biblioteca.ver')) return [];
+    const r = await c.query('SELECT categoria FROM unnest($3::text[]) AS categoria WHERE servicos.pode_ler_categoria($1, $2, categoria)', [ctx.organizacaoId, ctx.usuarioId, [...PASTAS_BIBLIOTECA]]);
+    const ok = new Set(r.rows.map((l) => l.categoria as string));
+    return PASTAS_BIBLIOTECA.filter((x) => ok.has(x));
   });
 }

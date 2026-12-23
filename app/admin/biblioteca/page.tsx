@@ -1,4 +1,4 @@
-import { CATEGORIAS_BIBLIOTECA, listarDocumentosBiblioteca, listarVersoesAdministracao } from '@/src/biblioteca/servico';
+import { PASTAS_BIBLIOTECA, listarDocumentosBiblioteca, listarVersoesAdministracao } from '@/src/biblioteca/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -108,7 +108,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </label></p>
             <p><label>Categoria (para documento novo)<br />
               <select name="categoria" defaultValue="obras_engenharia">
-                {CATEGORIAS_BIBLIOTECA.map((c) => (
+                {PASTAS_BIBLIOTECA.map((c) => (
                   <option key={c} value={c}>{ROTULO_CATEGORIA[c]}</option>
                 ))}
               </select>

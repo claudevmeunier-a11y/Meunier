@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Dashboard do Food Truck: o quadro "Categorias no período" passa a se chamar "Reservas por categorias no período".
+- Biblioteca com 8 pastas, sempre visíveis conforme o perfil: Documentos institucionais, Regulamentos de áreas comuns, Leis, Decretos, Projetos da associação, Comunicação interna e Guias (só funcionários) e Comunicados (geral). O estatuto foi para "Documentos institucionais"; o regulamento das áreas comuns fica dentro da sua pasta. Envio pela administração já oferece as novas pastas. Migração 0119.
 - Agenda dinâmica do morador: à esquerda a identidade de quem promove (ícone de food truck; logo do perfil do Restaurante; logo do Golden Park para eventos da associação), no meio o nome/título e à direita a logomarca do food truck ou a arte do evento.
 - Detalhes do evento: "Tipos de comida" não aparece quando o fornecedor não preencheu; botão "Agenda completa" com texto visível.
 - Menu do morador: "Meu perfil" com ícone de uma pessoa.
