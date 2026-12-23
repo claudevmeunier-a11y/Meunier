@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Faixa do painel Evento alinhada
+- Atividade: o botão de fechar aumentava a faixa (60 px contra 44 px); compactado. Cor do WhatsApp com seletor mais específico.
+- Arquivos modificados: `app/admin/agenda/agenda-oficial.css`.
+- Testes realizados: `npm test`, `npm run typecheck`; medido no site.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Painel Evento na agenda
 - Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
 - Testes realizados: `npm test`, `npm run typecheck`.
