@@ -157,3 +157,13 @@ html[data-tema="escuro"] .ft-cardapio-nota { color: #c7d3ca; }
 .ft-central-dados .ft-dado-separador { border-top: 1px solid var(--ds-borda); padding-top: 10px; margin-top: 4px; }
 .ft-central-dados .ft-dado-separador dt { color: var(--ds-verde-escuro); font-weight: 700; }
 .unidade-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+/* Portal do morador: título maior no cabeçalho e lista de resultados da busca */
+.admin-estrutura > .admin-topo .admin-departamento[data-area="Portal do morador"] { font-size: 1.55rem; font-size-adjust: none; font-weight: 700; letter-spacing: -.01em; }
+@media (max-width: 767px) { .admin-estrutura > .admin-topo .admin-departamento[data-area="Portal do morador"] { font-size: 1.05rem; } }
+.busca-portal-lista { list-style: none; margin: 0; padding: 6px 12px 12px; display: grid; gap: 4px; }
+.busca-portal-lista a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--ds-texto); }
+.busca-portal-lista a:hover, .busca-portal-lista a:focus-visible { background: var(--ds-status-ok-fundo); }
+.busca-portal-lista small { color: #5e6963; font-size: .84rem; }
+html[data-tema="escuro"] .busca-portal-lista small { color: #c7d3ca; }
+.portal-busca button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }
+.portal-busca button:hover, .portal-busca button:focus-visible { background: var(--ds-status-ok-fundo); }

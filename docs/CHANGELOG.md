@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Portal do morador: cabeçalho com o título "Portal do morador" em fonte maior e caixa de busca que procura, só no que a conta pode ver, áreas do portal, perguntas frequentes, comunicados publicados e eventos da agenda (nova tela /portal/busca).
+- Agenda do morador ligada à Agenda Oficial da associação (a mesma da administração): o perfil Morador passa a ter a permissão agenda.ver (migração 0118) e a agenda dinâmica da tela inicial lê a Agenda Oficial.
 - Tela inicial do morador: sai o quadro "Acesso rápido" (as áreas continuam no menu lateral).
 - Portal do morador: "Aviso de saída" sai do menu lateral e do acesso rápido e passa a ser um botão dentro de "Minha unidade".
 - Portal do morador: botão "Ranking do tênis" no menu lateral (em ordem alfabética), que abre em nova aba o aplicativo do ranking (https://ranking-de-tenis-golden-park.web.app/login). O menu passa a aceitar endereços externos, sempre em nova aba.

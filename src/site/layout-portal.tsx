@@ -8,7 +8,7 @@ import { EstruturaAdmin, type ItemMenuAdmin } from './admin/estrutura-admin';
 import { LayoutAdmin } from './admin/layout-admin';
 import { itensDoMenu, type ChaveIcone } from './areas';
 import { atalhosDaConta } from './atalhos_portal';
-import { BuscaFaq } from './busca-faq';
+import { BuscaPortal } from './busca-portal';
 
 /** Itens das áreas de serviço (Food Truck e Restaurante), logo abaixo da área no menu lateral. */
 const SUBITENS: Record<string, ItemMenuAdmin[]> = {
@@ -64,7 +64,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     ...(permissoes.has('portal.acessar') ? [{ id: 'ranking-tenis', rotulo: 'Ranking do tênis', href: 'https://ranking-de-tenis-golden-park.web.app/login', icone: 'tenis' as ChaveIcone }] : []),
   ];
   return (
-    <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>
+    <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal do morador'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaPortal termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );

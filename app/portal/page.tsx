@@ -14,7 +14,8 @@ import { emailDoUsuario } from '@/src/identidade/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
-import { compromissosDoDia } from '@/src/painel/agenda_dia';
+import { listarAgenda } from '@/src/painel/agenda';
+import { CALENDARIOS } from '@/src/servicos/eventos_associacao';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { DestaquesRotativos, type Destaque } from './destaques-rotativos';
 
@@ -61,13 +62,13 @@ export default async function Pagina() {
     const hoje = hojeSaoPaulo();
     const visao = temPortal ? await painelDoMorador(pool, sessao.ctx, { email: await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null), unidadeId, hoje }) : null;
     const emAndamento = visao?.solicitacoes?.filter((x) => x.andamento).length ?? 0;
-    // Agenda dinâmica: eventos de hoje (se a conta vê a agenda) alternando com os comunicados publicados.
+    // Agenda dinâmica: eventos de hoje da Agenda Oficial (a mesma da administração) alternando com os comunicados publicados.
     const [eventosHoje, comunicados] = temPortal ? await Promise.all([
-      compromissosDoDia(pool, sessao.ctx, hoje).catch(() => []),
+      listarAgenda(pool, sessao.ctx, hoje, hoje).then((a) => a.itens).catch(() => []),
       listarPublicados(pool, sessao.ctx).catch(() => []),
     ]) : [[], []];
     const podeAgenda = permissoes.has('agenda.ver');
-    const evs: Destaque[] = eventosHoje.map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horario, categoria: e.categoria, local: e.local, href: podeAgenda ? '/portal/eventos' : undefined }));
+    const evs: Destaque[] = [...eventosHoje].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '')).map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horaInicio ? `${e.horaInicio}${e.horaFim ? `–${e.horaFim}` : ''}` : null, categoria: CALENDARIOS[e.calendario as keyof typeof CALENDARIOS] ?? 'Associação', local: e.local, href: podeAgenda ? '/portal/eventos' : undefined }));
     const coms: Destaque[] = comunicados.slice(0, 6).map((c) => ({ tipo: 'comunicado', titulo: c.titulo, resumo: c.corpo.replace(/\s+/g, ' ').trim().slice(0, 180), data: c.publicadoEm ? new Date(c.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null }));
     // Intercala: evento, comunicado, evento, comunicado...
     const destaques: Destaque[] = [];

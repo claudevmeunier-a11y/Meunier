@@ -149,9 +149,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
         <Link href={inicio} className="admin-marca" aria-label="Golden Park Ecolazer Residence — início">
           <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" />
         </Link>
-        <span className="admin-departamento">{departamento}</span>
-        {/* Busca do cabeçalho retirada por enquanto, em todos os perfis (dez/2026). Para voltar, renderizar `busca` (ou a busca global da administração). */}
-        <span className="admin-topo-espaco" aria-hidden="true" data-busca={busca === undefined ? 'padrao' : undefined} />
+        <span className="admin-departamento" data-area={departamento}>{departamento}</span>
+        {/* Busca do cabeçalho: só onde a tela passa uma (portal do morador). Administração e Food Truck seguem sem busca (dez/2026). */}
+        {busca ? busca : <span className="admin-topo-espaco" aria-hidden="true" />}
         {!menuFornecedor && <BotaoTema className="botao-tema admin-tema" />}
         {avisos && <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
