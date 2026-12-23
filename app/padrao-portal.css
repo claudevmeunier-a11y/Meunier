@@ -147,3 +147,6 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
 @media (max-width: 767px) {
   .ft-ficha-compacta .ft-tipos-dropdown summary { min-height: 44px; }
 }
+/* Ficha do Food Truck: caixa "Excluir documento anexado" alinhada à esquerda, tamanho normal de checkbox. */
+.ft-documento-acoes .ft-divulgacao-check { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: auto; margin: 2px 0 0; text-align: left; cursor: pointer; }
+.ft-documento-acoes .ft-divulgacao-check input[type="checkbox"] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ds-verde-escuro); }

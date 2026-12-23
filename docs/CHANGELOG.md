@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Ficha do Food Truck: a caixa "Excluir documento anexado ao salvar" fica com tamanho normal e alinhada à esquerda, junto do texto.
 - Food Truck, "Tipos de comida": novas opções (Curau, Linguiça artesanal, Queijos, Vinhos, Cervejas artesanais, Cafés, Pães, Tapioca, Churros, Caldos e sopas, Massas, Frutos do mar, Comida árabe, mexicana, nordestina e mineira, Chocolates, Empanadas, Frios e embutidos, Mel e produtos naturais). Lista em ordem alfabética, com "Outros" por último. Seleções já gravadas não mudam.
 - Vagas fixas: na coluna Horário, a palavra "Padrão" dá lugar ao horário da Parametrização (hoje 18:00 às 22:00).
 - Botão "Central do Food Truck" passa a se chamar "Food Truck", com ícone de food truck; o título da tela acompanha o novo nome.
