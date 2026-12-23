@@ -6,7 +6,7 @@ import { meusComunicadosSaida } from '../servicos/servico';
 import { meusPedidos, ROTULOS_TIPO } from '../ocorrencias/servico';
 import { minhasReservas } from '../reservas/servico';
 import { minhaFicha } from '../cadastro/ficha';
-import { listarEventos } from '../servicos/eventos_associacao';
+import { listarAgenda } from './agenda';
 
 /**
  * Visão geral do morador: os dados da própria unidade e conta, no padrão do Painel administrativo.
@@ -36,7 +36,8 @@ export async function painelDoMorador(pool: pg.Pool, ctx: Contexto, p: { email: 
     talvez(() => meusPedidos(pool, ctx)),
     talvez(() => minhasReservas(pool, ctx)),
     p.unidadeId ? talvez(() => minhaFicha(pool, ctx, p.unidadeId!)) : Promise.resolve(null),
-    talvez(() => listarEventos(pool, ctx, Number(p.hoje.slice(0, 4)))),
+    // Agenda Oficial (a mesma da administração), próximos 30 dias.
+    talvez(() => listarAgenda(pool, ctx, p.hoje, new Date(Date.parse(`${p.hoje}T12:00:00Z`) + 30 * 864e5).toISOString().slice(0, 10)).then((a) => a.itens)),
   ]);
   let solicitacoes: SolicitacaoResumo[] | null = null;
   if (mudancas || saidas || ocorrencias) {
@@ -51,6 +52,6 @@ export async function painelDoMorador(pool: pg.Pool, ctx: Contexto, p: { email: 
     reservas,
     ocorrenciasAbertas: ocorrencias ? ocorrencias.filter((o) => o.estado !== 'respondido').length : null,
     fichaEmAnalise: ficha ? ficha.filter((i) => i.estado === 'pendente' || i.saidaSolicitadaEm).length : null,
-    eventos: eventos ? eventos.filter((e) => e.data >= p.hoje).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5).map((e) => ({ titulo: e.titulo, data: e.data })) : null,
+    eventos: eventos ? [...eventos].sort((a, b) => `${a.data} ${a.horaInicio ?? ''}`.localeCompare(`${b.data} ${b.horaInicio ?? ''}`)).slice(0, 5).map((e) => ({ titulo: e.titulo, data: e.data })) : null,
   };
 }

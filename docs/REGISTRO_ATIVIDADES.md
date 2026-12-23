@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Ajustes da agenda no portal do morador
+- Atividade: horário sem segundos na agenda dinâmica; quadro "Agenda da associação" lendo a Agenda Oficial.
+- Arquivos modificados: `app/portal/page.tsx`, `src/painel/morador.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: usa `listarAgenda` (mesma fonte da administração); sem migração.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Aviso de saída dentro de Minha unidade
 - Atividade: botão "Aviso de saída" na tela Minha unidade; item retirado do menu; quadro "Acesso rápido" retirado da tela inicial do morador; cabeçalho "Portal do morador" maior com busca (`/portal/busca`, `src/painel/busca_morador.ts`, `src/site/busca-portal.tsx`); agenda do morador ligada à Agenda Oficial (`listarAgenda`) e permissão agenda.ver para o papel morador (migração 0118, aplicar na produção antes do merge).
 - Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/unidade/page.tsx`, `app/portal/page.tsx`, `app/padrao-portal.css`, docs/CHANGELOG.md.
