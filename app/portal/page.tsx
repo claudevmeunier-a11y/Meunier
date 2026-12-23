@@ -14,6 +14,9 @@ import { emailDoUsuario } from '@/src/identidade/servico';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
+import { compromissosDoDia } from '@/src/painel/agenda_dia';
+import { listarPublicados } from '@/src/comunicacao/servico';
+import { DestaquesRotativos, type Destaque } from './destaques-rotativos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Início · Golden Park Ecolazer Residence' };
@@ -58,6 +61,17 @@ export default async function Pagina() {
     const hoje = hojeSaoPaulo();
     const visao = temPortal ? await painelDoMorador(pool, sessao.ctx, { email: await emailDoUsuario(pool, sessao.ctx.usuarioId).catch(() => null), unidadeId, hoje }) : null;
     const emAndamento = visao?.solicitacoes?.filter((x) => x.andamento).length ?? 0;
+    // Agenda dinâmica: eventos de hoje (se a conta vê a agenda) alternando com os comunicados publicados.
+    const [eventosHoje, comunicados] = temPortal ? await Promise.all([
+      compromissosDoDia(pool, sessao.ctx, hoje).catch(() => []),
+      listarPublicados(pool, sessao.ctx).catch(() => []),
+    ]) : [[], []];
+    const podeAgenda = permissoes.has('agenda.ver');
+    const evs: Destaque[] = eventosHoje.map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horario, categoria: e.categoria, local: e.local, href: podeAgenda ? '/portal/eventos' : undefined }));
+    const coms: Destaque[] = comunicados.slice(0, 6).map((c) => ({ tipo: 'comunicado', titulo: c.titulo, resumo: c.corpo.replace(/\s+/g, ' ').trim().slice(0, 180), data: c.publicadoEm ? new Date(c.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null }));
+    // Intercala: evento, comunicado, evento, comunicado...
+    const destaques: Destaque[] = [];
+    for (let i = 0; i < Math.max(evs.length, coms.length); i++) { if (evs[i]) destaques.push(evs[i]!); if (coms[i]) destaques.push(coms[i]!); }
     return (
       <>
         <div className="painel-topo">
@@ -66,6 +80,7 @@ export default async function Pagina() {
             <p className="painel-data">{dataPorExtenso(hojeSaoPaulo())}{unidade ? ` · Unidade ${unidade}` : ''}</p>
           </div>
         </div>
+        {temPortal && <DestaquesRotativos itens={destaques} dataHoje={hoje.split('-').reverse().join('/')} />}
         {visao && (
           <>
             <section className="painel-indicadores" aria-label="Resumo da unidade">
