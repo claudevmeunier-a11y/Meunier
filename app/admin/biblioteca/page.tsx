@@ -13,6 +13,15 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Biblioteca · Administração' };
 
 const ROTULO_CATEGORIA: Record<string, string> = {
+  documentos_institucionais: 'Documentos institucionais',
+  regulamentos_areas_comuns: 'Regulamentos de áreas comuns',
+  leis: 'Leis',
+  decretos: 'Decretos',
+  projetos_associacao: 'Projetos da associação',
+  informacoes_uteis: 'Informações úteis',
+  comunicacao_interna: 'Comunicação interna',
+  guias: 'Guias',
+  comunicados: 'Comunicados',
   estatuto_regulamentos: 'Estatuto e Regulamentos',
   assembleias: 'Assembleias',
   transparencia: 'Transparência',

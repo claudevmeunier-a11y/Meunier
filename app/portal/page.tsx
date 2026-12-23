@@ -18,12 +18,15 @@ import { listarAgenda } from '@/src/painel/agenda';
 import { CALENDARIOS } from '@/src/servicos/eventos_associacao';
 import { listarPublicados } from '@/src/comunicacao/servico';
 import { DestaquesRotativos, type Destaque } from './destaques-rotativos';
+import { AgendaMesConsulta } from '@/src/site/agenda-mes';
+import { dataValida, gradeDoMes, mesPorExtenso, somarMeses } from '@/src/painel/datas';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Início · Golden Park Ecolazer Residence' };
 
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ data?: string; evento?: string }> }) {
+  const busca = await searchParams;
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal');
   const pool = obterPool();
@@ -68,6 +71,11 @@ export default async function Pagina() {
       listarPublicados(pool, sessao.ctx).catch(() => []),
     ]) : [[], []];
     const podeAgenda = permissoes.has('agenda.ver');
+    const dataMes = busca.data && dataValida(busca.data) ? busca.data : hoje;
+    const gradeMes = gradeDoMes(dataMes);
+    const tituloMes = mesPorExtenso(dataMes);
+    const mes = temPortal && podeAgenda ? await listarAgenda(pool, sessao.ctx, gradeMes[0]!, gradeMes[41]!)
+      .then((a) => ({ itens: a.itens, data: dataMes, titulo: tituloMes.charAt(0).toUpperCase() + tituloMes.slice(1) })).catch(() => null) : null;
     const evs: Destaque[] = [...eventosHoje].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '')).map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horaInicio ? `${e.horaInicio.slice(0, 5)}${e.horaFim ? `–${e.horaFim.slice(0, 5)}` : ''}` : null, categoria: CALENDARIOS[e.calendario as keyof typeof CALENDARIOS] ?? 'Associação', local: e.local, href: podeAgenda ? `/portal/agenda/evento?data=${e.data}&id=${encodeURIComponent(e.id)}` : undefined, imagem: e.imagemUrl }));
     const coms: Destaque[] = comunicados.slice(0, 6).map((c) => ({ tipo: 'comunicado', titulo: c.titulo, resumo: c.corpo.replace(/\s+/g, ' ').trim().slice(0, 180), data: c.publicadoEm ? new Date(c.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null }));
     // Intercala: evento, comunicado, evento, comunicado...
@@ -82,6 +90,10 @@ export default async function Pagina() {
           </div>
         </div>
         {temPortal && <DestaquesRotativos itens={destaques} dataHoje={hoje.split('-').reverse().join('/')} />}
+        {/* Agenda do mês igual à da administração, só para consulta. */}
+        {mes && <AgendaMesConsulta pool={pool} ctx={sessao.ctx} itens={mes.itens} data={mes.data} hoje={hoje} titulo={mes.titulo}
+          anterior={somarMeses(mes.data, -1)} proximo={somarMeses(mes.data, 1)} evento={busca.evento}
+          href={(q) => `/portal?data=${q.data ?? mes.data}${q.evento ? `&evento=${encodeURIComponent(q.evento)}` : ''}`} />}
         {/* Tela inicial do morador (dez/2026): só a saudação e a agenda dinâmica. Indicadores, solicitações, reservas e o quadro de agenda saíram desta tela. */}
         {/* Morador: sem o quadro "Acesso rápido" (as áreas ficam no menu lateral). */}
         {mostrarAtalhos && !visao && grupos.map((g) => (
