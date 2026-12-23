@@ -26,15 +26,15 @@ function SetaDireita() {
   );
 }
 
-/** Atalhos da unidade. Sem link = funcionalidade ainda não ligada (aparece como "Em breve", não como operacional). */
+/** Atalhos da unidade. Sem link = funcionalidade em desenvolvimento (aparece com a etiqueta, não como operacional). */
 const ATALHOS_UNIDADE: { titulo: string; icone: ChaveIcone; href: string | null }[] = [
   { titulo: 'Documentos da unidade', icone: 'doc', href: '#obras' },
   { titulo: 'Boletos', icone: 'moeda', href: null },
   { titulo: 'Ocorrências e reclamações', icone: 'megafone', href: '/portal/servicos' },
   { titulo: 'Notificações e infrações', icone: 'escudo', href: '/portal/unidade/notificacoes' },
   { titulo: 'Dependentes', icone: 'pessoas', href: '#dependentes' },
-  { titulo: 'Encomendas', icone: 'pacote', href: '/portal/encomendas' },
-  { titulo: 'Reservas', icone: 'calendario', href: '/portal/reservas' },
+  { titulo: 'Encomendas', icone: 'pacote', href: null },
+  { titulo: 'Reservas', icone: 'calendario', href: null },
   { titulo: 'Aviso de saída', icone: 'saida', href: '/portal/saida' },
   { titulo: 'Prestação de contas', icone: 'grafico', href: '/portal/financeiro' },
   { titulo: 'Histórico', icone: 'relogio', href: '/portal/unidade/historico' },
@@ -126,7 +126,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <span className="inicio-cartao unidade-atalho-breve" key={a.titulo} aria-disabled="true">
                   <span className="inicio-cartao-icone"><Icone chave={a.icone} /></span>
                   <span className="inicio-cartao-titulo">{a.titulo}</span>
-                  <span className="unidade-atalho-selo">Em breve</span>
+                  <span className="unidade-atalho-selo">Em desenvolvimento</span>
                 </span>
               ))}
             </nav>
