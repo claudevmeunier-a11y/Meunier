@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Agenda da administração: o painel "Compromisso" passa a se chamar "Evento", com o mesmo cabeçalho das outras fichas; botões de WhatsApp (verde) e Instagram com cor visível; dados da ficha alinhados.
 - Vagas fixas do Food Truck: caixa "Confirmação por e-mail", desligada por padrão. Quando a administração liga (a pedido do fornecedor), as visitas daquela vaga recebem o e-mail de confirmação e seguem a regra de falta dos não fixos. Migração 0120.
 - Agenda da administração: ao clicar numa visita de food truck, o painel do compromisso mostra a ficha completa (tipos de comida, especialidade, pagamento, encomendas, entrega, observação) e os botões de cardápio (link ou PDF), WhatsApp e Instagram.
 - Agenda da administração (mês): a lista do dia tem a mesma altura do calendário; com muitos eventos a fonte diminui e, no limite, a lista rola.

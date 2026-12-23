@@ -85,7 +85,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       <span className="agenda-item-texto"><time>{horario(i)}</time><span>{tituloItem(i)}</span></span>
     </Link>
   );
-  const faixa = (titulo: string) => <header className="painel-faixa agenda-oficial-faixa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h2>{titulo}</h2></header>;
+  const faixa = (titulo: string, acao?: React.ReactNode) => <header className="painel-faixa agenda-oficial-faixa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h2>{titulo}</h2>{acao}</header>;
   const diasDoMes = gradeDoMes(data).filter(d => d.slice(0, 7) === data.slice(0, 7));
   const primeiraColuna = new Date(`${diasDoMes[0]}T12:00:00Z`).getUTCDay() + 1;
 
@@ -215,11 +215,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </section>
 
         {(selecionado || b.novo) && (
-          <aside className="painel-cartao agenda-painel" aria-label={selecionado ? 'Detalhes do compromisso' : 'Novo compromisso'}>
-            <header className="painel-faixa">
-              <h2>{selecionado ? 'Compromisso' : 'Novo compromisso'}</h2>
-              <Link href={link({})} className="painel-faixa-acao" aria-label="Fechar">✕</Link>
-            </header>
+          <aside className="painel-cartao agenda-painel" aria-label={selecionado ? 'Detalhes do evento' : 'Novo evento'}>
+            {faixa(selecionado ? 'Evento' : 'Novo evento', <Link href={link({})} className="painel-faixa-acao agenda-painel-fechar" aria-label="Fechar">✕</Link>)}
             {selecionado && (
               <dl className="processo-dados">
                 <div><dt>Evento</dt><dd className="agenda-oficial-evento-link"><ImagemAgenda src={selecionado.imagemUrl} titulo={tituloItem(selecionado)} calendario={selecionado.calendario} /><span>{tituloItem(selecionado)}</span></dd></div>
@@ -233,12 +230,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
               </dl>
             )}
             {ft && (
-              <div className="perfis-conteudo agenda-ficha-ft">
+              <div className="agenda-ficha-ft">
                 {ftLinhas.length > 0 && <dl className="processo-dados">{ftLinhas.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>}
                 <div className="agenda-ficha-acoes">
                   {ftCardapio && <a className="botao" href={ftCardapio} target="_blank" rel="noopener noreferrer">Ver cardápio</a>}
-                  {ftZap?.link && <a className="botao botao-secundario" href={ftZap.link} target="_blank" rel="noopener noreferrer">WhatsApp{ftZap.tel ? ` · ${ftZap.tel}` : ''}</a>}
-                  {ftInsta && <a className="botao botao-secundario" href={ftInsta} target="_blank" rel="noopener noreferrer">Instagram</a>}
+                  {ftZap?.link && <a className="botao agenda-botao-whatsapp" href={ftZap.link} target="_blank" rel="noopener noreferrer">WhatsApp{ftZap.tel ? ` · ${ftZap.tel}` : ''}</a>}
+                  {ftInsta && <a className="botao agenda-botao-instagram" href={ftInsta} target="_blank" rel="noopener noreferrer">Instagram</a>}
                 </div>
               </div>
             )}
