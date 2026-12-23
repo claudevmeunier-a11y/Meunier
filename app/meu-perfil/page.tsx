@@ -77,8 +77,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </summary>
             <form action={trocarSenhaAcao} className="gp-formulario">
               <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
-              <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
-              <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
+              <label>Nova senha (mínimo 6 caracteres, com letras e números)<input name="novaSenha" type="password" required minLength={6} autoComplete="new-password" /></label>
+              <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={6} autoComplete="new-password" /></label>
               <div className="acao-com-nota">
                 <button className="botao-verde" type="submit">Trocar senha</button>
                 <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>

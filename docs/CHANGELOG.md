@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Senha (todos os perfis): mínimo de 6 caracteres, com ao menos uma letra e um número (antes: mínimo de 8, de qualquer tipo). Vale para cadastro, troca, redefinição e senha temporária; regra única em `src/identidade/politica_senha.ts`. Senhas atuais continuam valendo; a regra se aplica na próxima troca.
 - Ficha do Food Truck: botão "Trocar e-mail" ao lado de "Trocar senha". O fornecedor troca o próprio e-mail de acesso informando o novo e-mail (duas vezes) e a senha atual; a troca encerra as sessões, invalida links de redefinição pendentes, avisa o e-mail anterior e fica na auditoria. A tela de login mostra o aviso da troca de senha e de e-mail.
 - Ficha do Food Truck: o cardápio pode ser informado por link ou anexado em PDF (até 5 MB). O PDF ganha um link público (`/cardapio/<token assinado>`) que abre no navegador; com PDF anexado, a Agenda Oficial mostra o PDF no lugar do link. A administração vê os dois na ficha do fornecedor. Migração `0117` (só inclui colunas).
 - Ficha do Food Truck: a caixa "Excluir documento anexado ao salvar" fica com tamanho normal e alinhada à esquerda, junto do texto.
