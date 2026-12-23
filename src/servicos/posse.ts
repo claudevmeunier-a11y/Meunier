@@ -29,6 +29,43 @@ export async function pedidosParaVerificarPosse(pool: pg.Pool, ctx: Contexto) {
   });
 }
 
+/** Pedidos de posse ou aluguel de UMA unidade, abertos ou já decididos. Exige posse.verificar. */
+export async function posseDaUnidade(pool: pg.Pool, ctx: Contexto, unidadeIdentificador: string) {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'posse.verificar');
+    const r = await c.query(
+      `SELECT a.id, a.protocolo, a.condicao, a.estado, a.criado_em,
+              (SELECT string_agg(d.nome, ', ' ORDER BY d.criado_em)
+                 FROM servicos.documentos_mudanca d
+                WHERE d.organizacao_id = a.organizacao_id AND d.autorizacao_id = a.id AND d.tipo = 'contrato') AS contratos,
+              (SELECT v.decisao FROM servicos.verificacoes_posse v
+                WHERE v.organizacao_id = a.organizacao_id AND v.autorizacao_id = a.id
+                ORDER BY v.verificado_em DESC LIMIT 1) AS ultima_decisao
+         FROM servicos.autorizacoes_mudanca a
+        WHERE a.organizacao_id = $1 AND a.unidade_identificador = $2 AND a.condicao IN ('proprietario','inquilino')
+        ORDER BY a.criado_em DESC`,
+      [ctx.organizacaoId, unidadeIdentificador],
+    );
+    return r.rows as { id: string; protocolo: string; condicao: string; estado: string; criado_em: Date; contratos: string | null; ultima_decisao: DecisaoPosse | null }[];
+  });
+}
+
+/** Quantos pedidos de posse ou aluguel aguardam verificação. Exige posse.verificar. */
+export async function contarPosseParaVerificar(pool: pg.Pool, ctx: Contexto): Promise<number> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'posse.verificar');
+    const r = await c.query(
+      `SELECT count(*)::int AS total
+         FROM servicos.autorizacoes_mudanca a
+        WHERE a.organizacao_id = $1 AND a.estado = 'aberta' AND a.condicao IN ('proprietario','inquilino')
+          AND NOT EXISTS (SELECT 1 FROM servicos.verificacoes_posse v
+                           WHERE v.organizacao_id = a.organizacao_id AND v.autorizacao_id = a.id)`,
+      [ctx.organizacaoId],
+    );
+    return r.rows[0].total as number;
+  });
+}
+
 /**
  * Administradora verifica o documento de posse ou de aluguel. Reprovação exige motivo e avisa o solicitante por e-mail.
  * Não aprova a mudança: a decisão final continua com o Setor de Obras.
