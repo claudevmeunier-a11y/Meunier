@@ -1,11 +1,9 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
-import { Saudacao } from '@/src/site/saudacao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { CATEGORIAS_RESTAURANTE, listarEventosRestaurante, lerFichaRestaurante } from '@/src/servicos/restaurante';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +12,7 @@ export const metadata = { title: 'Restaurante · Golden Park Ecolazer Residence'
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
   const sessao = await sessaoBase();
-  if (!sessao) notFound();
+  if (!sessao) redirect('/entrar');
   const pool = obterPool();
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'restaurante.gerenciar'));
@@ -22,22 +20,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     if (e instanceof ErroAutorizacao) return <p role="alert">Sua conta não tem acesso ao módulo Restaurante.</p>;
     throw e;
   }
-  const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   const ficha = await lerFichaRestaurante(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const eventos = ficha ? (await listarEventosRestaurante(pool, sessao.ctx.organizacaoId)).filter((e) => e.estado !== 'cancelado' && e.data >= hoje) : [];
 
   return (
-    <div className="perfis-tela portal-tela ft-campos">
+    <div className="perfis-tela portal-tela ft-campos rest-controle">
       <div className="perfis-titulo">
         <h1>Restaurante</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 0-3 2-3 5v4h3" /></svg>
       </div>
       <p className="ft-subtitulo">Gerencie seus eventos e divulgue a programação do restaurante.</p>
-      <Saudacao nome={nome}>
-        <p className="inicio-complemento">Organize seus eventos e acompanhe a programação.</p>
-      </Saudacao>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 

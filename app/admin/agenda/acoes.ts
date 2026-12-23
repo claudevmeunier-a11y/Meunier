@@ -16,7 +16,7 @@ async function imagem(fd: FormData): Promise<Buffer | undefined> {
 
 async function dados(fd: FormData): Promise<DadosCompromisso> {
   const t = (k: string) => String(fd.get(k) ?? '');
-  return { titulo: t('titulo'), tipo: t('tipo'), data: t('data'), horaInicio: t('horaInicio'), horaFim: t('horaFim'), local: t('local'), responsavel: t('responsavel'), descricao: t('descricao'), calendario: t('calendario'), imagem: await imagem(fd), removerImagem: fd.get('removerImagem') === 'on' };
+  return { titulo: t('titulo'), tipo: t('tipo'), data: t('data'), horaInicio: t('horaInicio'), horaFim: t('horaFim'), local: t('local'), responsavel: t('responsavel'), descricao: t('descricao'), calendario: t('calendario'), visibilidade: t('visibilidade'), imagem: await imagem(fd), removerImagem: fd.get('removerImagem') === 'on' };
 }
 
 /** Volta para a agenda preservando modo e data. Só aceita valores conhecidos. */

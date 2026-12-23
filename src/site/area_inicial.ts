@@ -1,6 +1,7 @@
 import 'server-only';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas, type Contexto } from '@/src/autorizacao/permissoes';
+import { destinoInicial } from './perfil-inicial';
 import { obterPool } from '@/src/nucleo/pool';
 
 /**
@@ -11,7 +12,5 @@ import { obterPool } from '@/src/nucleo/pool';
  */
 export async function areaInicialDoContexto(ctx: Contexto): Promise<string> {
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
-  if (permissoes.has('sistema.configurar')) return '/admin/painel';
-  if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) return '/portal/food-truck';
-  return '/portal';
+  return destinoInicial(permissoes);
 }

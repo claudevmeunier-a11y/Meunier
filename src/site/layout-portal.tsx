@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import type { Contexto } from '@/src/autorizacao/permissoes';
 import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { obterPool } from '@/src/nucleo/pool';
+import { perfilInicial } from './perfil-inicial';
+import { lerFichaRestaurante } from '@/src/servicos/restaurante';
 import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { EstruturaAdmin, type ItemMenuAdmin } from './admin/estrutura-admin';
@@ -27,6 +29,7 @@ const SUBITENS: Record<string, ItemMenuAdmin[]> = {
 const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
   { id: 'ft-visao', rotulo: 'Controle', href: '/portal/food-truck', icone: 'grafico' },
   { id: 'ft-agendar', rotulo: 'Agendamento', href: '/portal/food-truck/agendar', icone: 'calendario' },
+  { id: 'ft-agenda-oficial', rotulo: 'Agenda Oficial', href: '/portal/eventos', icone: 'calendario' },
   { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
   { id: 'ft-avaliacoes', rotulo: 'Avaliações', href: '/portal/food-truck/avaliacoes', icone: 'estrela' },
   { id: 'ft-perfil', rotulo: 'Meu perfil', href: '/portal/food-truck/ficha', icone: 'pessoas' },
@@ -50,6 +53,19 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
         {children}
       </EstruturaAdmin>
     );
+  }
+  const perfil = perfilInicial(permissoes);
+  if (perfil === 'restaurante' || perfil === 'morador') {
+    const conta = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
+    const ficha = perfil === 'restaurante' ? await lerFichaRestaurante(obterPool(), ctx.organizacaoId, ctx.usuarioId) : null;
+    const itens: ItemMenuAdmin[] = perfil === 'restaurante' ? [
+      {id:'rest-controle',rotulo:'Controle',href:'/portal/restaurante',icone:'grafico'},
+      {id:'rest-agenda',rotulo:'Agenda',href:'/portal/eventos',icone:'calendario'},
+      {id:'rest-eventos',rotulo:'Histórico de eventos',href:'/portal/restaurante/historico',icone:'relogio'},
+      {id:'rest-avaliacoes',rotulo:'Avaliações',href:'/portal/restaurante/avaliacoes',icone:'estrela'},
+      {id:'rest-perfil',rotulo:'Meu perfil',href:'/portal/restaurante/ficha',icone:'pessoas'},
+    ] : [{id:'agenda-oficial',rotulo:'Agenda Oficial',href:'/portal/eventos',icone:'calendario'}];
+    return <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(),ctx.usuarioId).catch(()=>null)} departamento={perfil === 'restaurante' ? 'Restaurante' : 'Morador'} rotuloMenu="Menu do portal" menuFornecedor semBuscaMenu inicio={itens[0]!.href} itens={itens} nomeUsuario={ficha?.nomeFantasia || conta} busca={null}>{children}</EstruturaAdmin>;
   }
   const [atalhos, nome] = await Promise.all([atalhosDaConta(obterPool(), permissoes), nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId)]);
   const itens: ItemMenuAdmin[] = [

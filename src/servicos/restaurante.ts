@@ -253,3 +253,13 @@ export async function duplicarEventoRestaurante(pool: pg.Pool, ctx: Contexto, id
     return novo;
   });
 }
+
+/** Primeira gravação real da ficha, registrada em auditoria; nunca usa a última edição como data de cadastro. */
+export async function primeiroCadastroRestaurante(pool: pg.Pool, ctx: Contexto): Promise<string | null> {
+  return comOrganizacao(pool, ctx.organizacaoId, async c => {
+    await exigir(c, ctx, 'restaurante.gerenciar');
+    const r = await c.query(`SELECT to_char(min(criado_em) AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS data
+      FROM auditoria.eventos WHERE organizacao_id=$1 AND alvo_id=$2 AND acao='ficha_restaurante_salva'`, [ctx.organizacaoId, ctx.usuarioId]);
+    return r.rows[0]?.data ?? null;
+  });
+}

@@ -19,7 +19,7 @@ export async function salvarFichaRestauranteAcao(fd: FormData): Promise<void> {
   try {
     await salvarFichaRestaurante(obterPool(), sessao.ctx, dadosFichaDoFormulario(fd));
   } catch (e) {
-    redirect(`${CAMINHO}/ficha?erro=${encodeURIComponent(mensagemDeErro(e))}`);
+    redirect(`${CAMINHO}/ficha?editar=1&erro=${encodeURIComponent(mensagemDeErro(e))}`);
   }
   redirect(`${CAMINHO}/ficha?ok=${encodeURIComponent('Cadastro salvo.')}`);
 }

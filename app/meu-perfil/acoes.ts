@@ -12,7 +12,7 @@ import { NOME_COOKIE, sessaoBase } from '@/src/site/sessao';
 
 const CAMINHO = '/meu-perfil';
 /** Telas de ficha de cadastro que podem receber de volta o resultado da foto (lista fechada). */
-const DESTINOS_FOTO = ['/meu-perfil', '/portal/food-truck/ficha'];
+const DESTINOS_FOTO = ['/meu-perfil', '/portal/food-truck/ficha', '/portal/restaurante/ficha'];
 const destinoFoto = (fd: FormData) => { const v = String(fd.get('voltar') ?? ''); return DESTINOS_FOTO.includes(v) ? v : CAMINHO; };
 
 /** Liga ou desliga o aviso de aniversário enviado aos moradores da unidade. */

@@ -6,6 +6,8 @@ import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { lerParametros } from '../servicos/food_truck_parametros';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario, type TipoEvento } from '../servicos/eventos_associacao';
 import { dataValida } from './datas';
+import { podeConsultarAgendaOficial, ocultarEspeciaisNaAgenda, podeConsultarAgendaInterna, EVENTO_PUBLICO_SQL } from './agenda-acesso';
+import { fornecedorEspecialSQL } from '../servicos/food_truck_especiais';
 import { tipoDocumentoReal } from '../servicos/servico';
 import { tituloFoodTruck } from '../servicos/publicacao_agenda/food_truck';
 import { AGENDA_ASSOCIACAO_ID, listarEventosDetalhados, type EventoGoogleDetalhado } from '../servicos/agenda_google';
@@ -39,6 +41,7 @@ export interface ItemAgenda {
   /** Imagem autorizada para consulta na agenda. */
   imagemUrl?: string | null;
   podeEditarImagem?: boolean;
+  visibilidade?: 'publico' | 'interno';
 }
 
 export interface DadosCompromisso {
@@ -53,6 +56,7 @@ export interface DadosCompromisso {
   calendario?: string;
   imagem?: Buffer;
   removerImagem?: boolean;
+  visibilidade?: string;
 }
 
 export const LIMITE_IMAGEM_EVENTO = 2 * 1024 * 1024;
@@ -84,7 +88,9 @@ export function validarCompromisso(d: DadosCompromisso) {
   if (local && local.length > 200) throw new ErroValidacao('O local pode ter até 200 caracteres.');
   if (responsavel && responsavel.length > 120) throw new ErroValidacao('O responsável pode ter até 120 caracteres.');
   if (descricao && descricao.length > 1000) throw new ErroValidacao('A descrição pode ter até 1.000 caracteres.');
-  return { titulo, tipo: d.tipo as TipoEvento, data, horaInicio, horaFim, local, responsavel, descricao };
+  if (d.visibilidade && !['interno','publico'].includes(d.visibilidade)) throw new ErroValidacao('Visibilidade inválida.');
+  const visibilidade = d.visibilidade === 'publico' ? 'publico' : 'interno';
+  return { titulo, tipo: d.tipo as TipoEvento, data, horaInicio, horaFim, local, responsavel, descricao, visibilidade };
 }
 
 /** Calendários que a conta pode gravar: o Gestor escolhe; a administração grava na agenda da Associação. */
@@ -95,28 +101,31 @@ function calendariosGravaveis(p: ReadonlySet<string>): Calendario[] {
 }
 
 export async function listarAgenda(
-  pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string,
+  pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string, somentePublicados = false,
 ): Promise<{ itens: ItemAgenda[]; podeCriar: boolean; calendariosGravaveis: Calendario[] }> {
   if (!dataValida(de) || !dataValida(ate) || ate < de) throw new ErroValidacao('Período inválido.');
   const cal = calendario && Object.hasOwn(CALENDARIOS, calendario) ? (calendario as Calendario) : null;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'agenda.ver');
     const p = await permissoesEfetivas(c, ctx);
-    const gravaveis = calendariosGravaveis(p);
+    if (somentePublicados ? !podeConsultarAgendaOficial(p) : !podeConsultarAgendaInterna(p)) throw new ErroAutorizacao('Sem permissão: agenda.ver');
+    const gravaveis = somentePublicados ? [] : calendariosGravaveis(p);
     const cores = await coresDaOrganizacao(c);
     // Eventos do Google no período: cor dos publicados pelo sistema e lista dos lançados à mão.
     let google: EventoGoogleDetalhado[] | null = null;
     try {
-      google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
+      if (!somentePublicados) google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
     } catch (erro) {
       console.error('Agenda: não foi possível ler o Google Agenda', erro);
     }
     const corPorEvento = new Map((google ?? []).map((e) => [e.id, e.colorId]));
     const ev = await c.query(
-      `SELECT id, titulo, tipo, agenda, to_char(data, 'YYYY-MM-DD') AS data, to_char(hora_inicio, 'HH24:MI') AS hi,
-              to_char(hora_fim, 'HH24:MI') AS hf, local, responsavel, descricao, imagem IS NOT NULL AS tem_imagem
-         FROM servicos.eventos_associacao
-        WHERE organizacao_id = $1 AND cancelado_em IS NULL AND data BETWEEN $2 AND $3 AND ($4::text IS NULL OR agenda = $4)`,
+      `SELECT e.id, e.titulo, e.tipo, e.agenda, to_char(e.data, 'YYYY-MM-DD') AS data,
+              to_char(${somentePublicados ? 'coalesce(r.hora_inicio,e.hora_inicio)' : 'e.hora_inicio'}, 'HH24:MI') AS hi,
+              to_char(${somentePublicados ? 'coalesce(r.hora_fim,e.hora_fim)' : 'e.hora_fim'}, 'HH24:MI') AS hf, e.local, e.responsavel, e.descricao, e.imagem IS NOT NULL AS tem_imagem, coalesce(to_jsonb(e)->>'visibilidade','interno') AS visibilidade, r.estado AS estado_restaurante
+         FROM servicos.eventos_associacao e
+         LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id
+        WHERE e.organizacao_id = $1 AND e.cancelado_em IS NULL AND e.data BETWEEN $2 AND $3 AND ($4::text IS NULL OR e.agenda = $4)
+         ${somentePublicados ? 'AND '+EVENTO_PUBLICO_SQL : ''}`,
       [ctx.organizacaoId, de, ate, cal],
     );
     const itens: ItemAgenda[] = ev.rows.map((l) => ({
@@ -124,6 +133,7 @@ export async function listarAgenda(
       calendario: l.agenda, tipo: l.tipo, local: l.local ?? null, responsavel: l.responsavel ?? null, descricao: l.descricao ?? null,
       cor: hexDe(colorIdGoogle(cores[l.agenda === 'restaurante' ? 'restaurante' : 'associacao'])),
       editavel: gravaveis.includes(l.agenda),
+      visibilidade: l.estado_restaurante==='publicado' || (l.estado_restaurante==null && l.visibilidade==='publico') ? 'publico' : 'interno',
       imagemUrl: l.tem_imagem ? `/admin/agenda/imagem-evento/${l.id}` : null,
       podeEditarImagem: gravaveis.length > 0,
     }));
@@ -131,12 +141,12 @@ export async function listarAgenda(
     const eventosDeVisitas = new Set<string>();
     {
       const ft = await c.query(
-        `SELECT a.id, f.usuario_id AS fornecedor_id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
+        `SELECT a.id, a.estado, f.usuario_id AS fornecedor_id, coalesce(f.nome, a.nome) AS nome, a.evento_id, to_char(a.data, 'YYYY-MM-DD') AS data,
                 coalesce(f.tipo_comida, a.categoria) AS categoria, to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf, coalesce(f.descricao, '') AS descricao, f.especialidade, u.foto_perfil IS NOT NULL AS tem_foto
            FROM servicos.agendamentos_food_truck a
            LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = a.organizacao_id AND f.usuario_id = a.agendado_por
            LEFT JOIN identidade.usuarios u ON u.id = f.usuario_id
-          WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3`,
+          WHERE a.organizacao_id = $1 AND a.estado IN ('agendada','confirmada') AND a.data BETWEEN $2 AND $3 ${somentePublicados ? "AND a.estado = 'confirmada'" : ''} ${somentePublicados && ocultarEspeciaisNaAgenda(p) ? 'AND NOT '+fornecedorEspecialSQL('a.organizacao_id','a.agendado_por','a.nome') : ''}`,
         [ctx.organizacaoId, de, ate],
       );
       for (const l of ft.rows) if (l.evento_id) eventosDeVisitas.add(l.evento_id as string);
@@ -145,13 +155,13 @@ export async function listarAgenda(
         itens.push({ id: l.id, origem: 'food_truck', data: l.data, horaInicio: l.hi ? `${l.hi}:00` : `${par.horaInicio}:00`, horaFim: l.hf ? `${l.hf}:00` : `${par.horaFim}:00`,
           nomeExibicao: l.nome, titulo: tituloFoodTruck({ nome: l.nome, categoria: l.categoria, descricao: l.descricao, especialidade: l.especialidade ?? null }), calendario: 'food_truck', tipo: null, local: null, responsavel: null, descricao: null,
           imagemUrl: l.tem_foto ? `/admin/agenda/foto/${l.id}` : null,
-          cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false });
+          cor: l.evento_id && corPorEvento.has(l.evento_id) ? hexDe(corPorEvento.get(l.evento_id)) : null, editavel: false, visibilidade: l.estado==='confirmada'?'publico':'interno' });
       }
     }
     // Histórico importado: consulta apenas nos perfis administrativos autorizados.
     // O arquivo não cria reservas nem expõe compromissos a outros perfis.
     const eventosDoArquivo = new Set<string>();
-    if (p.has('sistema.configurar') || p.has('cadastro.gerenciar')) {
+    if (!somentePublicados && (p.has('sistema.configurar') || p.has('cadastro.gerenciar'))) {
       // Permite publicar a aplicação sem interromper a agenda durante a instalação da migração.
       const instalada = (await c.query("SELECT to_regclass('servicos.agenda_google_arquivo') IS NOT NULL AS ok")).rows[0]?.ok;
       if (instalada) {
@@ -202,9 +212,9 @@ export async function criarCompromisso(pool: pg.Pool, ctx: Contexto, d: DadosCom
     const calendario = (d.calendario || gravaveis[0]) as Calendario;
     if (!gravaveis.includes(calendario)) throw new ErroAutorizacao('Sem permissão para gravar nesta agenda.');
     const r = await c.query(
-      `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, descricao, criado_por, agenda, hora_inicio, hora_fim, local, responsavel, imagem, imagem_tipo)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
-      [ctx.organizacaoId, v.titulo, v.tipo, v.data, v.descricao, ctx.usuarioId, calendario, v.horaInicio, v.horaFim, v.local, v.responsavel, d.imagem ?? null, tipoImagem],
+      `INSERT INTO servicos.eventos_associacao (organizacao_id, titulo, tipo, data, descricao, criado_por, agenda, hora_inicio, hora_fim, local, responsavel, imagem, imagem_tipo, visibilidade)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
+      [ctx.organizacaoId, v.titulo, v.tipo, v.data, v.descricao, ctx.usuarioId, calendario, v.horaInicio, v.horaFim, v.local, v.responsavel, d.imagem ?? null, tipoImagem, v.visibilidade],
     );
     const id = r.rows[0].id as string;
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_associacao_criado', alvoTipo: 'evento', alvoId: id, dados: { tipo: v.tipo, data: v.data } });
@@ -239,9 +249,10 @@ export async function editarCompromisso(pool: pg.Pool, ctx: Contexto, id: string
       `UPDATE servicos.eventos_associacao SET titulo = $3, tipo = $4, data = $5, descricao = $6, hora_inicio = $7, hora_fim = $8,
               local = $9, responsavel = $10, atualizado_em = now(), atualizado_por = $11,
               imagem = CASE WHEN $12 THEN NULL WHEN $13::bytea IS NOT NULL THEN $13 ELSE imagem END,
-              imagem_tipo = CASE WHEN $12 THEN NULL WHEN $13::bytea IS NOT NULL THEN $14 ELSE imagem_tipo END
+              imagem_tipo = CASE WHEN $12 THEN NULL WHEN $13::bytea IS NOT NULL THEN $14 ELSE imagem_tipo END,
+              visibilidade = COALESCE($15,visibilidade)
         WHERE organizacao_id = $1 AND id = $2`,
-      [ctx.organizacaoId, id, v.titulo, v.tipo, v.data, v.descricao, v.horaInicio, v.horaFim, v.local, v.responsavel, ctx.usuarioId, Boolean(d.removerImagem), d.imagem ?? null, tipoImagem],
+      [ctx.organizacaoId, id, v.titulo, v.tipo, v.data, v.descricao, v.horaInicio, v.horaFim, v.local, v.responsavel, ctx.usuarioId, Boolean(d.removerImagem), d.imagem ?? null, tipoImagem, d.visibilidade ? v.visibilidade : null],
     );
     await registrar(c, { organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'evento_associacao_alterado', alvoTipo: 'evento', alvoId: id, dados: { dataAnterior: antes.data, dataNova: v.data } });
   });
@@ -262,11 +273,14 @@ export async function cancelarCompromisso(pool: pg.Pool, ctx: Contexto, id: stri
 }
 
 /** Imagem de evento local, somente para contas autorizadas a ver sua agenda. */
-export async function imagemEventoAgenda(pool: pg.Pool, ctx: Contexto, id: string): Promise<{ tipo: string; dados: Buffer } | null> {
+export async function imagemEventoAgenda(pool: pg.Pool, ctx: Contexto, id: string, somentePublicados = false): Promise<{ tipo: string; dados: Buffer } | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'agenda.ver');
-    const r = await c.query(`SELECT imagem, imagem_tipo FROM servicos.eventos_associacao WHERE organizacao_id=$1 AND id=$2 AND cancelado_em IS NULL AND imagem IS NOT NULL`, [ctx.organizacaoId, id]);
+    const p = await permissoesEfetivas(c, ctx);
+    if (somentePublicados ? !podeConsultarAgendaOficial(p) : !podeConsultarAgendaInterna(p)) throw new ErroAutorizacao('Sem permissão: agenda.ver');
+    const r = await c.query(`SELECT e.imagem, e.imagem_tipo FROM servicos.eventos_associacao e LEFT JOIN servicos.eventos_restaurante r ON r.organizacao_id=e.organizacao_id AND r.evento_associacao_id=e.id
+      WHERE e.organizacao_id=$1 AND e.id=$2 AND e.cancelado_em IS NULL AND e.imagem IS NOT NULL
+      ${somentePublicados ? 'AND '+EVENTO_PUBLICO_SQL : ''}`, [ctx.organizacaoId, id]);
     const l = r.rows[0]; return l ? { tipo: l.imagem_tipo, dados: l.imagem } : null;
   });
 }
