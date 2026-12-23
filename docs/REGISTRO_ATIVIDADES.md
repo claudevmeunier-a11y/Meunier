@@ -2,6 +2,11 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Faixa do painel Evento alinhada
+- Atividade: o botão de fechar aumentava a faixa (60 px contra 44 px); compactado. Cor do WhatsApp com seletor mais específico.
+- Arquivos modificados: `app/admin/agenda/agenda-oficial.css`.
+- Testes realizados: `npm test`, `npm run typecheck`; medido no site.
+- Resultado da publicação: PR aberto.
 ### 2026-12-23 — Claude Code — Financeiro do morador (prestação de contas)
 - Atividade: botão "Financeiro" no menu do morador e painel com saldo, receitas, despesas por grupo, contas e fundos e evolução mensal, a pedido do proprietário.
 - Arquivos modificados: `db/migrations/0121_demonstrativos_financeiros.sql`, `src/financeiro/*`, `app/portal/financeiro/*`, `src/site/atalhos_portal.ts`, `src/site/layout-portal.tsx`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.
