@@ -154,3 +154,5 @@ html[data-tema="escuro"] .ft-grafico-barra { background: #82b999; }
 .ft-cardapio-pdf input[type="file"] { width: 100%; min-height: 34px; box-sizing: border-box; }
 .ft-cardapio-nota { font-size: .78rem; color: #5e6963; }
 html[data-tema="escuro"] .ft-cardapio-nota { color: #c7d3ca; }
+.ft-central-dados .ft-dado-separador { border-top: 1px solid var(--ds-borda); padding-top: 10px; margin-top: 4px; }
+.ft-central-dados .ft-dado-separador dt { color: var(--ds-verde-escuro); font-weight: 700; }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Ficha do fornecedor (administração), quadro "Cadastro": mesma ordem e mesmos títulos da ficha que o fornecedor vê no portal (Nome do Food Truck, E-mail, Categoria, WhatsApp, Tipos de comida, Cardápio, Responsável, Endereço, veículo em quatro campos, Placa, Documento, Início e Término do atendimento, Instagram, divulgação do WhatsApp, Formas de pagamento). Os dados só da administração ficam abaixo, em "Dados da administração".
 - Foto do perfil em todas as telas (Meu perfil de todos os perfis, ficha do Food Truck e ficha do fornecedor na administração): opções no lápis sobre a foto, no lugar dos botões. Remover pede confirmação.
 - Ficha do fornecedor (administração): os botões "Trocar foto", "Editar / recortar" e "Remover foto" dão lugar ao lápis sobre a foto, como no portal do Food Truck; as opções aparecem ao tocar no lápis.
 - Botão de olho para mostrar/ocultar a senha em todos os campos de senha (login, redefinição, nova senha, cadastro, Meu perfil e ficha do Food Truck), no lugar da caixa "Mostrar senha". Componente único `src/site/input-senha.tsx`.

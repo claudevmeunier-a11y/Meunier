@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Ficha do fornecedor na administração no formato do portal
+- Atividade: quadro "Cadastro" reorganizado na mesma ordem e com os mesmos títulos da ficha do fornecedor; dados exclusivos da administração em seguida.
+- Arquivos modificados: `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, `app/padrao-portal.css`, docs/CHANGELOG.md.
+- Decisões técnicas: só exibição; endereço e documento continuam restritos a `food_truck.documentos`; sem horário próprio, mostra a faixa da Parametrização.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Lápis na foto do perfil em todos os perfis
 - Atividade: o `EditorFotoPerfil` passa a usar o lápis sobre a foto em todas as telas (antes só no Food Truck).
 - Arquivos modificados: `src/site/editor-foto-perfil.tsx`, `app/portal/food-truck/ficha/foto-food-truck.css`, páginas que importavam o CSS, docs/CHANGELOG.md.
