@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Portal do morador: botão "Ranking do tênis" no menu lateral (em ordem alfabética), que abre em nova aba o aplicativo do ranking (https://ranking-de-tenis-golden-park.web.app/login). O menu passa a aceitar endereços externos, sempre em nova aba.
 - Tela inicial do morador: agenda dinâmica no topo, alternando a cada 6 segundos os eventos do dia (associação e food trucks, para quem vê a agenda) e os comunicados publicados. Pausa ao passar o mouse ou focar, setas e pontos para navegar, barra de tempo; respeita a opção de reduzir animações.
 - Dashboard do Food Truck, "Categorias no período": percentual dentro de cada cor da barra (à esquerda) e o nome da categoria com a quantidade logo abaixo da cor, ocupando menos espaço.
 - Dashboard do Food Truck: o texto no centro da rosca "Reservas do mês" (antes "agendamentos", que saía do círculo) passa a ser "reservas"; textos longos no centro das roscas se ajustam ao círculo.
