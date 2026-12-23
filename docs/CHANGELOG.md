@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Dados fictícios de homologação (`scripts/demo_sintetico.ts`): a conta de demonstração passa a receber também o papel "Gestor do sistema". Sem ele, a ação "Preparar homologação" parava em "Sem permissão: unidades.dados", porque cadastrar unidade exige `unidades.dados` e vincular perfis exige `usuarios.gerenciar`, permissões que o papel "Administrador" não tem. Nenhuma permissão de produção foi alterada.
 - Homologação: ramo `homologacao` no Neon (sem dados reais) e ação manual "Preparar homologação" no GitHub (zera só esse banco, aplica as migrações e cria dados fictícios; recusa a produção).
 - Colaboração ChatGPT + Claude Code: AGENTS.md com regras comuns; documentos de projeto em `docs/` (regras de negócio, status, homologação, pendências, registro de atividades e avaliação da integração com a OpenAI). `ARQUITETURA.md` e `CHANGELOG.md` passam para `docs/`. Nenhum código ou regra alterado.
 - Lembrete do Food Truck por e-mail: uma só família de fonte (Arial/Helvetica) em todo o e-mail; o nome do food truck deixa de usar fonte e cor diferentes, ficando só em negrito.

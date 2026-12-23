@@ -42,6 +42,16 @@ export async function criarDemonstracao(): Promise<{ protocolo: string; emails: 
     for (const m of ['portal_morador', 'cadastro_basico']) await definirModulo(plataforma, orgId, m, true);
 
     const adminId = (await dono.query('SELECT u.id FROM identidade.usuarios u WHERE u.email = $1', [emails.admin])).rows[0].id as string;
+    // A conta de demonstração também recebe "Gestor do sistema": é ela que cadastra unidades (unidades.dados)
+    // e vincula os demais perfis (usuarios.gerenciar), permissões que o papel "Administrador" não tem.
+    await dono.query(
+      `INSERT INTO identidade.participacao_papeis (participacao_id, papel_id)
+       SELECT p.id, pa.id FROM identidade.participacoes p, identidade.papeis pa
+        WHERE p.organizacao_id = $1 AND p.usuario_id = $2
+          AND pa.organizacao_id = $1 AND pa.codigo = 'gestor_sistema'
+       ON CONFLICT DO NOTHING`,
+      [orgId, adminId],
+    );
     const admCtx = { organizacaoId: orgId, usuarioId: adminId };
     await criarUnidade(app, admCtx, { identificador: 'DEMO-1', tipo: 'casa', agrupamento: 'DEMO' });
 
