@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Ficha do Food Truck: o cardápio pode ser informado por link ou anexado em PDF (até 5 MB). O PDF ganha um link público (`/cardapio/<token assinado>`) que abre no navegador; com PDF anexado, a Agenda Oficial mostra o PDF no lugar do link. A administração vê os dois na ficha do fornecedor. Migração `0117` (só inclui colunas).
 - Ficha do Food Truck: a caixa "Excluir documento anexado ao salvar" fica com tamanho normal e alinhada à esquerda, junto do texto.
 - Food Truck, "Tipos de comida": novas opções (Curau, Linguiça artesanal, Queijos, Vinhos, Cervejas artesanais, Cafés, Pães, Tapioca, Churros, Caldos e sopas, Massas, Frutos do mar, Comida árabe, mexicana, nordestina e mineira, Chocolates, Empanadas, Frios e embutidos, Mel e produtos naturais). Lista em ordem alfabética, com "Outros" por último. Seleções já gravadas não mudam.
 - Vagas fixas: na coluna Horário, a palavra "Padrão" dá lugar ao horário da Parametrização (hoje 18:00 às 22:00).

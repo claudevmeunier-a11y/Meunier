@@ -88,6 +88,13 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
             <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>
             <input type="url" name="cardapioUrl" maxLength={500} placeholder="https://" defaultValue={ficha?.cardapioUrl ?? ''} />
           </label>
+          <div className="perfis-campo ft-c6 ft-documento-acoes ft-cardapio-pdf">
+            <label htmlFor="ft-cardapio-pdf" className="perfis-campo-rotulo">Ou cardápio em PDF (opcional, até 5 MB)</label>
+            {ficha?.cardapioPdfNome && <span className="ficha-caixa ft-documento-atual">{ficha.cardapioPdfUrl ? <a href={ficha.cardapioPdfUrl} target="_blank" rel="noopener noreferrer">{ficha.cardapioPdfNome}</a> : ficha.cardapioPdfNome}</span>}
+            <input id="ft-cardapio-pdf" type="file" name="cardapioPdf" accept="application/pdf,.pdf" />
+            {ficha?.cardapioPdfNome && <label className="ft-divulgacao-check"><input type="checkbox" name="removerCardapioPdf" /> Excluir cardápio em PDF ao salvar</label>}
+            <small className="ft-cardapio-nota">Com PDF anexado, a Agenda Oficial mostra o PDF no lugar do link.</small>
+          </div>
         </fieldset>
         <fieldset className="ft-divulgacao">
           <legend>Divulgação na Agenda Oficial (opcional)</legend>

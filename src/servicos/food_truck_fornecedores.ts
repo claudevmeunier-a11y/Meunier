@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { urlCardapioPdf } from './food_truck_cardapio';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import type { CategoriaFoodTruck } from './food_truck';
@@ -123,6 +124,8 @@ export type FichaFornecedorAdmin = FornecedorResumo & {
   /** Horário de atendimento escolhido pelo fornecedor (null: faixa da Parametrização). */
   horario: { inicio: string; fim: string } | null;
   cardapioUrl: string | null;
+  /** Link público do cardápio em PDF, quando anexado. */
+  cardapioPdfUrl: string | null;
   /** Divulgação na Agenda Oficial (mesmos campos da ficha do portal). */
   comercial: DadosComerciais;
   /** Só com food_truck.documentos (dado pessoal). */
@@ -147,7 +150,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
     await exigir(c, ctx, 'food_truck.gerenciar');
     const podeDadosPessoais = (await permissoesEfetivas(c, ctx)).has('food_truck.documentos');
     const r = await c.query(
-      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.tipos_alimento, f.descricao, f.whatsapp, f.cardapio_url, f.responsavel_nome, f.endereco, f.placa,
+      `SELECT f.usuario_id, (SELECT u.email FROM identidade.usuarios u WHERE u.id = f.usuario_id) AS email, f.nome, f.tipo_comida, f.tipos_alimento, f.descricao, f.whatsapp, f.cardapio_url, (f.cardapio_pdf_nome IS NOT NULL) AS tem_cardapio_pdf, f.responsavel_nome, f.endereco, f.placa,
               to_char(f.hora_inicio, 'HH24:MI') AS hi, to_char(f.hora_fim, 'HH24:MI') AS hf,
               f.tipo_veiculo, f.marca_veiculo, f.modelo_veiculo, f.cor_veiculo, f.documento_nome, f.documento_tipo,
               (f.documento IS NOT NULL) AS tem_documento, ${COMPLETO_SQL} AS completo,
@@ -195,6 +198,7 @@ export async function fichaFornecedorAdmin(pool: pg.Pool, ctx: Contexto, usuario
       descricao: l.descricao as string,
       horario: l.hi && l.hf ? { inicio: l.hi as string, fim: l.hf as string } : null,
       cardapioUrl: (l.cardapio_url as string | null) ?? null,
+      cardapioPdfUrl: l.tem_cardapio_pdf ? urlCardapioPdf(ctx.organizacaoId, l.usuario_id as string) : null,
       comercial: {
         especialidade: l.especialidade ?? null, instagram: l.instagram ?? null, formasPagamento: (l.formas_pagamento as string[] | null) ?? [],
         aceitaEncomendas: l.aceita_encomendas ?? null, fazEntrega: l.faz_entrega ?? null, observacaoComercial: l.observacao_comercial ?? null,
