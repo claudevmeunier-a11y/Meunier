@@ -15,6 +15,7 @@ import { linksDaVisita } from './food_truck_link_email';
 import { regrasOficiaisAtivas, somarDias } from './food_truck_janela';
 import { lerParametros, textoHorario, textoRegraFaltas } from './food_truck_parametros';
 import { cancelaVisitasMarcadas, mesesDeBloqueio, somarMeses } from './food_truck_faltas';
+import { urlPublica } from '../site/url_publica';
 
 export type Aviso = { para: string; assunto: string; texto: string; html?: string; acoes?: { confirmar: string; cancelar: string }; lembrete?: DadosLembrete };
 export type Envio = (aviso: Aviso) => Promise<void>;
@@ -156,7 +157,7 @@ function linksSeguros(organizacaoId: string, agendamentoId: string, data: string
   try { return linksDaVisita(organizacaoId, agendamentoId, data, horaLimite); } catch { return undefined; }
 }
 
-const linkPortal = () => `${process.env.MEUNIER_URL_PUBLICA ?? ''}/portal/food-truck`;
+const linkPortal = () => `${urlPublica()}/portal/food-truck`;
 
 export type Inscricao = { id: string; protocolo: string; posicao: number };
 

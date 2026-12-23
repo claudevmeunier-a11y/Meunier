@@ -4,7 +4,7 @@ import { htmlLembrete, type DadosLembrete } from './email_lembrete';
  * texto do aviso e botão para o portal. O texto simples continua indo junto como alternativa.
  * Só HTML compatível com clientes de e-mail: tabelas e estilos em linha, sem scripts nem CSS externo.
  */
-const URL_SITE_PADRAO = 'https://www.goldenpark.eco.br';
+import { urlPublica } from '../site/url_publica';
 const VERDE = '#1f3a2c';
 const DOURADO = '#c9a24a';
 
@@ -12,10 +12,7 @@ function escapar(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function siteBase(): string {
-  const u = (process.env.MEUNIER_URL_PUBLICA ?? '').trim().replace(/\/+$/, '');
-  return /^https:\/\//.test(u) ? u : URL_SITE_PADRAO;
-}
+const siteBase = urlPublica;
 
 /** Links do texto viram links clicáveis; o primeiro link do portal vira o botão. */
 export function htmlDoAviso(assunto: string, texto: string, acoes?: { confirmar: string; cancelar: string }): string {
