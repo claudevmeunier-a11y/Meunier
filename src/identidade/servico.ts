@@ -21,7 +21,9 @@ export type ResultadoEntrada =
   | { status: 'senha_expirada' }
   | { status: 'mfa_requerido' };
 
-type Desfecho = ResultadoEntrada | { status: 'invalido' };
+type Desfecho = ResultadoEntrada | { status: 'invalido' } | { status: 'bloqueado' };
+
+export const MENSAGEM_CONTA_BLOQUEADA = 'Conta bloqueada temporariamente por tentativas incorretas. Aguarde alguns minutos ou redefina a senha.';
 
 let senhaDeReferencia: string | undefined;
 
@@ -82,7 +84,7 @@ export async function entrar(
     }
     if (u.bloqueado_ate && new Date(u.bloqueado_ate) > new Date()) {
       await registrar(c, { usuarioId: u.id, acao: 'login_bloqueado' });
-      return { status: 'invalido' };
+      return { status: 'bloqueado' };
     }
 
     if (!(await verificarSenha(p.senha, u.senha_hash))) return falha(c, u, 'login_falhou');
@@ -130,19 +132,21 @@ export async function entrar(
   });
 
   if (desfecho.status === 'invalido') throw new ErroAutenticacao('Credenciais inválidas');
+  if (desfecho.status === 'bloqueado') throw new ErroAutenticacao(MENSAGEM_CONTA_BLOQUEADA);
   return desfecho;
 }
 
 async function falha(c: pg.PoolClient, u: { id: string; tentativas_falhas: number }, acao: string): Promise<Desfecho> {
   const falhas = u.tentativas_falhas + 1;
   const bloquear = falhas >= MAX_TENTATIVAS;
+  // A tentativa que completa o limite já avisa do bloqueio.
   await c.query('UPDATE identidade.usuarios SET tentativas_falhas = $2, bloqueado_ate = $3 WHERE id = $1', [
     u.id,
     bloquear ? 0 : falhas,
     bloquear ? new Date(Date.now() + BLOQUEIO_MINUTOS * 60_000) : null,
   ]);
   await registrar(c, { usuarioId: u.id, acao, dados: { bloqueada: bloquear } });
-  return { status: 'invalido' };
+  return { status: bloquear ? 'bloqueado' : 'invalido' };
 }
 
 async function senhaFantasma(): Promise<string> {

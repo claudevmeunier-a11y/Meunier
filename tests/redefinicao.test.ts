@@ -45,4 +45,15 @@ describe('redefinição de senha', () => {
     await bancos.dono.query("UPDATE identidade.redefinicoes_senha SET expira_em = now() - interval '1 minute' WHERE usado_em IS NULL AND usuario_id = (SELECT id FROM identidade.usuarios WHERE email = $1)", [email]);
     await expect(redefinirSenha(bancos.dono, token, NOVA)).rejects.toThrow(/inválido|expirado/);
   });
+  it('conta bloqueada avisa do bloqueio e a senha nova desbloqueia', async () => {
+    const email = await usuarioComEmail();
+    let ultimo: unknown;
+    for (let k = 0; k < 10; k++) { try { await entrar(bancos.dono, { email, senha: 'errada-teste-1' }); } catch (e) { ultimo = e; } }
+    expect(String((ultimo as Error).message)).toMatch(/bloqueada temporariamente/);
+    await expect(entrar(bancos.dono, { email, senha: SENHA })).rejects.toThrow(/bloqueada temporariamente/);
+    let link = '';
+    await solicitarRedefinicao(bancos.dono, email, async (p) => { link = p.link; }, 'http://localhost:3000');
+    await redefinirSenha(bancos.dono, new URL(link).searchParams.get('token')!, NOVA);
+    expect((await entrar(bancos.dono, { email, senha: NOVA })).status).toBe('ok');
+  });
 });
