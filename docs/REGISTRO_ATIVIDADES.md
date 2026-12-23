@@ -2,6 +2,11 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Controle de frota
+- Arquivos modificados: `app/admin/veiculos/page.tsx`, `src/painel/departamentos.ts`, `src/site/areas.ts`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Prestação de contas e etiquetas em desenvolvimento
 - Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/financeiro/page.tsx`, `app/portal/unidade/page.tsx`, `src/site/layout-portal.tsx`.
 - Testes realizados: `npm test`, `npm run typecheck`.
