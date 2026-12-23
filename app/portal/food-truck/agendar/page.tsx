@@ -24,7 +24,7 @@ const NOME_GRUPO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgados', do
 const ROTULO_CURTO: Record<CategoriaFoodTruck, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Agendar visita · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Agendamento · Golden Park Ecolazer Residence' };
 
 const ROTULO_STATUS = { confirmada: 'Confirmado', agendada: 'A confirmar', cancelada: 'Cancelado', fila: 'Fila de espera' } as const;
 
@@ -69,7 +69,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!ficha) {
     return (
       <div className="perfis-tela portal-tela ft-campos">
-        <h1 className="ft-titulo-compacto">Agendar visita</h1>
+        <h1 className="ft-titulo-compacto">Agendamento</h1>
         <p role="alert" className="perfis-aviso perfis-aviso-erro">Finalize o cadastro do seu Food Truck para agendar visitas.</p>
         <p><a className="ft-agendar-minha" href="/portal/food-truck/ficha">Completar cadastro</a></p>
       </div>

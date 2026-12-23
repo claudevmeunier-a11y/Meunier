@@ -13,7 +13,7 @@ import { BuscaFaq } from './busca-faq';
 /** Itens das áreas de serviço (Food Truck e Restaurante), logo abaixo da área no menu lateral. */
 const SUBITENS: Record<string, ItemMenuAdmin[]> = {
   '/portal/food-truck': [
-    { id: 'ft-agendar', rotulo: 'Agendar visita', href: '/portal/food-truck/agendar', icone: 'calendario' },
+    { id: 'ft-agendar', rotulo: 'Agendamento', href: '/portal/food-truck/agendar', icone: 'calendario' },
     { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
   ],
   '/portal/restaurante': [

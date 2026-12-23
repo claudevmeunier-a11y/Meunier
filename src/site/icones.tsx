@@ -7,6 +7,7 @@ const PATHS: Record<ChaveIcone, string> = {
   confirmar: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.5 2.5 4.5-5',
   casa: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5',
   saida: 'M15 3h4v18h-4M10 17l-5-5 5-5M5 12h10',
+  food_truck: 'M2 6h13v11H2zM15 10h4l3 3v4h-7M5 9h7v3H5M8 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   pacote: 'M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10',
   megafone: 'M3 10v4h4l8 4V6L7 10H3zM19 9a4 4 0 0 1 0 6',
   livro: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',

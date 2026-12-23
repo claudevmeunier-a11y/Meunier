@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Botão "Central do Food Truck" passa a se chamar "Food Truck", com ícone de food truck; o título da tela acompanha o novo nome.
+- Título de cada tela igual ao nome do botão do menu que a abre (título da página e da aba do navegador): Agenda, Agendamento, Biblioteca, Controle, Controle de estoque, Meu perfil (Food Truck), Perfis e acessos, Reservas, Setor de Obras, Unidades e Verificação de posse. O subitem "Agendar visita" do portal passa a se chamar "Agendamento", como no menu do Food Truck.
 - Agenda Oficial: calendário do mês maior e mais legível (quadro de 440 px, números dos dias, bolinhas, contagens e legenda maiores).
 - Ajustes de layout: horários da Agenda sempre em horas e minutos (sem segundos); "Sair" fixo no rodapé do menu lateral, separado da navegação por uma linha; menu lateral um pouco mais largo (276 px) para "Central do Food Truck" caber em uma linha.
 - Caixa de busca do cabeçalho retirada, por enquanto, de todas as telas logadas (Administração, Gestor do sistema, portal do morador e Food Truck). Os componentes de busca continuam no código para voltar depois.

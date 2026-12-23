@@ -6,7 +6,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { atualizarEspacoAcao, criarEspacoAcao, decidirReservaAcao, enviarFotoAcao, enviarRegrasAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Painel de controle · Reservas' };
+export const metadata = { title: 'Reservas · Administração' };
 
 function Campos({ e }: { e?: Espaco }) {
   return (
@@ -50,7 +50,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Painel de controle · Reservas</h1>
+        <h1>Reservas</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}

@@ -39,7 +39,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'unidades', rotulo: 'Unidades', href: '/admin/unidades', icone: 'predio', permissoes: ['cadastro.gerenciar', 'unidades.dados'] },
       { id: 'comunicados', rotulo: 'Comunicados', href: '/admin/comunicados', icone: 'megafone', permissoes: ['comunicados.editar'] },
       { id: 'reservas', rotulo: 'Reservas', href: '/admin/reservas', icone: 'calendario', permissoes: ['reservas.gerenciar'] },
-      { id: 'food_trucks', rotulo: 'Central do Food Truck', href: '/admin/food-truck', icone: 'pacote', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
+      { id: 'food_trucks', rotulo: 'Food Truck', href: '/admin/food-truck', icone: 'food_truck', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
       { id: 'obras', rotulo: 'Setor de Obras', href: '/admin/projetos', icone: 'escudo', permissoes: ['projetos.ver'] },
       { id: 'perfis', rotulo: 'Perfis e acessos', href: '/admin/usuarios', icone: 'pessoas', permissoes: ['usuarios.ver'] },
       { id: 'contratos', rotulo: 'Contratos', href: '/admin/contratos', icone: 'doc', permissoes: ['contratos.ver'] },

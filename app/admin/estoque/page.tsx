@@ -5,7 +5,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Estoque · Administração' };
+export const metadata = { title: 'Controle de estoque · Administração' };
 
 const ABAS = [
   { chave: 'almoxarifado', rotulo: 'Almoxarifado', nome: 'Almoxarifado' },
@@ -22,7 +22,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Estoque</h1>
+        <h1>Controle de estoque</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
 

@@ -11,7 +11,7 @@ import { dataCurta, dataPorExtenso, dataValida, gradeDoMes, hojeSaoPaulo, mesPor
 import { alterarImagemEventoAcao, cancelarCompromissoAcao, criarCompromissoAcao, editarCompromissoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Agenda Oficial · Administração · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Agenda · Administração · Golden Park Ecolazer Residence' };
 
 type Modo = 'dia' | 'semana' | 'mes' | 'lista';
 const MODOS: Record<Modo, string> = { dia: 'Dia', semana: 'Semana', mes: 'Mês', lista: 'Lista' };
@@ -71,7 +71,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     <>
       <div className="painel-topo">
         <div>
-          <h1 className="painel-titulo">Agenda Oficial</h1>
+          <h1 className="painel-titulo">Agenda</h1>
           <p className="painel-data">{p.titulo}</p>
         </div>
         {agenda?.podeCriar && <Link href={link({ novo: '1' })} className="botao agenda-novo">＋ Novo compromisso</Link>}

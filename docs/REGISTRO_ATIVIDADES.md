@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Títulos das telas iguais aos botões do menu
+- Atividade: título da página e da aba igualados ao nome do botão do menu em todos os perfis; nova regra 20 no CLAUDE.md.
+- Arquivos modificados: páginas de agenda, biblioteca, estoque, usuários, reservas, projetos, unidades, posse e do portal do Food Truck (controle, agendamento, ficha); `src/site/layout-portal.tsx`; `tests/titulos_iguais_menu.test.ts`; CLAUDE.md; docs/CHANGELOG.md.
+- Decisões técnicas: só textos de título; rotas, permissões e dados não mudam.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Calendário da Agenda Oficial mais legível
 - Atividade: calendário do mês maior (quadro, números, bolinhas, contagens e legenda).
 - Arquivos modificados: `app/admin/agenda/agenda-oficial.css`, docs/CHANGELOG.md.

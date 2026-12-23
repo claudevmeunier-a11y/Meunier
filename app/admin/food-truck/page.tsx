@@ -16,7 +16,7 @@ import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
 import { cancelarVisitaAdminAcao, marcarFaltaAdminAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Central do Food Truck · Administração' };
+export const metadata = { title: 'Food Truck · Administração' };
 
 const CAMINHO = '/admin/food-truck';
 const ROTULO: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Diversos' };
@@ -107,7 +107,7 @@ export default async function Pagina({ searchParams }: {
   return (
     <div className={`perfis-tela ft-central ft-campos${modoAgenda ? "" : " ft-dashboard-mobile ft-dashboard-compacto"}`}>
       <div className="perfis-titulo">
-        <h1>Central do Food Truck</h1>
+        <h1>Food Truck</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {!modoAgenda && <style>{`
