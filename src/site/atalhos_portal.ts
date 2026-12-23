@@ -3,6 +3,7 @@ import { funcionalidadesDaConta, type Funcionalidade } from '../identidade/funci
 
 export type Atalho = Pick<Funcionalidade, 'href' | 'titulo' | 'grupo' | 'icone'>;
 const INFORMACOES: Atalho = { href: '/portal/informacoes', titulo: 'Informações', grupo: 'Portal', icone: 'grafico' };
+const FINANCEIRO: Atalho = { href: '/portal/financeiro', titulo: 'Financeiro', grupo: 'Portal', icone: 'moeda' };
 const FAQ_ATALHO: Atalho = { href: '/portal/faq', titulo: 'FAQ', grupo: 'Portal', icone: 'livro' };
 
 /** Atalhos que a conta pode usar. O aviso de saída fica dentro de "Minha unidade" (não aparece no menu nem no acesso rápido); o FAQ fecha a lista. */
@@ -12,7 +13,7 @@ export async function atalhosDaConta(pool: pg.Pool, permissoes: ReadonlySet<stri
   const portal = permissoes.has('portal.acessar');
   return [
     ...todos.filter((a) => a.grupo === 'Administração'),
-    ...todos.filter((a) => a.grupo === 'Portal' && !saida(a)), ...(portal ? [INFORMACOES] : []),
+    ...todos.filter((a) => a.grupo === 'Portal' && !saida(a)), ...(portal ? [FINANCEIRO, INFORMACOES] : []),
     ...(portal ? [FAQ_ATALHO] : []),
   ];
 }

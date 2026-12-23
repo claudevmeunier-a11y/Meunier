@@ -24,5 +24,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Hortifrutigranjeiros (ex.: "Cido verduras") são categoria Livre.
 - Eventos existentes: a padronização muda só a cor. O fornecedor é reconhecido pelo nome no título; em segundo lugar, pelo telefone (WhatsApp) cadastrado no título ou na descrição, quando o número aponta para um único fornecedor.
 
+## Financeiro do morador (dez/2026)
+- O morador vê a prestação de contas mensal na mesma estrutura do demonstrativo do boleto, só com totais consolidados e só dos meses publicados (PROMPT_MESTRE §14).
+- Quem lança o demonstrativo não é quem publica.
+
 ## Reservas
 Áreas: tênis 01–04, areia 01–04, Golden Gourmet e Golden Kids, conforme regras aprovadas (PROMPT_MESTRE §15). Não ativar reservas paralelas ao Sentinel sem definir integração ou migração.
