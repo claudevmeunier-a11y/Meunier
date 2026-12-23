@@ -8,6 +8,8 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { listarAgenda, type ItemAgenda } from '@/src/painel/agenda';
 import { CALENDARIOS, TIPOS_EVENTO, type Calendario } from '@/src/servicos/eventos_associacao';
 import { dataCurta, dataPorExtenso, dataValida, gradeDoMes, hojeSaoPaulo, mesPorExtenso, semanaDe, somarDias, somarMeses } from '@/src/painel/datas';
+import { DestaquesRotativos } from '@/app/portal/destaques-rotativos';
+import { destaquesDeHoje } from '@/src/site/destaques-agenda';
 import { alterarImagemEventoAcao, cancelarCompromissoAcao, criarCompromissoAcao, editarCompromissoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +48,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const p = periodo(modo, data);
   let agenda: Awaited<ReturnType<typeof listarAgenda>> | null = null;
   try { agenda = await listarAgenda(obterPool(), ctx, p.de, p.ate, cal); } catch { /* aviso abaixo */ }
+  // Caixa em flash com os eventos de hoje (mesma do portal do morador); o toque abre o detalhe na própria agenda.
+  const hojeFlash = hojeSaoPaulo();
+  const destaques = await destaquesDeHoje(obterPool(), ctx, hojeFlash, (data, id) => `/admin/agenda?modo=dia&data=${data}&evento=${encodeURIComponent(id)}`);
   const itens = agenda?.itens ?? [];
   const doDia = (d: string) => itens.filter((i) => i.data === d);
   const selecionado = b.evento ? itens.find((i) => i.id === b.evento) ?? null : null;
@@ -76,6 +81,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         </div>
         {agenda?.podeCriar && <Link href={link({ novo: '1' })} className="botao agenda-novo">＋ Novo compromisso</Link>}
       </div>
+      <DestaquesRotativos itens={destaques} dataHoje={hojeFlash.split('-').reverse().join('/')} />
       {b.ok && <p className="perfis-aviso" role="status">{b.ok}</p>}
       {b.erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{b.erro}</p>}
 

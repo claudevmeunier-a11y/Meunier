@@ -13,6 +13,10 @@ export const metadata = { title: 'Agenda · Golden Park Ecolazer Residence' };
 
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
+import { DestaquesRotativos } from '../destaques-rotativos';
+import { destaquesDeHoje } from '@/src/site/destaques-agenda';
+import { hojeSaoPaulo } from '@/src/painel/datas';
+
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; ano?: string }> }) {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/portal/eventos');
@@ -26,6 +30,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const eventos = await listarEventos(pool, sessao.ctx, ano);
   const resumo = await resumoEventosPorTipo(pool, sessao.ctx, ano);
   const visitas = await visitasDoAno(pool, sessao.ctx, ano);
+  // Caixa em flash com os eventos de hoje (mesma da tela inicial do morador).
+  const hojeFlash = hojeSaoPaulo();
+  const destaques = await destaquesDeHoje(pool, sessao.ctx, hojeFlash, (data, id) => `/portal/agenda/evento?data=${data}&id=${encodeURIComponent(id)}`);
   const data = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 
   return (
@@ -34,6 +41,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h1>Agenda</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      <DestaquesRotativos itens={destaques} dataHoje={hojeFlash.split('-').reverse().join('/')} />
       <p><Link href="/portal/food-truck">Ver agenda do food truck</Link></p>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}

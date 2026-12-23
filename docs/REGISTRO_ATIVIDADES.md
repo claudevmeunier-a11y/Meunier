@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Caixa em flash na agenda da administração e do restaurante
+- Atividade: mesma caixa em flash do morador no topo de /admin/agenda e /portal/eventos.
+- Arquivos modificados: `src/site/destaques-agenda.ts` (novo), `app/admin/agenda/page.tsx`, `app/portal/eventos/page.tsx`, docs/CHANGELOG.md.
+- Decisões técnicas: reaproveita `DestaquesRotativos` e `listarAgenda`; só exibição.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: ficha do morador (dependentes, pets, documentos), depois vínculo à unidade.
+
 ### 2026-12-23 — Claude Code — Biblioteca com as 8 pastas aprovadas
 - Atividade: novas categorias, leitura por perfil (internas só para funcionários), pastas sempre visíveis e estatuto movido.
 - Arquivos modificados: `db/migrations/0119_biblioteca_pastas.sql`, `src/biblioteca/servico.ts` (`PASTAS_BIBLIOTECA`, `pastasLegiveis`), `src/biblioteca/apresentacao.ts`, `app/portal/documentos/page.tsx`, `app/portal/documentos/tipo/[categoria]/page.tsx`, `app/admin/biblioteca/page.tsx`, `app/admin/biblioteca/leitura/page.tsx`, docs/CHANGELOG.md.
