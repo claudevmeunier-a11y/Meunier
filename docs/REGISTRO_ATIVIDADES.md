@@ -5,6 +5,10 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 ### 2026-12-23 — Claude Code — Agendamento do Food Truck em largura total
 - Atividade: retirado o limite de 1100 px da tela de agendamento.
 - Arquivos modificados: `app/globals.css`, `app/tema-escuro.css`.
+### 2026-12-23 — Claude Code — Desbloqueio pela redefinição de senha
+- Atividade: caso de fornecedor que redefiniu a senha e seguia recusado por bloqueio de 15 min. A redefinição agora zera o bloqueio; o login informa conta bloqueada.
+- Arquivos modificados: `src/identidade/servico.ts`, `src/identidade/redefinicao.ts`, `tests/redefinicao.test.ts`.
+- Decisões técnicas: aviso de bloqueio aprovado pelo responsável, ciente de que indica a existência da conta.
 - Testes realizados: `npm test`, `npm run typecheck`.
 - Resultado da publicação: PR aberto.
 
