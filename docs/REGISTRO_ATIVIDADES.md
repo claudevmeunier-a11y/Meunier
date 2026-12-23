@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Confirmação por e-mail opcional na vaga fixa
+- Atividade: coluna `confirmacao_email` (padrão desligado) na vaga fixa; caixa no cadastro e chave por linha na lista; visitas futuras já criadas seguem a nova regra; auditoria `food_truck_vaga_fixa_confirmacao_email`.
+- Arquivos modificados: `db/migrations/0120_vaga_fixa_confirmacao_email.sql`, `src/servicos/food_truck_vagas_fixas.ts`, `src/servicos/food_truck_automacao.ts`, `app/admin/food-truck/vagas-fixas/*`, `tests/food_truck_vagas_fixas.test.ts`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto; migração 0120 depende de autorização.
+
 ### 2026-12-23 — Claude Code — Confirmação por e-mail só para quem não é fixo
 - Atividade: regra explícita na rotina de prazos: visitas de vaga fixa ficam fora do lembrete de confirmação e da falta automática; o fornecedor fixo cancela se não puder vir.
 - Arquivos modificados: `src/servicos/food_truck_automacao.ts`, `tests/food_truck_vagas_fixas.test.ts`.

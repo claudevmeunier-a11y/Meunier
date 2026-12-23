@@ -5,7 +5,7 @@ import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import { processarPrazos } from '../src/servicos/food_truck_automacao.js';
-import { criarVagaFixa, encerrarVagaFixa, gerarVisitasFixas, listarVagasFixas, validarVagaFixa } from '../src/servicos/food_truck_vagas_fixas.js';
+import { definirConfirmacaoEmailVagaFixa, criarVagaFixa, encerrarVagaFixa, gerarVisitasFixas, listarVagasFixas, validarVagaFixa } from '../src/servicos/food_truck_vagas_fixas.js';
 
 const app = bancos.app;
 
@@ -86,6 +86,22 @@ describe('vagas fixas semanais do Food Truck', () => {
     await processarPrazos(app, org.id, new Date(`${dia}T23:30:00-03:00`), async (a) => { enviados.push(a.para); });
     expect(enviados).not.toContain(t.email);
     expect((await visitas(t))[0].estado).toBe('agendada');
+  });
+
+  it('confirmação por e-mail da vaga fixa começa desligada e a administração liga', async () => {
+    const t = await ficha('Fixo Com Confirmação');
+    const id = await criarVagaFixa(app, admin, { usuarioId: t.id, diaSemana: 4, categoria: 'salgado' }, '2034-05-01');
+    expect((await listarVagasFixas(app, admin)).find((v) => v.id === id)?.confirmacaoEmail).toBe(false);
+    const dia = (await visitas(t))[0].data;
+    expect((await visitas(t))[0].estado).toBe('confirmada');
+    await definirConfirmacaoEmailVagaFixa(app, admin, id, true, '2034-05-01');
+    expect((await visitas(t))[0].estado).toBe('agendada');
+    const enviados: string[] = [];
+    await processarPrazos(app, org.id, new Date(`${dia}T10:30:00-03:00`), async (a) => { enviados.push(a.para); });
+    expect(enviados).toContain(t.email);
+    await definirConfirmacaoEmailVagaFixa(app, admin, id, false, '2034-05-01');
+    expect((await visitas(t)).slice(1).every((v) => v.estado === 'confirmada')).toBe(true);
+    await expect(definirConfirmacaoEmailVagaFixa(app, morador, id, true, '2034-05-01')).rejects.toThrow();
   });
 
   it('liga a visita à ocorrência do evento recorrente do Google', async () => {

@@ -306,7 +306,8 @@ export async function processarPrazos(
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck a SET lembrete_enviado_em = $3
           WHERE a.organizacao_id = $1 AND a.data = $2 AND a.estado = 'agendada' AND a.lembrete_enviado_em IS NULL
-            AND a.vaga_fixa_id IS NULL -- vaga fixa não recebe confirmação por e-mail: o fornecedor só cancela se não puder vir
+            -- vaga fixa só recebe confirmação por e-mail se a administração ligou a opção; senão o fornecedor só cancela se não puder vir
+            AND (a.vaga_fixa_id IS NULL OR EXISTS (SELECT 1 FROM servicos.vagas_fixas_food_truck v WHERE v.organizacao_id = a.organizacao_id AND v.id = a.vaga_fixa_id AND v.confirmacao_email))
           RETURNING a.id, a.nome, (SELECT email FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS email,
                     (SELECT u.foto_perfil IS NOT NULL FROM identidade.usuarios u WHERE u.id = a.agendado_por) AS tem_foto,
                     to_char(a.hora_inicio, 'HH24:MI') AS hi, to_char(a.hora_fim, 'HH24:MI') AS hf`,
@@ -323,7 +324,8 @@ export async function processarPrazos(
       // Confirmou e não compareceu: a falta é marcada manualmente pela administração.
       const r = await c.query(
         `UPDATE servicos.agendamentos_food_truck SET estado = 'falta', estado_em = $3
-          WHERE organizacao_id = $1 AND data = $2 AND estado = 'agendada' AND vaga_fixa_id IS NULL
+          WHERE organizacao_id = $1 AND data = $2 AND estado = 'agendada'
+            AND (vaga_fixa_id IS NULL OR EXISTS (SELECT 1 FROM servicos.vagas_fixas_food_truck v WHERE v.organizacao_id = agendamentos_food_truck.organizacao_id AND v.id = agendamentos_food_truck.vaga_fixa_id AND v.confirmacao_email))
           RETURNING categoria, agendado_por, evento_id, (SELECT email FROM identidade.usuarios u WHERE u.id = agendado_por) AS email`,
         [organizacaoId, data, agora],
       );
