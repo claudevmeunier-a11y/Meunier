@@ -2,6 +2,7 @@
 
 ## [Não lançado]
 - Início do morador: abaixo da caixa em flash, a agenda do mês igual à da administração (calendário, lista do dia e ficha do evento), só para consulta. WhatsApp do food truck aparece só se o fornecedor autorizou a divulgação.
+- Biblioteca: três pastas novas — Atas, Regulamento interno e Informações úteis —, para receber os documentos que estavam no Sentinel. São pastas gerais (morador e funcionários), como as demais públicas. Migração 0122.
 - Agenda: no painel Evento, o WhatsApp do food truck aparece como número em texto com um ícone do WhatsApp que abre a conversa no app.
 - Agenda: faixa verde do painel Evento com a mesma altura das outras fichas; botão de WhatsApp em verde.
 - Portal do morador: novo botão "Financeiro" com a prestação de contas mensal da associação, na estrutura do demonstrativo do boleto (contas, receitas, despesas por grupo e resumo). Números e barras em movimento, passagem mês a mês e botão de pausa. Só totais consolidados e só meses publicados. Migração 0121.
