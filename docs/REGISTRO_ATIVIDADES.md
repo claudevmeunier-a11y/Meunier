@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Infográficos no dashboard do Food Truck
+- Atividade: tela inicial da administração mais visual: tendência, barras de participação, roscas e anel.
+- Arquivos modificados: `app/admin/food-truck/page.tsx`, `app/admin/food-truck/infograficos.tsx` e `.css` (novos), docs/CHANGELOG.md.
+- Decisões técnicas: SVG puro (sem biblioteca); mesmos números e consultas já existentes; textos alternativos nos gráficos; cores do Design System e tema escuro.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual com números fictícios.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Ficha do fornecedor na administração no formato do portal
 - Atividade: quadro "Cadastro" reorganizado na mesma ordem e com os mesmos títulos da ficha do fornecedor; dados exclusivos da administração em seguida.
 - Arquivos modificados: `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, `app/padrao-portal.css`, docs/CHANGELOG.md.

@@ -1,4 +1,5 @@
 import { comOrganizacao } from '@/src/nucleo/db';
+import { Anel, BarraParte, IconeKpi, NumeroAnimado, Rosca, Tendencia } from './infograficos';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -222,21 +223,30 @@ export default async function Pagina({ searchParams }: {
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
-      {!modoAgenda && <section className="ft-indicadores-mensais" aria-label="Indicadores mensais do Food Truck">
-        <a className="ft-indicador-mensal ft-indicador-total" style={{ backgroundColor: '#f8f1e3', color: '#19422c' }} href={historicoMes}>
-          <span>Agendamentos no mês</span><strong>{indMes.total}</strong><small>Todos os estados · {mesLink}</small>
+      {!modoAgenda && <section className="ig-kpis" aria-label="Indicadores mensais do Food Truck">
+        <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#1d392b', ['--ig-i' as string]: 0 }} href={historicoMes}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Agendamentos no mês</span><IconeKpi chave="calendario" /></span>
+          <NumeroAnimado valor={indMes.total} /><small>Todos os estados · {mesBr(mesLink)}</small>
+          <Tendencia pontos={historico.slice(-12).map((h) => h.total)} rotulos={historico.slice(-12).map((h) => `${h.mes.slice(5)}/${h.mes.slice(2, 4)}`)} cor="#2f6b49" />
         </a>
-        <a className="ft-indicador-mensal ft-indicador-confirmados" style={{ backgroundColor: '#e7f3e9', color: '#19422c' }} href={`${historicoMes}&reserva=confirmada`}>
-          <span>Confirmados</span><strong>{indMes.confirmados}</strong><small>Reservas confirmadas</small>
+        <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#3f8a5c', ['--ig-i' as string]: 1 }} href={`${historicoMes}&reserva=confirmada`}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Confirmados</span><IconeKpi chave="confirmado" /></span>
+          <NumeroAnimado valor={indMes.confirmados} /><small>Reservas confirmadas</small>
+          <BarraParte valor={indMes.confirmados} total={indMes.total} cor="#3f8a5c" rotulo="Confirmados" />
         </a>
-        <a className="ft-indicador-mensal ft-indicador-aguardando" style={{ backgroundColor: '#fff5d8', color: '#19422c' }} href={`${historicoMes}&reserva=agendada`}>
-          <span>Aguardando confirmação</span><strong>{indMes.aguardando}</strong><small>Reservas agendadas</small>
+        <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#c9a040', ['--ig-i' as string]: 2 }} href={`${historicoMes}&reserva=agendada`}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Aguardando confirmação</span><IconeKpi chave="relogio" /></span>
+          <NumeroAnimado valor={indMes.aguardando} /><small>Reservas agendadas</small>
+          <BarraParte valor={indMes.aguardando} total={indMes.total} cor="#c9a040" rotulo="Aguardando confirmação" />
         </a>
-        <a className="ft-indicador-mensal ft-indicador-cancelados" style={{ backgroundColor: '#fbe8e8', color: '#19422c' }} href={`${historicoMes}&situacao=cancelada`}>
-          <span>Cancelados / liberados</span><strong>{indMes.cancelados}</strong><small>Vagas desmarcadas no mês</small>
+        <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#c0504d', ['--ig-i' as string]: 3 }} href={`${historicoMes}&situacao=cancelada`}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Cancelados / liberados</span><IconeKpi chave="cancelado" /></span>
+          <NumeroAnimado valor={indMes.cancelados} /><small>Vagas desmarcadas no mês</small>
+          <BarraParte valor={indMes.cancelados} total={indMes.total} cor="#c0504d" rotulo="Cancelados ou liberados" />
         </a>
-        <a className="ft-indicador-mensal ft-indicador-fila" style={{ backgroundColor: '#e8f2fa', color: '#19422c' }} href={`/admin/food-truck/fila?mes=${mesLink}`}>
-          <span>Fila de espera</span><strong>{indMes.fila}</strong><small>Aguardando ou convocados</small>
+        <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#3b7bb5', ['--ig-i' as string]: 4 }} href={`/admin/food-truck/fila?mes=${mesLink}`}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Fila de espera</span><IconeKpi chave="fila" /></span>
+          <NumeroAnimado valor={indMes.fila} /><small>Aguardando ou convocados</small>
         </a>
       </section>}
 
@@ -248,19 +258,35 @@ export default async function Pagina({ searchParams }: {
           <div className="ft-dashboard-conteudo" tabIndex={0} role="region" aria-label={abasDashboard.find(a => a.id === detalhe)?.rotulo}>
           {detalhe === 'fornecedores' && <section aria-labelledby="ft-fornecedores-dashboard">
             <h2 id="ft-fornecedores-dashboard" style={{ fontSize: '1.12rem', color: '#19422c', marginBottom: 12 }}>Panorama dos fornecedores</h2>
-            <div className="ft-indicadores-mensais">
-              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores" style={{ background: '#e8f2fa', color: '#19422c' }}>
-                <span>Fornecedores cadastrados</span><strong>{fornecedoresTotal}</strong><small>Total de fichas no sistema</small>
-              </a>
-              {fornecedoresPorCategoria.map(({ categoria, total }) => (
-                <a key={categoria} className="ft-indicador-mensal" href={`/admin/food-truck/fornecedores?categoria=${categoria}`} style={{ background: categoria === 'salgado' ? '#f8f1e3' : categoria === 'doce' ? '#fbe8e8' : '#e7f3e9', color: '#19422c' }}>
-                  <span>Fornecedores · {ROTULO[categoria]}</span><strong>{total}</strong>
-                  <small>{fornecedoresTotal ? Math.round(total * 100 / fornecedoresTotal) : 0}% dos cadastrados</small>
-                </a>
-              ))}
-              <a className="ft-indicador-mensal" href="/admin/food-truck/fornecedores?documento=enviado" style={{ background: '#f0ecf9', color: '#19422c' }}>
-                <span>Com documento anexado</span><strong>{fornecedoresComDocumento}</strong><small>{fornecedoresSemDocumento} sem documento anexado</small>
-              </a>
+            <div className="ig-paineis">
+              <section className="ig-painel" aria-labelledby="ig-categorias">
+                <h3 id="ig-categorias">Fornecedores por categoria</h3>
+                <Rosca titulo="Fornecedores por categoria" centro={fornecedoresTotal} legendaCentro="cadastrados"
+                  fatias={fornecedoresPorCategoria.map(({ categoria, total }) => ({ rotulo: ROTULO[categoria], valor: total, href: `/admin/food-truck/fornecedores?categoria=${categoria}`,
+                    cor: categoria === 'salgado' ? '#c9a040' : categoria === 'doce' ? '#d97b7b' : '#3f8a5c' }))} />
+                <p className="ig-painel-rodape"><a href="/admin/food-truck/fornecedores">Ver todos os fornecedores ›</a></p>
+              </section>
+              <section className="ig-painel" aria-labelledby="ig-reservas">
+                <h3 id="ig-reservas">Reservas do mês · {mesBr(mesLink)}</h3>
+                <Rosca titulo="Reservas do mês por situação" centro={indMes.total} legendaCentro="agendamentos"
+                  fatias={[
+                    { rotulo: 'Confirmadas', valor: indMes.confirmados, cor: '#3f8a5c', href: `${historicoMes}&reserva=confirmada` },
+                    { rotulo: 'Aguardando', valor: indMes.aguardando, cor: '#c9a040', href: `${historicoMes}&reserva=agendada` },
+                    { rotulo: 'Canceladas', valor: indMes.cancelados, cor: '#c0504d', href: `${historicoMes}&situacao=cancelada` },
+                  ]} />
+                <p className="ig-painel-rodape"><span>Taxa de confirmação: <strong>{percentualConfirmacao}%</strong></span><span>Fila de espera: <strong>{indMes.fila}</strong></span></p>
+              </section>
+              <section className="ig-painel" aria-labelledby="ig-documentos">
+                <h3 id="ig-documentos">Documentação</h3>
+                <div className="ig-anel">
+                  <Anel valor={fornecedoresComDocumento} total={fornecedoresTotal} cor="#6b5ca5" titulo="Fornecedores com documento anexado" />
+                  <div className="ig-anel-texto">
+                    <span><strong>{fornecedoresComDocumento}</strong> com documento</span>
+                    <span><strong>{fornecedoresSemDocumento}</strong> sem documento</span>
+                  </div>
+                </div>
+                <p className="ig-painel-rodape"><a href="/admin/food-truck/fornecedores?documento=enviado">Com documento ›</a></p>
+              </section>
             </div>
           </section>}
           {detalhe === 'evolucao' && <section id="evolucao" className="painel-cartao" aria-labelledby="ft-historico-12" style={{ padding: 20, background: '#fff', scrollMarginTop: 130 }}>
