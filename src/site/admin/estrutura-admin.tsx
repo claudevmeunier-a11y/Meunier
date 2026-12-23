@@ -20,11 +20,13 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
   /** Fornecedor: conta estática no topo e perfil no menu lateral. */
   menuFornecedor?: boolean;
+  /** Esconde o título "Menu" (fica só o botão de recolher). */
+  semTituloMenu?: boolean;
   /** Esconde a caixa "Buscar no menu" (Administrativo e Food Truck). */
   semBuscaMenu?: boolean;
   departamento: string; itens: ItemMenuAdmin[]; nomeUsuario: string;
@@ -96,7 +98,7 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
     <div className={`admin-estrutura${menuFornecedor ? ' admin-fornecedor' : ''}${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
       <aside className="admin-lateral" id="admin-lateral" aria-label={rotuloMenu}>
         <div className="admin-menu-topo">
-          <span className="admin-menu-titulo">Menu</span>
+          {!semTituloMenu && <span className="admin-menu-titulo">Menu</span>}
           <button type="button" className="admin-recolher" onClick={alternar} aria-controls="admin-lateral" aria-expanded={!recolhido} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>
           </button>

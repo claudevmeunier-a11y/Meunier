@@ -63,8 +63,12 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     // Aplicativo externo do ranking de tênis do Golden Park (abre em nova aba).
     ...(permissoes.has('portal.acessar') ? [{ id: 'ranking-tenis', rotulo: 'Ranking do tênis', href: 'https://ranking-de-tenis-golden-park.web.app/login', icone: 'tenis' as ChaveIcone }] : []),
   ];
+  // Por enquanto (dez/2026), o menu do morador mostra só: Início, Biblioteca, Meu perfil, Minha unidade e Ranking do tênis.
+  const MENU_MORADOR = new Set(['inicio', '/portal/documentos', 'meu-perfil', '/portal/unidade', 'ranking-tenis']);
+  const ehMorador = !atalhos.some((a) => a.grupo === 'Administração');
+  const menu = ehMorador ? itens.filter((i) => MENU_MORADOR.has(i.id)) : itens;
   return (
-    <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal do morador'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaPortal termo={termo} />}>
+    <EstruturaAdmin semBuscaMenu={ehMorador} semTituloMenu={ehMorador} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal do morador'} rotuloMenu="Menu do portal" inicio="/portal" itens={menu} nomeUsuario={nome ?? ''} busca={<BuscaPortal termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );
