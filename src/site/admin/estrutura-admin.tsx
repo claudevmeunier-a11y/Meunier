@@ -118,10 +118,18 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
                 || (i.id === 'food_trucks' && caminho === '/admin/painel' && !itens.some((x) => x.id === 'visao_geral'));
               return (
                 <li key={i.id}>
-                  <Link href={i.href} className="admin-menu-item" aria-current={ativo ? 'page' : undefined} title={recolhido ? i.rotulo : undefined}>
-                    <Icone chave={i.icone} />
-                    <span className="admin-menu-rotulo">{i.rotulo}</span>
-                  </Link>
+                  {/^https?:\/\//.test(i.href) ? (
+                    // Endereço externo: abre em nova aba.
+                    <a href={i.href} target="_blank" rel="noopener noreferrer" className="admin-menu-item" title={recolhido ? i.rotulo : undefined}>
+                      <Icone chave={i.icone} />
+                      <span className="admin-menu-rotulo">{i.rotulo}</span>
+                    </a>
+                  ) : (
+                    <Link href={i.href} className="admin-menu-item" aria-current={ativo ? 'page' : undefined} title={recolhido ? i.rotulo : undefined}>
+                      <Icone chave={i.icone} />
+                      <span className="admin-menu-rotulo">{i.rotulo}</span>
+                    </Link>
+                  )}
                 </li>
               );
             })}

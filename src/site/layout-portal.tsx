@@ -60,6 +60,8 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
       ...(SUBITENS[a.href] ?? []),
     ]),
     { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'ajustes' },
+    // Aplicativo externo do ranking de tênis do Golden Park (abre em nova aba).
+    ...(permissoes.has('portal.acessar') ? [{ id: 'ranking-tenis', rotulo: 'Ranking do tênis', href: 'https://ranking-de-tenis-golden-park.web.app/login', icone: 'tenis' as ChaveIcone }] : []),
   ];
   return (
     <EstruturaAdmin fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal'} rotuloMenu="Menu do portal" inicio="/portal" itens={itens} nomeUsuario={nome ?? ''} busca={<BuscaFaq termo={termo} />}>

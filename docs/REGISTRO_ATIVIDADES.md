@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Botão "Ranking do tênis" no menu do morador
+- Atividade: item de menu para o aplicativo externo do ranking de tênis.
+- Arquivos modificados: `src/site/layout-portal.tsx`, `src/site/admin/estrutura-admin.tsx`, `src/site/icones.tsx`, `src/site/areas.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: link externo em nova aba (`rel="noopener noreferrer"`); visível para quem acessa o portal do morador; ícone de bola de tênis.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Agenda dinâmica na tela inicial do morador
 - Atividade: destaque rotativo com eventos do dia e comunicados publicados.
 - Arquivos modificados: `app/portal/page.tsx`, `app/portal/destaques-rotativos.tsx` e `.css` (novos), docs/CHANGELOG.md.
