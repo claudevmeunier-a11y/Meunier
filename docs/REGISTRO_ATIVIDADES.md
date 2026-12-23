@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Fornecedor troca o próprio e-mail de acesso
+- Atividade: troca do e-mail de login pela própria conta na ficha do Food Truck (a troca de senha já existia).
+- Arquivos modificados: `src/identidade/servico.ts` (`trocarEmail`), `app/meu-perfil/acoes.ts` (`trocarEmailAcao`), `app/portal/food-truck/ficha/page.tsx`, `app/portal/food-truck/ficha/editar-ficha.tsx`, `app/entrar/page.tsx`, `tests/troca_email_propria_conta.test.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: exige a senha atual e confirmação do e-mail; recusa e-mail já usado; encerra sessões e redefinições pendentes; aviso ao e-mail anterior (falha no envio não desfaz a troca); auditoria `email_alterado` na mesma transação. Sem migração.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Cardápio do Food Truck por link ou PDF
 - Atividade: anexo do cardápio em PDF na ficha do fornecedor, link público assinado e uso na Agenda Oficial.
 - Arquivos modificados: `db/migrations/0117_cardapio_pdf_food_truck.sql`, `src/servicos/food_truck_cardapio.ts`, `src/servicos/food_truck_ficha.ts`, `src/servicos/food_truck_fornecedores.ts`, `app/cardapio/[token]/route.ts`, `app/portal/food-truck/acoes.ts`, `app/portal/food-truck/componentes.tsx`, `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, `app/padrao-portal.css`, `tests/food_truck_cardapio_pdf.test.ts`, docs/CHANGELOG.md.

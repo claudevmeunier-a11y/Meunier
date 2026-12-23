@@ -3,7 +3,7 @@ import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificac
 import { enviarEmail } from '@/src/seguranca/email';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { trocarSenha } from '@/src/identidade/servico';
+import { trocarEmail, trocarSenha } from '@/src/identidade/servico';
 import { salvarApelido } from '@/src/identidade/nomes';
 import { removerFotoPerfil, salvarFotoPerfil } from '@/src/identidade/foto_perfil';
 import { obterPool } from '@/src/nucleo/pool';
@@ -56,6 +56,29 @@ export async function trocarSenhaAcao(fd: FormData): Promise<void> {
   }
   (await cookies()).delete(NOME_COOKIE);
   redirect('/entrar?senha=trocada');
+}
+
+/** Troca o e-mail de login de quem está logado (exige a senha atual). Encerra as sessões, avisa o e-mail anterior e volta ao login. */
+export async function trocarEmailAcao(fd: FormData): Promise<void> {
+  const sessao = await sessaoBase();
+  if (!sessao) redirect('/entrar');
+  const voltar = String(fd.get('voltar') ?? '') === '/portal/food-truck/ficha' ? '/portal/food-truck/ficha' : CAMINHO;
+  const novoEmail = String(fd.get('novoEmail') ?? '');
+  if (novoEmail.trim().toLowerCase() !== String(fd.get('confirmacaoEmail') ?? '').trim().toLowerCase()) {
+    redirect(`${voltar}?erro=${encodeURIComponent('A confirmação não confere com o novo e-mail.')}`);
+  }
+  let troca: { anterior: string; novo: string };
+  try {
+    troca = await trocarEmail(obterPool(), sessao.ctx.usuarioId, { senhaAtual: String(fd.get('senhaAtual') ?? ''), novoEmail });
+  } catch (erro) {
+    if (erro instanceof ErroAutenticacao || erro instanceof ErroValidacao) redirect(`${voltar}?erro=${encodeURIComponent(erro.message)}`);
+    throw erro;
+  }
+  // Aviso de segurança no e-mail anterior; falha no envio não desfaz a troca.
+  await enviarEmail({ para: troca.anterior, assunto: 'Seu e-mail de acesso ao Golden Park foi alterado',
+    texto: `O e-mail de acesso da sua conta no portal do Golden Park foi alterado para ${troca.novo}.\n\nSe não foi você, procure a Administração da Associação imediatamente.` }).catch(() => undefined);
+  (await cookies()).delete(NOME_COOKIE);
+  redirect('/entrar?email=trocado');
 }
 
 /** Envia ou troca a foto do perfil. */

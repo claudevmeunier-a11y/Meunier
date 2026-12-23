@@ -194,6 +194,28 @@ export async function trocarSenha(
   });
 }
 
+/**
+ * Troca o e-mail de login da própria conta, exigindo a senha atual. Encerra todas as sessões e invalida
+ * links de redefinição pendentes. Devolve o e-mail anterior (para o aviso de segurança).
+ */
+export async function trocarEmail(pool: pg.Pool, usuarioId: string, p: { senhaAtual: string; novoEmail: string }): Promise<{ anterior: string; novo: string }> {
+  const novo = p.novoEmail.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novo) || novo.length > 200) throw new ErroValidacao('Informe um e-mail válido');
+  return transacao(pool, async (c) => {
+    const u = (await c.query('SELECT email, senha_hash FROM identidade.usuarios WHERE id = $1 FOR UPDATE', [usuarioId])).rows[0];
+    if (!u || !(await verificarSenha(p.senhaAtual, u.senha_hash))) throw new ErroAutenticacao('Senha atual incorreta');
+    if (u.email === novo) throw new ErroValidacao('Este já é o seu e-mail de acesso');
+    if ((await c.query('SELECT 1 FROM identidade.usuarios WHERE email = $1 AND id <> $2', [novo, usuarioId])).rowCount) {
+      throw new ErroValidacao('Este e-mail já é usado por outra conta');
+    }
+    await c.query('UPDATE identidade.usuarios SET email = $2 WHERE id = $1', [usuarioId, novo]);
+    await c.query('UPDATE identidade.redefinicoes_senha SET usado_em = now() WHERE usuario_id = $1 AND usado_em IS NULL', [usuarioId]);
+    await c.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE usuario_id = $1 AND revogada_em IS NULL', [usuarioId]);
+    await registrar(c, { usuarioId, acao: 'email_alterado', dados: { anterior: u.email, novo } });
+    return { anterior: u.email as string, novo };
+  });
+}
+
 /** Gera o segredo de MFA. Só fica ativo após confirmação com um código válido. */
 export async function iniciarMfa(pool: pg.Pool, usuarioId: string): Promise<{ segredo: string; uri: string }> {
   return transacao(pool, async (c) => {

@@ -15,7 +15,7 @@ import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { urlFotoPerfil } from '@/src/identidade/foto_perfil';
 import { removerFotoPerfilAcao, salvarFotoPerfilAcao } from '@/app/meu-perfil/acoes';
 import { AceiteRegulamento, FormularioFicha, ICONE, ROTULO } from '../componentes';
-import { trocarSenhaAcao } from '../../../meu-perfil/acoes';
+import { trocarSenhaAcao, trocarEmailAcao } from '../../../meu-perfil/acoes';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { TIPOS_VEICULO, rotulosTiposAlimento, FORMAS_PAGAMENTO, horarioPadraoFornecedor, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 
@@ -113,6 +113,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <div className="acao-com-nota">
                     <button className="ft-acao-btn ft-acao-verde" type="submit">Trocar senha</button>
                     <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
+                  </div>
+                </form>
+              </div>} email={<div className="ft-senha-quadro">
+                <h3 className="ft-senha-titulo">Trocar e-mail de acesso</h3>
+                <form action={trocarEmailAcao} className="gp-formulario ft-senha-form">
+                  <input type="hidden" name="voltar" value="/portal/food-truck/ficha" />
+                  <label>Novo e-mail<input name="novoEmail" type="email" required maxLength={200} autoComplete="email" /></label>
+                  <label>Repita o novo e-mail<input name="confirmacaoEmail" type="email" required maxLength={200} autoComplete="off" /></label>
+                  <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
+                  <div className="acao-com-nota">
+                    <button className="ft-acao-btn ft-acao-verde" type="submit">Trocar e-mail</button>
+                    <small>O novo e-mail passa a ser o seu login. Você sai de todos os dispositivos e o e-mail anterior recebe um aviso.</small>
                   </div>
                 </form>
               </div>}>
