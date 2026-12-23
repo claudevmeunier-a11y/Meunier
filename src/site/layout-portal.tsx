@@ -63,8 +63,8 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
     // Aplicativo externo do ranking de tênis do Golden Park (abre em nova aba).
     ...(permissoes.has('portal.acessar') ? [{ id: 'ranking-tenis', rotulo: 'Ranking do tênis', href: 'https://ranking-de-tenis-golden-park.web.app/login', icone: 'tenis' as ChaveIcone }] : []),
   ];
-  // Por enquanto (dez/2026), o menu do morador mostra só: Início, Biblioteca, Meu perfil, Minha unidade e Ranking do tênis.
-  const MENU_MORADOR = new Set(['inicio', '/portal/documentos', 'meu-perfil', '/portal/unidade', 'ranking-tenis']);
+  // Por enquanto (dez/2026), o menu do morador mostra só: Início, Biblioteca, Financeiro, Meu perfil, Minha unidade e Ranking do tênis.
+  const MENU_MORADOR = new Set(['inicio', '/portal/documentos', '/portal/financeiro', 'meu-perfil', '/portal/unidade', 'ranking-tenis']);
   const ehMorador = !atalhos.some((a) => a.grupo === 'Administração');
   const menu = ehMorador ? itens.filter((i) => MENU_MORADOR.has(i.id)) : itens;
   return (

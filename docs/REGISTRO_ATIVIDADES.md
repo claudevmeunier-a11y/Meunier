@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Financeiro do morador (prestação de contas)
+- Atividade: botão "Financeiro" no menu do morador e painel com saldo, receitas, despesas por grupo, contas e fundos e evolução mensal, a pedido do proprietário.
+- Arquivos modificados: `db/migrations/0121_demonstrativos_financeiros.sql`, `src/financeiro/*`, `app/portal/financeiro/*`, `src/site/atalhos_portal.ts`, `src/site/layout-portal.tsx`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.
+- Decisões técnicas: leitura exige `portal.acessar` e devolve só meses publicados; registrar exige `financeiro.lancar` e publicar exige `financeiro.aprovar_fechamento`; mês que não fecha é recusado; itens que podem identificar uma pessoa (rescisão, pensão, exames) entram somados; os valores ficam só no banco, porque o repositório é público.
+- Testes realizados: `npm test`, `npm run typecheck`; conferência visual local (celular, computador, tema escuro e movimento reduzido).
+- Resultado da publicação: PR aberto. Aplicar a migração 0121 ANTES do merge.
+- Pendências e próxima etapa: autorização para migração, carga dos meses e merge; tela da administração para enviar e publicar o demonstrativo de cada mês.
+
 ### 2026-12-23 — Claude Code — Painel Evento na agenda
 - Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
 - Testes realizados: `npm test`, `npm run typecheck`.
