@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Início do morador: abaixo da caixa em flash, a agenda do mês igual à da administração (calendário, lista do dia e ficha do evento), só para consulta. WhatsApp do food truck aparece só se o fornecedor autorizou a divulgação.
 - Agenda: no painel Evento, o WhatsApp do food truck aparece como número em texto com um ícone do WhatsApp que abre a conversa no app.
 - Agenda: faixa verde do painel Evento com a mesma altura das outras fichas; botão de WhatsApp em verde.
 - Agenda da administração: o painel "Compromisso" passa a se chamar "Evento", com o mesmo cabeçalho das outras fichas; botões de WhatsApp (verde) e Instagram com cor visível; dados da ficha alinhados.

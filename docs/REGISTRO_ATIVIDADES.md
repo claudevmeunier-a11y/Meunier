@@ -2,6 +2,13 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Agenda do mês no início do morador
+- Atividade: componente compartilhado `AgendaMesConsulta` (somente consulta) com o visual da Agenda da administração, usado no início do morador.
+- Arquivos modificados: `src/site/agenda-mes.tsx` (novo), `app/portal/page.tsx`.
+- Decisões técnicas: reaproveita `listarAgenda` (exige agenda.ver), CSS e imagens da agenda oficial; a tela da administração segue com o código próprio (edição), a unificar depois.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Faixa do painel Evento alinhada
 - Atividade: o botão de fechar aumentava a faixa (60 px contra 44 px); compactado. Cor do WhatsApp com seletor mais específico.
 - Arquivos modificados: `app/admin/agenda/agenda-oficial.css`.
