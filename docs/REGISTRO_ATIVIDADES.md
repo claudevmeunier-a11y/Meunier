@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Busca retirada do cabeçalho
+- Atividade: a caixa de busca do cabeçalho sai, por enquanto, de todos os perfis logados.
+- Arquivos modificados: `src/site/admin/estrutura-admin.tsx`, `tests/cabecalho_sem_busca.test.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: só o cabeçalho compartilhado (`EstruturaAdmin`) muda; `BuscaGlobal` e `BuscaFaq` ficam no código para reativar.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: reativar a busca quando aprovado.
+
 ### 2026-12-23 — Claude Code — "Sair" no menu lateral em todos os perfis
 - Atividade: o botão "Sair" sai do menu da foto de perfil (cabeçalho) e passa a ser o último item do menu lateral em todos os perfis, como já era no Food Truck.
 - Arquivos modificados: `src/site/admin/estrutura-admin.tsx`, `app/padrao-portal.css`, `tests/menu_sair_lateral.test.ts`, CLAUDE.md (regra 17), docs/CHANGELOG.md.

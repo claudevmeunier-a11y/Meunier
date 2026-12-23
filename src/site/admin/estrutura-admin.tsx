@@ -7,7 +7,6 @@ import { Icone } from '../icones';
 import type { ChaveIcone } from '../areas';
 import { sairAcao } from '../acoes-sessao';
 import { BotaoTema } from '../botao-tema';
-import { BuscaGlobal } from './busca-global';
 
 export type ItemMenuAdmin = { id: string; rotulo: string; href: string; icone: ChaveIcone };
 
@@ -143,7 +142,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
           <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" />
         </Link>
         <span className="admin-departamento">{departamento}</span>
-        {busca === null ? <span className="admin-topo-espaco" aria-hidden="true" /> : busca ?? <BuscaGlobal />}
+        {/* Busca do cabeçalho retirada por enquanto, em todos os perfis (dez/2026). Para voltar, renderizar `busca` (ou a busca global da administração). */}
+        <span className="admin-topo-espaco" aria-hidden="true" data-busca={busca === undefined ? 'padrao' : undefined} />
         {!menuFornecedor && <BotaoTema className="botao-tema admin-tema" />}
         {avisos && <details className="admin-notif">
           <summary aria-label={avisos.naoLidas ? `Notificações: ${avisos.naoLidas} não lidas` : 'Notificações'}>
