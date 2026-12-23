@@ -1,4 +1,4 @@
-import { CATEGORIAS_BIBLIOTECA, listarLeituraPorPerfil } from '@/src/biblioteca/servico';
+import { PASTAS_BIBLIOTECA, listarLeituraPorPerfil } from '@/src/biblioteca/servico';
 import { APRESENTACAO_CATEGORIA } from '@/src/biblioteca/apresentacao';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { obterPool } from '@/src/nucleo/pool';
@@ -39,7 +39,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </tr>
             </thead>
             <tbody>
-              {CATEGORIAS_BIBLIOTECA.map((c) => (
+              {PASTAS_BIBLIOTECA.map((c) => (
                 <tr key={c}>
                   <th scope="row">{APRESENTACAO_CATEGORIA[c].rotulo}</th>
                   {dados.papeis.map((p) => (

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { CATEGORIAS_BIBLIOTECA, listarBiblioteca, type CategoriaBiblioteca } from '@/src/biblioteca/servico';
+import { listarBiblioteca, pastasLegiveis, PASTAS_BIBLIOTECA, type CategoriaBiblioteca } from '@/src/biblioteca/servico';
+import { infoRegulamento } from '@/src/servicos/regulamentos';
 import { APRESENTACAO_CATEGORIA } from '@/src/biblioteca/apresentacao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Pagina({ params }: { params: Promise<{ categoria: string }> }) {
   const { categoria } = await params;
-  if (!(CATEGORIAS_BIBLIOTECA as readonly string[]).includes(categoria)) notFound();
+  if (!(PASTAS_BIBLIOTECA as readonly string[]).includes(categoria)) notFound();
   const tipo = categoria as CategoriaBiblioteca;
   const sessao = await sessaoBase();
   if (!sessao) notFound();
@@ -27,6 +28,9 @@ export default async function Pagina({ params }: { params: Promise<{ categoria: 
   } catch (erro) {
     if (!(erro instanceof ErroAutorizacao)) throw erro;
   }
+  // Pasta não liberada para o perfil (ex.: Comunicação interna para morador) não abre.
+  if (!(await pastasLegiveis(pool, sessao.ctx).catch(() => [] as CategoriaBiblioteca[])).includes(tipo)) notFound();
+  const areas = tipo === 'regulamentos_areas_comuns' ? await infoRegulamento(pool, sessao.ctx.organizacaoId, 'areas_comuns') : null;
   const apresentacao = APRESENTACAO_CATEGORIA[tipo];
 
   return (
@@ -36,7 +40,17 @@ export default async function Pagina({ params }: { params: Promise<{ categoria: 
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       <p><a className="botao-discreto" href="/portal/documentos">Voltar aos documentos</a></p>
-      {documentos.length === 0 ? (
+      {areas && (
+        <section className="perfis-bloco portal-bloco" aria-label="Regulamento das áreas comuns">
+          <ul className="perfis-lista">
+            <li className="perfis-linha">
+              <div className="perfis-dados"><span className="perfis-nome">Regulamento das áreas comuns</span><span className="perfis-data">Atualizado em {areas.atualizadoEm}</span></div>
+              <div className="doc-acoes"><BotaoVisualizarDocumento compacto rotulo="Visualizar" doc={{ url: '/portal/regulamento/areas_comuns?modo=visualizar', urlDownload: '/portal/regulamento/areas_comuns', nome: 'Regulamento das áreas comuns', categoria: 'Regulamentos de áreas comuns' }} /></div>
+            </li>
+          </ul>
+        </section>
+      )}
+      {documentos.length === 0 && areas ? null : documentos.length === 0 ? (
         <p role="status" className="perfis-aviso">Ainda não há documentos publicados neste tipo.</p>
       ) : (
         <section className="perfis-bloco portal-bloco" aria-label={apresentacao.rotulo}>

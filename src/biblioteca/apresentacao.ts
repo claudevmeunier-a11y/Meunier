@@ -1,8 +1,16 @@
-import type { CategoriaBiblioteca } from './servico';
+import { PASTAS_BIBLIOTECA, type CategoriaBiblioteca } from './servico';
 import type { ChaveIcone } from '../site/areas';
 
 /** Nome e ícone de cada tipo de documento mostrado ao morador. */
-export const APRESENTACAO_CATEGORIA: Record<CategoriaBiblioteca, { rotulo: string; descricao: string; icone: ChaveIcone }> = {
+export const APRESENTACAO_CATEGORIA: Record<CategoriaBiblioteca, { rotulo: string; descricao: string; icone: ChaveIcone; interna?: boolean }> = {
+  documentos_institucionais: { rotulo: 'Documentos institucionais', descricao: 'Estatuto, atas e documentos oficiais da associação', icone: 'escudo' },
+  regulamentos_areas_comuns: { rotulo: 'Regulamentos de áreas comuns', descricao: 'Regras de uso das áreas comuns', icone: 'predio' },
+  leis: { rotulo: 'Leis', descricao: 'Leis aplicáveis', icone: 'livro' },
+  decretos: { rotulo: 'Decretos', descricao: 'Decretos aplicáveis', icone: 'doc' },
+  projetos_associacao: { rotulo: 'Projetos da associação', descricao: 'Projetos e obras da associação', icone: 'grafico' },
+  comunicacao_interna: { rotulo: 'Comunicação interna', descricao: 'Somente para funcionários', icone: 'megafone', interna: true },
+  guias: { rotulo: 'Guias', descricao: 'Somente para funcionários', icone: 'livro', interna: true },
+  comunicados: { rotulo: 'Comunicados', descricao: 'Comunicados gerais', icone: 'megafone' },
   estatuto_regulamentos: { rotulo: 'Estatuto e regulamentos', descricao: 'Estatuto social e regulamentos gerais', icone: 'escudo' },
   regulamento_interno: { rotulo: 'Regulamento interno', descricao: 'Regras de convivência da associação', icone: 'livro' },
   atas: { rotulo: 'Atas', descricao: 'Atas de assembleias e reuniões', icone: 'megafone' },
@@ -19,7 +27,4 @@ export const APRESENTACAO_CATEGORIA: Record<CategoriaBiblioteca, { rotulo: strin
 };
 
 /** Ordem em que os tipos aparecem na tela. */
-export const ORDEM_CATEGORIAS: CategoriaBiblioteca[] = [
-  'estatuto_regulamentos', 'regulamento_interno', 'atas', 'decretos_leis',
-  'assembleias', 'transparencia', 'formularios', 'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria', 'notas_fiscais', 'contratos',
-];
+export const ORDEM_CATEGORIAS: CategoriaBiblioteca[] = [...PASTAS_BIBLIOTECA];

@@ -309,7 +309,7 @@ export default async function Pagina({ searchParams }: {
                   </div>
                 </section>
                 <section className="ig-painel" aria-labelledby="ig-cat-t">
-                  <h3 id="ig-cat-t">Categorias no período</h3>
+                  <h3 id="ig-cat-t">Reservas por categorias no período</h3>
                   <BarraDividida partes={[
                     { rotulo: 'Salgado', valor: historico.reduce((s, h) => s + h.salgado, 0), cor: '#c9a040' },
                     { rotulo: 'Doce', valor: historico.reduce((s, h) => s + h.doce, 0), cor: '#d97b7b' },

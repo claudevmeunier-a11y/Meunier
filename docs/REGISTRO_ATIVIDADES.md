@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Biblioteca com as 8 pastas aprovadas
+- Atividade: novas categorias, leitura por perfil (internas só para funcionários), pastas sempre visíveis e estatuto movido.
+- Arquivos modificados: `db/migrations/0119_biblioteca_pastas.sql`, `src/biblioteca/servico.ts` (`PASTAS_BIBLIOTECA`, `pastasLegiveis`), `src/biblioteca/apresentacao.ts`, `app/portal/documentos/page.tsx`, `app/portal/documentos/tipo/[categoria]/page.tsx`, `app/admin/biblioteca/page.tsx`, `app/admin/biblioteca/leitura/page.tsx`, docs/CHANGELOG.md.
+- Decisões técnicas: categorias antigas continuam aceitas (histórico); leitura padrão: gerais para morador e funcionários, Comunicação interna e Guias só para diretoria, administrador, gerente, jurídico e obras (ajustável em Leitura por perfil); pasta não liberada responde 404.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto; aplicar a migração 0119 na produção antes do merge.
+- Pendências e próxima etapa: ficha do morador (dependentes, pets, documentos), depois vínculo à unidade.
+
 ### 2026-12-23 — Claude Code — Layout da agenda em flash por categoria
 - Atividade: marca à esquerda (food truck, restaurante, associação), título no meio e logo/arte à direita; correções na tela de detalhes.
 - Arquivos modificados: `app/portal/destaques-rotativos.tsx` e `.css`, `app/portal/agenda/logo-restaurante/route.ts` (novo), `app/portal/agenda/evento/page.tsx` e `evento.css`, docs/CHANGELOG.md.
