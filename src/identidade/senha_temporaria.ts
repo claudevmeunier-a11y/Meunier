@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { senhaValida, validarSenhaNova } from './politica_senha';
 import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
@@ -11,7 +12,8 @@ const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 export function gerarSenhaTemporaria(tamanho = 12): string {
   let senha = '';
-  for (let i = 0; i < tamanho; i++) senha += ALFABETO[randomInt(ALFABETO.length)];
+  // Repete até cumprir a regra única (letras e números), o que quase sempre ocorre na primeira tentativa.
+  do { senha = ''; for (let i = 0; i < tamanho; i++) senha += ALFABETO[randomInt(ALFABETO.length)]; } while (!senhaValida(senha));
   return senha;
 }
 
@@ -58,7 +60,7 @@ export async function registrarEntregaSenha(pool: pg.Pool, ctx: Contexto, usuari
 
 /** O morador cria a própria senha no primeiro acesso. Só vale se houver troca pendente. Encerra todas as sessões. */
 export async function definirSenhaPropria(pool: pg.Pool, usuarioId: string, novaSenha: string): Promise<void> {
-  if (novaSenha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
+  validarSenhaNova(novaSenha);
   const hash = await hashSenha(novaSenha);
   const r = await pool.query(
     `UPDATE identidade.usuarios

@@ -1,3 +1,4 @@
+import { InputSenha } from '@/src/site/input-senha';
 import './foto-food-truck.css';
 import { redirect } from 'next/navigation';
 import { sessaoBase } from '@/src/site/sessao';
@@ -107,9 +108,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <EditarFicha leitura={<Linhas ficha={ficha} email={email} horario={horario} />} senha={<div className="ft-senha-quadro">
                 <h3 className="ft-senha-titulo">Trocar senha</h3>
                 <form action={trocarSenhaAcao} className="gp-formulario ft-senha-form">
-                  <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
-                  <label>Nova senha (mínimo 8 caracteres)<input name="novaSenha" type="password" required minLength={8} autoComplete="new-password" /></label>
-                  <label>Repita a nova senha<input name="confirmacao" type="password" required minLength={8} autoComplete="new-password" /></label>
+                  <label>Senha atual<InputSenha name="senhaAtual" required autoComplete="current-password" /></label>
+                  <label>Nova senha (mínimo 6 caracteres, com letras e números)<InputSenha name="novaSenha" required minLength={6} autoComplete="new-password" /></label>
+                  <label>Repita a nova senha<InputSenha name="confirmacao" required minLength={6} autoComplete="new-password" /></label>
                   <div className="acao-com-nota">
                     <button className="ft-acao-btn ft-acao-verde" type="submit">Trocar senha</button>
                     <small>Ao trocar, você sai de todos os dispositivos e precisa entrar de novo.</small>
@@ -121,7 +122,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <input type="hidden" name="voltar" value="/portal/food-truck/ficha" />
                   <label>Novo e-mail<input name="novoEmail" type="email" required maxLength={200} autoComplete="email" /></label>
                   <label>Repita o novo e-mail<input name="confirmacaoEmail" type="email" required maxLength={200} autoComplete="off" /></label>
-                  <label>Senha atual<input name="senhaAtual" type="password" required autoComplete="current-password" /></label>
+                  <label>Senha atual<InputSenha name="senhaAtual" required autoComplete="current-password" /></label>
                   <div className="acao-com-nota">
                     <button className="ft-acao-btn ft-acao-verde" type="submit">Trocar e-mail</button>
                     <small>O novo e-mail passa a ser o seu login. Você sai de todos os dispositivos e o e-mail anterior recebe um aviso.</small>

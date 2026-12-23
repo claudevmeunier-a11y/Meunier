@@ -1,4 +1,5 @@
 import { MFA_ATIVO } from '../seguranca/politica';
+import { validarSenhaNova } from './politica_senha';
 import type pg from 'pg';
 import { transacao } from '../nucleo/db';
 import { ErroAutenticacao, ErroLimite, ErroValidacao } from '../nucleo/erros';
@@ -34,7 +35,7 @@ export async function criarUsuario(pool: pg.Pool, p: { email: string; nome: stri
 }
 
 function validarSenha(senha: string): void {
-  if (senha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
+  validarSenhaNova(senha);
 }
 
 /**
@@ -181,8 +182,8 @@ export async function trocarSenha(
   usuarioId: string,
   p: { senhaAtual: string; novaSenha: string },
 ): Promise<void> {
-  // Troca feita pela própria conta logada: mínimo de 8 caracteres.
-  if (p.novaSenha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
+  // Troca feita pela própria conta logada: regra única de senha.
+  validarSenhaNova(p.novaSenha);
   await transacao(pool, async (c) => {
     const u = (await c.query('SELECT senha_hash FROM identidade.usuarios WHERE id = $1 FOR UPDATE', [usuarioId])).rows[0];
     if (!u || !(await verificarSenha(p.senhaAtual, u.senha_hash))) {

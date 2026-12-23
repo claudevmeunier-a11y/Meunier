@@ -1,5 +1,6 @@
 'use server';
 import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
+import { MENSAGEM_REGRA_SENHA, senhaValida } from '@/src/identidade/politica_senha';
 import { enviarEmail } from '@/src/seguranca/email';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -44,7 +45,7 @@ export async function trocarSenhaAcao(fd: FormData): Promise<void> {
   const senhaAtual = String(fd.get('senhaAtual') ?? '');
   const novaSenha = String(fd.get('novaSenha') ?? '');
   const confirmacao = String(fd.get('confirmacao') ?? '');
-  if (novaSenha.length < 8) redirect(`${CAMINHO}?erro=${encodeURIComponent('A senha deve ter pelo menos 8 caracteres.')}`);
+  if (!senhaValida(novaSenha)) redirect(`${CAMINHO}?erro=${encodeURIComponent(`${MENSAGEM_REGRA_SENHA}.`)}`);
   if (novaSenha !== confirmacao) redirect(`${CAMINHO}?erro=${encodeURIComponent('A confirmação não confere com a nova senha.')}`);
   try {
     await trocarSenha(obterPool(), sessao.ctx.usuarioId, { senhaAtual, novaSenha });

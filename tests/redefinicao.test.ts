@@ -41,7 +41,7 @@ describe('redefinição de senha', () => {
     let link = '';
     await solicitarRedefinicao(bancos.dono, email, async (p) => { link = p.link; }, 'http://localhost:3000');
     const token = new URL(link).searchParams.get('token')!;
-    await expect(redefinirSenha(bancos.dono, token, 'curta')).rejects.toThrow(/8 caracteres/);
+    await expect(redefinirSenha(bancos.dono, token, 'curta')).rejects.toThrow(/6 caracteres, com letras e números/);
     await bancos.dono.query("UPDATE identidade.redefinicoes_senha SET expira_em = now() - interval '1 minute' WHERE usado_em IS NULL AND usuario_id = (SELECT id FROM identidade.usuarios WHERE email = $1)", [email]);
     await expect(redefinirSenha(bancos.dono, token, NOVA)).rejects.toThrow(/inválido|expirado/);
   });

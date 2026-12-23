@@ -1,4 +1,5 @@
 'use client';
+import { InputSenha } from '@/src/site/input-senha';
 import { useActionState } from 'react';
 import { entrarCandidatoAcao, type EstadoEntradaCandidato } from './acoes';
 
@@ -14,7 +15,7 @@ export function FormularioCandidato() {
       </label>
       <label className="campo campo-obrigatorio">
         Senha <span className="asterisco" aria-hidden="true">*</span>
-        <input name="senha" type="password" autoComplete="current-password" required />
+        <InputSenha name="senha" autoComplete="current-password" required />
       </label>
       {estado.erro && <p id="erro-entrada" className="mensagem mensagem-erro" role="alert">{estado.erro}</p>}
       <div className="acoes">

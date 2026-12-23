@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { validarSenhaNova } from './politica_senha';
 import { transacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { hashSenha, hashToken, novoToken } from '../seguranca/cripto';
@@ -8,7 +9,7 @@ const VALIDADE_MINUTOS = 60;
 const MAX_PEDIDOS_POR_HORA = 3;
 
 function validarSenha(senha: string): void {
-  if (senha.length < 8) throw new ErroValidacao('A senha deve ter pelo menos 8 caracteres');
+  validarSenhaNova(senha);
 }
 
 /**
