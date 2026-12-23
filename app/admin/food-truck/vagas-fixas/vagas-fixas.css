@@ -1,0 +1,5 @@
+.vf-caixa { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--ds-borda); border-radius: 8px; padding: 4px 10px; color: var(--ds-texto); font: inherit; cursor: pointer; }
+.vf-caixa[aria-checked="true"] { border-color: var(--ds-verde); color: var(--ds-verde); font-weight: 600; }
+.vf-caixa span { font-size: 1.1rem; line-height: 1; }
+.vf-check { display: flex; align-items: center; gap: 8px; }
+.vf-check input { width: auto; }

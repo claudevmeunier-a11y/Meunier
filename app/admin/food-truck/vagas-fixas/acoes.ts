@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { ErroAutorizacao, ErroValidacao } from '@/src/nucleo/erros';
-import { criarVagaFixa, encerrarVagaFixa } from '@/src/servicos/food_truck_vagas_fixas';
+import { criarVagaFixa, definirConfirmacaoEmailVagaFixa, encerrarVagaFixa } from '@/src/servicos/food_truck_vagas_fixas';
 import { hojeSaoPaulo } from '@/src/painel/datas';
 import type { CategoriaFoodTruck } from '@/src/servicos/food_truck';
 
@@ -35,9 +35,19 @@ export async function criarVagaFixaAcao(fd: FormData): Promise<void> {
       dataReferencia: String(fd.get('referencia') ?? ''),
       horaInicio: String(fd.get('inicio') ?? ''),
       horaFim: String(fd.get('fim') ?? ''),
+      confirmacaoEmail: fd.get('confirmacao_email') === 'on',
     }, hojeSaoPaulo());
     await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, String(fd.get('usuario') ?? ''));
     return 'Vaga fixa criada. O sistema gera apenas datas válidas e com capacidade.';
+  });
+}
+
+export async function confirmacaoEmailVagaFixaAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  await executar(async () => {
+    const ativa = fd.get('ativa') === '1';
+    await definirConfirmacaoEmailVagaFixa(obterPool(), ctx, String(fd.get('id') ?? ''), ativa, hojeSaoPaulo());
+    return ativa ? 'Confirmação por e-mail ligada para esta vaga fixa.' : 'Confirmação por e-mail desligada para esta vaga fixa.';
   });
 }
 

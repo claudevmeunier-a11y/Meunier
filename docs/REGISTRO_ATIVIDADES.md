@@ -2,6 +2,11 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Confirmação por e-mail opcional na vaga fixa
+- Atividade: coluna `confirmacao_email` (padrão desligado) na vaga fixa; caixa no cadastro e chave por linha na lista; visitas futuras já criadas seguem a nova regra; auditoria `food_truck_vaga_fixa_confirmacao_email`.
+- Arquivos modificados: `db/migrations/0120_vaga_fixa_confirmacao_email.sql`, `src/servicos/food_truck_vagas_fixas.ts`, `src/servicos/food_truck_automacao.ts`, `app/admin/food-truck/vagas-fixas/*`, `tests/food_truck_vagas_fixas.test.ts`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto; migração 0120 depende de autorização.
 ### 2026-12-23 — Claude Code — Lista do dia na altura do calendário
 - Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
 - Decisões técnicas: `contain: size` faz o calendário definir a altura; fonte menor acima de 8 e de 12 eventos.

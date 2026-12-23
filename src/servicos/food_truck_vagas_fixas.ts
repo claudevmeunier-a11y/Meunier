@@ -15,7 +15,7 @@ import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
  */
 export type VagaFixa = {
   id: string; usuarioId: string; nome: string; diaSemana: number; categoria: CategoriaFoodTruck;
-  horaInicio: string | null; horaFim: string | null; eventoRecorrenteId: string | null; frequenciaSemanas: number; dataReferencia: string | null;
+  horaInicio: string | null; horaFim: string | null; eventoRecorrenteId: string | null; frequenciaSemanas: number; dataReferencia: string | null; confirmacaoEmail: boolean;
 };
 
 export const DIAS_SEMANA = ['', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const;
@@ -28,21 +28,21 @@ export async function listarVagasFixas(pool: pg.Pool, ctx: Contexto): Promise<Va
     await exigir(c, ctx, 'food_truck.gerenciar');
     const r = await c.query(
       `SELECT v.id, v.usuario_id, coalesce(f.nome, '—') AS nome, v.dia_semana, v.categoria,
-              to_char(v.hora_inicio, 'HH24:MI') AS hi, to_char(v.hora_fim, 'HH24:MI') AS hf, v.evento_recorrente_id, v.frequencia_semanas, to_char(v.data_referencia,'YYYY-MM-DD') AS referencia
+              to_char(v.hora_inicio, 'HH24:MI') AS hi, to_char(v.hora_fim, 'HH24:MI') AS hf, v.evento_recorrente_id, v.frequencia_semanas, to_char(v.data_referencia,'YYYY-MM-DD') AS referencia, v.confirmacao_email
          FROM servicos.vagas_fixas_food_truck v
          LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id = v.organizacao_id AND f.usuario_id = v.usuario_id
         WHERE v.ativo ORDER BY v.dia_semana, nome`,
     );
     return r.rows.map((l) => ({
       id: l.id, usuarioId: l.usuario_id, nome: l.nome, diaSemana: Number(l.dia_semana), categoria: l.categoria,
-      horaInicio: l.hi ?? null, horaFim: l.hf ?? null, eventoRecorrenteId: l.evento_recorrente_id ?? null, frequenciaSemanas: Number(l.frequencia_semanas ?? 1), dataReferencia: l.referencia ?? null,
+      horaInicio: l.hi ?? null, horaFim: l.hf ?? null, eventoRecorrenteId: l.evento_recorrente_id ?? null, frequenciaSemanas: Number(l.frequencia_semanas ?? 1), dataReferencia: l.referencia ?? null, confirmacaoEmail: Boolean(l.confirmacao_email),
     }));
   });
 }
 
 export type DadosVagaFixa = {
   usuarioId: string; diaSemana: number; categoria: CategoriaFoodTruck;
-  horaInicio?: string | null; horaFim?: string | null; frequenciaSemanas?: number; dataReferencia?: string | null;
+  horaInicio?: string | null; horaFim?: string | null; frequenciaSemanas?: number; dataReferencia?: string | null; confirmacaoEmail?: boolean;
 };
 
 export function validarVagaFixa(d: DadosVagaFixa): { hi: string | null; hf: string | null } {
@@ -84,18 +84,40 @@ export async function criarVagaFixa(pool: pg.Pool, ctx: Contexto, d: DadosVagaFi
       'SELECT 1 FROM servicos.vagas_fixas_food_truck WHERE usuario_id = $1 AND dia_semana = $2 AND ativo', [d.usuarioId, d.diaSemana]);
     if (existe.rowCount) throw new ErroValidacao('Este food truck já tem vaga fixa nesse dia');
     const r = await c.query(
-      `INSERT INTO servicos.vagas_fixas_food_truck (organizacao_id, usuario_id, dia_semana, categoria, hora_inicio, hora_fim, frequencia_semanas, data_referencia)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-      [ctx.organizacaoId, d.usuarioId, d.diaSemana, d.categoria, hi, hf, frequencia, referencia],
+      `INSERT INTO servicos.vagas_fixas_food_truck (organizacao_id, usuario_id, dia_semana, categoria, hora_inicio, hora_fim, frequencia_semanas, data_referencia, confirmacao_email)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [ctx.organizacaoId, d.usuarioId, d.diaSemana, d.categoria, hi, hf, frequencia, referencia, d.confirmacaoEmail === true],
     );
     const id = r.rows[0].id as string;
     await c.query('UPDATE servicos.fichas_food_truck SET modalidade_agendamento=$2 WHERE usuario_id=$1', [d.usuarioId, modalidade]);
     await registrar(c, {
       organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck_vaga_fixa_criada', alvoTipo: 'vaga_fixa', alvoId: id,
-      dados: { fornecedor: d.usuarioId, diaSemana: d.diaSemana, categoria: d.categoria, horaInicio: hi, horaFim: hf, frequencia, referencia },
+      dados: { fornecedor: d.usuarioId, diaSemana: d.diaSemana, categoria: d.categoria, horaInicio: hi, horaFim: hf, frequencia, referencia, confirmacaoEmail: d.confirmacaoEmail === true },
     });
     await gerarVisitasFixas(c, ctx.organizacaoId, hoje);
     return id;
+  });
+}
+
+/**
+ * Liga ou desliga a confirmação de presença por e-mail da vaga fixa (pedido do fornecedor à administração).
+ * As visitas futuras já criadas passam a seguir a nova regra.
+ */
+export async function definirConfirmacaoEmailVagaFixa(pool: pg.Pool, ctx: Contexto, id: string, ativa: boolean, hoje: string): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'food_truck.gerenciar');
+    const r = await c.query('UPDATE servicos.vagas_fixas_food_truck SET confirmacao_email = $2 WHERE id = $1 AND ativo RETURNING usuario_id', [id, ativa]);
+    if (!r.rowCount) throw new ErroValidacao('Vaga fixa não encontrada');
+    await c.query(
+      ativa
+        ? "UPDATE servicos.agendamentos_food_truck SET estado = 'agendada', lembrete_enviado_em = NULL WHERE vaga_fixa_id = $1 AND data > $2 AND estado = 'confirmada'"
+        : "UPDATE servicos.agendamentos_food_truck SET estado = 'confirmada', lembrete_enviado_em = now() WHERE vaga_fixa_id = $1 AND data > $2 AND estado = 'agendada'",
+      [id, hoje],
+    );
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck_vaga_fixa_confirmacao_email', alvoTipo: 'vaga_fixa', alvoId: id,
+      dados: { fornecedor: r.rows[0].usuario_id, ativa },
+    });
   });
 }
 
@@ -126,7 +148,7 @@ export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string,
   const candidatos = await c.query(
     `SELECT v.organizacao_id,to_char(d,'YYYY-MM-DD') AS data,v.categoria,f.nome,v.usuario_id,
             CASE WHEN v.evento_recorrente_id IS NULL THEN NULL ELSE v.evento_recorrente_id || '_' || to_char(d,'YYYYMMDD') END AS evento_id,
-            v.hora_inicio,v.hora_fim,v.id AS vaga_fixa_id
+            v.hora_inicio,v.hora_fim,v.id AS vaga_fixa_id,v.confirmacao_email
        FROM servicos.vagas_fixas_food_truck v
        JOIN servicos.fichas_food_truck f ON f.organizacao_id=v.organizacao_id AND f.usuario_id=v.usuario_id
        CROSS JOIN generate_series($2::date,$3::date,interval '1 day') d
@@ -157,8 +179,8 @@ export async function gerarVisitasFixas(c: pg.PoolClient, organizacaoId: string,
     }
     const r=await c.query(`INSERT INTO servicos.agendamentos_food_truck
       (organizacao_id,data,categoria,nome,agendado_por,evento_id,estado,estado_em,lembrete_enviado_em,hora_inicio,hora_fim,vaga_fixa_id)
-      VALUES ($1,$2,$3,$4,$5,$6,'confirmada',now(),now(),$7,$8,$9)`,
-      [organizacaoId,v.data,v.categoria,v.nome,v.usuario_id,legado.rows[0]?.evento_id ?? (regrasAtivas ? null : v.evento_id),v.hora_inicio,v.hora_fim,v.vaga_fixa_id]);
+      VALUES ($1,$2,$3,$4,$5,$6,CASE WHEN $10 THEN 'agendada' ELSE 'confirmada' END,now(),CASE WHEN $10 THEN NULL ELSE now() END,$7,$8,$9)`,
+      [organizacaoId,v.data,v.categoria,v.nome,v.usuario_id,legado.rows[0]?.evento_id ?? (regrasAtivas ? null : v.evento_id),v.hora_inicio,v.hora_fim,v.vaga_fixa_id,v.confirmacao_email===true]);
     total+=r.rowCount??0;
   }
   return total;
