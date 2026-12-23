@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Links dos e-mails na homologação: o endereço do site passa a ser calculado em um só lugar (`src/site/url_publica.ts`). Em pré-visualização vale o endereço da própria pré-visualização (VERCEL_URL), e não mais o da produção — antes um teste de lembrete do Food Truck mandava o fornecedor para goldenpark.eco.br, onde o link assinado nem funciona, por ter sido gerado com outra chave de cifra.
 - Documento de posse e de aluguel: passa a aparecer na ficha da unidade (faz parte da informação da unidade), com o protocolo, a condição (proprietário ou inquilino), o contrato enviado e a situação da verificação. O item do menu continua, renomeado para "Verificação de posse", porque é a fila de pedidos aguardando a administradora, e não o arquivo de uma unidade. O Início da administração passa a mostrar quantos pedidos aguardam verificação.
 - "Sair" passa do menu da foto de perfil (cabeçalho) para o menu lateral, como último item, em todos os perfis, no mesmo padrão do Food Truck. A conta no cabeçalho mantém "Meu perfil" onde já existia; na Administração, sem outras opções, mostra só nome e foto.
 - Ação "Preparar homologação": a trava que recusa o banco de produção apontava para `ep-aged-pond-bedrpx46`, endpoint que não existe neste projeto; passa a apontar para o endpoint real da produção (`ep-plain-night-bejfgrap`). Sem essa correção a proteção não teria efeito algum.

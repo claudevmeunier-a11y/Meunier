@@ -10,6 +10,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: autorização do proprietário para publicar.
 
+### 2026-12-23 — Claude Code — Endereço público correto na homologação
+- Atividade: `MEUNIER_URL_PUBLICA` era lida em seis lugares, com o endereço da produção repetido como padrão; agora há um só módulo (`src/site/url_publica.ts`), que em pré-visualização usa VERCEL_URL.
+- Arquivos modificados: `src/site/url_publica.ts` (novo), `src/servicos/email_visual.ts`, `src/servicos/email_lembrete.ts`, `src/servicos/food_truck_link_email.ts`, `src/servicos/food_truck_automacao.ts`, `app/servicos-online/acoes.ts`, `app/entrar/esqueci/acoes.ts`, `tests/url_publica.test.ts` (novo), docs.
+- Decisões técnicas: resolver no código em vez de criar uma variável de Preview na Vercel, porque o endereço da pré-visualização muda a cada ramo. A variável de produção não foi tocada.
+- Testes realizados: `npm test` (683 testes; as 3 falhas de backup já existiam neste ambiente) e `npx tsc --noEmit` sem erros.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: conferir um e-mail de teste disparado da pré-visualização.
+
 ### 2026-12-23 — Claude Code — Posse e aluguel na ficha da unidade
 - Atividade: documento de posse e de aluguel passa a ser mostrado na ficha da unidade; item de menu renomeado para "Verificação de posse"; cartão "Posse para verificar" no Início da administração.
 - Arquivos modificados: `src/servicos/posse.ts` (posseDaUnidade e contarPosseParaVerificar), `app/admin/unidades/[id]/page.tsx`, `app/admin/painel/page.tsx`, `src/painel/departamentos.ts`, `src/site/areas.ts`, `app/admin/page.tsx`, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md.

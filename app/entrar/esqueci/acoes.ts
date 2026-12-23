@@ -2,13 +2,14 @@
 import { solicitarRedefinicao } from '@/src/identidade/redefinicao';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
+import { urlPublica as urlDoSite } from '@/src/site/url_publica';
 
 export type EstadoEsqueci = { enviado?: boolean; erro?: string };
 
 /** Sempre responde "enviado", para não revelar quais e-mails existem. */
 export async function esqueciAcao(_anterior: EstadoEsqueci, dados: FormData): Promise<EstadoEsqueci> {
   const email = String(dados.get('email') ?? '');
-  const urlPublica = process.env.MEUNIER_URL_PUBLICA ?? 'http://localhost:3000';
+  const urlPublica = urlDoSite();
   try {
     await solicitarRedefinicao(
       obterPool(),

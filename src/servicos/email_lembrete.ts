@@ -3,6 +3,8 @@
  * HTML próprio para e-mail: tabelas, estilos em linha, sem scripts, largura até 640 px, imagens HTTPS com texto alternativo.
  * Lê tudo do aviso (prazo e regras vêm da Parametrização); legível com imagens bloqueadas.
  */
+import { urlPublica } from '../site/url_publica';
+
 export type DadosLembrete = {
   nome: string;
   dataTexto: string;
@@ -25,10 +27,7 @@ const FONTE_TEXTO = 'Arial,Helvetica,sans-serif';
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function site(): string {
-  const u = (process.env.MEUNIER_URL_PUBLICA ?? '').trim().replace(/\/+$/, '');
-  return /^https:\/\//.test(u) ? u : 'https://www.goldenpark.eco.br';
-}
+const site = urlPublica;
 
 function iniciais(nome: string): string {
   return nome.split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p)).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || 'FT';
