@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Layout da agenda em flash por categoria
+- Atividade: marca à esquerda (food truck, restaurante, associação), título no meio e logo/arte à direita; correções na tela de detalhes.
+- Arquivos modificados: `app/portal/destaques-rotativos.tsx` e `.css`, `app/portal/agenda/logo-restaurante/route.ts` (novo), `app/portal/agenda/evento/page.tsx` e `evento.css`, docs/CHANGELOG.md.
+- Decisões técnicas: logo do restaurante = foto de perfil da conta com papel restaurante (rota exige agenda.ver; sem foto, ícone); logo do Golden Park do próprio site.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Detalhes do evento no portal do morador
 - Atividade: tela de detalhes do evento a partir da agenda dinâmica e do quadro de agenda; "Meu perfil" fora do menu da foto do morador; regra 19 do CLAUDE.md ajustada; tela inicial do morador só com saudação e agenda dinâmica.
 - Arquivos modificados: `app/portal/agenda/evento/page.tsx` e `evento.css` (novos), `src/servicos/food_truck_ficha.ts` (`fichaPublicaDaVisita`), `app/portal/page.tsx`, `src/painel/morador.ts`, `app/portal/destaques-rotativos.tsx`, `src/site/layout-portal.tsx`, `app/padrao-portal.css`, CLAUDE.md, docs/CHANGELOG.md.

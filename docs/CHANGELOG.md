@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Agenda dinâmica do morador: à esquerda a identidade de quem promove (ícone de food truck; logo do perfil do Restaurante; logo do Golden Park para eventos da associação), no meio o nome/título e à direita a logomarca do food truck ou a arte do evento.
+- Detalhes do evento: "Tipos de comida" não aparece quando o fornecedor não preencheu; botão "Agenda completa" com texto visível.
 - Menu do morador: "Meu perfil" com ícone de uma pessoa.
 - Tela inicial do morador fica só com a saudação e a agenda dinâmica: saem os indicadores (solicitações, reservas, ocorrências), "Minhas solicitações", "Próximas reservas" e "Agenda da associação". As telas dessas áreas continuam existindo.
 - Portal do morador: tocar em um evento (agenda dinâmica ou quadro "Agenda da associação") abre a tela de detalhes do evento (/portal/agenda/evento), com a arte ou a logomarca em destaque, data e horário e as informações da ficha: do evento (local, responsável, descrição) ou do food truck (tipos de comida, especialidade, formas de pagamento, encomendas, entrega, cardápio, Instagram e WhatsApp se autorizado). Sem CPF, endereço ou documentos.

@@ -32,7 +32,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const insta = ft?.instagram ? linkInstagram(ft.instagram) : null;
   const simNao = (v: boolean | null) => (v === null ? null : v ? 'Sim' : 'Não');
   const linhas: [string, React.ReactNode][] = ft ? ([
-    ['Tipos de comida', ft.tiposAlimento],
+    ['Tipos de comida', ft.tiposAlimento === 'Não classificado' ? null : ft.tiposAlimento],
     ['Especialidade', ft.especialidade],
     ['O que oferece', ft.descricao],
     ['Formas de pagamento', ft.formasPagamento.map((f) => FORMAS_PAGAMENTO[f as keyof typeof FORMAS_PAGAMENTO] ?? f).join(', ') || null],
