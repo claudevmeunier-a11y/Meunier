@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import './destaques-rotativos.css';
 
 export type Destaque =
-  | { tipo: 'evento'; titulo: string; horario: string | null; categoria: string; local: string | null; href?: string }
+  | { tipo: 'evento'; titulo: string; horario: string | null; categoria: string; local: string | null; href?: string; imagem?: string | null }
   | { tipo: 'comunicado'; titulo: string; resumo: string; data: string | null };
 
 const INTERVALO = 6000;
@@ -34,16 +34,18 @@ export function DestaquesRotativos({ itens, dataHoje }: { itens: Destaque[]; dat
       onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)} onBlur={() => setPausado(false)}>
       <div className={`dr-slide dr-${item.tipo}`} key={atual} aria-live={pausado ? 'polite' : 'off'} aria-roledescription="slide" aria-label={`${atual + 1} de ${itens.length}`}>
-        <span className="dr-icone" aria-hidden="true">
+        {item.tipo === 'evento' && item.imagem ? (
+          <span className={`dr-imagem${item.categoria === 'Food Truck' ? ' dr-imagem-logo' : ''}`}><img src={item.imagem} alt="" loading="lazy" /></span>
+        ) : <span className="dr-icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d={item.tipo === 'evento' ? 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4' : 'M3 10v4h4l8 4V6L7 10H3zM19 9a4 4 0 0 1 0 6'} />
           </svg>
-        </span>
+        </span>}
         <div className="dr-texto">
           {item.tipo === 'evento' ? (
             <>
               <span className="dr-selo">Hoje · {item.horario ?? 'Dia todo'} · {item.categoria}</span>
-              <strong>{item.href ? <a href={item.href}>{item.titulo}</a> : item.titulo}</strong>
+              <strong>{item.titulo}</strong>
               {item.local && <small>{item.local}</small>}
             </>
           ) : (
@@ -55,6 +57,8 @@ export function DestaquesRotativos({ itens, dataHoje }: { itens: Destaque[]; dat
           )}
         </div>
         {!pausado && itens.length > 1 && <span className="dr-progresso" aria-hidden="true" style={{ animationDuration: `${INTERVALO}ms` }} />}
+        {/* O evento inteiro é clicável e leva à agenda completa. */}
+        {item.tipo === 'evento' && item.href && <a className="dr-link-total" href={item.href} aria-label={`Ver a agenda completa: ${item.titulo}`} />}
       </div>
       {itens.length > 1 && (
         <div className="dr-controles">

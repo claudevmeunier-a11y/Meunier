@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Não lançado]
+- Agenda dinâmica do morador com transição em flash (clarão dourado rápido, imagem entrando com zoom e texto deslizando) a cada troca; clicar em qualquer ponto de um evento abre a agenda completa.
+- Menu lateral do morador, por enquanto, só com Início, Biblioteca, Meu perfil, Minha unidade e Ranking do tênis; sem a caixa "Buscar no menu" e sem o título "Menu". As demais telas continuam existindo e a busca do cabeçalho segue disponível.
+- Portal do morador, agenda dinâmica maior (196 px de altura) com a logomarca do fornecedor de food truck (da ficha de cadastro, em círculo dourado) e a arte dos eventos da associação e do restaurante, em destaque ao lado do texto.
+- Portal do morador: horário da agenda dinâmica sem segundos (ex.: 14:00–18:00); quadro "Agenda da associação" da tela inicial passa a ler a Agenda Oficial (próximos 30 dias, com food trucks).
 - Portal do morador: cabeçalho com o título "Portal do morador" em fonte maior e caixa de busca que procura, só no que a conta pode ver, áreas do portal, perguntas frequentes, comunicados publicados e eventos da agenda (nova tela /portal/busca).
 - Agenda do morador ligada à Agenda Oficial da associação (a mesma da administração): o perfil Morador passa a ter a permissão agenda.ver (migração 0118) e a agenda dinâmica da tela inicial lê a Agenda Oficial.
 - Tela inicial do morador: sai o quadro "Acesso rápido" (as áreas continuam no menu lateral).
