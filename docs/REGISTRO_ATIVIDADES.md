@@ -6,6 +6,7 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Atividade: segredos de homologação cadastrados no GitHub pelo proprietário; a ação "Preparar homologação" rodou e falhou duas vezes (1ª: `Invalid URL`, por símbolo na senha de serviço; 2ª: `Sem permissão: unidades.dados`). Corrigido o script de dados fictícios.
 - Arquivos modificados: `scripts/demo_sintetico.ts`, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md.
 - Decisões técnicas: a conta de demonstração recebe o papel `gestor_sistema` por inserção direta em `identidade.participacao_papeis` com o papel dono; nenhuma permissão dos papéis modelo foi alterada. Senhas de serviço devem usar só letras e números, por causa do endereço de conexão.
+- Correção seguinte (execução #3): o vínculo do papel falhava com `null value in column "organizacao_id"`; o INSERT passa a gravar `organizacao_id`.
 - Testes realizados: `npx tsc --noEmit` sem erros.
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: rodar de novo a ação "Preparar homologação" e configurar as variáveis de Preview na Vercel.
