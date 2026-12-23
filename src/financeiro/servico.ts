@@ -25,6 +25,31 @@ export async function listarDemonstrativosPublicados(pool: pg.Pool, ctx: Context
   });
 }
 
+export type DemonstrativoAdmin = Demonstrativo & { situacao: 'rascunho' | 'publicado'; registradoEm: string; publicadoEm: string | null };
+
+/** Todos os meses, publicados ou não, do mais recente ao mais antigo. Exige financeiro.ver. */
+export async function listarDemonstrativos(pool: pg.Pool, ctx: Contexto): Promise<DemonstrativoAdmin[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'financeiro.ver');
+    const r = await c.query(
+      `SELECT to_char(competencia, 'YYYY-MM') AS competencia, situacao, dados,
+              to_char(registrado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS registrado_em,
+              to_char(publicado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI') AS publicado_em
+         FROM servicos.demonstrativos_financeiros
+        WHERE organizacao_id = $1
+        ORDER BY competencia DESC`,
+      [ctx.organizacaoId],
+    );
+    return r.rows.map((l) => ({
+      competencia: l.competencia as string,
+      situacao: l.situacao as 'rascunho' | 'publicado',
+      registradoEm: l.registrado_em as string,
+      publicadoEm: (l.publicado_em as string | null) ?? null,
+      ...(l.dados as DadosDemonstrativo),
+    }));
+  });
+}
+
 /** Registra ou corrige o rascunho de um mês. Exige financeiro.lancar. Mês publicado não é sobrescrito. */
 export async function registrarDemonstrativo(pool: pg.Pool, ctx: Contexto, competencia: string, entrada: unknown): Promise<void> {
   const data = dia1(competencia);

@@ -37,6 +37,9 @@ const config = {
   devIndicators: false,
   // Não anuncia a tecnologia do servidor.
   poweredByHeader: false,
+  // PDF.js lido no servidor (leitura do demonstrativo financeiro): fica fora do empacotamento,
+  // senão o próprio PDF.js não encontra o arquivo do worker em tempo de execução.
+  serverExternalPackages: ['pdfjs-dist'],
   // Upload de fotos pelo CMS e documentos da biblioteca (até 20 MB): o limite padrão do Next (1 MB) é menor que os envios.
   experimental: { serverActions: { bodySizeLimit: '22mb' } },
   async headers() {

@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Envio mensal do demonstrativo (administração)
+- Atividade: tela `/admin/financeiro` com envio do PDF da administradora, leitura automática dos totais, lista dos meses e publicação pela Diretoria.
+- Arquivos modificados: `src/financeiro/extracao.ts`, `src/financeiro/importacao.ts`, `src/financeiro/nomes.ts`, `src/financeiro/servico.ts` (listarDemonstrativos), `app/admin/financeiro/*`, `src/painel/departamentos.ts`, `src/site/areas.ts`, `next.config.mjs`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.
+- Decisões técnicas: leitura com o PDF.js que já estava no projeto (`serverExternalPackages`, senão o worker não é encontrado em produção); do PDF saem só os totais, nunca os lançamentos; o mês que não fecha é recusado; nomes da administradora traduzidos em `nomes.ts`, e o que não estiver lá aparece como veio; itens que identificariam um funcionário entram somados.
+- Testes realizados: `npm test` (723), `npm run typecheck`; os 15 PDFs reais da administradora foram lidos localmente e os 10 meses de 2026 bateram com o que está publicado; fluxo completo conferido no navegador (envio, rascunho, publicação e visão do morador).
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: habilitar o módulo `financeiro` da organização e definir qual conta recebe `financeiro.lancar` (hoje nenhuma conta ativa tem).
+
 ### 2026-12-23 — Claude Code — Financeiro do morador (prestação de contas)
 - Atividade: botão "Financeiro" no menu do morador e painel com saldo, receitas, despesas por grupo, contas e fundos e evolução mensal, a pedido do proprietário.
 - Arquivos modificados: `db/migrations/0121_demonstrativos_financeiros.sql`, `src/financeiro/*`, `app/portal/financeiro/*`, `src/site/atalhos_portal.ts`, `src/site/layout-portal.tsx`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.

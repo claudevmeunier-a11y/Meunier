@@ -3,7 +3,7 @@
 Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende do proprietário.
 
 ## Aguardando decisão do proprietário
-- [ ] Financeiro do morador: autorizar a migração 0121, a carga dos meses e a publicação.
+- [ ] Financeiro: definir qual conta recebe `financeiro.lancar` (envio do demonstrativo). Hoje nenhuma conta ativa tem essa permissão, e quem lança não pode publicar (segregação de funções).
 - [ ] Ativar a rotina de prazos do Food Truck em produção (falta automática às 16h, lembretes, expiração da fila) — `processarPrazos` não está agendada.
 - [ ] Conta de teste "Administração (teste sintético)" (`teste-administracao@teste.invalid`) está ativa em produção: desativar?
 - [ ] Coleta de CPF/RG e documentos da ficha: base legal (LGPD).

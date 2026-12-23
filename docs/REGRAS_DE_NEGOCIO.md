@@ -26,7 +26,8 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 
 ## Financeiro do morador (dez/2026)
 - O morador vê a prestação de contas mensal na mesma estrutura do demonstrativo do boleto, só com totais consolidados e só dos meses publicados (PROMPT_MESTRE §14).
-- Quem lança o demonstrativo não é quem publica.
+- Quem lança o demonstrativo não é quem publica: a administradora envia o PDF mensal (`financeiro.lancar`) e a Diretoria publica (`financeiro.aprovar_fechamento`).
+- Do PDF são guardados só os totais por conta, receita e grupo de despesa. Itens que identificariam um funcionário (rescisão, pensão, exames, bonificação, consignado) entram somados em uma linha.
 
 ## Reservas
 Áreas: tênis 01–04, areia 01–04, Golden Gourmet e Golden Kids, conforme regras aprovadas (PROMPT_MESTRE §15). Não ativar reservas paralelas ao Sentinel sem definir integração ou migração.

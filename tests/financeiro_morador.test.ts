@@ -6,6 +6,10 @@ import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import { resumir, validarDemonstrativo } from '../src/financeiro/modelo.js';
 import { listarDemonstrativosPublicados, publicarDemonstrativo, registrarDemonstrativo } from '../src/financeiro/servico.js';
+import { linhasDoPdf } from '../src/financeiro/extracao.js';
+import { interpretarDemonstrativo } from '../src/financeiro/importacao.js';
+import { gerarPdfTexto } from '../src/servicos/pdf.js';
+import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, navegacaoPermitida } from '../src/painel/departamentos.js';
 import { atalhosDaConta } from '../src/site/atalhos_portal.js';
 
 const app = bancos.app;
@@ -85,5 +89,68 @@ describe('demonstrativo financeiro (acesso)', () => {
     const tem = async (p: string[]) => (await atalhosDaConta(app, new Set(p))).some((a) => a.href === '/portal/financeiro');
     expect(await tem(['portal.acessar'])).toBe(true);
     expect(await tem(['food_truck.agendar'])).toBe(false);
+  });
+});
+
+describe('leitura do demonstrativo em PDF', () => {
+  // PDF sintético no formato da administradora (texto em colunas, separadas por dois espaços).
+  const pdf = (linhas: string[]) => gerarPdfTexto(linhas);
+  const modelo = [
+    'Demonstrativo de Contas',
+    'Período: 01/03/2030 a 31/03/2030',
+    'Condomínio: 0043 - ASSOCIACAO EXEMPLO',
+    'Resumo Financeiro Contábil   Saldo anterior   Créditos   Débitos   Saldo atual',
+    'ORDINÁRIA - Cta Corrente Cond   600,00   300,30   250,10   650,20',
+    'Aplic Brad (FIC) Fundo RESERVA   400,00   50,00   0,00   450,00',
+    'TOTAL   1.000,00   350,30   250,10   1.100,20',
+    'Demonstrativo Geral de Receitas e Despesas',
+    'Receitas',
+    'REC TX COND DO PERIODO   310,30',
+    '(-) Desconto de Pontualidade   -10,00',
+    'Total:   300,30',
+    'Despesas',
+    'PESSOAL',
+    'Salários Func   100,10',
+    'Rescisões de Contrato/TRCT   30,00',
+    'Pensão Alimenticia   20,00',
+    '150,10',
+    'CONSUMOS e TAXAS',
+    'Agua e Esgoto   50,00',
+    '50,00',
+    'Total:   200,10',
+    'Resumo',
+    'Saldo Anterior   1.000,00',
+  ];
+
+  it('lê o período, as contas e os totais, com os nomes do morador', async () => {
+    const { competencia, dados } = interpretarDemonstrativo(await linhasDoPdf(pdf(modelo)));
+    expect(competencia).toBe('2030-03');
+    expect(dados.contas).toEqual([
+      { nome: 'Conta corrente', anterior: 600, creditos: 300.3, debitos: 250.1, atual: 650.2 },
+      { nome: 'Aplicação financeira 1', anterior: 400, creditos: 50, debitos: 0, atual: 450 },
+    ]);
+    expect(dados.receitas).toEqual([{ nome: 'Taxa associativa do mês', valor: 310.3 }, { nome: 'Desconto de pontualidade', valor: -10 }]);
+    expect(dados.despesas.map((g) => g.nome)).toEqual(['Pessoal', 'Consumo e taxas']);
+    expect(resumir(dados)).toMatchObject({ receitas: 300.3, despesas: 200.1, resultado: 100.2, atual: 1100.2 });
+  });
+
+  it('soma numa linha só o que poderia identificar um funcionário', async () => {
+    const { dados } = interpretarDemonstrativo(await linhasDoPdf(pdf(modelo)));
+    expect(dados.despesas[0]!.itens).toEqual([{ nome: 'Salários', valor: 100.1 }, { nome: 'Rescisões e outros de pessoal', valor: 50 }]);
+  });
+
+  it('recusa PDF que não é o demonstrativo mensal e mês que não fecha', async () => {
+    await expect(linhasDoPdf(pdf(['Carta de transferência'])).then(interpretarDemonstrativo)).rejects.toThrow(/período/);
+    const errado = modelo.map((l) => (l.startsWith('Agua') ? 'Agua e Esgoto   60,00' : l));
+    await expect(linhasDoPdf(pdf(errado)).then(interpretarDemonstrativo)).rejects.toThrow(/não fecha/);
+  });
+});
+
+describe('tela do financeiro na administração', () => {
+  const itens = (p: string[]) => navegacaoPermitida(DEPARTAMENTOS.administracao!, new Set(p)).map((i) => i.href);
+  it('aparece no menu da administração só com financeiro.ver', () => {
+    expect(itens(['financeiro.ver'])).toContain('/admin/financeiro');
+    expect(itens(['agenda.ver'])).not.toContain('/admin/financeiro');
+    expect(MENU_ADMINISTRATIVO_LIBERADO).toContain('financeiro');
   });
 });

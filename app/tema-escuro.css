@@ -3507,6 +3507,18 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: #101713;
     border-bottom-color: var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .fin-adm-mes {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-mes h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-resumo dt {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-detalhe {
+    color: hsl(120 5% 74%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
