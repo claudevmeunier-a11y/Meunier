@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Vagas fixas: na coluna Horário, a palavra "Padrão" dá lugar ao horário da Parametrização (hoje 18:00 às 22:00).
 - Botão "Central do Food Truck" passa a se chamar "Food Truck", com ícone de food truck; o título da tela acompanha o novo nome.
 - Título de cada tela igual ao nome do botão do menu que a abre (título da página e da aba do navegador): Agenda, Agendamento, Biblioteca, Controle, Controle de estoque, Meu perfil (Food Truck), Perfis e acessos, Reservas, Setor de Obras, Unidades e Verificação de posse. O subitem "Agendar visita" do portal passa a se chamar "Agendamento", como no menu do Food Truck.
 - Agenda Oficial: calendário do mês maior e mais legível (quadro de 440 px, números dos dias, bolinhas, contagens e legenda maiores).

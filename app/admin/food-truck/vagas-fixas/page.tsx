@@ -6,6 +6,7 @@ import { listarFichasAdmin } from '@/src/servicos/food_truck_admin';
 import { DIAS_SEMANA, SEMANAS_A_FRENTE, listarVagasFixas } from '@/src/servicos/food_truck_vagas_fixas';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
+import { lerParametros } from '@/src/servicos/food_truck_parametros';
 import { criarVagaFixaAcao, encerrarVagaFixaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (!permissoes.has('food_truck.gerenciar')) return <p role="alert">Sua conta não tem permissão para gerenciar as vagas fixas do Food Truck.</p>;
   const { ok, erro } = await searchParams;
-  const [vagas, fichas] = await Promise.all([listarVagasFixas(pool, ctx), listarFichasAdmin(pool, ctx)]);
+  const [vagas, fichas, par] = await Promise.all([listarVagasFixas(pool, ctx), listarFichasAdmin(pool, ctx), comOrganizacao(pool, ctx.organizacaoId, (c) => lerParametros(c, ctx.organizacaoId))]);
+  // Sem horário próprio, vale a faixa da Parametrização (ex.: 18:00 às 22:00).
+  const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+  const horarioPadrao = `${hh(par.horaInicio)} às ${hh(par.horaFim)}`;
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -44,7 +48,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <td data-rotulo="Food Truck">{v.nome}</td>
                   <td data-rotulo="Vaga">{ROTULO[v.categoria]}</td>
                   <td data-rotulo="Frequência">{v.frequenciaSemanas === 2 ? "Quinzenal" : "Semanal"}{v.dataReferencia ? ` · ${v.dataReferencia.split("-").reverse().join("/")}` : ""}</td>
-                  <td data-rotulo="Horário">{v.horaInicio ? `${v.horaInicio} às ${v.horaFim}` : 'Padrão'}</td>
+                  <td data-rotulo="Horário">{v.horaInicio ? `${v.horaInicio} às ${v.horaFim}` : horarioPadrao}</td>
                   <td>
                     <form action={encerrarVagaFixaAcao}>
                       <input type="hidden" name="id" value={v.id} />
