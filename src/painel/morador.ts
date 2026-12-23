@@ -18,7 +18,7 @@ export type PainelMorador = {
   reservas: { espaco: string; data: string; hora: number; estado: string }[] | null;
   ocorrenciasAbertas: number | null;
   fichaEmAnalise: number | null;
-  eventos: { titulo: string; data: string }[] | null;
+  eventos: { titulo: string; data: string; href: string }[] | null;
 };
 
 async function talvez<T>(f: () => Promise<T>): Promise<T | null> {
@@ -52,6 +52,6 @@ export async function painelDoMorador(pool: pg.Pool, ctx: Contexto, p: { email: 
     reservas,
     ocorrenciasAbertas: ocorrencias ? ocorrencias.filter((o) => o.estado !== 'respondido').length : null,
     fichaEmAnalise: ficha ? ficha.filter((i) => i.estado === 'pendente' || i.saidaSolicitadaEm).length : null,
-    eventos: eventos ? [...eventos].sort((a, b) => `${a.data} ${a.horaInicio ?? ''}`.localeCompare(`${b.data} ${b.horaInicio ?? ''}`)).slice(0, 5).map((e) => ({ titulo: e.titulo, data: e.data })) : null,
+    eventos: eventos ? [...eventos].sort((a, b) => `${a.data} ${a.horaInicio ?? ''}`.localeCompare(`${b.data} ${b.horaInicio ?? ''}`)).slice(0, 5).map((e) => ({ titulo: e.nomeExibicao ?? e.titulo, data: e.data, href: `/portal/agenda/evento?data=${e.data}&id=${encodeURIComponent(e.id)}` })) : null,
   };
 }

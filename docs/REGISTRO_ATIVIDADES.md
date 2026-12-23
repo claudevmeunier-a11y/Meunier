@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Detalhes do evento no portal do morador
+- Atividade: tela de detalhes do evento a partir da agenda dinâmica e do quadro de agenda; "Meu perfil" fora do menu da foto do morador; regra 19 do CLAUDE.md ajustada.
+- Arquivos modificados: `app/portal/agenda/evento/page.tsx` e `evento.css` (novos), `src/servicos/food_truck_ficha.ts` (`fichaPublicaDaVisita`), `app/portal/page.tsx`, `src/painel/morador.ts`, `app/portal/destaques-rotativos.tsx`, `src/site/layout-portal.tsx`, `app/padrao-portal.css`, CLAUDE.md, docs/CHANGELOG.md.
+- Decisões técnicas: dados da Agenda Oficial (`listarAgenda`, exige agenda.ver); do food truck só os campos públicos da publicação na agenda.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Ajustes da agenda no portal do morador
 - Atividade: horário sem segundos na agenda dinâmica; quadro "Agenda da associação" lendo a Agenda Oficial; agenda dinâmica maior com logomarca do fornecedor e arte do evento; menu do morador reduzido (Início, Biblioteca, Meu perfil, Minha unidade, Ranking do tênis), sem busca no menu nem título "Menu" (`src/site/layout-portal.tsx`, `src/site/admin/estrutura-admin.tsx`); transição em flash e evento inteiro clicável para a agenda completa.
 - Arquivos modificados: `app/portal/page.tsx`, `src/painel/morador.ts`, `app/portal/destaques-rotativos.tsx` e `.css`, docs/CHANGELOG.md.

@@ -581,3 +581,16 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
     });
   });
 }
+
+/** Dados públicos do fornecedor de uma visita, para a tela de detalhes da agenda (sem CPF, endereço ou documentos). Exige agenda.ver. */
+export async function fichaPublicaDaVisita(pool: pg.Pool, ctx: Contexto, visitaId: string): Promise<(DadosPublicacaoFoodTruck & { tiposAlimento: string }) | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(visitaId)) return null;
+  const visita = await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'agenda.ver');
+    return (await c.query("SELECT agendado_por, to_char(data, 'YYYY-MM-DD') AS data FROM servicos.agendamentos_food_truck WHERE organizacao_id = $1 AND id = $2", [ctx.organizacaoId, visitaId])).rows[0] as { agendado_por: string; data: string } | undefined;
+  });
+  if (!visita) return null;
+  const f = await lerFicha(pool, ctx.organizacaoId, visita.agendado_por);
+  if (!f) return null;
+  return { ...dadosPublicacaoDaFicha(f, visita.data), tiposAlimento: rotulosTiposAlimento(f.tiposAlimento) };
+}

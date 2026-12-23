@@ -68,7 +68,7 @@ export default async function Pagina() {
       listarPublicados(pool, sessao.ctx).catch(() => []),
     ]) : [[], []];
     const podeAgenda = permissoes.has('agenda.ver');
-    const evs: Destaque[] = [...eventosHoje].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '')).map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horaInicio ? `${e.horaInicio.slice(0, 5)}${e.horaFim ? `–${e.horaFim.slice(0, 5)}` : ''}` : null, categoria: CALENDARIOS[e.calendario as keyof typeof CALENDARIOS] ?? 'Associação', local: e.local, href: podeAgenda ? '/portal/eventos' : undefined, imagem: e.imagemUrl }));
+    const evs: Destaque[] = [...eventosHoje].sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '')).map((e) => ({ tipo: 'evento', titulo: e.titulo, horario: e.horaInicio ? `${e.horaInicio.slice(0, 5)}${e.horaFim ? `–${e.horaFim.slice(0, 5)}` : ''}` : null, categoria: CALENDARIOS[e.calendario as keyof typeof CALENDARIOS] ?? 'Associação', local: e.local, href: podeAgenda ? `/portal/agenda/evento?data=${e.data}&id=${encodeURIComponent(e.id)}` : undefined, imagem: e.imagemUrl }));
     const coms: Destaque[] = comunicados.slice(0, 6).map((c) => ({ tipo: 'comunicado', titulo: c.titulo, resumo: c.corpo.replace(/\s+/g, ' ').trim().slice(0, 180), data: c.publicadoEm ? new Date(c.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : null }));
     // Intercala: evento, comunicado, evento, comunicado...
     const destaques: Destaque[] = [];
@@ -130,7 +130,7 @@ export default async function Pagina() {
                   {visao.eventos.length === 0 ? <p className="perfis-vazio">Nenhum evento programado.</p> : (
                     <ul className="painel-morador-lista">
                       {visao.eventos.map((e, i) => (
-                        <li key={i}><strong>{e.titulo}</strong><span>{e.data.split('-').reverse().join('/')}</span></li>
+                        <li key={i}><a href={e.href} className="painel-morador-evento"><strong>{e.titulo}</strong><span>{e.data.split('-').reverse().join('/')}</span></a></li>
                       ))}
                     </ul>
                   )}
