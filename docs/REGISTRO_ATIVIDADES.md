@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Pastas novas na biblioteca (Atas, Regulamento interno, Informações úteis)
+- Atividade: abrir as três pastas que faltavam para migrar os documentos publicados no Sentinel (26 atas, 1 regulamento interno, 1 mapa) para a biblioteca do site.
+- Arquivos modificados: `src/biblioteca/servico.ts`, `src/biblioteca/apresentacao.ts`, `app/admin/biblioteca/page.tsx`, `tests/biblioteca_pastas.test.ts`, `db/migrations/0122_biblioteca_pastas_atas.sql`.
+- Decisões técnicas: `atas` e `regulamento_interno` já eram categorias aceitas e passaram a ser pastas da tela; `informacoes_uteis` é nova. Leitura liberada para morador e funcionários, como nas demais pastas públicas. Nenhuma categoria antiga foi removida do histórico.
+- Testes realizados: `npm run typecheck` e `npm test` (715 passaram; as 3 falhas de backup são as conhecidas deste ambiente, por falta de `MEUNIER_CHAVE_BACKUP`).
+- Resultado da publicação: aguardando autorização.
+- Pendências e próxima etapa: aplicar a migração 0122 no banco e enviar os PDFs vindos do Sentinel para cada pasta.
+
 ### 2026-12-23 — Claude Code — Financeiro do morador (prestação de contas)
 - Atividade: botão "Financeiro" no menu do morador e painel com saldo, receitas, despesas por grupo, contas e fundos e evolução mensal, a pedido do proprietário.
 - Arquivos modificados: `db/migrations/0121_demonstrativos_financeiros.sql`, `src/financeiro/*`, `app/portal/financeiro/*`, `src/site/atalhos_portal.ts`, `src/site/layout-portal.tsx`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.

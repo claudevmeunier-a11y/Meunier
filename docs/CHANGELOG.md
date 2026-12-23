@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Biblioteca: três pastas novas — Atas, Regulamento interno e Informações úteis —, para receber os documentos que estavam no Sentinel. São pastas gerais (morador e funcionários), como as demais públicas. Migração 0122.
 - Portal do morador: novo botão "Financeiro" com a prestação de contas mensal da associação, na estrutura do demonstrativo do boleto (contas, receitas, despesas por grupo e resumo). Números e barras em movimento, passagem mês a mês e botão de pausa. Só totais consolidados e só meses publicados. Migração 0121.
 - Agenda da administração: o painel "Compromisso" passa a se chamar "Evento", com o mesmo cabeçalho das outras fichas; botões de WhatsApp (verde) e Instagram com cor visível; dados da ficha alinhados.
 - Vagas fixas do Food Truck: caixa "Confirmação por e-mail", desligada por padrão. Quando a administração liga (a pedido do fornecedor), as visitas daquela vaga recebem o e-mail de confirmação e seguem a regra de falta dos não fixos. Migração 0120.

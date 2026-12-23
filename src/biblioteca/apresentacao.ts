@@ -7,6 +7,7 @@ export const APRESENTACAO_CATEGORIA: Record<CategoriaBiblioteca, { rotulo: strin
   regulamentos_areas_comuns: { rotulo: 'Regulamentos de áreas comuns', descricao: 'Regras de uso das áreas comuns', icone: 'predio' },
   leis: { rotulo: 'Leis', descricao: 'Leis aplicáveis', icone: 'livro' },
   decretos: { rotulo: 'Decretos', descricao: 'Decretos aplicáveis', icone: 'doc' },
+  informacoes_uteis: { rotulo: 'Informações úteis', descricao: 'Mapa e outras informações de apoio ao morador', icone: 'site' },
   projetos_associacao: { rotulo: 'Projetos da associação', descricao: 'Projetos e obras da associação', icone: 'grafico' },
   comunicacao_interna: { rotulo: 'Comunicação interna', descricao: 'Somente para funcionários', icone: 'megafone', interna: true },
   guias: { rotulo: 'Guias', descricao: 'Somente para funcionários', icone: 'livro', interna: true },
