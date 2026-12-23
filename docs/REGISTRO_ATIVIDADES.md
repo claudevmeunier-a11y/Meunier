@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Agenda dinâmica na tela inicial do morador
+- Atividade: destaque rotativo com eventos do dia e comunicados publicados.
+- Arquivos modificados: `app/portal/page.tsx`, `app/portal/destaques-rotativos.tsx` e `.css` (novos), docs/CHANGELOG.md.
+- Decisões técnicas: reaproveita `compromissosDoDia` (exige agenda.ver; sem a permissão, só comunicados) e `listarPublicados` (portal.acessar); intercala evento e comunicado; sem dependência nova.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual com dados fictícios.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Fila de espera e cancelamentos empilhados
 - Atividade: quadros do dia na agenda do Food Truck, um por linha; no dashboard, barra de categorias com % dentro da cor e nome embaixo, e texto do centro da rosca de reservas ajustado ao círculo.
 - Arquivos modificados: `app/admin/food-truck/page.tsx`, `app/admin/food-truck/infograficos.tsx` e `.css`, docs/CHANGELOG.md.
