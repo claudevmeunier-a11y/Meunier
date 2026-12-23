@@ -11,6 +11,7 @@ Nunca usar dados reais nos testes. Contas de demonstração locais usam o domín
 - Ramo `homologacao` do Neon (criado em 22/12/2026 só com a estrutura, sem dados reais; processamento mínimo de 0,25).
 - Preparar ou zerar: GitHub → Actions → "Preparar homologação" → Run workflow, digitando `ZERAR HOMOLOGACAO`. A ação aplica as migrações, cria dados fictícios (`@demo.invalid`) e recusa o banco de produção.
 - Segredos do GitHub (Settings → Secrets and variables → Actions): `HOMOLOGACAO_DATABASE_OWNER_URL`, `HOMOLOGACAO_APP_SENHA`, `HOMOLOGACAO_PLATAFORMA_SENHA`, `HOMOLOGACAO_CHAVE_CIFRA`. Nunca no código.
+- A trava da ação recusa o endpoint de produção `ep-plain-night-bejfgrap`. Se o banco de produção mudar de endpoint, atualizar `PRODUCAO_ENDPOINT` no workflow.
 - Vercel, ambiente **Preview**: `DATABASE_URL` (papel meunier_app no ramo homologacao), `DATABASE_PLATAFORMA_URL`, `MEUNIER_CHAVE_CIFRA` (a mesma do segredo) e `MEUNIER_ORG_ID` (mostrado no fim da ação).
 
 ## Registro

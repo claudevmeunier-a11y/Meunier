@@ -20,7 +20,7 @@ jobs:
       MEUNIER_PLATAFORMA_SENHA: ${{ secrets.HOMOLOGACAO_PLATAFORMA_SENHA }}
       MEUNIER_CHAVE_CIFRA: ${{ secrets.HOMOLOGACAO_CHAVE_CIFRA }}
       # Ponto de acesso do banco de PRODUÇÃO: a ação se recusa a rodar contra ele.
-      PRODUCAO_ENDPOINT: ep-aged-pond-bedrpx46
+      PRODUCAO_ENDPOINT: ep-plain-night-bejfgrap
     steps:
       - name: Conferências de segurança
         run: |

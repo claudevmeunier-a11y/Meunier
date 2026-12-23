@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Homologação em funcionamento e correção da trava de produção
+- Atividade: ação "Preparar homologação" executada com sucesso (#4 e #5); variáveis de Preview criadas na Vercel (DATABASE_URL, DATABASE_PLATAFORMA_URL, MEUNIER_CHAVE_CIFRA, MEUNIER_ORG_ID) e as de produção restringidas a Production; chave de cifra de homologação regerada e igualada entre GitHub e Vercel.
+- Arquivos modificados: `.github/workflows/preparar-homologacao.yml`, docs/CHANGELOG.md, docs/HOMOLOGACAO.md, docs/REGISTRO_ATIVIDADES.md.
+- Decisões técnicas: DATABASE_URL, MEUNIER_ORG_ID e MEUNIER_CHAVE_CIFRA estavam como "Production and Preview", ou seja, as pré-visualizações usavam o banco de produção; agora cada ambiente tem os seus valores. A trava da ação apontava para um endpoint inexistente e foi corrigida.
+- Testes realizados: ação executada de ponta a ponta; organização de teste criada no ramo homologacao.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: conferir uma pré-visualização apontando para a homologação; avaliar MEUNIER_URL_PUBLICA, ainda compartilhada entre Production e Preview.
+
 ### 2026-12-23 — Claude Code — Correção dos dados fictícios de homologação
 - Atividade: segredos de homologação cadastrados no GitHub pelo proprietário; a ação "Preparar homologação" rodou e falhou duas vezes (1ª: `Invalid URL`, por símbolo na senha de serviço; 2ª: `Sem permissão: unidades.dados`). Corrigido o script de dados fictícios.
 - Arquivos modificados: `scripts/demo_sintetico.ts`, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md.
