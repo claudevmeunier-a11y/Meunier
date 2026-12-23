@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Cardápio do Food Truck por link ou PDF
+- Atividade: anexo do cardápio em PDF na ficha do fornecedor, link público assinado e uso na Agenda Oficial.
+- Arquivos modificados: `db/migrations/0117_cardapio_pdf_food_truck.sql`, `src/servicos/food_truck_cardapio.ts`, `src/servicos/food_truck_ficha.ts`, `src/servicos/food_truck_fornecedores.ts`, `app/cardapio/[token]/route.ts`, `app/portal/food-truck/acoes.ts`, `app/portal/food-truck/componentes.tsx`, `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, `app/padrao-portal.css`, `tests/food_truck_cardapio_pdf.test.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: PDF validado pelo conteúdo, até 5 MB, não cifrado (conteúdo público); token HMAC sem validade que só abre o cardápio; PDF tem prioridade sobre o link na Agenda; auditoria registra anexo/remoção na mesma transação.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto; migração 0117 precisa ser aplicada na produção antes do deploy.
+- Pendências e próxima etapa: autorização para a migração e a publicação.
+
 ### 2026-12-23 — Claude Code — Caixa "Excluir documento" da ficha do Food Truck
 - Atividade: checkbox com tamanho normal, à esquerda e junto do texto.
 - Arquivos modificados: `app/padrao-portal.css`, docs/CHANGELOG.md.

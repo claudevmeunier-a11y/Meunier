@@ -32,7 +32,7 @@ describe('ficha do Food Truck', () => {
     await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Brigadeiro', cpf: '', tiposAlimento: ['doces', 'pudim', 'doces'], aceiteRegulamento: true });
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
-      nome: 'Truck Azul', tipoComida: 'doce', tiposAlimento: ['doces', 'pudim'], descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null,
+      nome: 'Truck Azul', tipoComida: 'doce', tiposAlimento: ['doces', 'pudim'], descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null, cardapioPdfNome: null, cardapioPdfUrl: null,
       responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null, horario: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });

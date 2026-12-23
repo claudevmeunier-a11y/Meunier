@@ -62,6 +62,8 @@ export async function salvarFichaAcao(fd: FormData): Promise<void> {
       aceiteRegulamento: fd.get('aceiteRegulamento') === 'on',
       horario: fd.has('inicio') || fd.has('fim') ? { inicio: String(fd.get('inicio') ?? ''), fim: String(fd.get('fim') ?? '') } : undefined,
       removerDocumento: fd.get('removerDocumento') === 'on',
+      removerCardapioPdf: fd.get('removerCardapioPdf') === 'on',
+      cardapioPdf: await (async () => { const a = fd.get('cardapioPdf'); return a instanceof File && a.size > 0 ? { nome: a.name, dados: Buffer.from(await a.arrayBuffer()) } : undefined; })(),
       preservarEspecialidadeEntrega: true,
       preservarDescricaoEncomendas: true,
       somenteDocumentoPdf: true,

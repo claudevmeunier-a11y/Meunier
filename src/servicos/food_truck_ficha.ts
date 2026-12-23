@@ -7,6 +7,7 @@ import { registrar } from '../auditoria/registro';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import type { DadosPublicacaoFoodTruck } from './publicacao_agenda/food_truck';
 import type { CategoriaFoodTruck } from './food_truck';
+import { urlCardapioPdf } from './food_truck_cardapio';
 
 export const TIPOS_ALIMENTO = {
   acai: 'Açaí',
@@ -70,6 +71,9 @@ export type FichaFoodTruck = {
   descricao: string;
   whatsapp: string;
   cardapioUrl: string | null;
+  /** Cardápio em PDF (alternativa ao link): nome do arquivo e link público. */
+  cardapioPdfNome: string | null;
+  cardapioPdfUrl: string | null;
   responsavelNome: string;
   cpfFinal: string;
   /** CPF mascarado para exibição: 3 primeiros e 2 últimos dígitos (286.***.***-55). */
@@ -212,7 +216,7 @@ export function validarFicha(d: {
 export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<FichaFoodTruck | null> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT nome, tipo_comida, tipos_alimento, descricao, whatsapp, cardapio_url, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
+      `SELECT nome, tipo_comida, tipos_alimento, descricao, whatsapp, cardapio_url, cardapio_pdf_nome, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
               tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo, especialidade, instagram, formas_pagamento,
               aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao,
               to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
@@ -230,6 +234,8 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
     descricao: l.descricao,
     whatsapp: l.whatsapp,
     cardapioUrl: l.cardapio_url,
+    cardapioPdfNome: l.cardapio_pdf_nome ?? null,
+    cardapioPdfUrl: l.cardapio_pdf_nome ? urlCardapioPdf(organizacaoId, usuarioId) : null,
     responsavelNome: l.responsavel_nome ?? '',
     cpfFinal: cpf.slice(-2),
     cpfMascarado: cpf.replace(/\D/g, '').length === 11 ? `${cpf.replace(/\D/g, '').slice(0, 3)}.***.***-${cpf.replace(/\D/g, '').slice(-2)}` : '',
@@ -276,9 +282,17 @@ export async function salvarFicha(
     /** Horário enviado no mesmo formulário; ausente conserva o horário existente. */
     horario?: { inicio: string; fim: string };
     removerDocumento?: boolean;
+    /** Cardápio em PDF: substituir (cardapioPdf) ou excluir. Ausentes mantêm o atual. */
+    cardapioPdf?: { nome: string; dados: Buffer };
+    removerCardapioPdf?: boolean;
   },
   documento?: { nome: string; dados: Buffer },
 ): Promise<void> {
+  if (dados.cardapioPdf && dados.removerCardapioPdf) throw new ErroValidacao('Escolha substituir ou excluir o cardápio em PDF, não os dois.');
+  if (dados.cardapioPdf) {
+    if (dados.cardapioPdf.dados.length === 0 || dados.cardapioPdf.dados.length > LIMITE_BYTES_DOCUMENTO_FICHA) throw new ErroValidacao('O cardápio em PDF deve ter até 5 MB');
+    if (tipoDocumentoReal(dados.cardapioPdf.dados) !== 'application/pdf') throw new ErroValidacao('O cardápio deve ser um arquivo PDF.');
+  }
   const tiposAlimento = dados.tiposAlimento === undefined ? undefined : validarTiposAlimento(dados.tiposAlimento);
   // O aceite do regulamento é obrigatório só na criação da ficha.
   const aceite = dados.aceiteRegulamento === true;
@@ -346,6 +360,13 @@ export async function salvarFicha(
       const r = await c.query('UPDATE servicos.fichas_food_truck SET documento = NULL, documento_nome = NULL, documento_tipo = NULL, documento_tamanho = NULL WHERE organizacao_id = $1 AND usuario_id = $2 AND documento IS NOT NULL', [organizacaoId, usuarioId]);
       if (r.rowCount) await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_documento_removido', alvoTipo: 'pessoa', alvoId: usuarioId, dados: {} });
     }
+    if (dados.removerCardapioPdf) {
+      await c.query('UPDATE servicos.fichas_food_truck SET cardapio_pdf = NULL, cardapio_pdf_nome = NULL, cardapio_pdf_tamanho = NULL WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId]);
+    }
+    if (dados.cardapioPdf) {
+      await c.query('UPDATE servicos.fichas_food_truck SET cardapio_pdf = $3, cardapio_pdf_nome = $4, cardapio_pdf_tamanho = $5 WHERE organizacao_id = $1 AND usuario_id = $2',
+        [organizacaoId, usuarioId, dados.cardapioPdf.dados, dados.cardapioPdf.nome.trim().slice(0, 200) || 'cardapio.pdf', dados.cardapioPdf.dados.length]);
+    }
     if (documento && tipoDoc) {
       await c.query(
         `UPDATE servicos.fichas_food_truck SET documento = $3, documento_nome = $4, documento_tipo = $5, documento_tamanho = $6
@@ -353,7 +374,7 @@ export async function salvarFicha(
         [organizacaoId, usuarioId, cifrarBytes(documento.dados), documento.nome.trim().slice(0, 200) || 'documento', tipoDoc, documento.dados.length],
       );
     }
-    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), aceiteRegulamento: aceite, comercial: Boolean(dados.comercial), tiposAlimento: tiposAlimento ?? null } });
+    await registrar(c, { organizacaoId, usuarioId, acao: 'ficha_food_truck_salva', alvoTipo: 'pessoa', alvoId: usuarioId, dados: { documento: Boolean(documento), cardapioPdf: dados.cardapioPdf ? 'anexado' : dados.removerCardapioPdf ? 'removido' : undefined, aceiteRegulamento: aceite, comercial: Boolean(dados.comercial), tiposAlimento: tiposAlimento ?? null } });
   });
 }
 
@@ -385,7 +406,8 @@ export function dadosPublicacaoDaFicha(f: FichaFoodTruck, data: string): DadosPu
     categoria: f.tipoComida,
     descricao: f.descricao,
     especialidade: f.comercial.especialidade,
-    cardapioUrl: f.cardapioUrl,
+    // Com PDF anexado, a Agenda Oficial usa o PDF; sem ele, o link informado.
+    cardapioUrl: f.cardapioPdfUrl ?? f.cardapioUrl,
     whatsapp: f.whatsapp,
     whatsappDivulgacao: f.comercial.whatsappDivulgacao,
     instagram: f.comercial.instagram,
