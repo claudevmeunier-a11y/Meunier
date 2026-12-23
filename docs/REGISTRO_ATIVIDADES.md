@@ -8,6 +8,7 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Decisões técnicas: regra centralizada; senhas temporárias geradas sempre cumprem a regra; senhas atuais não são afetadas.
 - Testes realizados: `npm test` e `npm run typecheck`.
 - Resultado da publicação: PR aberto.
+- Complemento: botão de olho (mostrar/ocultar) em todos os campos de senha, componente `InputSenha`.
 - Pendências e próxima etapa: nenhuma.
 
 ### 2026-12-23 — Claude Code — Fornecedor troca o próprio e-mail de acesso

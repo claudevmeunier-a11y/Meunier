@@ -1,4 +1,5 @@
 'use client';
+import { InputSenha } from '@/src/site/input-senha';
 import { useActionState } from 'react';
 import { concluirCadastroAcao, pedirCodigoAcao, type EstadoCadastro } from './acoes';
 
@@ -42,7 +43,7 @@ export function FormularioConclusao() {
       <label className="campo campo-obrigatorio">
         Senha <span className="asterisco" aria-hidden="true">*</span>
         <span className="campo-ajuda">Mínimo de 6 caracteres, com letras e números.</span>
-        <input name="senha" type="password" autoComplete="new-password" minLength={6} required />
+        <InputSenha name="senha" autoComplete="new-password" minLength={6} required />
       </label>
       {estado.erro && <p className="mensagem mensagem-erro" role="alert">{estado.erro}</p>}
       <div className="acoes">

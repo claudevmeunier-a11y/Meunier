@@ -2675,3 +2675,12 @@ a.ft-card-nome:hover, a.ft-card-nome:focus-visible { text-decoration: underline;
   .ft-proximos .ft-agendamento-acoes { grid-column: 2; grid-row: 1 / span 2; }
   .ft-proximos .ft-btn-cancelar-visita { min-height: 44px; }
 }
+/* Campo de senha com botão de olho (InputSenha), em todas as telas. */
+.input-senha { position: relative; display: block; width: 100%; }
+.input-senha > input { width: 100%; box-sizing: border-box; padding-right: 44px !important; }
+.input-senha-olho { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ds-verde-escuro); cursor: pointer; }
+.input-senha-olho:hover { background: var(--ds-status-ok-fundo); }
+.input-senha-olho:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: 1px; }
+html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
+.gp-formulario label .input-senha { margin-top: 4px; }
+.gp-formulario label .input-senha > input { margin-top: 0; }
