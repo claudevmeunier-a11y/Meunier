@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Lista do dia na altura do calendário
+- Arquivos modificados: `app/admin/agenda/page.tsx`, `app/admin/agenda/agenda-oficial.css`.
+- Decisões técnicas: `contain: size` faz o calendário definir a altura; fonte menor acima de 8 e de 12 eventos.
+- Testes realizados: `npm test`, `npm run typecheck`; conferido no site com o estilo aplicado no navegador.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Confirmação por e-mail só para quem não é fixo
 - Atividade: regra explícita na rotina de prazos: visitas de vaga fixa ficam fora do lembrete de confirmação e da falta automática; o fornecedor fixo cancela se não puder vir.
 - Arquivos modificados: `src/servicos/food_truck_automacao.ts`, `tests/food_truck_vagas_fixas.test.ts`.

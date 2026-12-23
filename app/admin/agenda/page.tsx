@@ -10,6 +10,8 @@ import { CALENDARIOS, TIPOS_EVENTO, type Calendario } from '@/src/servicos/event
 import { dataCurta, dataPorExtenso, dataValida, gradeDoMes, hojeSaoPaulo, mesPorExtenso, semanaDe, somarDias, somarMeses } from '@/src/painel/datas';
 import { DestaquesRotativos } from '@/app/portal/destaques-rotativos';
 import { destaquesDeHoje } from '@/src/site/destaques-agenda';
+import { FORMAS_PAGAMENTO, fichaPublicaDaVisita } from '@/src/servicos/food_truck_ficha';
+import { linkInstagram, linkSeguro, linkWhatsapp, MENSAGEM_WHATSAPP_PADRAO, telefoneFormatado } from '@/src/servicos/publicacao_agenda/links';
 import { alterarImagemEventoAcao, cancelarCompromissoAcao, criarCompromissoAcao, editarCompromissoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -54,6 +56,21 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const itens = agenda?.itens ?? [];
   const doDia = (d: string) => itens.filter((i) => i.data === d);
   const selecionado = b.evento ? itens.find((i) => i.id === b.evento) ?? null : null;
+  // Ficha completa do food truck no painel do compromisso (cardápio, pagamento, contatos divulgados).
+  const ft = selecionado?.origem === 'food_truck' ? await fichaPublicaDaVisita(obterPool(), ctx, selecionado.id).catch(() => null) : null;
+  const ftCardapio = ft ? linkSeguro(ft.cardapioUrl) : null;
+  const ftZap = ft?.whatsapp ? { tel: telefoneFormatado(ft.whatsapp), link: linkWhatsapp(ft.whatsapp, MENSAGEM_WHATSAPP_PADRAO) } : null;
+  const ftInsta = ft?.instagram ? linkInstagram(ft.instagram) : null;
+  const simNao = (v: boolean | null) => (v === null ? null : v ? 'Sim' : 'Não');
+  const ftLinhas: [string, string | null][] = ft ? ([
+    ['Tipos de comida', ft.tiposAlimento === 'Não classificado' ? null : ft.tiposAlimento],
+    ['Especialidade', ft.especialidade],
+    ['O que oferece', ft.descricao],
+    ['Formas de pagamento', ft.formasPagamento.map((f) => FORMAS_PAGAMENTO[f as keyof typeof FORMAS_PAGAMENTO] ?? f).join(', ') || null],
+    ['Aceita encomendas', simNao(ft.aceitaEncomendas)],
+    ['Faz entrega', simNao(ft.fazEntrega)],
+    ['Observação', ft.observacaoComercial],
+  ] as [string, string | null][]).filter(([, v]) => v) : [];
   const link = (extra: Partial<Busca>) => {
     const q = new URLSearchParams(Object.entries({ modo, data, cal, ...extra }).filter(([, v]) => v) as [string, string][]);
     return `/admin/agenda?${q}`;
@@ -167,7 +184,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                 {faixa(dataPorExtenso(data))}
                 <div className="agenda-oficial-eventos-corpo">
                   {doDia(data).length === 0 ? <p className="perfis-vazio">Nenhum evento cadastrado nesta data.</p> :
-                    <div className="agenda-oficial-tabela-scroll"><table className="agenda-oficial-tabela">
+                    <div className="agenda-oficial-tabela-scroll"><table className={`agenda-oficial-tabela${doDia(data).length > 12 ? ' linhas-muitas' : doDia(data).length > 8 ? ' linhas-medias' : ''}`}>
                       <thead><tr><th scope="col">Horário</th><th scope="col">Evento</th><th scope="col">Agenda</th></tr></thead>
                       <tbody>{doDia(data).map(i => <tr key={i.id}>
                         <td>{horario(i)}</td>
@@ -214,6 +231,16 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
                 {selecionado.responsavel && <div><dt>Responsável</dt><dd>{selecionado.responsavel}</dd></div>}
                 {selecionado.descricao && <div><dt>Descrição</dt><dd>{selecionado.descricao}</dd></div>}
               </dl>
+            )}
+            {ft && (
+              <div className="perfis-conteudo agenda-ficha-ft">
+                {ftLinhas.length > 0 && <dl className="processo-dados">{ftLinhas.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>}
+                <div className="agenda-ficha-acoes">
+                  {ftCardapio && <a className="botao" href={ftCardapio} target="_blank" rel="noopener noreferrer">Ver cardápio</a>}
+                  {ftZap?.link && <a className="botao botao-secundario" href={ftZap.link} target="_blank" rel="noopener noreferrer">WhatsApp{ftZap.tel ? ` · ${ftZap.tel}` : ''}</a>}
+                  {ftInsta && <a className="botao botao-secundario" href={ftInsta} target="_blank" rel="noopener noreferrer">Instagram</a>}
+                </div>
+              </div>
             )}
             {selecionado && !selecionado.editavel && (
               <p className="perfis-conteudo"><small>{selecionado.origem === 'food_truck' ? 'Visita gerida no módulo Food Truck.' : selecionado.origem === 'google' ? 'Lançado direto no Google Agenda. Para alterar, edite lá.' : selecionado.calendario === 'restaurante' ? 'Evento gerido pelo Restaurante.' : 'Sua conta só consulta este compromisso.'}</small></p>
