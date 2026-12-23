@@ -17,6 +17,7 @@ import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
 import { definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
+import '@/app/portal/food-truck/ficha/foto-food-truck.css';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
@@ -72,6 +73,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
       <div className="ft-ficha-identidade">
         <EditorFotoPerfil
+          modoFoodTruck
           fotoUrl={temFoto ? `/admin/food-truck/foto/${usuarioId}?v=${Date.now()}` : null}
           iniciais={f.nome.split(/\s+/).filter((p) => /[\p{L}\p{N}]/u.test(p)).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'}
           voltar={`/admin/food-truck/fornecedores/${usuarioId}`}
@@ -81,7 +83,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <div className="ft-ficha-identidade-dados">
           <strong className="ft-ficha-identidade-nome">{f.nome}</strong>
           <span>{CATEGORIA_FT[f.categoria]}{f.responsavel ? ` · ${f.responsavel}` : ''}</span>
-          <small>Foto ou logomarca enviada a pedido do fornecedor: escolha, ajuste o enquadramento e salve. Fica na auditoria.</small>
+          <small>Para trocar, recortar ou remover a foto, toque no lápis. Fica na auditoria.</small>
         </div>
       </div>
       <div className="ft-ficha-selos">

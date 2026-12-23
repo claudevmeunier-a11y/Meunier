@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Lápis na foto da ficha do fornecedor (administração)
+- Atividade: botões de foto substituídos pelo lápis sobre a imagem, no mesmo padrão do portal do Food Truck.
+- Arquivos modificados: `app/admin/food-truck/fornecedores/[usuarioId]/page.tsx`, docs/CHANGELOG.md.
+- Decisões técnicas: reutiliza o modo `modoFoodTruck` do `EditorFotoPerfil` e o CSS existente; ações e auditoria inalteradas.
+- Testes realizados: `npm test`, `npm run typecheck` e conferência visual.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Nova regra de senha
 - Atividade: senha com mínimo de 6 caracteres, com letras e números, em todos os perfis (decisão do proprietário).
 - Arquivos modificados: `src/identidade/politica_senha.ts` (novo), `servico.ts`, `senha_temporaria.ts`, `redefinicao.ts`, `app/meu-perfil/acoes.ts`, telas de senha (meu perfil, ficha do Food Truck, redefinir, nova senha, cadastro), `tests/politica_senha.test.ts`, docs/CHANGELOG.md.
