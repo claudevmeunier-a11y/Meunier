@@ -57,7 +57,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     try { acesso = await pessoaParaEdicao(pool, ctx, participacaoId); } catch (e) { if (!(e instanceof ErroAutorizacao)) throw e; }
   }
   const voltarAcesso = `/admin/food-truck/fornecedores/${usuarioId}`;
-  const veiculo = [f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] : null, f.veiculo.marca, f.veiculo.modelo, f.veiculo.cor].filter(Boolean).join(' · ');
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -128,23 +127,30 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <header className="painel-faixa"><h2 id="ficha-dados">Cadastro</h2></header>
         <div className="ft-central-corpo">
           <dl className="ft-central-dados">
-            <div><dt>Nome fantasia</dt><dd>{f.nome}</dd></div>
+            {/* Mesma ordem e mesmos títulos da ficha do fornecedor (portal); depois, os dados só da administração. */}
+            <div><dt>Nome do Food Truck</dt><dd>{f.nome}</dd></div>
+            <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : '—'}</dd></div>
             <div><dt>Categoria</dt><dd>{CATEGORIA_FT[f.categoria]}</dd></div>
+            <div><dt>Número de telefone (WhatsApp)</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
+            <div className="ft-dado-largo"><dt>Tipos de comida</dt><dd>{rotulosTiposAlimento(f.tiposAlimento)}</dd></div>
+            <div><dt>Cardápio</dt><dd>{f.cardapioUrl || f.cardapioPdfUrl ? <>{f.cardapioUrl && <a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir link</a>}{f.cardapioUrl && f.cardapioPdfUrl && ' · '}{f.cardapioPdfUrl && <a href={f.cardapioPdfUrl} target="_blank" rel="noopener noreferrer">Abrir PDF</a>}</> : '—'}</dd></div>
+            <div><dt>Responsável</dt><dd>{f.responsavel ?? '—'}</dd></div>
+            {podeDocumento && <div className="ft-dado-largo"><dt>Endereço</dt><dd>{f.endereco ? f.endereco.split(' | ').join(', ') : '—'}</dd></div>}
+            <div><dt>Tipo de veículo</dt><dd>{f.veiculo.tipo ? TIPOS_VEICULO[f.veiculo.tipo as keyof typeof TIPOS_VEICULO] ?? f.veiculo.tipo : '—'}</dd></div>
+            <div><dt>Marca e modelo</dt><dd>{f.veiculo.marca && f.veiculo.modelo ? `${f.veiculo.marca} ${f.veiculo.modelo}` : '—'}</dd></div>
+            <div><dt>Cor do veículo</dt><dd>{f.veiculo.cor || '—'}</dd></div>
+            <div><dt>Placa do veículo</dt><dd>{f.placa || '—'}</dd></div>
+            {podeDocumento && <div><dt>Documento</dt><dd>{f.documentoNome ? <a href="#ficha-documento">{f.documentoNome}</a> : 'não anexado'}</dd></div>}
+            <div><dt>Início do atendimento</dt><dd>{f.horario?.inicio ?? `${String(parametros.horaInicio).padStart(2, '0')}:00`}</dd></div>
+            <div><dt>Término do atendimento</dt><dd>{f.horario?.fim ?? `${String(parametros.horaFim).padStart(2, '0')}:00`}</dd></div>
+            <div><dt>Instagram</dt><dd>{f.comercial.instagram ? <a href={`https://instagram.com/${f.comercial.instagram}`} target="_blank" rel="noopener noreferrer">@{f.comercial.instagram}</a> : '—'}</dd></div>
+            <div><dt>Autoriza divulgar WhatsApp na agenda</dt><dd>{f.comercial.whatsappDivulgacao ? 'Sim' : 'Não'}</dd></div>
+            <div className="ft-dado-largo"><dt>Formas de pagamento</dt><dd>{f.comercial.formasPagamento.length ? f.comercial.formasPagamento.map((k) => FORMAS_PAGAMENTO[k as keyof typeof FORMAS_PAGAMENTO] ?? k).join(', ') : '—'}</dd></div>
+            <div className="ft-dado-largo ft-dado-separador"><dt>Dados da administração</dt><dd /></div>
             <div><dt>Modalidade de agendamento</dt><dd>{MODALIDADES_FOOD_TRUCK[modalidade]}</dd></div>
-            <div><dt>Responsável</dt><dd>{f.responsavel ?? 'Não informado'}</dd></div>
-            <div><dt>WhatsApp</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
-            <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Não informado'}</dd></div>
-            {podeDocumento && <div><dt>Endereço</dt><dd>{f.endereco ?? 'Não informado'}</dd></div>}
-            <div><dt>Veículo</dt><dd>{veiculo || 'Não informado'}{f.placa ? ` · placa ${f.placa}` : ''}</dd></div>
-            <div><dt>Horário de atendimento</dt><dd>{f.horario ? `${f.horario.inicio} às ${f.horario.fim}` : 'Padrão da Parametrização'}</dd></div>
-            <div className="ft-dado-largo"><dt>Tipo de comida</dt><dd>{rotulosTiposAlimento(f.tiposAlimento)}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
-            {(f.cardapioUrl || f.cardapioPdfUrl) && <div><dt>Cardápio</dt><dd>{f.cardapioUrl && <a href={f.cardapioUrl} target="_blank" rel="noopener noreferrer">Abrir link</a>}{f.cardapioUrl && f.cardapioPdfUrl && ' · '}{f.cardapioPdfUrl && <a href={f.cardapioPdfUrl} target="_blank" rel="noopener noreferrer">Abrir PDF</a>}</dd></div>}
-            <div><dt>Instagram</dt><dd>{f.comercial.instagram ? <a href={`https://instagram.com/${f.comercial.instagram}`} target="_blank" rel="noopener noreferrer">@{f.comercial.instagram}</a> : 'Não informado'}</dd></div>
-            <div><dt>Formas de pagamento</dt><dd>{f.comercial.formasPagamento.length ? f.comercial.formasPagamento.map((k) => FORMAS_PAGAMENTO[k as keyof typeof FORMAS_PAGAMENTO] ?? k).join(', ') : 'Não informado'}</dd></div>
             <div><dt>Aceita encomendas antecipadas</dt><dd>{simNaoTexto(f.comercial.aceitaEncomendas)}</dd></div>
             <div><dt>Faz entrega nas residências</dt><dd>{simNaoTexto(f.comercial.fazEntrega)}</dd></div>
-            <div><dt>WhatsApp na Agenda Oficial</dt><dd>{f.comercial.whatsappDivulgacao ? 'Autorizado' : 'Não autorizado'}</dd></div>
             {f.comercial.observacaoComercial && <div className="ft-dado-largo"><dt>Observação sobre encomendas e entrega</dt><dd>{f.comercial.observacaoComercial}</dd></div>}
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
@@ -231,7 +237,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </div>
       </section>
 
-      <section className="painel-cartao" aria-labelledby="ficha-doc">
+      <section className="painel-cartao" id="ficha-documento" aria-labelledby="ficha-doc">
         <header className="painel-faixa"><h2 id="ficha-doc">Documentação</h2></header>
         <div className="ft-central-corpo">
           {!f.temDocumento && <p className="perfis-vazio">Documento de identificação ainda não enviado.</p>}
