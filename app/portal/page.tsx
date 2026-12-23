@@ -138,7 +138,8 @@ export default async function Pagina() {
             </div>
           </>
         )}
-        {mostrarAtalhos && grupos.map((g) => (
+        {/* Morador: sem o quadro "Acesso rápido" (as áreas ficam no menu lateral). */}
+        {mostrarAtalhos && !visao && grupos.map((g) => (
           <section className="painel-cartao painel-atalhos" aria-labelledby={g.id} key={g.id}>
             <header className="painel-faixa"><Icone chave={g.icone} /><h2 id={g.id}>{visao && g.id === 'grupo-portal' ? 'Acesso rápido' : g.titulo}</h2></header>
             <nav className="inicio-grade" aria-labelledby={g.id}>

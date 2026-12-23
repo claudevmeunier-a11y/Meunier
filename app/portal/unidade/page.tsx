@@ -76,6 +76,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
+      {unidades.length > 0 && (
+        <p className="unidade-acoes"><a className="botao" href="/portal/saida">Aviso de saída</a></p>
+      )}
       {unidades.length === 0 && <p className="perfis-corpo">Nenhuma unidade vinculada à sua conta. Fale com a administração.</p>}
 
       {unidades.map((v) => {

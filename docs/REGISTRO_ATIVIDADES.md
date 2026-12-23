@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Aviso de saída dentro de Minha unidade
+- Atividade: botão "Aviso de saída" na tela Minha unidade; item retirado do menu; quadro "Acesso rápido" retirado da tela inicial do morador.
+- Arquivos modificados: `src/site/atalhos_portal.ts`, `app/portal/unidade/page.tsx`, `app/portal/page.tsx`, `app/padrao-portal.css`, docs/CHANGELOG.md.
+- Decisões técnicas: a tela /portal/saida e suas permissões não mudam.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Botão "Ranking do tênis" no menu do morador
 - Atividade: item de menu para o aplicativo externo do ranking de tênis.
 - Arquivos modificados: `src/site/layout-portal.tsx`, `src/site/admin/estrutura-admin.tsx`, `src/site/icones.tsx`, `src/site/areas.ts`, docs/CHANGELOG.md.
