@@ -258,7 +258,7 @@ export default async function Pagina({ searchParams }: {
               </section>
               <section className="ig-painel" aria-labelledby="ig-reservas">
                 <h3 id="ig-reservas">Reservas do mês · {mesBr(mesLink)}</h3>
-                <Rosca titulo="Reservas do mês por situação" centro={indMes.total} legendaCentro="agendamentos"
+                <Rosca titulo="Reservas do mês por situação" centro={indMes.total} legendaCentro="reservas"
                   fatias={[
                     { rotulo: 'Confirmadas', valor: indMes.confirmados, cor: '#3f8a5c', href: `${historicoMes}&reserva=confirmada` },
                     { rotulo: 'Aguardando', valor: indMes.aguardando, cor: '#c9a040', href: `${historicoMes}&reserva=agendada` },

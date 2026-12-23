@@ -118,3 +118,14 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 .ig-grade-evolucao > .ig-painel { display: flex; flex-direction: column; }
 .ig-evolucao { flex: 1; display: flex; flex-direction: column; }
 .ig-colunas { flex: 1; height: auto; min-height: 220px; align-items: stretch; }
+
+/* Barra dividida: % dentro da cor (à esquerda) e nome da categoria embaixo */
+.ig-dividida { display: flex; gap: 3px; width: 100%; }
+.ig-dividida-parte { flex-basis: 0; min-width: 64px; display: flex; flex-direction: column; gap: 5px; }
+.ig-dividida-cor { display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 7px; color: #fff; font-size: .78rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.ig-dividida-parte:first-child .ig-dividida-cor { border-radius: 999px 7px 7px 999px; }
+.ig-dividida-parte:last-child .ig-dividida-cor { border-radius: 7px 999px 999px 7px; }
+.ig-dividida-parte:only-child .ig-dividida-cor { border-radius: 999px; }
+.ig-dividida-nome { font-size: .78rem; color: var(--ig-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px; }
+.ig-dividida-nome strong { color: var(--ig-texto); }
+.ig-dividida-vazia { font-size: .84rem; color: var(--ig-suave); }

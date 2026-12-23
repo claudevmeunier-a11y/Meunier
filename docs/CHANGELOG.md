@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Não lançado]
+- Dashboard do Food Truck, "Categorias no período": percentual dentro de cada cor da barra (à esquerda) e o nome da categoria com a quantidade logo abaixo da cor, ocupando menos espaço.
+- Dashboard do Food Truck: o texto no centro da rosca "Reservas do mês" (antes "agendamentos", que saía do círculo) passa a ser "reservas"; textos longos no centro das roscas se ajustam ao círculo.
 - Agenda do Food Truck (dia selecionado): quadros "Fila de espera" e "Cancelamentos e faltas" um embaixo do outro, cada um na largura toda.
 - Dashboard do Food Truck em tela única: as abas "Panorama", "Evolução" e "Desempenho" viram uma só tela, no mesmo visual moderno e animado. Nova seção "Evolução e desempenho" com colunas empilhadas por mês (confirmados, aguardando, cancelados e marcação de faltas) que crescem ao abrir, anel da taxa de confirmação, barra de categorias no período e total de faltas; filtro de período no topo da seção; tabela mês a mês recolhida em "Ver tabela mês a mês".
 - Dashboard do Food Truck (tela inicial da administração) em visual moderno (referência criada no Canva): cartões brancos com ícone e faixa de cor, números que contam ao abrir a tela e gráficos que se desenham em movimento (respeita a opção do sistema de reduzir animações). Infográficos: linha de tendência dos últimos 12 meses no total do mês; barra de participação (%) em Confirmados, Aguardando e Cancelados; no Panorama, roscas de fornecedores por categoria e de reservas do mês por situação (com links) e anel de documentação. SVG próprio, sem nova dependência (`app/admin/food-truck/infograficos.tsx`).
