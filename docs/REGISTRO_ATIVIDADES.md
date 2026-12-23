@@ -2,6 +2,13 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Financeiro em produção: módulo, carga e permissão de lançamento
+- Atividade: com autorização do proprietário — migração 0121 aplicada; os 10 meses de 2026 carregados e publicados; módulo `financeiro` incluído na licença e habilitado; papel "Lançamento financeiro" criado e vinculado à conta da administração (adm@).
+- Decisões técnicas: a carga conferiu o resumo dos 10 meses por md5 antes de gravar; cada publicação e a criação do papel ficaram na auditoria. Segregação mantida: a administração envia, a Diretoria publica. A gerência não tem conta na plataforma.
+- Testes realizados: tela conferida em produção (menu, lista dos meses e portal do morador).
+- Resultado da publicação: PRs #189 e #193 publicados; dados e permissões aplicados direto no banco de produção.
+- Pendências e próxima etapa: carregar novembro de 2026 quando a administradora enviar; avaliar a proposta de plano de contas (separar custeio de investimento, ordinário de extraordinário e usar centro de custo).
+
 ### 2026-12-23 — Claude Code — Controle de frota
 - Arquivos modificados: `app/admin/veiculos/page.tsx`, `src/painel/departamentos.ts`, `src/site/areas.ts`.
 - Testes realizados: `npm test`, `npm run typecheck`.

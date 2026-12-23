@@ -26,6 +26,7 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 
 ## Financeiro do morador (dez/2026)
 - O morador vê a prestação de contas mensal na mesma estrutura do demonstrativo do boleto, só com totais consolidados e só dos meses publicados (PROMPT_MESTRE §14).
+- Envio do demonstrativo: conta da administração (adm@), pelo papel "Lançamento financeiro" (`financeiro.ver` + `financeiro.lancar`), decidido pelo proprietário em 23/12/2026. A gerência ainda não tem conta na plataforma.
 - Quem lança o demonstrativo não é quem publica: a administradora envia o PDF mensal (`financeiro.lancar`) e a Diretoria publica (`financeiro.aprovar_fechamento`).
 - Do PDF são guardados só os totais por conta, receita e grupo de despesa. Itens que identificariam um funcionário (rescisão, pensão, exames, bonificação, consignado) entram somados em uma linha.
 
