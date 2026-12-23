@@ -3507,6 +3507,10 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: #101713;
     border-bottom-color: var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .unidade-atalho-selo {
+    background: var(--ds-dourado);
+    color: var(--ds-verde-escuro)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

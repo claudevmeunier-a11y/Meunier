@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Minha unidade: atalhos em ícones (Documentos da unidade, Boletos — em breve, Ocorrências e reclamações, Notificações e infrações, Dependentes, Encomendas, Reservas, Aviso de saída, Prestação de contas, Histórico).
 - Início do morador: abaixo da caixa em flash, a agenda do mês igual à da administração (calendário, lista do dia e ficha do evento), só para consulta. WhatsApp do food truck aparece só se o fornecedor autorizou a divulgação.
 - Biblioteca: três pastas novas — Atas, Regulamento interno e Informações úteis —, para receber os documentos que estavam no Sentinel. São pastas gerais (morador e funcionários), como as demais públicas. Migração 0122.
 - Agenda: no painel Evento, o WhatsApp do food truck aparece como número em texto com um ícone do WhatsApp que abre a conversa no app.

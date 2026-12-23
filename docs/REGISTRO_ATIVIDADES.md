@@ -2,6 +2,13 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Atalhos em ícones na Minha unidade
+- Atividade: grade de ícones no lugar da lista de seções; botão Aviso de saída virou atalho; "Documentos de obras" renomeado "Documentos da unidade" (mesmo conteúdo).
+- Decisões técnicas: Boletos aparece como "Em breve" até a integração por API (regra 11); cada tela de destino confere as permissões no servidor.
+- Arquivos modificados: `app/portal/unidade/page.tsx`, `app/globals.css`, `app/tema-escuro.css`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-23 — Claude Code — Agenda do mês no início do morador
 - Atividade: componente compartilhado `AgendaMesConsulta` (somente consulta) com o visual da Agenda da administração, usado no início do morador.
 - Arquivos modificados: `src/site/agenda-mes.tsx` (novo), `app/portal/page.tsx`.

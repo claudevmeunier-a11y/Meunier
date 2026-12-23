@@ -1,3 +1,4 @@
+import type { ChaveIcone } from '@/src/site/areas';
 import { redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
@@ -24,6 +25,20 @@ function SetaDireita() {
     </svg>
   );
 }
+
+/** Atalhos da unidade. Sem link = funcionalidade ainda não ligada (aparece como "Em breve", não como operacional). */
+const ATALHOS_UNIDADE: { titulo: string; icone: ChaveIcone; href: string | null }[] = [
+  { titulo: 'Documentos da unidade', icone: 'doc', href: '#obras' },
+  { titulo: 'Boletos', icone: 'moeda', href: null },
+  { titulo: 'Ocorrências e reclamações', icone: 'megafone', href: '/portal/servicos' },
+  { titulo: 'Notificações e infrações', icone: 'escudo', href: '/portal/unidade/notificacoes' },
+  { titulo: 'Dependentes', icone: 'pessoas', href: '#dependentes' },
+  { titulo: 'Encomendas', icone: 'pacote', href: '/portal/encomendas' },
+  { titulo: 'Reservas', icone: 'calendario', href: '/portal/reservas' },
+  { titulo: 'Aviso de saída', icone: 'saida', href: '/portal/saida' },
+  { titulo: 'Prestação de contas', icone: 'grafico', href: '/portal/financeiro' },
+  { titulo: 'Histórico', icone: 'relogio', href: '/portal/unidade/historico' },
+];
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ok, erro } = await searchParams;
@@ -76,9 +91,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      {unidades.length > 0 && (
-        <p className="unidade-acoes"><a className="botao" href="/portal/saida">Aviso de saída</a></p>
-      )}
       {unidades.length === 0 && <p className="perfis-corpo">Nenhuma unidade vinculada à sua conta. Fale com a administração.</p>}
 
       {unidades.map((v) => {
@@ -104,18 +116,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </div>
             </section>
 
-            <nav aria-label="Seções da unidade">
-              <h2 className="gp-rotulo-secao">Gestão residencial</h2>
-              <ul className="gp-lista">
-                <li><a className="gp-item" href="#dependentes"><span className="gp-item-caixa"><Icone chave="pessoas" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Dependentes</span><span className="gp-item-descricao">Pessoas da sua família cadastradas na unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-              </ul>
-              <h2 className="gp-rotulo-secao">Gestão administrativa</h2>
-              <ul className="gp-lista">
-                <li><a className="gp-item" href="#obras"><span className="gp-item-caixa"><Icone chave="doc" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Documentos de obras</span><span className="gp-item-descricao">Documentos do setor de obras da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-                <li><a className="gp-item" href="/portal/servicos"><span className="gp-item-caixa"><Icone chave="megafone" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Ocorrências</span><span className="gp-item-descricao">Reclamações, sugestões e pedidos de serviço</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-                <li><a className="gp-item" href="/portal/unidade/notificacoes"><span className="gp-item-caixa"><Icone chave="calendario" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Notificações</span><span className="gp-item-descricao">Avisos e atualizações da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-                <li><a className="gp-item" href="/portal/unidade/historico"><span className="gp-item-caixa"><Icone chave="grafico" /></span><span className="gp-item-texto"><span className="gp-item-titulo">Histórico</span><span className="gp-item-descricao">Registros e movimentações da unidade</span></span><span className="gp-item-seta"><SetaDireita /></span></a></li>
-              </ul>
+            <nav aria-label="Atalhos da unidade" className="inicio-grade unidade-atalhos">
+              {ATALHOS_UNIDADE.map((a) => a.href ? (
+                <a className="inicio-cartao" href={a.href} key={a.titulo}>
+                  <span className="inicio-cartao-icone"><Icone chave={a.icone} /></span>
+                  <span className="inicio-cartao-titulo">{a.titulo}</span>
+                </a>
+              ) : (
+                <span className="inicio-cartao unidade-atalho-breve" key={a.titulo} aria-disabled="true">
+                  <span className="inicio-cartao-icone"><Icone chave={a.icone} /></span>
+                  <span className="inicio-cartao-titulo">{a.titulo}</span>
+                  <span className="unidade-atalho-selo">Em breve</span>
+                </span>
+              ))}
             </nav>
 
             <section className="perfis-bloco portal-bloco" id="dependentes" aria-labelledby="sec-dependentes">
@@ -124,8 +137,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </section>
 
             <section className="perfis-bloco portal-bloco" id="obras" aria-labelledby="sec-obras">
-              <header className="perfis-faixa"><h2 id="sec-obras">Documentos de obras</h2></header>
-              {docsObras.length === 0 ? <p className="perfis-corpo">Nenhum documento de obras disponível.</p> : (
+              <header className="perfis-faixa"><h2 id="sec-obras">Documentos da unidade</h2></header>
+              {docsObras.length === 0 ? <p className="perfis-corpo">Nenhum documento da unidade disponível.</p> : (
                 <ul className="perfis-lista">
                   {docsObras.map((d) => (
                     <li className="perfis-linha" key={d.id}>
