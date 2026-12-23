@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Mais tipos de comida no Food Truck
+- Atividade: 20 novas opções em "Tipos de comida"; lista em ordem alfabética, "Outros" por último.
+- Arquivos modificados: `src/servicos/food_truck_ficha.ts`, docs/CHANGELOG.md.
+- Decisões técnicas: chaves existentes preservadas (seleções gravadas continuam válidas); sem migração de banco.
+- Testes realizados: `npm test` e `npm run typecheck`.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: nenhuma.
+
 ### 2026-12-23 — Claude Code — Vagas fixas: horário no lugar de "Padrão"
 - Atividade: coluna Horário mostra a faixa da Parametrização quando a vaga não tem horário próprio.
 - Arquivos modificados: `app/admin/food-truck/vagas-fixas/page.tsx`, docs/CHANGELOG.md.

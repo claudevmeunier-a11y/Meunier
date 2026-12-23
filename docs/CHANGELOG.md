@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Food Truck, "Tipos de comida": novas opções (Curau, Linguiça artesanal, Queijos, Vinhos, Cervejas artesanais, Cafés, Pães, Tapioca, Churros, Caldos e sopas, Massas, Frutos do mar, Comida árabe, mexicana, nordestina e mineira, Chocolates, Empanadas, Frios e embutidos, Mel e produtos naturais). Lista em ordem alfabética, com "Outros" por último. Seleções já gravadas não mudam.
 - Vagas fixas: na coluna Horário, a palavra "Padrão" dá lugar ao horário da Parametrização (hoje 18:00 às 22:00).
 - Botão "Central do Food Truck" passa a se chamar "Food Truck", com ícone de food truck; o título da tela acompanha o novo nome.
 - Título de cada tela igual ao nome do botão do menu que a abre (título da página e da aba do navegador): Agenda, Agendamento, Biblioteca, Controle, Controle de estoque, Meu perfil (Food Truck), Perfis e acessos, Reservas, Setor de Obras, Unidades e Verificação de posse. O subitem "Agendar visita" do portal passa a se chamar "Agendamento", como no menu do Food Truck.
