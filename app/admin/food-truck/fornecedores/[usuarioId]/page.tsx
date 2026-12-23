@@ -17,7 +17,6 @@ import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
 import { definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
-import '@/app/portal/food-truck/ficha/foto-food-truck.css';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';

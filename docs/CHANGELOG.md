@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Foto do perfil em todas as telas (Meu perfil de todos os perfis, ficha do Food Truck e ficha do fornecedor na administração): opções no lápis sobre a foto, no lugar dos botões. Remover pede confirmação.
 - Ficha do fornecedor (administração): os botões "Trocar foto", "Editar / recortar" e "Remover foto" dão lugar ao lápis sobre a foto, como no portal do Food Truck; as opções aparecem ao tocar no lápis.
 - Botão de olho para mostrar/ocultar a senha em todos os campos de senha (login, redefinição, nova senha, cadastro, Meu perfil e ficha do Food Truck), no lugar da caixa "Mostrar senha". Componente único `src/site/input-senha.tsx`.
 - Senha (todos os perfis): mínimo de 6 caracteres, com ao menos uma letra e um número (antes: mínimo de 8, de qualquer tipo). Vale para cadastro, troca, redefinição e senha temporária; regra única em `src/identidade/politica_senha.ts`. Senhas atuais continuam valendo; a regra se aplica na próxima troca.
