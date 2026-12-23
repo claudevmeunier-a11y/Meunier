@@ -8,6 +8,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { CamposFicha } from '@/src/site/campos-ficha';
 import { TIPOS_ADMIN, tituloItemFicha } from '@/src/site/tipos-pessoa';
+import { posseDaUnidade } from '@/src/servicos/posse';
 import { atualizarUnidadeAcao, decidirFichaAcao, incluirFichaAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,9 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const historico = await historicoDaUnidade(pool, ctx, id);
   const ciclos = await ciclosDaUnidade(pool, ctx, id);
   const proprietarios = await proprietariosDaUnidade(pool, ctx, id);
+  // Documento de posse e de aluguel: faz parte da informação da unidade. A fila de verificação continua em /admin/posse.
+  const podePosse = permissoes.has('posse.verificar');
+  const posse = podePosse ? await posseDaUnidade(pool, ctx, unidade.identificador) : [];
 
   return (
     <div className="perfis-tela">
@@ -53,6 +57,31 @@ export default async function Pagina({ params, searchParams }: { params: Promise
       </p>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      {podePosse && (
+        <section className="perfis-bloco" aria-labelledby="posse">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6" /></svg>
+            <span id="posse">Documento de posse e de aluguel</span>
+          </header>
+          {posse.length === 0 && <p className="perfis-vazio">Nenhum pedido de proprietário ou inquilino nesta unidade.</p>}
+          <ul className="perfis-lista">
+            {posse.map((p) => (
+              <li key={p.id} className="perfis-linha" aria-labelledby={`posse-${p.id}`}>
+                <div className="perfis-dados">
+                  <span className="perfis-nome" id={`posse-${p.id}`}>{p.protocolo}</span>
+                  <span className="perfis-papel">{p.condicao === 'inquilino' ? 'Inquilino' : 'Proprietário'} · {p.estado === 'aberta' ? 'em andamento' : p.estado === 'aprovada' ? 'aprovada' : 'recusada'}</span>
+                  <span className="perfis-data">Contrato: {p.contratos ?? 'nenhum enviado'}</span>
+                  <span className="perfis-data">
+                    Verificação: {p.ultima_decisao === 'aceita' ? 'aceita' : p.ultima_decisao === 'reprovada' ? 'reprovada' : 'aguardando'}
+                  </span>
+                </div>
+                {p.estado === 'aberta' && !p.ultima_decisao && <a href={`/admin/posse#pedido-${p.id}`}>Verificar</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="perfis-bloco" aria-labelledby="dados">
         <header className="perfis-faixa">

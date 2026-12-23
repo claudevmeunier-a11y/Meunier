@@ -13,7 +13,7 @@ const ATALHOS = [
   { href: '/admin/painel', titulo: 'Painel administrativo', texto: 'Indicadores, fila de atendimento e agenda do dia.', permissao: ['servicos.decidir', 'agenda.ver'] },
   { href: '/admin/usuarios', titulo: 'Perfis e acessos', texto: 'Cadastrar pessoas, definir perfis e excluir acessos.', permissao: 'usuarios.ver' },
   { href: '/admin/servicos', titulo: 'Serviços online', texto: 'Autorização de mudança e comunicado de saída.', permissao: 'servicos.decidir' },
-  { href: '/admin/posse', titulo: 'Documentação de posse', texto: 'Documentos de posse dos moradores, junto à administradora.', permissao: 'posse.verificar' },
+  { href: '/admin/posse', titulo: 'Verificação de posse', texto: 'Fila de pedidos de proprietário e inquilino aguardando verificação da administradora. Os documentos de cada unidade ficam na ficha da unidade.', permissao: 'posse.verificar' },
   { href: '/admin/configuracoes', titulo: 'Configurações', texto: 'Unidades, conteúdo do site e segurança.', permissao: ['usuarios.gerenciar', 'cadastro.gerenciar', 'conteudo.ver'] },
 ];
 

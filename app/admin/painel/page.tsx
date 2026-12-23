@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { indicadoresFoodTruck } from '@/src/servicos/food_truck_central';
+import { contarPosseParaVerificar } from '@/src/servicos/posse';
 import { listarFornecedores } from '@/src/servicos/food_truck_fornecedores';
 import { listarAgenda, type ItemAgenda } from '@/src/painel/agenda';
 import { exigirAdministracao } from '@/src/site/sessao';
@@ -62,6 +63,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   let itensAgenda: ItemAgenda[] | null = null;
   if (verAgenda) { try { itensAgenda = (await listarAgenda(obterPool(), ctx, hoje, amanha)).itens; } catch { itensAgenda = null; } }
 
+  // Posse e aluguel: a administração vê no Início quantos pedidos aguardam verificação.
+  const verPosse = permissoes.has('posse.verificar');
+  let posseParaVerificar: number | null = null;
+  if (verPosse) { try { posseParaVerificar = await contarPosseParaVerificar(obterPool(), ctx); } catch { posseParaVerificar = null; } }
+
   const ind = painel?.indicadores;
   const temAtencao = Boolean(ind) || resumo?.reservasPendentes != null;
   const temHoje = Boolean(ind) || resumo?.reservasHoje != null || resumo?.visitasFoodTruckHoje != null;
@@ -86,6 +92,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
             <Cartao href="/admin/food-truck/fornecedores?analise=em_analise" rotulo="Cadastros aguardando análise" valor={emAnalise} icone="doc" tom="verde" atencao />
             <Cartao href="/admin/food-truck/comparecimento?situacao=aguardando" rotulo="Faltas para tratar" valor={indFt.faltasPendentes} icone="relogio" tom="verde" atencao critico />
             <Cartao href="/admin/food-truck?ver=fila#registros" rotulo="Na fila de espera" valor={indFt.naFila} icone="pessoas" tom="verde" atencao />
+          </div>
+        </section>
+      )}
+
+      {verPosse && posseParaVerificar !== null && (
+        <section aria-labelledby="atencao-posse-titulo">
+          <h2 id="atencao-posse-titulo" className="resumo-secao">Posse e aluguel</h2>
+          <div className="resumo-grade">
+            <Cartao href="/admin/posse" rotulo="Posse para verificar" valor={posseParaVerificar} icone="escudo" tom="verde" atencao />
           </div>
         </section>
       )}

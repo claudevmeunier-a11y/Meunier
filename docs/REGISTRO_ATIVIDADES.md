@@ -10,6 +10,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: autorização do proprietário para publicar.
 
+### 2026-12-23 — Claude Code — Posse e aluguel na ficha da unidade
+- Atividade: documento de posse e de aluguel passa a ser mostrado na ficha da unidade; item de menu renomeado para "Verificação de posse"; cartão "Posse para verificar" no Início da administração.
+- Arquivos modificados: `src/servicos/posse.ts` (posseDaUnidade e contarPosseParaVerificar), `app/admin/unidades/[id]/page.tsx`, `app/admin/painel/page.tsx`, `src/painel/departamentos.ts`, `src/site/areas.ts`, `app/admin/page.tsx`, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md.
+- Decisões técnicas: a fila de verificação foi mantida porque a administradora precisa ver quem está esperando; a ficha da unidade mostra o histórico daquela unidade e leva à fila para decidir. Tudo exige `posse.verificar`, validado no servidor. Sem migração de banco.
+- Testes realizados: `npm test` (679 testes; as 3 falhas de backup já existiam neste ambiente, por falta de MEUNIER_CHAVE_BACKUP) e `npx tsc --noEmit` sem erros.
+- Resultado da publicação: PR aberto.
+- Pendências e próxima etapa: conferir na pré-visualização; avaliar se a verificação pode ser feita direto da ficha da unidade.
+
 ### 2026-12-23 — Claude Code — Homologação em funcionamento e correção da trava de produção
 - Atividade: ação "Preparar homologação" executada com sucesso (#4 e #5); variáveis de Preview criadas na Vercel (DATABASE_URL, DATABASE_PLATAFORMA_URL, MEUNIER_CHAVE_CIFRA, MEUNIER_ORG_ID) e as de produção restringidas a Production; chave de cifra de homologação regerada e igualada entre GitHub e Vercel.
 - Arquivos modificados: `.github/workflows/preparar-homologacao.yml`, docs/CHANGELOG.md, docs/HOMOLOGACAO.md, docs/REGISTRO_ATIVIDADES.md.
