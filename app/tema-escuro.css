@@ -3395,6 +3395,20 @@ html[data-tema="escuro"] { color-scheme: dark; }
 :where(html[data-tema="escuro"]) .ft-acao-estado.ft-acao-estado-pendente svg {
     color: hsl(38 55% 76%)
 }
+:where(html[data-tema="escuro"]) .input-senha-olho {
+    border: 0;
+    background: transparent;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .input-senha-olho:hover {
+    background: hsl(120 31% 17%)
+}
+:where(html[data-tema="escuro"]) .input-senha-olho:focus-visible {
+    outline: 2px solid var(--ds-dourado)
+}
+html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
+    color: #d9e9df
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
