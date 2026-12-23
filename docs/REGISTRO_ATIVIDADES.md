@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Agenda do mês no início do morador
+- Atividade: componente compartilhado `AgendaMesConsulta` (somente consulta) com o visual da Agenda da administração, usado no início do morador.
+- Arquivos modificados: `src/site/agenda-mes.tsx` (novo), `app/portal/page.tsx`.
+- Decisões técnicas: reaproveita `listarAgenda` (exige agenda.ver), CSS e imagens da agenda oficial; a tela da administração segue com o código próprio (edição), a unificar depois.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
 ### 2026-12-23 — Claude Code — Pastas novas na biblioteca (Atas, Regulamento interno, Informações úteis)
 - Atividade: abrir as três pastas que faltavam para migrar os documentos publicados no Sentinel (26 atas, 1 regulamento interno, 1 mapa) para a biblioteca do site.
 - Arquivos modificados: `src/biblioteca/servico.ts`, `src/biblioteca/apresentacao.ts`, `app/admin/biblioteca/page.tsx`, `tests/biblioteca_pastas.test.ts`, `db/migrations/0122_biblioteca_pastas_atas.sql`.
