@@ -6,7 +6,7 @@ import { listarVeiculos } from '@/src/servicos/veiculos';
 import { cadastrarVeiculoAcao, corrigirVeiculoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Controle de veículos · Administração' };
+export const metadata = { title: 'Controle de frota · Administração' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -23,7 +23,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Controle de veículos</h1>
+        <h1>Controle de frota</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}

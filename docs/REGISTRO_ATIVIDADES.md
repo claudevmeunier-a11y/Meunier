@@ -2,6 +2,10 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Controle de frota
+- Arquivos modificados: `app/admin/veiculos/page.tsx`, `src/painel/departamentos.ts`, `src/site/areas.ts`.
+- Testes realizados: `npm test`, `npm run typecheck`.
+- Resultado da publicação: PR aberto.
 ### 2026-12-23 — Claude Code — Envio mensal do demonstrativo (administração)
 - Atividade: tela `/admin/financeiro` com envio do PDF da administradora, leitura automática dos totais, lista dos meses e publicação pela Diretoria.
 - Arquivos modificados: `src/financeiro/extracao.ts`, `src/financeiro/importacao.ts`, `src/financeiro/nomes.ts`, `src/financeiro/servico.ts` (listarDemonstrativos), `app/admin/financeiro/*`, `src/painel/departamentos.ts`, `src/site/areas.ts`, `next.config.mjs`, `app/globals.css`, `app/tema-escuro.css`, `tests/financeiro_morador.test.ts`, `tests/titulos_iguais_menu.test.ts`, docs.
