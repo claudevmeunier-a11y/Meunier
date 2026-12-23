@@ -354,14 +354,27 @@ const MAX_DOCUMENTOS_POR_PEDIDO = 5;
 const TIPOS_DOCUMENTO = ['documento_identidade', 'comprovante_endereco', 'contrato', 'contrato_aluguel', 'contrato_compra_venda', 'ficha_cadastral', 'outro'] as const;
 export const LIMITE_BYTES_DOCUMENTO = 10 * 1024 * 1024;
 
-/** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
 /** Devolve o conteúdo original de um documento guardado (decifra se estiver cifrado). */
 export function conteudoDocumentoMudanca(dados: Buffer, cifrado: boolean): Buffer {
   return cifrado ? decifrarBytes(dados) : dados;
 }
 
+/**
+ * PDF real: o cabeçalho `%PDF-` abre o arquivo ou vem logo depois de espaços em branco.
+ * A norma do PDF admite o cabeçalho nos primeiros 1024 bytes, e digitalizadores gravam
+ * quebras de linha antes dele. Só espaço em branco é aceito antes: qualquer outro byte
+ * indicaria um arquivo de outro formato se passando por PDF.
+ */
+function ehPdfComCabecalho(dados: Buffer): boolean {
+  const limite = Math.min(dados.length, 1024);
+  let i = 0;
+  while (i < limite && (dados[i] === 0x0a || dados[i] === 0x0d || dados[i] === 0x20 || dados[i] === 0x09)) i++;
+  return dados.length > i + 5 && dados.subarray(i, i + 5).toString('latin1') === '%PDF-';
+}
+
+/** Assinatura real do arquivo: PDF, JPEG, PNG ou WebP. Qualquer outro conteúdo é recusado. */
 export function tipoDocumentoReal(dados: Buffer): string | null {
-  if (dados.length > 5 && dados.subarray(0, 5).toString('latin1') === '%PDF-') return 'application/pdf';
+  if (ehPdfComCabecalho(dados)) return 'application/pdf';
   if (dados.length > 3 && dados[0] === 0xff && dados[1] === 0xd8 && dados[2] === 0xff) return 'image/jpeg';
   if (dados.length > 8 && dados.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
   if (dados.length > 12 && dados.subarray(0, 4).toString('ascii') === 'RIFF' && dados.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';

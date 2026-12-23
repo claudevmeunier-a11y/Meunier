@@ -3507,6 +3507,18 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: #101713;
     border-bottom-color: var(--ds-dourado)
 }
+:where(html[data-tema="escuro"]) .fin-adm-mes {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-mes h2 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-resumo dt {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-detalhe {
+    color: hsl(120 5% 74%)
+}
 :where(html[data-tema="escuro"]) .unidade-atalho-selo {
     background: var(--ds-dourado);
     color: var(--ds-verde-escuro)
