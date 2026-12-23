@@ -3409,6 +3409,104 @@ html[data-tema="escuro"] { color-scheme: dark; }
 html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     color: #d9e9df
 }
+:where(html[data-tema="escuro"]) .fin-meses {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-meses button {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-botao {
+    border: 1px solid var(--ds-dourado);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-botao-principal {
+    background: var(--ds-dourado);
+    color: #1c1c1c
+}
+:where(html[data-tema="escuro"]) .fin-resumo {
+    background: var(--ds-verde-escuro);
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .fin-resumo h2 {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .fin-resumo dl div {
+    border-top: 1px solid rgba(255, 255, 255, 0.3)
+}
+:where(html[data-tema="escuro"]) .fin-resumo dl .fin-resultado {
+    border-top: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .fin-resumo dt {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .fin-nota {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .fin-destaque {
+    background: #101713;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .fin-grupo, :where(html[data-tema="escuro"]) .fin-receita {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-grupo summary .fin-linha > :first-child::before {
+    color: hsl(37 42% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-grupo-foco summary {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .fin-grupo ul {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-mais > summary {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .fin-trilho {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .fin-barra {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .fin-barra-receita {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .fin-total {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-contas article {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-contas h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-contas p {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .fin-contas dl {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-legenda, :where(html[data-tema="escuro"]) .fin-rodape {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-cor-receita {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .fin-cor-despesa {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .fin-historico button {
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .fin-historico button[aria-pressed="true"] {
+    background: #101713;
+    border-bottom-color: var(--ds-dourado)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

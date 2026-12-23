@@ -13,7 +13,8 @@ Atualizado em 22/12/2026. As fases e os critérios de aceite estão em [ROADMAP.
 | Food Truck (Central administrativa, portal do fornecedor, fila, notificações por e-mail) | Em produção | Integração com o Google Agenda (publicação, cores, conciliação) |
 | Agenda Oficial (Google Agenda) | Em produção | Padronização de cores dos eventos existentes, com vínculo por nome e telefone |
 | Reservas | Em andamento | Depende da definição com o Sentinel |
-| Financeiro, frotas, processos | Pendente | Fases 6 a 8 |
+| Financeiro do morador (prestação de contas) | Em homologação | Falta a tela de envio mensal na administração |
+| Financeiro gerencial, frotas, processos | Pendente | Fases 6 a 8 |
 | Olívia e integrações | Pendente | Fase 10 |
 | Gestor do Sistema (dashboard de governança) | Parcial | Recursos futuros no ROADMAP |
 
