@@ -17,6 +17,8 @@
 .admin-estrutura > .admin-topo .admin-notif > summary { color: #fff; }
 .admin-estrutura > .admin-topo .admin-conta summary { color: #fff; }
 .admin-estrutura > .admin-topo .admin-conta summary .admin-avatar { order: 1; }
+.admin-estrutura > .admin-topo .admin-conta-fixa { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; }
+.admin-estrutura > .admin-topo .admin-conta-fixa .admin-avatar { order: 1; }
 .admin-estrutura > .admin-topo .admin-conta-menu { color: var(--ds-texto); }
 .admin-estrutura > .admin-topo .admin-conta-identidade {
   display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto;
@@ -31,11 +33,11 @@
 .admin-fornecedor { --gp-menu-largura: 230px; }
 .admin-fornecedor .admin-menu { gap: 3px; }
 .admin-fornecedor .admin-menu-item { font-size: .9rem; }
-.admin-fornecedor .admin-lateral .admin-saida-form { margin: 0; }
-.admin-fornecedor .admin-lateral .admin-saida {
+.admin-lateral .admin-saida-form { margin: 0; }
+.admin-lateral .admin-saida {
   width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;
 }
-.admin-fornecedor .admin-lateral .admin-saida:hover, .admin-fornecedor .admin-lateral .admin-saida:focus-visible {
+.admin-lateral .admin-saida:hover, .admin-lateral .admin-saida:focus-visible {
   background: var(--ds-status-ok-fundo);
 }
 .admin-tema-lateral { display: flex; justify-content: center; margin-top: 8px; }
