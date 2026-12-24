@@ -114,6 +114,8 @@ export const ORIGENS_RECURSO: OrigemRecurso[] = [
 ];
 
 export const DE_PARA: LinhaDePara[] = [
+  { contaOrigem: "Imposto de renda", codigoDestino: "3.1.82", centroCustoPadrao: "CC12", observacao: "IRRF sobre aplicações, consolidado na importação" },
+  { contaOrigem: "IOF", codigoDestino: "3.1.82", centroCustoPadrao: "CC12", observacao: "IOF sobre aplicações, consolidado na importação" },
   { contaOrigem: "Benfeitorias|Quadras e campo", codigoDestino: "3.2.01", centroCustoPadrao: "CC07", observacao: "Desempate pelo grupo: benfeitoria, não manutenção" },
   { contaOrigem: "Sinistros e reembolsos|Reparos prediais", codigoDestino: "3.4.01", centroCustoPadrao: "CC14", observacao: "Desempate pelo grupo: sinistro, não manutenção" },
   { contaOrigem: "Encargos sociais e impostos|Outros encargos de pessoal", codigoDestino: "3.1.06", centroCustoPadrao: "CC15", observacao: "Desempate pelo grupo: consignado; a rescisão vem agregada à parte" },

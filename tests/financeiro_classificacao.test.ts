@@ -47,6 +47,12 @@ describe('plano de contas', () => {
     expect([...gravados].filter((n) => !chaves.has(n))).toEqual([]);
   });
 
+  it('cobre os impostos sobre aplicações, que a importação consolida com outro nome', () => {
+    const chaves = new Set(DE_PARA.map((l) => l.contaOrigem));
+    expect(chaves.has('Imposto de renda')).toBe(true);
+    expect(chaves.has('IOF')).toBe(true);
+  });
+
   it('reduz as contas da contabilidade a um conjunto menor', () => {
     expect(DE_PARA.length).toBeGreaterThan(100);
     expect(new Set(DE_PARA.map((l) => l.codigoDestino)).size).toBeLessThan(DE_PARA.length / 4);
