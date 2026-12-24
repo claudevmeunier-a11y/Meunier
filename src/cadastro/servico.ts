@@ -148,6 +148,21 @@ export async function minhasUnidades(pool: pg.Pool, ctx: Contexto): Promise<Vinc
 }
 
 /** Lista de unidades com vínculos ativos, para a administração. Exige cadastro.gerenciar. */
+/**
+ * Quantas unidades a associação tem cadastradas e ativas. Serve de divisor nos
+ * indicadores por unidade. Não exige permissão de cadastro: quem já passou pela
+ * checagem do painel só precisa do número, não da lista.
+ */
+export async function contarUnidades(pool: pg.Pool, ctx: Contexto): Promise<number> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    const r = await c.query(
+      'SELECT count(*)::int AS total FROM cadastro.unidades WHERE organizacao_id = $1 AND desativada_em IS NULL',
+      [ctx.organizacaoId],
+    );
+    return (r.rows[0]?.total as number) ?? 0;
+  });
+}
+
 export async function listarUnidadesAdmin(
   pool: pg.Pool,
   ctx: Contexto,

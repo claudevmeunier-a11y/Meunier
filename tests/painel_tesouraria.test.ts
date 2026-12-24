@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { montarPainel } from '../src/financeiro/painel-tesouraria.js';
+import type { Demonstrativo } from '../src/financeiro/modelo.js';
+import type { ContaPlano, LinhaDePara } from '../src/financeiro/plano.js';
+
+/**
+ * Painel da tesouraria: os números que sustentam a decisão de reajuste.
+ * Tudo com dados inventados, pequenos e redondos, para a conta ser conferível à mão.
+ */
+
+const plano: ContaPlano[] = [
+  { codigo: '3.1.01', nome: 'Pessoal', bloco: 'custeio', agrupamento: 'Pessoal', observacao: '' },
+  { codigo: '3.1.21', nome: 'Vigilância', bloco: 'custeio', agrupamento: 'Serviços', observacao: '' },
+  { codigo: '3.1.41', nome: 'Energia', bloco: 'custeio', agrupamento: 'Utilidades', observacao: '' },
+  { codigo: '3.2.01', nome: 'Obra', bloco: 'investimento', agrupamento: 'Investimento', observacao: '' },
+  // A classificação exige a conta transitória, para onde vai o que ainda não tem destino.
+  { codigo: '3.9.99', nome: 'A classificar', bloco: 'custeio', agrupamento: 'A classificar', observacao: '' },
+];
+
+const dePara: LinhaDePara[] = [
+  { contaOrigem: 'Salários', codigoDestino: '3.1.01', centroCustoPadrao: 'CC15', observacao: '' },
+  { contaOrigem: 'Portaria', codigoDestino: '3.1.21', centroCustoPadrao: 'CC02', observacao: '' },
+  { contaOrigem: 'Luz', codigoDestino: '3.1.41', centroCustoPadrao: 'CC99', observacao: '' },
+  { contaOrigem: 'Portaria dos fundos', codigoDestino: '3.2.01', centroCustoPadrao: 'CC01', observacao: '' },
+];
+
+/** Mês com taxa de 1000, acessórias de 100, fundo de 200 e custeio de 1200. */
+const mes = (competencia: string, taxa = 1000, custeioPessoal = 600): Demonstrativo => ({
+  competencia,
+  contas: [],
+  receitas: [
+    { nome: 'Taxa associativa do mês', valor: taxa },
+    { nome: 'Locação do Golden Gourmet e quiosques', valor: 100 },
+    { nome: 'Contribuição ao Fundo de Reserva', valor: 200 },
+  ],
+  despesas: [
+    { nome: 'PESSOAL', itens: [{ nome: 'Salários', valor: custeioPessoal }] },
+    { nome: 'SERVIÇOS', itens: [{ nome: 'Portaria', valor: 400 }] },
+    { nome: 'UTILIDADES', itens: [{ nome: 'Luz', valor: 200 }] },
+    { nome: 'OBRAS', itens: [{ nome: 'Portaria dos fundos', valor: 5000 }] },
+  ],
+});
+
+describe('painel da tesouraria', () => {
+  it('a cobertura compara a taxa com o custeio, sem contar investimento', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    const m = p.meses[0]!;
+    expect(m.custeio).toBe(1200); // a obra de 5000 fica de fora
+    expect(m.investimento).toBe(5000);
+    expect(m.receitaOrdinaria).toBe(1000);
+    expect(m.coberturaDaTaxa).toBeCloseTo(83.33, 1);
+  });
+
+  it('separa a receita acessória da taxa e da captação com restrição', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    const m = p.meses[0]!;
+    expect(m.receitaAcessoria).toBe(100); // locação
+    expect(m.recursosDeFundo).toBe(200); // fundo de reserva: não é receita de custeio
+    // Com a acessória somada, a cobertura sobe, mas ainda não fecha.
+    expect(m.coberturaTotal).toBeCloseTo(91.67, 1);
+  });
+
+  it('mostra quanto do custeio não é pago pela taxa', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    // Faltam 200 de 1200 de custeio: 16,67%.
+    expect(p.meses[0]!.dependenciaAcessoria).toBeCloseTo(16.67, 1);
+  });
+
+  it('quando a taxa cobre o custeio, não há dependência', () => {
+    const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
+    expect(p.meses[0]!.dependenciaAcessoria).toBe(0);
+    expect(p.meses[0]!.coberturaDaTaxa).toBeCloseTo(166.67, 1);
+  });
+
+  it('divide custeio e taxa pelas unidades', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    expect(p.meses[0]!.custeioPorUnidade).toBe(120);
+    expect(p.meses[0]!.taxaPorUnidade).toBe(100);
+  });
+
+  it('o reajuste de equilíbrio é a diferença sobre a taxa atual', () => {
+    const p = montarPainel([mes('2026-01'), mes('2026-02')], plano, dePara, 10);
+    // Taxa 2000, custeio 2400 no exercício: faltam 400, ou 20% sobre a taxa.
+    expect(p.exercicio.reajusteParaEquilibrio).toBeCloseTo(20, 5);
+    expect(p.exercicio.deficitMensalMedio).toBe(-200);
+  });
+
+  it('não propõe reajuste quando a taxa já cobre o custeio', () => {
+    const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
+    expect(p.exercicio.reajusteParaEquilibrio).toBeLessThan(0);
+    expect(p.exercicio.deficitMensalMedio).toBeGreaterThan(0);
+  });
+
+  it('a composição do custeio soma 100% e vem do maior para o menor', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    expect(p.composicao.map((c) => c.nome)).toEqual(['Pessoal', 'Serviços', 'Utilidades']);
+    expect(p.composicao.reduce((t, c) => t + c.participacao, 0)).toBeCloseTo(100, 5);
+    expect(p.composicao[0]).toMatchObject({ nome: 'Pessoal', valor: 600, participacao: 50 });
+  });
+
+  it('acumula o exercício mês a mês', () => {
+    const p = montarPainel([mes('2026-02'), mes('2026-01')], plano, dePara, 10);
+    expect(p.meses.map((m) => m.competencia)).toEqual(['2026-01', '2026-02']); // ordena sozinho
+    expect(p.exercicio.custeio).toBe(2400);
+    expect(p.exercicio.receitaOrdinaria).toBe(2000);
+    expect(p.exercicio.resultadoOperacional).toBe(-400);
+    // A média por unidade é mensal, não do acumulado.
+    expect(p.exercicio.custeioPorUnidade).toBe(120);
+  });
+
+  it('a variação do custeio aparece entre os meses', () => {
+    const p = montarPainel([mes('2026-01'), mes('2026-02', 1000, 900)], plano, dePara, 10);
+    expect(p.meses[0]!.custeio).toBe(1200);
+    expect(p.meses[1]!.custeio).toBe(1500);
+  });
+
+  it('aguenta exercício sem nenhum mês escriturado', () => {
+    const p = montarPainel([], plano, dePara, 10);
+    expect(p.meses).toEqual([]);
+    expect(p.exercicio.custeio).toBe(0);
+    expect(p.exercicio.coberturaDaTaxa).toBeNull();
+    expect(p.composicao).toEqual([]);
+  });
+
+  it('não divide por zero quando não há unidades cadastradas', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 0);
+    expect(p.meses[0]!.custeioPorUnidade).toBeNull();
+    expect(p.meses[0]!.taxaPorUnidade).toBeNull();
+    expect(p.exercicio.custeioPorUnidade).toBeNull();
+  });
+});

@@ -387,6 +387,13 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: segredos, rodar a ação, variáveis Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Painel da Tesouraria
+- Atividade: tela de decisão da tesouraria, com os indicadores de cobertura da taxa sobre o custeio.
+- Arquivos modificados: `src/financeiro/painel-tesouraria.ts` (novo), `app/admin/tesouraria/page.tsx` (novo), `src/site/valor-animado.tsx` (novo), `tests/painel_tesouraria.test.ts` (novo), `src/site/infograficos.tsx` e `.css` (movidos de `app/admin/food-truck/`), `src/cadastro/servico.ts` (`contarUnidades`), `src/painel/departamentos.ts`, `app/globals.css`, `app/tema-escuro.css`.
+- Decisões técnicas: os infográficos do Food Truck viraram componentes compartilhados, em vez de uma segunda família de gráficos; a eles foram somados colunas comparadas, medidor de cobertura e escala ajustada na tendência. A contagem em dinheiro usa um componente cliente mínimo, porque o truque de CSS dos números inteiros não formata moeda em português; respeita prefers-reduced-motion. O indicador por unidade divide pelas unidades cadastradas e a tela diz qual número usou.
+- Testes realizados: suíte completa (789 testes, 6 pulados, 154 arquivos) e typecheck. Conferência visual da tela com dados fictícios.
+- Pendências e próxima etapa: inadimplência, meses de reserva e previsto contra realizado, que dependem do orçamento de 2027 no sistema; refinar o divisor para unidades pagantes.
+
 ### 2026-12-24 — Claude Code — Escrituração de 2026 e correção do conversor
 - Atividade: escrituração das dez competências de 2026 em produção e correção do mapa de receitas do conversor.
 - Arquivos modificados: `src/contabilidade/conversao.ts`, `tests/contabilidade_modelo.test.ts`, `docs/CHANGELOG.md`.

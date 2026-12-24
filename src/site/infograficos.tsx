@@ -1,6 +1,8 @@
 import './infograficos.css';
 
-/** Pequenos infográficos animados do dashboard do Food Truck (SVG e CSS puros, sem dependências). */
+/** Infográficos animados dos painéis da plataforma (SVG e CSS puros, sem dependências).
+ *  Compartilhados entre o Food Truck e a Tesouraria: antes de criar um gráfico novo,
+ *  verifique se um destes serve. Toda animação respeita prefers-reduced-motion. */
 
 /** Número que conta de 0 até o valor (CSS). O valor real fica disponível para leitores de tela. */
 export function NumeroAnimado({ valor }: { valor: number }) {
@@ -13,6 +15,12 @@ const ICONES = {
   relogio: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   cancelado: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
   fila: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  cobertura: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v9l6.4 6.4',
+  casa: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6',
+  balanca: 'M12 3v18M7 7h10M5 7 2 14h6zM19 7l-3 7h6zM8 21h8',
+  alerta: 'M12 3 2 20h20zM12 9v5M12 17.5v.5',
+  fundo: 'M3 7h18v12H3zM3 11h18M7 15h4',
+  moeda: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9.5 9.5h4a1.75 1.75 0 0 1 0 3.5h-3a1.75 1.75 0 0 0 0 3.5h4',
 } as const;
 export function IconeKpi({ chave }: { chave: keyof typeof ICONES }) {
   return <span className="ig-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[chave]} /></svg></span>;
@@ -21,11 +29,13 @@ export function IconeKpi({ chave }: { chave: keyof typeof ICONES }) {
 export type Fatia = { rotulo: string; valor: number; cor: string; href?: string };
 
 /** Rosca com o total no centro e legenda ao lado. */
-export function Rosca({ fatias, centro, legendaCentro, titulo }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string }) {
+export function Rosca({ fatias, centro, legendaCentro, titulo, formatar }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string; formatar?: (v: number) => string }) {
   const total = fatias.reduce((s, f) => s + f.valor, 0);
+  const mostrar = formatar ?? ((v: number) => String(v));
+  const centroTexto = String(centro);
   const R = 42; const C = 2 * Math.PI * R;
   let acumulado = 0;
-  const descricao = fatias.map((f) => `${f.rotulo}: ${f.valor}`).join('; ');
+  const descricao = fatias.map((f) => `${f.rotulo}: ${mostrar(f.valor)}`).join('; ');
   return (
     <div className="ig-rosca">
       <svg viewBox="0 0 110 110" width="118" height="118" role="img" aria-label={`${titulo}. ${descricao}`}>
@@ -38,13 +48,13 @@ export function Rosca({ fatias, centro, legendaCentro, titulo }: { fatias: Fatia
           acumulado += parte;
           return el;
         })}
-        <text x="55" y="54" textAnchor="middle" className="ig-rosca-num">{centro}</text>
+        <text x="55" y="54" textAnchor="middle" className="ig-rosca-num" {...(centroTexto.length > 7 ? { textLength: 62, lengthAdjust: 'spacingAndGlyphs' as const } : {})}>{centroTexto}</text>
         <text x="55" y="70" textAnchor="middle" className="ig-rosca-leg" {...(legendaCentro.length > 9 ? { textLength: 56, lengthAdjust: 'spacingAndGlyphs' } : {})}>{legendaCentro}</text>
       </svg>
       <ul className="ig-legenda">
         {fatias.map((f) => {
           const pct = total ? Math.round((f.valor * 100) / total) : 0;
-          const corpo = <><i style={{ background: f.cor }} aria-hidden="true" /><span>{f.rotulo}</span><strong>{f.valor}</strong><small>{pct}%</small></>;
+          const corpo = <><i style={{ background: f.cor }} aria-hidden="true" /><span>{f.rotulo}</span><strong>{mostrar(f.valor)}</strong><small>{pct}%</small></>;
           return <li key={f.rotulo}>{f.href ? <a href={f.href}>{corpo}</a> : corpo}</li>;
         })}
       </ul>
@@ -64,10 +74,15 @@ export function BarraParte({ valor, total, cor, rotulo }: { valor: number; total
 }
 
 /** Linha de tendência dos últimos meses. */
-export function Tendencia({ pontos, rotulos, cor = '#2f6b49' }: { pontos: number[]; rotulos: string[]; cor?: string }) {
+export function Tendencia({ pontos, rotulos, cor = '#2f6b49', base = 'zero' }: { pontos: number[]; rotulos: string[]; cor?: string; base?: 'zero' | 'ajustada' }) {
   if (pontos.length < 2) return null;
-  const L = 120, A = 32, max = Math.max(1, ...pontos);
-  const xy = pontos.map((v, i) => [(i * L) / (pontos.length - 1), A - 3 - (v / max) * (A - 6)] as const);
+  const L = 120, A = 32;
+  // Com base ajustada o piso acompanha o menor valor, senão uma série que varia pouco
+  // (uma cobertura entre 79% e 105%, por exemplo) vira uma linha reta colada no topo.
+  const teto = Math.max(1, ...pontos);
+  const piso = base === 'ajustada' ? Math.min(...pontos) - (teto - Math.min(...pontos)) * 0.25 : 0;
+  const faixa = Math.max(1, teto - piso);
+  const xy = pontos.map((v, i) => [(i * L) / (pontos.length - 1), A - 3 - ((v - piso) / faixa) * (A - 6)] as const);
   const linha = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
   const [ux, uy] = xy[xy.length - 1]!;
   return (
@@ -141,6 +156,65 @@ export function BarraDividida({ partes }: { partes: Fatia[] }) {
           <span className="ig-dividida-nome">{p.rotulo} <strong>{p.valor}</strong></span>
         </div>
       ))}
+    </div>
+  );
+}
+
+export type SerieMes = { mes: string; valores: number[] };
+
+/**
+ * Colunas lado a lado por mês, para comparar duas ou três séries de dinheiro
+ * (por exemplo, o que a taxa arrecada contra o que o custeio consome).
+ * As colunas sobem em sequência ao abrir a tela.
+ */
+export function ColunasComparadas({
+  meses,
+  series,
+  formatar,
+}: {
+  meses: SerieMes[];
+  series: { rotulo: string; cor: string }[];
+  formatar: (v: number) => string;
+}) {
+  const max = Math.max(1, ...meses.flatMap((m) => m.valores));
+  return (
+    <div className="ig-evolucao">
+      <ul className="ig-evolucao-legenda" aria-hidden="true">
+        {series.map((s) => <li key={s.rotulo}><i style={{ background: s.cor }} />{s.rotulo}</li>)}
+      </ul>
+      <div className="ig-comparadas" data-denso={meses.length > 8 ? 'sim' : undefined} style={{ ['--ig-qtd' as string]: meses.length }}>
+        {meses.map((m, i) => (
+          <div key={m.mes} className="ig-comparada" style={{ ['--ig-i' as string]: i }}
+            role="img" aria-label={`${m.mes.slice(5)}/${m.mes.slice(0, 4)}: ${series.map((s, j) => `${s.rotulo} ${formatar(m.valores[j] ?? 0)}`).join(', ')}`}>
+            <div className="ig-comparada-pilha">
+              {series.map((s, j) => (
+                <span key={s.rotulo} className="ig-comparada-barra"
+                  style={{ height: `${((m.valores[j] ?? 0) / max) * 100}%`, background: s.cor, ['--ig-j' as string]: j }} />
+              ))}
+            </div>
+            <small>{m.mes.slice(5)}/{m.mes.slice(2, 4)}</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Medidor de cobertura: a barra anda até o percentual e a marca dos 100% fica fixa,
+ * para o gestor ver num relance se a taxa paga o custeio ou fica aquém dele.
+ */
+export function Medidor({ pct, rotulo }: { pct: number; rotulo: string }) {
+  // Acima de 125% a escala satura, senão a marca dos 100% some para a esquerda.
+  const escala = Math.min(125, Math.max(0, pct));
+  const cor = pct >= 100 ? '#3f8a5c' : pct >= 95 ? '#c9a040' : '#c0504d';
+  return (
+    <div className="ig-medidor" role="img" aria-label={`${rotulo}: ${pct.toFixed(1)}%`}>
+      <div className="ig-medidor-trilho">
+        <span className="ig-medidor-cheio ig-barra-cheia" style={{ width: `${(escala / 125) * 100}%`, background: cor }} />
+        <span className="ig-medidor-marca" style={{ left: `${(100 / 125) * 100}%` }} aria-hidden="true" />
+      </div>
+      <div className="ig-medidor-escala" aria-hidden="true"><span>0%</span><span className="ig-medidor-cem">100%</span></div>
     </div>
   );
 }

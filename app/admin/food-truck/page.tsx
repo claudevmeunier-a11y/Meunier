@@ -1,5 +1,5 @@
 import { comOrganizacao } from '@/src/nucleo/db';
-import { Anel, BarraDividida, BarraParte, BarrasEvolucao, IconeKpi, NumeroAnimado, Rosca, Tendencia } from './infograficos';
+import { Anel, BarraDividida, BarraParte, BarrasEvolucao, IconeKpi, NumeroAnimado, Rosca, Tendencia } from '@/src/site/infograficos';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
