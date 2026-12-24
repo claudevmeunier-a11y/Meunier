@@ -14,7 +14,7 @@ describe('pastas da biblioteca por perfil', () => {
     await d.query("INSERT INTO identidade.papel_permissoes (organizacao_id, papel_id, permissao) SELECT $1, id, 'biblioteca.ver' FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = 'morador' ON CONFLICT DO NOTHING", [org.id]);
     // Leitura padrão da migração 0119 para esta organização de teste.
     await d.query(`INSERT INTO servicos.biblioteca_leitura (organizacao_id, categoria, papel_id)
-      SELECT $1, c, p.id FROM identidade.papeis p CROSS JOIN unnest(ARRAY['documentos_institucionais','atas','regulamento_interno','regulamentos_areas_comuns','leis','decretos','projetos_associacao','informacoes_uteis','comunicados']) c
+      SELECT $1, c, p.id FROM identidade.papeis p CROSS JOIN unnest(ARRAY['documentos_institucionais','atas','regulamentos_areas_comuns','leis','decretos','projetos_associacao','informacoes_uteis','comunicados']) c
        WHERE p.organizacao_id = $1 AND p.codigo = 'morador' ON CONFLICT DO NOTHING`, [org.id]);
   });
   afterAll(fecharBancos);
@@ -25,9 +25,9 @@ describe('pastas da biblioteca por perfil', () => {
   });
 
   it('leitura padrão: morador lê as pastas gerais e não lê Comunicação interna nem Guias', async () => {
-    expect(PASTAS_BIBLIOTECA).toHaveLength(11);
+    expect(PASTAS_BIBLIOTECA).toHaveLength(10);
     const ler = async (cat: string) => (await bancos.dono.query('SELECT servicos.pode_ler_categoria($1, $2, $3) AS ok', [org.id, morador.id, cat])).rows[0].ok as boolean;
-    for (const c of ['documentos_institucionais', 'atas', 'regulamento_interno', 'regulamentos_areas_comuns', 'leis', 'decretos', 'projetos_associacao', 'informacoes_uteis', 'comunicados']) expect(await ler(c)).toBe(true);
+    for (const c of ['documentos_institucionais', 'atas', 'regulamentos_areas_comuns', 'leis', 'decretos', 'projetos_associacao', 'informacoes_uteis', 'comunicados']) expect(await ler(c)).toBe(true);
     expect(await ler('comunicacao_interna')).toBe(false);
     expect(await ler('guias')).toBe(false);
   });

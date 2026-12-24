@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Biblioteca: o regulamento interno passa a ficar em Documentos institucionais, junto do estatuto social, e a pasta Regulamento interno sai da tela. A categoria continua aceita no banco, para não quebrar o histórico dos documentos arquivados.
 - Administração: o botão "Controle de veículos" passa a se chamar "Controle de frota" (título da tela igual).
 - Administração: tela "Financeiro". A administradora envia o PDF do demonstrativo mensal, o sistema lê os totais (contas, receitas e grupos de despesa) e guarda como rascunho; a Diretoria confere e publica para os moradores. Nomes e lançamentos individuais não são guardados.
 - Envio de documentos: PDF digitalizado que começa com quebras de linha antes do cabeçalho passa a ser aceito, na biblioteca e nos documentos de mudança. Só espaço em branco é tolerado antes do cabeçalho, e só nos primeiros 1024 bytes.

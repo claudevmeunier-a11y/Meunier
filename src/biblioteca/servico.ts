@@ -8,7 +8,7 @@ import { tipoDocumentoReal } from '../servicos/servico';
 
 /** Pastas em uso (aprovadas em dez/2026), na ordem da tela. */
 export const PASTAS_BIBLIOTECA = [
-  'documentos_institucionais', 'atas', 'regulamento_interno', 'regulamentos_areas_comuns', 'leis', 'decretos',
+  'documentos_institucionais', 'atas', 'regulamentos_areas_comuns', 'leis', 'decretos',
   'projetos_associacao', 'informacoes_uteis', 'comunicacao_interna', 'guias', 'comunicados',
 ] as const;
 /** Todas as categorias aceitas (as antigas ficam para o histórico). */
@@ -16,7 +16,7 @@ export const CATEGORIAS_BIBLIOTECA = [
   ...PASTAS_BIBLIOTECA,
   'estatuto_regulamentos', 'assembleias', 'transparencia', 'formularios',
   'obras_engenharia', 'meio_ambiente', 'manuais_orientacoes', 'memoria',
-  'decretos_leis', 'notas_fiscais', 'contratos',
+  'regulamento_interno', 'decretos_leis', 'notas_fiscais', 'contratos',
 ] as const;
 export type CategoriaBiblioteca = (typeof CATEGORIAS_BIBLIOTECA)[number];
 

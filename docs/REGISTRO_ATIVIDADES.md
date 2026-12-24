@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-23 — Claude Code — Regulamento interno dentro de Documentos institucionais
+- Atividade: agrupar os dois documentos constitutivos da associação (estatuto social e regulamento interno) em uma pasta só, a pedido do proprietário.
+- Arquivos modificados: `src/biblioteca/servico.ts`, `src/biblioteca/apresentacao.ts`, `app/admin/biblioteca/page.tsx`, `tests/biblioteca_pastas.test.ts`.
+- Decisões técnicas: `regulamento_interno` sai de `PASTAS_BIBLIOTECA` e volta para as categorias legadas, que continuam aceitas pelo banco e mantêm rótulo em `apresentacao.ts`; assim o documento arquivado na categoria antiga não quebra. O arquivo foi reenviado e publicado em Documentos institucionais pela própria tela, e o registro antigo foi excluído (a versão ficou arquivada, com o histórico preservado).
+- Testes realizados: `npm run typecheck` e `npm test` (721 passaram; as 3 falhas de backup são as conhecidas deste ambiente, por falta de `MEUNIER_CHAVE_BACKUP`).
+- Resultado da publicação: autorizado pelo proprietário.
+- Pendências e próxima etapa: dashboard de atenção na tela de início do Administrativo; faltam os regulamentos Academia e sala multiuso e Quadras de areia.
+
 ### 2026-12-23 — Claude Code — Financeiro em produção: módulo, carga e permissão de lançamento
 - Atividade: com autorização do proprietário — migração 0121 aplicada; os 10 meses de 2026 carregados e publicados; módulo `financeiro` incluído na licença e habilitado; papel "Lançamento financeiro" criado e vinculado à conta da administração (adm@).
 - Decisões técnicas: a carga conferiu o resumo dos 10 meses por md5 antes de gravar; cada publicação e a criação do papel ficaram na auditoria. Segregação mantida: a administração envia, a Diretoria publica. A gerência não tem conta na plataforma.

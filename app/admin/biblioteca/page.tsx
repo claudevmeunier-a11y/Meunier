@@ -31,7 +31,6 @@ const ROTULO_CATEGORIA: Record<string, string> = {
   manuais_orientacoes: 'Manuais e Orientações',
   memoria: 'Memória Golden Park',
   atas: 'Atas',
-  regulamento_interno: 'Regulamento interno',
   decretos_leis: 'Decretos e leis',
   notas_fiscais: 'Notas fiscais',
   contratos: 'Contratos',
