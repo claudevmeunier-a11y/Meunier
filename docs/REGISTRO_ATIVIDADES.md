@@ -395,6 +395,13 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: segredos, rodar a ação, variáveis Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Escrituração de 2026 e correção do conversor
+- Atividade: escrituração das dez competências de 2026 em produção e correção do mapa de receitas do conversor.
+- Arquivos modificados: `src/contabilidade/conversao.ts`, `tests/contabilidade_modelo.test.ts`, `docs/CHANGELOG.md`.
+- Decisões técnicas: nove receitas presentes em todo demonstrativo real não estavam no mapa `RECEITA` e caíam fora da escrituração, fazendo o movimento de caixa divergir do resultado do mês (R$ 342,59 em outubro). Mapeadas conforme a natureza: honorários repassados baixam a mesma obrigação da contrapartida; juros recebidos são de conta bancária, porque juros de mora vêm em linha própria; recuperações viram ressarcimento de terceiros; tags e análise de projetos seguem as taxas de serviço ao associado; arrecadação para eventos e créditos diversos entram como eventuais, não como captação com restrição, por não terem destinação aprovada em assembleia. A competência de outubro, escriturada pela tela antes da correção, foi refeita, com o motivo registrado em auditoria.
+- Testes realizados: suíte completa (777 testes, 6 pulados, 153 arquivos) e typecheck. Conferência em produção: o movimento de caixa contábil bate ao centavo com o resultado dos dez demonstrativos; acumulado de R$ 633.645,89.
+- Pendências e próxima etapa: dashboard da tesouraria; novembro e dezembro quando a administradora enviar.
+
 ### 2026-12-24 — Claude Code — Acesso por mandato e publicação da contabilidade
 - Atividade: vigência de mandato nos papéis (migração 0125) e carga da contabilidade própria em produção.
 - Arquivos modificados: `db/migrations/0125_mandatos.sql` (novo), `src/autorizacao/permissoes.ts`, `src/identidade/participacoes.ts`, `src/painel/processo.ts`, `src/identidade/gestao_usuarios.ts`, `tests/mandatos.test.ts` (novo), `docs/CHANGELOG.md`.
