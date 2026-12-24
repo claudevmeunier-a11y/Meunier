@@ -193,6 +193,38 @@ describe('conversão do demonstrativo', () => {
     expect(desconto?.valorCentavos).toBe(10000);
   });
 
+  /**
+   * Regressão: o mapa de receitas nasceu incompleto e nove linhas que aparecem em todo
+   * demonstrativo da associação ficavam de fora, o que fazia o caixa escriturado divergir
+   * do resultado do mês. Cada nome abaixo veio dos demonstrativos reais de 2026.
+   */
+  it('cobre todas as receitas que os demonstrativos trazem', () => {
+    const reais = [
+      'Taxa associativa do mês', 'Desconto de pontualidade', 'Taxas em atraso recebidas',
+      'Juros de cobrança', 'Multas de cobrança', 'Atualização monetária',
+      'Locação do Golden Gourmet e quiosques', 'Locação de espaço comercial',
+      'Taxa extraordinária', 'Contribuição ao Fundo de Reserva', 'Fundo de investimento',
+      'Rendimento das aplicações', 'Rendimento do Fundo de Reserva', 'Rendimento do fundo do 13º',
+      'Indenização de seguro', 'Honorários advocatícios a repassar',
+      'Honorários advocatícios repassados', 'Juros recebidos', 'Publicidade',
+      'Recuperação de custas advocatícias', 'Recuperação de despesas',
+      'Tags e cartões de acesso', 'Taxa de análise de projetos',
+      'Arrecadação para eventos', 'Créditos e outros',
+    ];
+    const { lancamentos } = converterDemonstrativo('2026-10', {
+      contas: [],
+      receitas: reais.map((nome) => ({ nome, valor: 100 })),
+      despesas: [],
+    });
+    const receitas = lancamentos.find((l) => l.referencia === 'receitas-2026-10')!;
+    // Nenhuma cai na conta transitória, e o lançamento fecha.
+    expect(receitas.partidas.some((p) => p.conta === '5.9.9.99')).toBe(false);
+    expect(() => validarLancamento(receitas, PLANO_CONTABIL)).not.toThrow();
+    // O caixa recebe a soma de todas elas.
+    const caixa = receitas.partidas.find((p) => p.conta === '1.1.1.02');
+    expect(caixa?.valorCentavos).toBe(reais.length * 10000);
+  });
+
   it('conta desconhecida não quebra a conversão', () => {
     const comNova: DadosDemonstrativo = {
       ...dados,

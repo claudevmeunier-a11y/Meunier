@@ -46,6 +46,20 @@ const RECEITA: Record<string, string> = {
   'Rendimento do fundo do 13º': '4.3.2',
   'Indenização de seguro': '4.4.1',
   'Honorários advocatícios a repassar': '2.1.5.03',
+  // Par da conta acima: o repasse ao escritório baixa a mesma obrigação, com sinal negativo.
+  'Honorários advocatícios repassados': '2.1.5.03',
+  // Juros de cobrança vêm em linha própria, então estes são da conta bancária, não de mora.
+  'Juros recebidos': '4.3.1',
+  'Recuperação de custas advocatícias': '4.4.2',
+  'Recuperação de despesas': '4.4.2',
+  // Cobranças por serviço prestado ao associado, na mesma natureza das taxas de obra e mudança.
+  'Tags e cartões de acesso': '4.1.3.03',
+  'Taxa de análise de projetos': '4.1.3.03',
+  // Cessão de espaço para anúncio.
+  'Publicidade': '4.1.3.02',
+  // Sem destinação definida em assembleia: entram como eventuais, não como captação com restrição.
+  'Arrecadação para eventos': '4.4.3',
+  'Créditos e outros': '4.4.3',
 };
 
 const centavos = (v: number) => Math.round(v * 100);
