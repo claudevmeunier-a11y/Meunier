@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Financeiro: reclassificação do demonstrativo pela estrutura da associação (fase 1). A contabilidade mantém o plano de contas dela; o sistema traduz na leitura, pelo de-para das contas, e separa custeio, investimento, financiamento e contas de passagem. O portal do morador ganha "Como o mês se divide" e quanto da taxa cobre o custeio; a administração mostra as contas que chegaram sem classificação, resolvidas por quem tem a permissão de lançamento. Migração 0123.
 - Biblioteca: o regulamento interno passa a ficar em Documentos institucionais, junto do estatuto social, e a pasta Regulamento interno sai da tela. A categoria continua aceita no banco, para não quebrar o histórico dos documentos arquivados.
 - Administração: o botão "Controle de veículos" passa a se chamar "Controle de frota" (título da tela igual).
 - Administração: tela "Financeiro". A administradora envia o PDF do demonstrativo mensal, o sistema lê os totais (contas, receitas e grupos de despesa) e guarda como rascunho; a Diretoria confere e publica para os moradores. Nomes e lançamentos individuais não são guardados.

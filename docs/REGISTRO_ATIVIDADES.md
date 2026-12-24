@@ -347,6 +347,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: rodar de novo a ação "Preparar homologação" e configurar as variáveis de Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Reclassificação financeira (fase 1, implementação)
+- Atividade: implementação da fase 1 especificada em `docs/ESPEC_RECLASSIFICACAO_FINANCEIRA.md`.
+- Arquivos modificados: `db/migrations/0123_classificacao_financeira.sql`; novos `src/financeiro/plano.ts`, `classificacao.ts` e `indicadores.ts`; `src/financeiro/servico.ts`; `app/portal/financeiro/page.tsx` e `painel-financeiro.tsx`; `app/admin/financeiro/page.tsx`; `app/globals.css` e `tema-escuro.css`; novos `tests/financeiro_classificacao.test.ts` e `financeiro_plano_banco.test.ts`; `docs/CHANGELOG.md`.
+- Decisões técnicas: a classificação é derivada, calculada na leitura — o demonstrativo guardado continua sendo o da contabilidade, sem reprocessar nem migrar dados. Referência no repositório como estrutura, com carga para o banco, que passa a ser a fonte depois disso. Conta sem destino vai para "A classificar" e aparece como pendência. A soma classificada é conferida em centavos contra o demonstrativo original.
+- Testes realizados: suíte completa (739 passando, 6 pulados) e typecheck. Os 15 meses reais foram conferidos fora do repositório: totais idênticos em centavos, nenhuma conta sem destino.
+- Resultado da publicação: a publicar no main.
+- Pendências e próxima etapa: carga das tabelas em produção; fase 2 (centro de custo e origem na autorização da despesa).
+
 ### 2026-12-24 — Claude Code — Especificação da reclassificação financeira (fase 1)
 - Atividade: especificação para reclassificar o demonstrativo mensal dentro do MEUNIER, mantendo o plano de contas da Siscar inalterado. Base: revisão dos 15 relatórios mensais e proposta com 55 contas, 16 centros de custo e 6 origens de recurso.
 - Arquivos modificados: novo `docs/ESPEC_RECLASSIFICACAO_FINANCEIRA.md`; `docs/PENDENCIAS.md`.

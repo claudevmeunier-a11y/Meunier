@@ -1,4 +1,6 @@
-import { listarDemonstrativos } from '@/src/financeiro/servico';
+import { carregarReferencia, listarDemonstrativos } from '@/src/financeiro/servico';
+import { classificar } from '@/src/financeiro/classificacao';
+import { calcularIndicadores } from '@/src/financeiro/indicadores';
 import { resumir, totalGrupo } from '@/src/financeiro/modelo';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
@@ -13,6 +15,7 @@ export const metadata = { title: 'Financeiro · Administração' };
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const nomeMes = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice(0, 4)}`;
+const UNIDADES = 657;
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -23,6 +26,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const meses = await listarDemonstrativos(pool, ctx);
   const podeEnviar = permissoes.has('financeiro.lancar');
   const podePublicar = permissoes.has('financeiro.aprovar_fechamento');
+  const { plano, dePara } = await carregarReferencia(pool, ctx);
+  const analise = new Map(
+    meses.map((m) => {
+      const c = classificar(m, dePara, plano);
+      return [m.competencia, { classificacao: c, indicadores: calcularIndicadores(m, c, UNIDADES) }];
+    }),
+  );
+  const pendencias = [...new Set([...analise.values()].flatMap((a) => a.classificacao.pendencias))].sort();
 
   return (
     <div className="perfis-tela">
@@ -54,6 +65,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </section>
 
+      {pendencias.length > 0 && (
+        <section className="perfis-bloco" aria-label="Contas sem classificação">
+          <header className="perfis-faixa"><Icone chave="escudo" /><span>Contas sem classificação</span></header>
+          <div className="perfis-conteudo">
+            <p>
+              Estas contas chegaram no demonstrativo e ainda não têm destino no plano de contas da associação. Enquanto
+              isso, entram em &quot;A classificar&quot; e não contam como custeio nem como investimento.
+            </p>
+            <ul className="fin-adm-pendencias">{pendencias.map((c) => <li key={c}>{c}</li>)}</ul>
+            {!podeEnviar && <p role="status" className="perfis-aviso">Quem resolve é a conta com a permissão de lançamento.</p>}
+          </div>
+        </section>
+      )}
+
       <section className="perfis-bloco" aria-label="Meses">
         <header className="perfis-faixa"><Icone chave="calendario" /><span>{meses.length === 1 ? '1 mês' : `${meses.length} meses`}</span></header>
         {meses.length === 0 && <p className="perfis-vazio">Nenhum mês enviado ainda.</p>}
@@ -75,6 +100,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <div><dt>Resultado</dt><dd>{reais.format(r.resultado)}</dd></div>
                 <div><dt>Saldo final</dt><dd>{reais.format(r.atual)}</dd></div>
               </dl>
+              {analise.get(m.competencia) && (() => {
+                const { classificacao, indicadores } = analise.get(m.competencia)!;
+                return (
+                  <dl className="fin-adm-resumo fin-adm-blocos">
+                    <div><dt>Custeio</dt><dd>{reais.format(indicadores.custeio)}</dd></div>
+                    <div><dt>Investimento</dt><dd>{reais.format(indicadores.investimento)}</dd></div>
+                    <div><dt>Financiamento</dt><dd>{reais.format(indicadores.financiamento)}</dd></div>
+                    <div><dt>Taxa cobre o custeio</dt><dd>{indicadores.coberturaDaTaxa === null ? '—' : `${indicadores.coberturaDaTaxa.toFixed(0)}%`}</dd></div>
+                    <div><dt>Custeio por unidade</dt><dd>{indicadores.custeioPorUnidade === null ? '—' : reais.format(indicadores.custeioPorUnidade)}</dd></div>
+                    {classificacao.pendencias.length > 0 && <div><dt>Sem classificação</dt><dd>{classificacao.pendencias.length}</dd></div>}
+                  </dl>
+                );
+              })()}
               <p className="fin-adm-detalhe">
                 {m.contas.length} contas · {m.receitas.length} receitas · {grupos.length} grupos de despesa
                 {grupos[0] ? ` · maior: ${grupos[0].nome} (${reais.format(grupos[0].total)})` : ''} · lido em {m.registradoEm}

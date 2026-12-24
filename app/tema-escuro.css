@@ -3473,6 +3473,37 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .fin-barra-receita {
     background: var(--ds-verde)
 }
+:where(html[data-tema="escuro"]) .fin-blocos .fin-nota {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-bloco {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-bloco small {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-pendencias {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .fin-adm-blocos {
+    border-top: 1px dashed hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .fin-barra-custeio {
+    background: var(--ds-verde)
+}
+:where(html[data-tema="escuro"]) .fin-barra-investimento {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .fin-barra-financiamento {
+    background: var(--gp-texto-secundario)
+}
+:where(html[data-tema="escuro"]) .fin-cobertura {
+    background: #101713;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .fin-cobertura strong {
+    color: hsl(144 33% 77%)
+}
 :where(html[data-tema="escuro"]) .fin-total {
     color: hsl(144 33% 77%)
 }

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { resumir, totalGrupo, type Demonstrativo, type LinhaDemonstrativo } from '@/src/financeiro/modelo';
+import type { IndicadoresMes } from '@/src/financeiro/indicadores';
 import { Icone } from '@/src/site/icones';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -31,7 +32,7 @@ function Valor({ valor }: { valor: number }) {
   return <><span aria-hidden="true">{reais.format(atual)}</span><span className="fin-leitor">{reais.format(valor)}</span></>;
 }
 
-export function PainelFinanceiro({ meses }: { meses: Demonstrativo[] }) {
+export function PainelFinanceiro({ meses, analises = {} }: { meses: Demonstrativo[]; analises?: Record<string, IndicadoresMes> }) {
   const ultimo = meses.length - 1;
   const [indice, setIndice] = useState(ultimo);
   const [passando, setPassando] = useState(false); // passa os meses em sequência
@@ -69,6 +70,16 @@ export function PainelFinanceiro({ meses }: { meses: Demonstrativo[] }) {
   const destaque = grupos[foco % grupos.length]!;
   const deCem = r.despesas ? (100 * destaque.total) / r.despesas : 0;
 
+  const analise = analises[mes.competencia];
+  const blocos = analise
+    ? [
+        { nome: 'Manter o condomínio funcionando', chave: 'custeio', valor: analise.custeio, ajuda: 'Pessoal, energia, água, vigilância e manutenção — o gasto que se repete todo mês.' },
+        { nome: 'Obras e equipamentos', chave: 'investimento', valor: analise.investimento, ajuda: 'O que fica no patrimônio da associação depois de pago.' },
+        { nome: 'Parcelas de financiamento', chave: 'financiamento', valor: analise.financiamento, ajuda: 'Compromissos assumidos em exercícios anteriores.' },
+      ].filter((b) => b.valor > 0)
+    : [];
+  const maiorBloco = Math.max(1, ...blocos.map((b) => b.valor));
+
   const linhaReceita = (x: LinhaDemonstrativo) => (
     <div className="fin-receita" key={x.nome}>
       <span className="fin-linha"><span>{x.nome}</span><strong>{reais.format(x.valor)}</strong></span>
@@ -101,6 +112,26 @@ export function PainelFinanceiro({ meses }: { meses: Demonstrativo[] }) {
         </dl>
         {r.resultado < 0 && <p className="fin-nota">As despesas passaram das receitas neste mês. A diferença saiu do saldo acumulado.</p>}
       </section>
+
+      {analise && blocos.length > 0 && (
+        <section className="perfis-bloco fin-blocos" aria-labelledby="fin-divisao">
+          <header className="perfis-faixa"><Icone chave="moeda" /><h2 id="fin-divisao">Como o mês se divide</h2></header>
+          <p className="fin-nota">Nem todo gasto é igual: manter a associação funcionando é diferente de investir no condomínio.</p>
+          {blocos.map((b) => (
+            <div className="fin-bloco" key={b.chave}>
+              <span className="fin-linha"><span>{b.nome}</span><strong>{reais.format(b.valor)}</strong></span>
+              <span className="fin-trilho" aria-hidden="true"><span className={`fin-barra fin-barra-${b.chave}`} style={largura(b.valor, maiorBloco)} /></span>
+              <small>{b.ajuda}</small>
+            </div>
+          ))}
+          {analise.coberturaDaTaxa !== null && (
+            <p className="fin-cobertura">
+              A taxa associativa do mês cobriu <strong>{analise.coberturaDaTaxa.toFixed(0)}%</strong> do custo de manter a associação funcionando
+              {analise.custeioPorUnidade !== null && <> — {reais.format(analise.custeioPorUnidade)} por unidade</>}.
+            </p>
+          )}
+        </section>
+      )}
 
       {meses.length > 1 && (
         <section className="perfis-bloco" aria-labelledby="fin-historico">
