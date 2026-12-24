@@ -9,6 +9,11 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Conteúdo oficial do site (textos, contatos, horários, fotos).
 
 ## Ações do proprietário
+- [ ] Ativar o pedido de cadastro de Food Truck por e-mail (código pronto e desligado):
+  1. No Zoho, criar o apelido foodtruck@goldenpark.eco.br na caixa adm@.
+  2. No Zoho (Developer Space / integrações), criar o aviso automático (webhook) de e-mails recebidos nesse apelido para `https://goldenpark.eco.br/api/food-truck/pedido-cadastro`, com o token. Se o plano não tiver webhook, avisar o Claude Code para usar consulta periódica.
+  3. Na Vercel (Production): `MEUNIER_FT_EMAIL_TOKEN` (sequência longa e aleatória), `MEUNIER_FT_EMAIL_ENDERECO=foodtruck@goldenpark.eco.br` e, por último, `MEUNIER_FT_CADASTRO_EMAIL=1`.
+  4. Aplicar a migração 0126 em produção (com autorização) e fazer um teste com um e-mail real do proprietário para conferir o formato do aviso do Zoho.
 - [ ] Cadastrar os 4 segredos `HOMOLOGACAO_*` no GitHub e rodar a ação "Preparar homologação" (ver HOMOLOGACAO.md).
 - [ ] Configurar as variáveis do ambiente Preview na Vercel apontando para o ramo `homologacao`.
 - [ ] Confirmar se o ramo `homologacao-portais-avaliacoes` (cópia da produção com dados reais, criado em 22/12 por outra sessão) ainda é usado; se não, apagar.

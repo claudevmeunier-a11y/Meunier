@@ -2,6 +2,14 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-24 — Claude Code — Food Truck: pedido de cadastro por e-mail
+- Atividade: recebimento automático de pedidos de cadastro enviados a foodtruck@goldenpark.eco.br, com criação da conta pendente, resposta com passo a passo e link de primeiro acesso, e aviso à Administração. Aprovação continua manual.
+- Arquivos modificados: db/migrations/0126_food_truck_pedidos_email.sql; src/servicos/food_truck_cadastro_email.ts e food_truck_cadastro_email_entrada.ts; app/api/food-truck/pedido-cadastro/route.ts; tests/food_truck_cadastro_email.test.ts; .env.example; docs.
+- Decisões técnicas: nenhuma senha por e-mail (link de uso único, 72 h, na tabela de redefinição); conta criada sem ficha, que segue o fluxo de aprovação existente; registro só de inclusão por mensagem (idempotente); filtros contra respostas automáticas, listas, próprio domínio e remetente não autenticado; limites por remetente e por dia; rota desligada por variável e protegida por token; o corpo do e-mail não é guardado.
+- Testes realizados: 7 testes novos; suíte completa (783) e typecheck ok.
+- Resultado da publicação: PR aberto, aguardando autorização. Migração 0126 não aplicada em produção.
+- Pendências e próxima etapa: ativação pelo proprietário (apelido e webhook no Zoho, variáveis na Vercel, migração).
+
 ### 2026-12-23 — Claude Code — Regulamento interno dentro de Documentos institucionais
 - Atividade: agrupar os dois documentos constitutivos da associação (estatuto social e regulamento interno) em uma pasta só, a pedido do proprietário.
 - Arquivos modificados: `src/biblioteca/servico.ts`, `src/biblioteca/apresentacao.ts`, `app/admin/biblioteca/page.tsx`, `tests/biblioteca_pastas.test.ts`.
