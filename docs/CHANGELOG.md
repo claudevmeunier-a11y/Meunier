@@ -803,3 +803,19 @@
 - Migração 0019: empreendimento e situação nas unidades; documentos por unidade separados por setor (administrativo, obras, jurídico).
 - Gestão de pessoas e permissões na administração (`/admin/usuarios`): cadastro com senha temporária e alteração de papéis.
 - Políticas temporárias: MFA e aprovação em dupla desligados por decisão da administração (`src/seguranca/politica.ts`), para ganhar tempo. Reavaliar antes de dados reais.
+
+## Agenda: falha de leitura do Google deixa de ser silenciosa
+- Quando a leitura do Google Agenda falha, a tela inicial e a agenda completa passam a
+  avisar que estão mostrando só o que foi criado no sistema. Antes o erro ia para o log
+  do servidor e a lista incompleta aparecia como se estivesse completa.
+- `listarAgenda` devolve `googleIndisponivel`.
+
+## Documentos fiscais (primeira fase)
+- Nova tabela `servicos.documentos_fiscais`, com isolamento por organização, RLS com FORCE
+  e chave de deduplicação pelo hash do anexo.
+- Leitura automática de nota, fatura e boleto: XML da NF-e quando existe, linha digitável
+  do boleto para valor e vencimento, e leitura do texto do PDF por alinhamento de coluna.
+  O que não for entendido fica marcado como pendente, em vez de ser preenchido no chute.
+- Permissões `fiscal.ver` e `fiscal.registrar`; tela em /admin/notas-fiscais.
+- Os papéis `tesouraria` e `tesouraria_fechamento` entraram no catálogo de modelos: a
+  migração 0125 só os havia criado nas organizações que já existiam.

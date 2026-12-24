@@ -96,7 +96,7 @@ function calendariosGravaveis(p: ReadonlySet<string>): Calendario[] {
 
 export async function listarAgenda(
   pool: pg.Pool, ctx: Contexto, de: string, ate: string, calendario?: string,
-): Promise<{ itens: ItemAgenda[]; podeCriar: boolean; calendariosGravaveis: Calendario[] }> {
+): Promise<{ itens: ItemAgenda[]; podeCriar: boolean; calendariosGravaveis: Calendario[]; googleIndisponivel: boolean }> {
   if (!dataValida(de) || !dataValida(ate) || ate < de) throw new ErroValidacao('Período inválido.');
   const cal = calendario && Object.hasOwn(CALENDARIOS, calendario) ? (calendario as Calendario) : null;
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
@@ -106,9 +106,13 @@ export async function listarAgenda(
     const cores = await coresDaOrganizacao(c);
     // Eventos do Google no período: cor dos publicados pelo sistema e lista dos lançados à mão.
     let google: EventoGoogleDetalhado[] | null = null;
+    // Uma falha aqui não derruba a agenda, mas precisa aparecer: sem isso a tela
+    // mostra uma lista incompleta como se estivesse completa.
+    let googleIndisponivel = false;
     try {
       google = await listarEventosDetalhados({ calendarId: AGENDA_ASSOCIACAO_ID, de, ate });
     } catch (erro) {
+      googleIndisponivel = true;
       console.error('Agenda: não foi possível ler o Google Agenda', erro);
     }
     const corPorEvento = new Map((google ?? []).map((e) => [e.id, e.colorId]));
@@ -189,7 +193,7 @@ export async function listarAgenda(
       }
     }
     itens.sort((a, b) => a.data.localeCompare(b.data) || (a.horaInicio ?? '').localeCompare(b.horaInicio ?? '') || a.titulo.localeCompare(b.titulo));
-    return { itens, podeCriar: gravaveis.length > 0, calendariosGravaveis: gravaveis };
+    return { itens, podeCriar: gravaveis.length > 0, calendariosGravaveis: gravaveis, googleIndisponivel };
   });
 }
 

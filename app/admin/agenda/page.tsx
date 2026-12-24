@@ -125,6 +125,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       </div>
 
       {!agenda && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda.</p>}
+      {agenda?.googleIndisponivel && (
+        <p className="perfis-aviso" role="status">
+          Os eventos lançados direto no Google Agenda não puderam ser lidos agora. O que aparece
+          abaixo é só o que foi criado no sistema.
+        </p>
+      )}
 
       <div className={selecionado || b.novo ? 'agenda-layout com-painel' : 'agenda-layout'}>
         <section className={modo === 'mes' ? 'agenda-oficial-mes' : 'painel-cartao agenda-vista agenda-oficial-outros'} aria-label={`Agenda: ${MODOS[modo]}`}>

@@ -141,3 +141,25 @@ describe('agenda completa', () => {
     await expect(criarCompromisso(bancos.app, { organizacaoId: org.id, usuarioId: m.id }, { titulo: 'x', tipo: 'outro', data: hoje })).rejects.toThrow('agenda.criar');
   });
 });
+
+describe('Google Agenda indisponível', () => {
+  it('avisa que não leu o Google e ainda assim devolve o que está no banco', async () => {
+    // Sem GOOGLE_AGENDA_CREDENCIAIS no ambiente de teste, a leitura do Google falha.
+    // A agenda não pode cair por isso, mas também não pode silenciar a falha: uma lista
+    // incompleta apresentada como completa engana quem decide por ela.
+    expect(process.env.GOOGLE_AGENDA_CREDENCIAIS).toBeUndefined();
+    const o = await orgComModulos();
+    const ctx = { organizacaoId: o.id, usuarioId: o.admin.id };
+    const dia = somarDias(hojeSaoPaulo(), 3);
+    await criarCompromisso(bancos.app, ctx, {
+      titulo: 'Reunião de diretoria',
+      tipo: 'outro',
+      data: dia,
+      horaInicio: '19:00',
+      horaFim: '21:00',
+    });
+    const agenda = await listarAgenda(bancos.app, ctx, dia, dia);
+    expect(agenda.googleIndisponivel).toBe(true);
+    expect(agenda.itens.map((i) => i.titulo)).toContain('Reunião de diretoria');
+  });
+});

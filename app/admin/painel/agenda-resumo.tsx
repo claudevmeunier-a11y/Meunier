@@ -25,10 +25,12 @@ function Avatar({ item }: { item: ItemAgenda }) {
   const [falhou, setFalhou] = useState(false);
   return <span className={`${styles.avatar} ${item.calendario === 'food_truck' ? styles.circular : item.imagemUrl && !falhou ? styles.story : ''}`} aria-hidden="true">{item.imagemUrl && !falhou ? <img src={item.imagemUrl} alt="" loading="lazy" onError={() => setFalhou(true)} /> : <Tema item={item} />}</span>;
 }
-export function AgendaResumo({ hoje, amanha, itens, compacta = false }: { hoje: string; amanha: string; itens: ItemAgenda[] | null; compacta?: boolean }) {
+export function AgendaResumo({ hoje, amanha, itens, googleIndisponivel = false, compacta = false }: { hoje: string; amanha: string; itens: ItemAgenda[] | null; googleIndisponivel?: boolean; compacta?: boolean }) {
   return <section aria-labelledby="hoje-amanha-titulo" className={`${styles.agenda}${compacta ? ` ${styles.compacta} admin-inicio-agenda` : ''}`}>
     <header className={styles.cabecalho}><h2 id="hoje-amanha-titulo"><Icone chave="calendario" /> Agenda</h2><Link href={`/admin/agenda?modo=lista&data=${hoje}`}>Ver agenda completa ›</Link></header>
-    {itens === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : <div className={styles.lista}>
+    {itens === null ? <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar a agenda. Atualize a página.</p> : <>
+    {googleIndisponivel && <p className="perfis-aviso" role="status">Os eventos lançados direto no Google Agenda não puderam ser lidos agora. Abaixo está só o que foi criado no sistema.</p>}
+    <div className={styles.lista}>
       {[{ titulo: 'Hoje', data: hoje }, { titulo: 'Amanhã', data: amanha }].map(({ titulo, data }) => {
         const eventos = itens.filter(i => i.data === data);
         return <section key={data} className={styles.colunaDia} aria-labelledby={`dia-${data}`}><h3 className={styles.dia} id={`dia-${data}`}><span>{titulo}</span><time dateTime={data}>{dataPorExtenso(data)}</time></h3>
@@ -37,6 +39,6 @@ export function AgendaResumo({ hoje, amanha, itens, compacta = false }: { hoje: 
           </Link></li>)}</ul>}
         </section>;
       })}
-    </div>}
+    </div></>}
   </section>;
 }

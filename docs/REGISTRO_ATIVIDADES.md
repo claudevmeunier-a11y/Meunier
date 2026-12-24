@@ -434,3 +434,15 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 ### 2026-12-17 — Claude Code — Food Truck e Agenda Oficial
 - Atividade: confirmar agendamento direto no dia (PR #24); vínculo de eventos antigos pelo telefone (PR #25).
 - Testes realizados: suíte completa e typecheck. Resultado: publicados, deploy ok.
+
+### 2026-12-24 — Agenda do painel e primeira fase dos documentos fiscais
+Agenda: o relato era que a tela do gestor não atualizava com o Google. Conferido pelo
+conector: o calendário configurado no código é o "Agenda oficial Golden Park", ele existe,
+tem eventos e foi atualizado hoje; a chamada usa `singleEvents`. Ou seja, o código está
+certo e o que falha é o acesso da conta de serviço no servidor — que o `catch` escondia.
+A tela agora avisa, o que transforma a falha invisível em diagnóstico.
+
+Documentos fiscais: leitura validada contra sete anexos reais da caixa da administração
+(dois XML, dois boletos, três PDFs de nota), de sete fornecedores diferentes. Os sete
+foram lidos sem pendência e os valores conferem com o papel, inclusive os dois boletos,
+cujo valor e vencimento saíram da linha digitável.

@@ -61,7 +61,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const amanha = somarDias(hoje, 1);
   const verAgenda = permissoes.has('agenda.ver');
   let itensAgenda: ItemAgenda[] | null = null;
-  if (verAgenda) { try { itensAgenda = (await listarAgenda(obterPool(), ctx, hoje, amanha)).itens; } catch { itensAgenda = null; } }
+  // Quando o Google não responde, a lista vem só com o que está no banco: avisar,
+  // em vez de deixar o gestor achar que a agenda está em dia.
+  let googleIndisponivel = false;
+  if (verAgenda) {
+    try {
+      const agenda = await listarAgenda(obterPool(), ctx, hoje, amanha);
+      itensAgenda = agenda.itens;
+      googleIndisponivel = agenda.googleIndisponivel;
+    } catch {
+      itensAgenda = null;
+    }
+  }
 
   // Posse e aluguel: a administração vê no Início quantos pedidos aguardam verificação.
   const verPosse = permissoes.has('posse.verificar');
@@ -106,7 +117,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
       )}
 
       {verAgenda && (
-        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} compacta={verFoodTruck && !OUTROS_MODULOS_NO_INICIO} />
+        <AgendaResumo hoje={hoje} amanha={amanha} itens={itensAgenda} googleIndisponivel={googleIndisponivel} compacta={verFoodTruck && !OUTROS_MODULOS_NO_INICIO} />
       )}
       {!verFoodTruck && <p className="perfis-aviso" role="status">Sua conta ainda não tem acesso ao Controle de Food Trucks.</p>}
       {erroFt && <p className="perfis-aviso perfis-aviso-erro" role="alert">Não foi possível carregar os indicadores do Food Truck. Atualize a página.</p>}
