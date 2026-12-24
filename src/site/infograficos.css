@@ -153,5 +153,25 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 }
 
 /* Tendência num painel inteiro, não dentro de um cartão de indicador: pede mais altura. */
-.ig-painel > .ig-tendencia { height: 72px; margin-bottom: 4px; }
+.ig-painel > .ig-tendencia { height: 56px; margin-bottom: 4px; }
+/* O viewBox da tendência estica na horizontal: um ponto grande viraria elipse. */
+.ig-painel > .ig-tendencia .ig-ponto { r: 2; }
 .ig-paineis-tesouraria { align-items: start; }
+
+/* ---- Tamanhos que não estouram o cartão ---- */
+/* Um valor em reais ocupa bem mais que uma contagem de agendamentos: a fonte acompanha
+   a largura do cartão em vez de transbordar, e o número nunca quebra no meio. */
+.ig-num { font-size: clamp(1.35rem, 2.6vw + .4rem, 2.1rem); overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.ig-kpi { container-type: inline-size; }
+@container (max-width: 210px) { .ig-num { font-size: 1.3rem; } .ig-kpi-rotulo { font-size: .74rem; } }
+@container (max-width: 160px) { .ig-num { font-size: 1.1rem; } .ig-kpi small { font-size: .68rem; } }
+/* Rótulo do indicador: até duas linhas, sem empurrar o número para fora. */
+.ig-kpi-rotulo { overflow-wrap: anywhere; }
+/* Legenda da rosca: um nome longo de agrupamento quebra em vez de espremer o valor. */
+.ig-legenda li > a, .ig-legenda li { grid-template-columns: 12px minmax(0, 1fr) auto 38px; }
+.ig-legenda span { overflow-wrap: anywhere; }
+.ig-legenda strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Tabela larga em tela estreita: rola na horizontal em vez de espremer as colunas. */
+.ig-tabela-rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ig-tabela-rolavel > table { min-width: 560px; }

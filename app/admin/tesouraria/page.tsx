@@ -195,6 +195,7 @@ export default async function Pagina() {
       <section className="perfis-bloco" aria-labelledby="tes-tabela">
         <header className="perfis-faixa"><IconeKpi chave="fundo" /><h2 id="tes-tabela">Mês a mês</h2></header>
         <div className="perfis-conteudo">
+          <div className="ig-tabela-rolavel">
           <table className="ctb-tabela">
             <caption className="sr-only">Taxa, custeio, cobertura e resultado de cada competência</caption>
             <thead>
@@ -228,6 +229,7 @@ export default async function Pagina() {
               </tr>
             </tbody>
           </table>
+          </div>
           <p className="fin-nota">
             Custeio é o que mantém a associação funcionando. Investimento, financiamento e contas de
             passagem ficam fora da conta de cobertura, porque não se pagam com a taxa do mês.
