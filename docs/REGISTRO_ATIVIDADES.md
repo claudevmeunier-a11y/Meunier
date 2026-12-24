@@ -347,6 +347,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: rodar de novo a ação "Preparar homologação" e configurar as variáveis de Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Especificação da reclassificação financeira (fase 1)
+- Atividade: especificação para reclassificar o demonstrativo mensal dentro do MEUNIER, mantendo o plano de contas da Siscar inalterado. Base: revisão dos 15 relatórios mensais e proposta com 55 contas, 16 centros de custo e 6 origens de recurso.
+- Arquivos modificados: novo `docs/ESPEC_RECLASSIFICACAO_FINANCEIRA.md`; `docs/PENDENCIAS.md`.
+- Decisões técnicas: de-para das 157 contas atuais em tabela do banco; classificação na importação do PDF; conta não mapeada vira pendência, não erro silencioso; provisionamento como cálculo gerencial, sem alterar o caixa.
+- Testes realizados: nenhum — documentação apenas.
+- Resultado da publicação: proposta aprovada pelo proprietário em 24/12/2026; implementação da fase 1 autorizada.
+- Pendências e próxima etapa: diretoria decidir a classificação de recapeamento, construção/reforma e honorários de engenharia.
+
 ### 2026-12-22 — Claude Code — Banco de homologação
 - Atividade: ramo `homologacao` criado no Neon só com a estrutura (sem dados reais); apagados os ramos `teste-modalidade-food-truck-20261221` e `teste-reconciliacao-agenda-20261221` (cópias com dados reais), com autorização; ação manual "Preparar homologação".
 - Arquivos modificados: `.github/workflows/preparar-homologacao.yml`, docs/HOMOLOGACAO.md, docs/PENDENCIAS.md, docs/CHANGELOG.md.
