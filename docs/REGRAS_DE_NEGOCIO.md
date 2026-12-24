@@ -15,6 +15,7 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Não há bloqueio de agendamento por data (a regra de abril de 2027 foi cancelada). O limite de 90 dias fica para planejamento; agendamentos já feitos além de 90 dias permanecem.
 - **Visita cancelada não conta** nos limites semanal e mensal (aprovado em dez/2026).
 - Uma reserva por semana, sem teto mensal (dez/2026).
+- Pedido de cadastro por e-mail (aprovado em 24/12/2026, desligado até a ativação): o fornecedor escreve para foodtruck@goldenpark.eco.br; o sistema cria a conta pendente e responde com link de primeiro acesso (nunca senha por e-mail). A ficha preenchida segue para **aprovação manual da Administração**; sem aprovação, não há agendamento. Limites: 1 pedido por remetente a cada 24 h e até 20 contas novas por dia; respostas automáticas, listas, remetentes não autenticados e o próprio domínio são ignorados.
 - O perfil Food Truck vê só a própria área: Visão geral, Agendamento, Histórico de visitas e Meu cadastro.
 - Agendamento pela página inicial: escolher o dia no calendário e tocar em "Confirmar agendamento".
 
