@@ -62,12 +62,28 @@ export function lerChaveAcesso(texto: string): string {
  */
 export function lerCnpjEmitente(texto: string): string {
   // A chave da NF-e começa com UF, data e o CNPJ do emitente: sem tirá-la do
-  // caminho, um pedaço dela passa por CNPJ.
-  const semChaves = texto.replace(/(?:\d[\s.]?){40,}/g, ' ');
-  // Só conta como CNPJ o que estiver pontuado como CNPJ, ou isolado de outros dígitos.
-  const padrao = /(?<![\d/-])(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{14})(?![\d/-])/g;
+  // caminho, um pedaço dela passa por CNPJ. Só sai a sequência que tem
+  // exatamente 44 dígitos — apagar "40 ou mais" levava junto o CNPJ seguinte,
+  // quando os dois caem na mesma linha.
+  const semChaves = texto.replace(/(?:\d[\s.]?){40,}/g, (trecho) => {
+    const so = digitos(trecho);
+    if (so.length < 44) return trecho;
+    // A chave está aí dentro: tira os 44 dígitos e devolve o que sobrou.
+    const inicio = trecho.search(/\d/);
+    let vistos = 0;
+    let fim = inicio;
+    while (fim < trecho.length && vistos < 44) {
+      if (/\d/.test(trecho[fim] as string)) vistos += 1;
+      fim += 1;
+    }
+    return ` ${trecho.slice(fim)}`;
+  });
+  // O CNPJ pontuado é inequívoco e vale mesmo colado ao texto seguinte, o que
+  // acontece quando o PDF não deixa espaço entre um campo e outro. Já os 14
+  // dígitos crus só valem isolados, senão um pedaço de número maior passaria por CNPJ.
+  const padrao = /(?<![\d/-])(?:(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})|(\d{14})(?![\d/-]))/g;
   for (const m of semChaves.matchAll(padrao)) {
-    const so = digitos(m[1]);
+    const so = digitos(m[1] ?? m[2] ?? '');
     if (so.length === 14 && so !== CNPJ_ASSOCIACAO) return so;
   }
   return '';

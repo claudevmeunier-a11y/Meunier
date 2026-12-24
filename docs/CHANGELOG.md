@@ -850,3 +850,17 @@
   atualizados no plano financeiro e no plano contábil, inclusive em produção.
 - A leitura aceita os dois nomes: os nove demonstrativos gravados antes da troca continuam
   somando certo, e os novos passam a usar "Aporte".
+
+## Captura das notas fiscais por e-mail
+- Cliente do Zoho Mail com autenticação de Self Client: um refresh token guardado no
+  ambiente é trocado por um token de acesso de uma hora a cada uso. Acesso só de leitura:
+  o sistema lê mensagens e baixa anexos, e nunca move, marca ou apaga nada na caixa.
+- Leitura de PDF no servidor com o pdfjs que o projeto já usava, remontando o layout por
+  coordenada — sem isso, o alinhamento que diz qual valor pertence a qual rótulo se perde.
+  Conferido contra os cinco PDFs da amostra: leitura idêntica à da ferramenta de
+  referência usada na validação contra o papel.
+- Captura varre as pastas de notas e boletos, lê cada anexo e grava sem duplicar. Um
+  anexo ilegível fica registrado como falha e a varredura segue.
+- Botão "Buscar notas no e-mail" na tela, para quem tem fiscal.registrar.
+- Variáveis de ambiente: ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET e ZOHO_REFRESH_TOKEN; os
+  domínios (ZOHO_DOMINIO_CONTAS e ZOHO_DOMINIO_API) só mudam fora do Brasil.

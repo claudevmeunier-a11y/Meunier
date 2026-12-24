@@ -3,6 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarDocumentos, resumoPorCompetencia } from '@/src/fiscal/servico';
+import { buscarNotasAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Notas fiscais · Administração' };
@@ -18,7 +19,8 @@ const NOME_TIPO: Record<string, string> = {
 const cnpj = (d: string) =>
   d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : '—';
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const busca = await searchParams;
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
@@ -37,13 +39,29 @@ export default async function Pagina() {
     resumoPorCompetencia(pool, ctx),
   ]);
 
+  const podeBuscar = permissoes.has('fiscal.registrar');
+  const Busca = () =>
+    podeBuscar ? (
+      <form action={buscarNotasAcao}>
+        <button type="submit" className="botao">Buscar notas no e-mail</button>
+      </form>
+    ) : null;
+  const Avisos = () => (
+    <>
+      {busca.ok && <p className="perfis-aviso" role="status">{busca.ok}</p>}
+      {busca.erro && <p className="perfis-aviso perfis-aviso-erro" role="alert">{busca.erro}</p>}
+    </>
+  );
+
   if (documentos.length === 0) {
     return (
       <div className="perfis-tela">
         <h1>Notas fiscais</h1>
+        <Avisos />
         <p className="ctb-vazio">
           Ainda não há documentos guardados. Eles entram aqui conforme chegam por e-mail.
         </p>
+        <Busca />
       </div>
     );
   }
@@ -57,6 +75,9 @@ export default async function Pagina() {
         <h1>Notas fiscais</h1>
         <p className="ctb-subtitulo">O que os fornecedores enviaram, guardado na associação</p>
       </header>
+
+      <Avisos />
+      <Busca />
 
       <dl className="ctb-linhas">
         <div><dt>Documentos guardados</dt><dd>{documentos.length.toLocaleString('pt-BR')}</dd></div>

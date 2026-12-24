@@ -165,3 +165,20 @@ describe('leitura por coluna', () => {
     expect(lerSobRotulo(longe, /data de emiss[ãa]o/i, /\d{2}\/\d{2}\/\d{4}/g)).toBe('12/12/2026');
   });
 });
+
+describe('CNPJ em texto apertado', () => {
+  it('lê o CNPJ pontuado mesmo colado no texto seguinte', () => {
+    // O extrator do servidor não separa campos vizinhos: "...0001-913 - REGIME NORMAL".
+    const linha = '     647091373113                 44.594.539/0001-913 - REGIME NORMAL';
+    expect(lerCnpjEmitente(linha)).toBe('44594539000191');
+  });
+
+  it('tira a chave de 44 dígitos sem levar o CNPJ que vem depois', () => {
+    const comChave = 'NFe 35261244594539000191550010000456871004216603 44.594.539/0001-91';
+    expect(lerCnpjEmitente(comChave)).toBe('44594539000191');
+  });
+
+  it('não confunde um número comprido com CNPJ', () => {
+    expect(lerCnpjEmitente('protocolo 202500536312940000200')).toBe('');
+  });
+});

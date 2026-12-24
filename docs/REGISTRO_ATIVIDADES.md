@@ -467,3 +467,11 @@ trava esse comportamento.
 Um teste do limpador de folha tinha sido escrito com o nome real de quem recebe pensão
 alimentícia, copiado do relatório da administradora. Nome de pessoa não entra no
 repositório, nem em teste: trocado por fictício antes de qualquer publicação.
+
+### 2026-12-24 — Captura das notas por e-mail
+O cuidado que deu trabalho foi o PDF. O leitor depende do alinhamento das colunas, e o
+extrator do servidor entrega só as palavras com coordenadas. A remontagem do layout foi
+validada comparando os campos extraídos dos cinco PDFs da amostra com a leitura de
+referência: os cinco batem. Duas diferenças apareceram no caminho e foram corrigidas na
+leitura, não na remontagem — a limpeza da chave da NF-e levava junto o CNPJ seguinte, e o
+CNPJ colado ao texto vizinho deixava de ser reconhecido.
