@@ -6,13 +6,15 @@ export type Contexto = { organizacaoId: string; usuarioId: string };
 /**
  * Permissões efetivas do usuário na organização. Uma permissão de módulo só vale
  * se o módulo estiver ativo (habilitado, licenciado e com dependências ativas).
+ * Papel com mandato só vale dentro da vigência: fora dela, nada é revogado à mão,
+ * a permissão simplesmente deixa de existir no próximo acesso.
  * Esta checagem é feita no servidor, nunca apenas na interface.
  */
 export async function permissoesEfetivas(c: pg.PoolClient, ctx: Contexto): Promise<Set<string>> {
   const r = await c.query(
     `SELECT DISTINCT pp.permissao
        FROM identidade.participacoes pa
-       JOIN identidade.participacao_papeis pr
+       JOIN identidade.participacao_papeis_vigentes pr
          ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
        JOIN identidade.papel_permissoes pp
          ON pp.organizacao_id = pr.organizacao_id AND pp.papel_id = pr.papel_id

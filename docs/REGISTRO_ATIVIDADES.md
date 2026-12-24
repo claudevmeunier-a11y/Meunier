@@ -387,6 +387,13 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: segredos, rodar a ação, variáveis Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Acesso por mandato e publicação da contabilidade
+- Atividade: vigência de mandato nos papéis (migração 0125) e carga da contabilidade própria em produção.
+- Arquivos modificados: `db/migrations/0125_mandatos.sql` (novo), `src/autorizacao/permissoes.ts`, `src/identidade/participacoes.ts`, `src/painel/processo.ts`, `src/identidade/gestao_usuarios.ts`, `tests/mandatos.test.ts` (novo), `docs/CHANGELOG.md`.
+- Decisões técnicas: a vigência vive em `identidade.participacao_papeis` (`vigente_de`, `vigente_ate`), e toda checagem de acesso lê da view `identidade.participacao_papeis_vigentes`, para que código novo não esqueça o prazo. A trigger de segregação de funções passou a comparar apenas papéis com períodos que se sobrepõem. Encerrar mandato é atualizar a data de fim, nunca apagar o vínculo.
+- Testes realizados: suíte completa (776 testes, 6 pulados, 153 arquivos) e typecheck, com as migrações reaplicadas do zero.
+- Pendências e próxima etapa: tela de gestão de mandatos; acesso do tesoureiro adjunto, pendente da confirmação do nome e do e-mail.
+
 ### 2026-12-22 — Claude Code — Estrutura de colaboração ChatGPT + Claude Code
 - Atividade: criação dos documentos de colaboração e das regras comuns para as IAs.
 - Arquivos modificados: AGENTS.md, CLAUDE.md, README.md, ROADMAP.md; `ARQUITETURA.md` e `CHANGELOG.md` movidos para `docs/` (a raiz guarda um aviso); novos `docs/REGRAS_DE_NEGOCIO.md`, `STATUS_PROJETO.md`, `HOMOLOGACAO.md`, `PENDENCIAS.md`, `REGISTRO_ATIVIDADES.md`, `INTEGRACAO_OPENAI.md`.

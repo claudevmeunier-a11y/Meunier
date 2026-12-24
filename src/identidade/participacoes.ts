@@ -58,6 +58,88 @@ export async function adicionarParticipante(
   });
 }
 
+/**
+ * Concede um papel de mandato a quem já participa da organização, com vigência.
+ * O papel se soma aos que a pessoa já tem: um diretor continua morador e passa a
+ * ver as ferramentas do cargo. Vencida a vigência, elas somem sozinhas.
+ */
+export async function concederMandato(
+  pool: pg.Pool,
+  ctx: Contexto,
+  p: { usuarioId: string; papel: string; de: string; ate?: string },
+): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'usuarios.gerenciar');
+    if (p.ate && p.ate < p.de) throw new ErroValidacao('O fim do mandato não pode ser antes do início');
+
+    const participacao = (await c.query(
+      'SELECT id FROM identidade.participacoes WHERE organizacao_id = $1 AND usuario_id = $2 AND excluido_em IS NULL',
+      [ctx.organizacaoId, p.usuarioId],
+    )).rows[0] as { id: string } | undefined;
+    if (!participacao) throw new ErroValidacao('Pessoa não encontrada nesta organização');
+
+    const papel = (await c.query(
+      'SELECT id FROM identidade.papeis WHERE organizacao_id = $1 AND codigo = $2',
+      [ctx.organizacaoId, p.papel],
+    )).rows[0] as { id: string } | undefined;
+    if (!papel) throw new ErroValidacao(`Papel inexistente: ${p.papel}`);
+
+    const r = await c.query(
+      `INSERT INTO identidade.participacao_papeis
+         (organizacao_id, participacao_id, papel_id, vigente_de, vigente_ate)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (organizacao_id, participacao_id, papel_id) DO NOTHING
+       RETURNING papel_id`,
+      [ctx.organizacaoId, participacao.id, papel.id, p.de, p.ate ?? null],
+    );
+    if (r.rowCount === 0) throw new ErroValidacao('Esta pessoa já tem este papel');
+
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId,
+      usuarioId: ctx.usuarioId,
+      acao: 'mandato_concedido',
+      alvoTipo: 'participacao',
+      alvoId: participacao.id,
+      dados: { papel: p.papel, de: p.de, ate: p.ate ?? null },
+    });
+  });
+}
+
+/**
+ * Encerra um mandato na data informada (por padrão, hoje). O vínculo não é apagado:
+ * fica no histórico dizendo quem exerceu o cargo e até quando, o que a prestação de
+ * contas de exercícios passados precisa saber.
+ */
+export async function encerrarMandato(
+  pool: pg.Pool,
+  ctx: Contexto,
+  p: { usuarioId: string; papel: string; em?: string },
+): Promise<void> {
+  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'usuarios.gerenciar');
+    const r = await c.query(
+      `UPDATE identidade.participacao_papeis pr
+          SET vigente_ate = COALESCE($4::date, current_date)
+         FROM identidade.participacoes pa, identidade.papeis pl
+        WHERE pa.organizacao_id = pr.organizacao_id AND pa.id = pr.participacao_id
+          AND pl.organizacao_id = pr.organizacao_id AND pl.id = pr.papel_id
+          AND pr.organizacao_id = $1 AND pa.usuario_id = $2 AND pl.codigo = $3
+          AND (pr.vigente_ate IS NULL OR pr.vigente_ate > COALESCE($4::date, current_date))
+       RETURNING pa.id`,
+      [ctx.organizacaoId, p.usuarioId, p.papel, p.em ?? null],
+    );
+    if (r.rowCount === 0) throw new ErroValidacao('Mandato não encontrado ou já encerrado');
+    await registrar(c, {
+      organizacaoId: ctx.organizacaoId,
+      usuarioId: ctx.usuarioId,
+      acao: 'mandato_encerrado',
+      alvoTipo: 'participacao',
+      alvoId: r.rows[0].id as string,
+      dados: { papel: p.papel, em: p.em ?? null },
+    });
+  });
+}
+
 /** Exclui o perfil da lista e bloqueia o acesso. O histórico (auditoria) permanece com o nome. */
 export async function excluirParticipante(pool: pg.Pool, ctx: Contexto, participacaoId: string): Promise<void> {
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {

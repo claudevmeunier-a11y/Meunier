@@ -107,7 +107,7 @@ export async function definirPapeis(pool: pg.Pool, ctx: Contexto, participacaoId
 export async function usuariosGestores(c: pg.PoolClient, organizacaoId: string): Promise<Set<string>> {
   const r = await c.query(
     `SELECT DISTINCT pa.usuario_id FROM identidade.participacoes pa
-       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.participacao_papeis_vigentes pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
        JOIN identidade.papel_permissoes pp ON pp.organizacao_id = pr.organizacao_id AND pp.papel_id = pr.papel_id
       WHERE pa.organizacao_id = $1 AND pa.excluido_em IS NULL AND pp.permissao = 'sistema.configurar'`, [organizacaoId]);
   return new Set(r.rows.map((l) => l.usuario_id as string));

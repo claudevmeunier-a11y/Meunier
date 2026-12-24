@@ -209,7 +209,7 @@ export async function colaboradoresNo(c: pg.PoolClient, organizacaoId: string): 
     `SELECT DISTINCT u.id, coalesce(nullif(u.nome, ''), u.email) AS nome
        FROM identidade.participacoes pa
        JOIN identidade.usuarios u ON u.id = pa.usuario_id
-       JOIN identidade.participacao_papeis pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
+       JOIN identidade.participacao_papeis_vigentes pr ON pr.organizacao_id = pa.organizacao_id AND pr.participacao_id = pa.id
        JOIN identidade.papel_permissoes pp ON pp.organizacao_id = pr.organizacao_id AND pp.papel_id = pr.papel_id
       WHERE pa.organizacao_id = $1 AND pa.ativo AND pp.permissao = 'servicos.decidir'
       ORDER BY 2`,
