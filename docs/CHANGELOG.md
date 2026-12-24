@@ -839,3 +839,14 @@
   quando a despesa vence.
 - Permissões `caixa.ver` e `caixa.importar`.
 - Valores em tabela deixam de quebrar em tela estreita: a tabela rola.
+
+## Cores do resultado e nomes das receitas
+- Na coluna Resultado, valor negativo em vermelho e positivo em azul, nas duas tabelas do
+  Radar. O sinal continua no número, para quem não distingue as duas cores.
+- "Receitas acessórias" passou a se chamar **receitas extraordinárias**: o que entra sem
+  estar previsto, como juros, taxa de uso do Golden Gourmet, rendimento e ressarcimento.
+- O que se chamava "taxa extraordinária" passou a se chamar **aporte**: a contribuição
+  aprovada em assembleia para uma obra, como a das quadras. Os nomes das contas foram
+  atualizados no plano financeiro e no plano contábil, inclusive em produção.
+- A leitura aceita os dois nomes: os nove demonstrativos gravados antes da troca continuam
+  somando certo, e os novos passam a usar "Aporte".

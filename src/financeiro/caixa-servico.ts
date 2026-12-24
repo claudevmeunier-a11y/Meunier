@@ -3,7 +3,7 @@ import { registrar } from '../auditoria/registro';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
-import { montarCaixa, type Caixa, type LancamentoCaixa } from './caixa';
+import { historicoSemPessoa, montarCaixa, type Caixa, type LancamentoCaixa } from './caixa';
 
 /** O movimento de caixa é do financeiro: só quem tem caixa.ver enxerga. */
 
@@ -42,7 +42,7 @@ export async function importarCaixa(
          ON CONFLICT DO NOTHING`,
         [
           ctx.organizacaoId, l.numero, l.data, l.contaContabil, l.contaPlano, l.situacao,
-          l.debito, l.credito, l.historico, l.nota, l.parcela, ctx.usuarioId ?? null,
+          l.debito, l.credito, historicoSemPessoa(l.historico), l.nota, l.parcela, ctx.usuarioId ?? null,
         ],
       );
       gravados += r.rowCount ?? 0;

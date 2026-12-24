@@ -38,6 +38,8 @@ const RECEITA: Record<string, string> = {
   'Atualização monetária': '4.1.2.03',
   'Locação do Golden Gourmet e quiosques': '4.1.3.01',
   'Locação de espaço comercial': '4.1.3.02',
+  'Aporte': '4.2.3',
+  // Nome antigo, ainda presente nos demonstrativos já gravados.
   'Taxa extraordinária': '4.2.3',
   'Contribuição ao Fundo de Reserva': '4.2.1',
   'Fundo de investimento': '4.2.2',

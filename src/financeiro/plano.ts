@@ -72,7 +72,7 @@ export const PLANO_CONTAS: ContaPlano[] = [
   { codigo: "1.1.02", nome: "Desconto de pontualidade", bloco: "receita", agrupamento: "Receita ordinária", observacao: "Redutor da taxa" },
   { codigo: "1.1.03", nome: "Taxa em atraso e cobrança", bloco: "receita", agrupamento: "Receita ordinária", observacao: "" },
   { codigo: "1.1.04", nome: "Juros, multas e atualização monetária", bloco: "receita", agrupamento: "Receita ordinária", observacao: "Estatuto art. 48: destina-se ao fundo de reserva" },
-  { codigo: "1.2.01", nome: "Taxa extraordinária", bloco: "receita", agrupamento: "Receita extraordinária", observacao: "Uma conta por obra aprovada em assembleia" },
+  { codigo: "1.2.01", nome: "Aporte", bloco: "receita", agrupamento: "Aporte", observacao: "Uma conta por obra aprovada em assembleia" },
   { codigo: "1.3.01", nome: "Fundo de reserva", bloco: "receita", agrupamento: "Receita de fundo", observacao: "5% sobre despesas ordinárias orçadas" },
   { codigo: "1.3.02", nome: "Fundo de investimento", bloco: "receita", agrupamento: "Receita de fundo", observacao: "" },
   { codigo: "1.4.01", nome: "Rendimentos de aplicações", bloco: "receita", agrupamento: "Receita financeira", observacao: "Estatuto art. 42" },
@@ -106,7 +106,7 @@ export const CENTROS_CUSTO: CentroCusto[] = [
 
 export const ORIGENS_RECURSO: OrigemRecurso[] = [
   { codigo: "OR1", nome: "Taxa associativa (ordinária)", finalidade: "Custeio do mês", regra: "Padrão para tudo que é custeio" },
-  { codigo: "OR2", nome: "Taxa extraordinária", finalidade: "A obra aprovada em assembleia", regra: "Informar qual obra" },
+  { codigo: "OR2", nome: "Aporte", finalidade: "A obra aprovada em assembleia", regra: "Informar qual obra" },
   { codigo: "OR3", nome: "Fundo de reserva", finalidade: "Despesa extraordinária de vulto", regra: "Estatuto art. 48; uso fora disso exige devolução" },
   { codigo: "OR4", nome: "Fundo de investimento", finalidade: "Melhorias e benfeitorias", regra: "" },
   { codigo: "OR5", nome: "Rendimento de aplicação", finalidade: "Pode compor custeio", regra: "Estatuto art. 42" },

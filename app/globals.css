@@ -2744,6 +2744,10 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .ctb-codigo { color: var(--gp-texto-secundario); font-variant-numeric: tabular-nums; margin-right: 6px; }
 /* Leitura de caixa: o que está no vermelho precisa saltar sem depender só da cor. */
 .ctb-alerta { color: var(--ds-status-erro-texto, #a3302c); font-weight: 600; }
+/* Resultado: vermelho quando falta, azul quando sobra. O sinal continua no número,
+   para quem não distingue as duas cores. */
+.ctb-negativo { color: #a3302c; font-weight: 600; }
+.ctb-positivo { color: #1f5c99; font-weight: 600; }
 .ctb-nota-bloco { margin: 0 0 12px; color: var(--gp-texto-secundario); font-size: 0.93rem; max-width: 70ch; }
 .ctb-nota-bloco + .ctb-linhas { margin-top: 4px; }
 .ctb-legenda { caption-side: top; text-align: left; padding: 10px 0 6px; color: var(--gp-texto-secundario); font-size: 0.9rem; }

@@ -128,3 +128,34 @@ export function distanciaDasLeituras(
     sentido: d < -100 ? 'caixa_pior' : d > 100 ? 'caixa_melhor' : 'iguais',
   };
 }
+
+/**
+ * Pagamentos de folha trazem o nome do funcionário e o valor dele no histórico.
+ * O caixa precisa do valor, não de quem recebeu: guardar os dois juntos exporia
+ * o salário de cada um a todo mundo que pode ver o caixa. O tipo do pagamento
+ * fica; o nome sai. Quem precisa do individual usa a folha, com acesso próprio.
+ */
+const FOLHA: [RegExp, string][] = [
+  [/adiantamento\s+de\s+sal[áa]rio/i, 'Adiantamento de salário'],
+  [/13[ºo°]?\.?\s*sal[áa]rio/i, 'Décimo terceiro'],
+  [/f[ée]rias\s+de\s+funcion[áa]rio/i, 'Férias'],
+  // O rodapé da página se intromete no meio da frase no PDF da administradora
+  // ("SALÁRIO CONF. : p FOLHA PAGTO"), então o par de palavras basta.
+  [/sal[áa]rio\s+conf\b/i, 'Salário'],
+  [/rescis[ãa]o|verbas?\s+rescis[óo]ri/i, 'Rescisão'],
+  [/pens[ãa]o\s+aliment/i, 'Pensão alimentícia'],
+  [/\babono\b/i, 'Abono'],
+];
+
+/** Devolve o histórico sem o nome, quando o lançamento é de folha. */
+export function historicoSemPessoa(historico: string): string {
+  for (const [padrao, rotulo] of FOLHA) {
+    if (padrao.test(historico)) {
+      // Mantém a competência citada, que é o que distingue um mês do outro.
+      // Só um mês de verdade: "13O.SALARIO/2026" não vira a competência 13/2026.
+      const mes = historico.match(/\b(0[1-9]|1[0-2])\/(\d{4})\b/);
+      return mes ? `${rotulo} — ${mes[1]}/${mes[2]}` : rotulo;
+    }
+  }
+  return historico;
+}

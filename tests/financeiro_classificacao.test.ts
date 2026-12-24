@@ -112,7 +112,12 @@ describe('indicadores', () => {
     const dados = exemplo();
     const i = calcularIndicadores(dados, classificar(dados), UNIDADES);
     expect(i.receitaOrdinaria).toBe(750); // 800 − 50 de desconto
-    expect(i.receitaExtraordinaria).toBe(100);
+    expect(i.aporte).toBe(100);
+
+    // Demonstrativos gravados antes da troca de nome continuam somando.
+    const comNomeAntigo = { ...dados, receitas: [{ nome: 'Taxa extraordinária', valor: 250 }] };
+    const antigo = calcularIndicadores(comNomeAntigo, classificar(comNomeAntigo), UNIDADES);
+    expect(antigo.aporte).toBe(250);
     expect(i.recursosDeFundo).toBe(50);
     expect(i.custeio).toBe(500);
     expect(i.coberturaDaTaxa).toBe(150);

@@ -17,6 +17,8 @@ const nomeMes = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice
 const reaisCurto = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const CORES = ['#1d392b', '#3f8a5c', '#c9a040', '#3b7bb5', '#8a6fb0', '#c0504d', '#5b8c7d', '#a8763e'];
 /** Valor curto para caber no centro de uma rosca: "R$ 491 mil", "R$ 1,2 mi". */
+/** Resultado negativo em vermelho, positivo em azul. Zero fica neutro. */
+const corDoResultado = (v: number) => (v < 0 ? 'ctb-negativo' : v > 0 ? 'ctb-positivo' : undefined);
 const curto = (v: number) =>
   v >= 1_000_000 ? `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
   : v >= 1000 ? `R$ ${Math.round(v / 1000).toLocaleString('pt-BR')} mil`
@@ -120,7 +122,7 @@ export default async function Pagina() {
             <p>
               A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
               custeio, com sobra de cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>.
-              As receitas acessórias e o fundo de reserva ficam por cima disso.
+              As receitas extraordinárias e o fundo de reserva ficam por cima disso.
             </p>
             <p className="fin-nota">
               A cobertura é do realizado: um gasto grande que não se repete derruba o mês em que caiu,
@@ -138,11 +140,12 @@ export default async function Pagina() {
             <p>
               A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
               custeio. O restante, cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>, vem
-              de receitas que não se repetem iguais todo mês: locação, rendimento de aplicação, ressarcimento.
+              de receitas que não estão previstas: juros, taxa de uso do Golden Gourmet, rendimento de
+              aplicação, ressarcimento.
             </p>
             <p className="fin-nota">
-              Receita acessória paga conta no mês em que aparece, mas não se pode contar com ela para
-              dimensionar a operação do ano. É isso que o reajuste ao lado corrige.
+              Receita extraordinária paga conta no mês em que aparece, mas não se pode contar com ela
+              para dimensionar a operação do ano. É isso que o reajuste ao lado corrige.
             </p>
           </div>
         </section>
@@ -198,13 +201,13 @@ export default async function Pagina() {
           <h3 id="tes-origem">De onde vem o dinheiro</h3>
           <Rosca
             titulo="Origem dos recursos no período"
-            centro={curto((exercicio.receitaUnificada + exercicio.receitaAcessoria + exercicio.fundoDeReserva) / meses.length)}
+            centro={curto((exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva) / meses.length)}
             legendaCentro="média/mês"
             formatar={reaisCurto.format}
             fatias={[
               { rotulo: 'Taxa associativa', valor: Math.round(exercicio.receitaOrdinaria), cor: '#3b7bb5' },
               { rotulo: 'Verba de investimento', valor: Math.round(exercicio.verbaInvestimento), cor: '#3f8a5c' },
-              { rotulo: 'Receitas acessórias', valor: Math.round(exercicio.receitaAcessoria), cor: '#5b8c7d' },
+              { rotulo: 'Receitas extraordinárias', valor: Math.round(exercicio.receitaExtraordinaria), cor: '#5b8c7d' },
               { rotulo: 'Fundo de reserva', valor: Math.round(exercicio.fundoDeReserva), cor: '#c9a040' },
             ].filter((f) => f.valor > 0)}
           />
@@ -285,7 +288,7 @@ export default async function Pagina() {
                       <th scope="row">{nomeMes(m.competencia)}</th>
                       <td>{reaisCurto.format(m.entradas)}</td>
                       <td>{reaisCurto.format(m.saidas)}</td>
-                      <td className={m.resultado < 0 ? 'ctb-alerta' : undefined}>
+                      <td className={corDoResultado(m.resultado)}>
                         {reaisCurto.format(m.resultado)}
                       </td>
                       <td className={m.saldo < 0 ? 'ctb-alerta' : undefined}>
@@ -323,7 +326,9 @@ export default async function Pagina() {
                   <td>{reaisCurto.format(m.receitaUnificada)}</td>
                   <td>{reaisCurto.format(m.custeio)}</td>
                   <td>{(m.cobertura ?? 0).toFixed(1)}%</td>
-                  <td>{reaisCurto.format(m.resultadoOperacional)}</td>
+                  <td className={corDoResultado(m.resultadoOperacional)}>
+                    {reaisCurto.format(m.resultadoOperacional)}
+                  </td>
                   <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                 </tr>
               ))}
@@ -332,7 +337,9 @@ export default async function Pagina() {
                 <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
                 <td>{reaisCurto.format(exercicio.custeio)}</td>
                 <td>{cobertura.toFixed(1)}%</td>
-                <td>{reaisCurto.format(exercicio.resultadoOperacional)}</td>
+                <td className={corDoResultado(exercicio.resultadoOperacional)}>
+                  {reaisCurto.format(exercicio.resultadoOperacional)}
+                </td>
                 <td>{reaisCurto.format(exercicio.investimento)}</td>
               </tr>
             </tbody>

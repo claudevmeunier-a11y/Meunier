@@ -24,7 +24,7 @@ const dePara: LinhaDePara[] = [
   { contaOrigem: 'Portaria dos fundos', codigoDestino: '3.2.01', centroCustoPadrao: 'CC01', observacao: '' },
 ];
 
-/** Mês com taxa 1000, investimento 100, acessórias 100, fundo de reserva 200 e custeio 1200. */
+/** Mês com taxa 1000, investimento 100, extraordinárias 100, fundo de reserva 200 e custeio 1200. */
 const mes = (competencia: string, taxa = 1000, custeioPessoal = 600): Demonstrativo => ({
   competencia,
   contas: [],
@@ -60,20 +60,20 @@ describe('painel da tesouraria', () => {
     const m = p.meses[0]!;
     expect(m.fundoDeReserva).toBe(200);
     expect(m.receitaUnificada).toBe(1100); // não soma os 200 do fundo
-    expect(m.receitaAcessoria).toBe(100); // locação
-    // Com a acessória somada, fecha exatamente.
+    expect(m.receitaExtraordinaria).toBe(100); // locação
+    // Com a extraordinária somada, fecha exatamente.
     expect(m.coberturaTotal).toBeCloseTo(100, 5);
   });
 
   it('mostra quanto do custeio não é pago pela arrecadação', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
     // Faltam 100 de 1200 de custeio: 8,33%.
-    expect(p.meses[0]!.dependenciaAcessoria).toBeCloseTo(8.33, 1);
+    expect(p.meses[0]!.dependenciaExtraordinaria).toBeCloseTo(8.33, 1);
   });
 
   it('quando a arrecadação cobre o custeio, não há dependência', () => {
     const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
-    expect(p.meses[0]!.dependenciaAcessoria).toBe(0);
+    expect(p.meses[0]!.dependenciaExtraordinaria).toBe(0);
     expect(p.meses[0]!.cobertura).toBeCloseTo(175, 1);
   });
 

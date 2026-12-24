@@ -32,11 +32,11 @@ export type MesPainel = IndicadoresMes & {
   /** Captação destinada ao fundo de reserva, fora da conta de custeio. */
   fundoDeReserva: number;
   /** Receita que não é da taxa nem captação com restrição: locação, rendimento, ressarcimento. */
-  receitaAcessoria: number;
-  /** Cobertura considerando também a receita acessória. */
+  receitaExtraordinaria: number;
+  /** Cobertura considerando também a receita extraordinária. */
   coberturaTotal: number | null;
   /** Quanto do custeio não é pago pela receita unificada. */
-  dependenciaAcessoria: number | null;
+  dependenciaExtraordinaria: number | null;
   /** Receita unificada dividida pelas unidades: o que cada uma paga, em média. */
   taxaPorUnidade: number | null;
   /** Composição do custeio por bloco do plano gerencial. */
@@ -51,7 +51,7 @@ export type PainelTesouraria = {
     receitaOrdinaria: number;
     verbaInvestimento: number;
     receitaUnificada: number;
-    receitaAcessoria: number;
+    receitaExtraordinaria: number;
     fundoDeReserva: number;
     custeio: number;
     investimento: number;
@@ -97,12 +97,12 @@ export function montarPainel(
       // O que o morador paga para a associação operar: a taxa e a verba de investimento.
       const unificadaC = ordinariaC + investimentoC;
 
-      // O que sobra depois disso e das captações com destinação própria: locação,
-      // ressarcimento, rendimento, taxa de serviço. Receita que existe, mas não se repete igual.
-      const acessoria =
+      // O que entra sem estar previsto: juros, taxa de uso do Golden Gourmet,
+      // rendimento de aplicação, ressarcimento. Existe, mas não se repete igual.
+      const extraordinaria =
         receitaTotal(d)
         - unificadaC
-        - centavos(base.receitaExtraordinaria)
+        - centavos(base.aporte)
         - reservaC;
 
       const custeioC = centavos(base.custeio);
@@ -117,9 +117,9 @@ export function montarPainel(
         receitaUnificada: reais(unificadaC),
         fundoDeReserva: reais(reservaC),
         cobertura: custeioC > 0 ? (unificadaC / custeioC) * 100 : null,
-        receitaAcessoria: reais(acessoria),
-        coberturaTotal: custeioC > 0 ? ((unificadaC + acessoria) / custeioC) * 100 : null,
-        dependenciaAcessoria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,
+        receitaExtraordinaria: reais(extraordinaria),
+        coberturaTotal: custeioC > 0 ? ((unificadaC + extraordinaria) / custeioC) * 100 : null,
+        dependenciaExtraordinaria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,
         taxaPorUnidade: unidades > 0 ? reais(Math.round(unificadaC / unidades)) : null,
         porAgrupamento,
       };
@@ -148,7 +148,7 @@ export function montarPainel(
       receitaOrdinaria: reais(ordinaria),
       verbaInvestimento: reais(soma('verbaInvestimento')),
       receitaUnificada: reais(unificada),
-      receitaAcessoria: reais(soma('receitaAcessoria')),
+      receitaExtraordinaria: reais(soma('receitaExtraordinaria')),
       fundoDeReserva: reais(soma('fundoDeReserva')),
       custeio: reais(custeio),
       investimento: reais(soma('investimento')),

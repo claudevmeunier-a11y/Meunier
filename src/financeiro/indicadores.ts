@@ -6,7 +6,8 @@ import type { Classificacao } from './classificacao';
 
 export type IndicadoresMes = {
   receitaOrdinaria: number; // taxa associativa líquida do desconto de pontualidade
-  receitaExtraordinaria: number;
+  /** Aporte aprovado em assembleia para uma obra, como o das quadras. */
+  aporte: number;
   recursosDeFundo: number;
   custeio: number;
   investimento: number;
@@ -16,7 +17,9 @@ export type IndicadoresMes = {
   resultadoOperacional: number; // receita ordinária − custeio
 };
 
-/** Receitas da taxa associativa e seus acessórios, já descontada a pontualidade. */
+/** A taxa associativa e o que vem junto dela na cobrança (atraso, juros, multa),
+ *  já descontada a pontualidade. Não confundir com a receita extraordinária, que é
+ *  o que entra sem estar previsto. */
 const ORDINARIAS: readonly string[] = [
   'Taxa associativa do mês',
   'Desconto de pontualidade',
@@ -25,7 +28,9 @@ const ORDINARIAS: readonly string[] = [
   'Multas de cobrança',
   'Atualização monetária',
 ];
-const EXTRAORDINARIAS: readonly string[] = ['Taxa extraordinária'];
+/** O aporte aprovado em assembleia para uma obra. "Taxa extraordinária" era como
+ *  se chamava antes, e os demonstrativos já gravados continuam usando esse nome. */
+const APORTES: readonly string[] = ['Aporte', 'Taxa extraordinária'];
 const FUNDOS: readonly string[] = ['Fundo de investimento', 'Contribuição ao Fundo de Reserva'];
 
 const centavos = (v: number) => Math.round(v * 100);
@@ -38,7 +43,7 @@ export function calcularIndicadores(dados: DadosDemonstrativo, classificacao: Cl
   const { custeio, investimento, financiamento } = classificacao.blocos;
   return {
     receitaOrdinaria,
-    receitaExtraordinaria: somar(dados, EXTRAORDINARIAS),
+    aporte: somar(dados, APORTES),
     recursosDeFundo: somar(dados, FUNDOS),
     custeio,
     investimento,

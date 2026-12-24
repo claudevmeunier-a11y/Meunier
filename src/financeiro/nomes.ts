@@ -24,7 +24,7 @@ export const RECEITAS: Record<string, string> = {
   'REC RECUPERAÇÃO CUSTAS ADVOCAT': 'Recuperação de custas advocatícias',
   'REC RECUPERAÇÃO DESP': 'Recuperação de despesas',
   'REC TAXA EM ATRASO OU COBRANÇA': 'Taxas em atraso recebidas',
-  'REC TAXA EXTRAORDINARIA': 'Taxa extraordinária',
+  'REC TAXA EXTRAORDINARIA': 'Aporte',
   'REC TX COND DO PERIODO': 'Taxa associativa do mês',
   'REC VENDA BENS PATRIMONIAIS': 'Venda de bens',
   'REC. HONORARIOS ADV REPASSAR': 'Honorários advocatícios a repassar',

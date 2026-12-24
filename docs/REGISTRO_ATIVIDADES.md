@@ -455,3 +455,15 @@ competência. A diferença não é erro de nenhuma das duas: parcelas entram int
 competência e saem do caixa aos poucos, e o 13º é provisionado o ano todo e sai de uma vez.
 A tela agora explica isso em uma frase, para ninguém comparar os dois números achando que
 um está errado.
+
+### 2026-12-24 — Nomes das receitas
+A troca pedida esbarrou num conflito: "receita extraordinária" já existia no código,
+significando a taxa extraordinária das obras. Em vez de empilhar dois sentidos no mesmo
+termo, cada coisa passou a ter o nome do que é — aporte para a contribuição de assembleia,
+receita extraordinária para o que entra sem estar previsto. Como nove demonstrativos já
+gravados trazem o nome antigo dentro do JSON, a leitura reconhece os dois, com teste que
+trava esse comportamento.
+
+Um teste do limpador de folha tinha sido escrito com o nome real de quem recebe pensão
+alimentícia, copiado do relatório da administradora. Nome de pessoa não entra no
+repositório, nem em teste: trocado por fictício antes de qualquer publicação.
