@@ -50,7 +50,9 @@ export function classificar(
   for (const grupo of dados.despesas) {
     for (const item of grupo.itens) {
       const nome = item.nome.trim();
-      const destino = mapa.get(nome);
+      // Alguns rótulos se repetem em grupos diferentes ("Quadras e campo" é manutenção num grupo
+      // e benfeitoria no outro): o grupo desempata, e sem entrada qualificada vale o nome sozinho.
+      const destino = mapa.get(`${grupo.nome.trim()}|${nome}`) ?? mapa.get(nome);
       const conta = destino ? contas.get(destino.codigoDestino) : undefined;
       if (!destino || !conta) pendencias.add(nome);
       const alvo = conta ?? aClassificar;

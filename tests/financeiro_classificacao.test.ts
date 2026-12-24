@@ -72,6 +72,21 @@ describe('classificação', () => {
     expect(c.blocos.custeio).toBe(570);
   });
 
+  it('o grupo desempata um rótulo que se repete em blocos diferentes', () => {
+    const dados: DadosDemonstrativo = {
+      contas: [],
+      receitas: [{ nome: 'Taxa associativa do mês', valor: 100 }],
+      despesas: [
+        { nome: 'Conservação e manutenção', itens: [{ nome: 'Quadras e campo', valor: 30 }] },
+        { nome: 'Benfeitorias', itens: [{ nome: 'Quadras e campo', valor: 70 }] },
+      ],
+    };
+    const c = classificar(dados);
+    expect(c.blocos.custeio).toBe(30);
+    expect(c.blocos.investimento).toBe(70);
+    expect(c.pendencias).toEqual([]);
+  });
+
   it('a soma classificada é igual à soma do demonstrativo, em centavos', () => {
     const dados = exemplo();
     const total = dados.despesas.flatMap((g) => g.itens).reduce((t, i) => t + Math.round(i.valor * 100), 0);

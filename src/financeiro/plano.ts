@@ -114,6 +114,9 @@ export const ORIGENS_RECURSO: OrigemRecurso[] = [
 ];
 
 export const DE_PARA: LinhaDePara[] = [
+  { contaOrigem: "Benfeitorias|Quadras e campo", codigoDestino: "3.2.01", centroCustoPadrao: "CC07", observacao: "Desempate pelo grupo: benfeitoria, não manutenção" },
+  { contaOrigem: "Sinistros e reembolsos|Reparos prediais", codigoDestino: "3.4.01", centroCustoPadrao: "CC14", observacao: "Desempate pelo grupo: sinistro, não manutenção" },
+  { contaOrigem: "Encargos sociais e impostos|Outros encargos de pessoal", codigoDestino: "3.1.06", centroCustoPadrao: "CC15", observacao: "Desempate pelo grupo: consignado; a rescisão vem agregada à parte" },
   { contaOrigem: "Adiantamento salarial", codigoDestino: "3.1.01", centroCustoPadrao: "CC15", observacao: "Consolidar com salários" },
   { contaOrigem: "Adiantamento Salarial Func", codigoDestino: "3.1.01", centroCustoPadrao: "CC15", observacao: "Consolidar com salários" },
   { contaOrigem: "Bonificação/Gratificação", codigoDestino: "3.1.01", centroCustoPadrao: "CC15", observacao: "" },
