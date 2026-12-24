@@ -5,6 +5,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financeiro/servico';
 import { montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
+import { carregarCaixa } from '@/src/financeiro/caixa-servico';
 import { ColunasComparadas, IconeKpi, Medidor, Rosca, Tendencia } from '@/src/site/infograficos';
 import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
 
@@ -36,10 +37,14 @@ export default async function Pagina() {
     );
   }
 
-  const [demonstrativos, referencia, unidades] = await Promise.all([
+  const [demonstrativos, referencia, unidades, caixa] = await Promise.all([
     listarDemonstrativosPublicados(pool, ctx),
     carregarReferencia(pool, ctx),
     contarUnidades(pool, ctx),
+    // O caixa é outra pergunta e pode não estar carregado ainda.
+    permissoes.has('caixa.ver')
+      ? carregarCaixa(pool, ctx, { exercicio: new Date().getUTCFullYear() }).catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   if (demonstrativos.length === 0) {
@@ -208,6 +213,92 @@ export default async function Pagina() {
           </div>
         </section>
       </div>
+
+      {caixa && (
+        <section className="perfis-bloco" aria-labelledby="tes-caixa">
+          <header className="perfis-faixa">
+            <IconeKpi chave="moeda" />
+            <h2 id="tes-caixa">Quando o dinheiro anda</h2>
+          </header>
+          <div className="perfis-conteudo">
+            <p className="ctb-nota-bloco">
+              Os números acima são de competência: dizem se a taxa cobre o custeio. Os de
+              baixo são de caixa: dizem se o dinheiro está na conta quando a despesa vence.
+              Uma compra parcelada entra inteira na competência e sai do caixa aos poucos.
+            </p>
+            <dl className="ctb-linhas">
+              <div>
+                <dt>Saldo em conta</dt>
+                <dd className={caixa.saldoAtual < 0 ? 'ctb-alerta' : undefined}>
+                  {reaisCurto.format(caixa.saldoAtual)}
+                </dd>
+              </div>
+              <div>
+                <dt>Já comprometido</dt>
+                <dd>{caixa.aPagar === 0 ? 'nada em aberto' : reaisCurto.format(caixa.aPagar)}</dd>
+              </div>
+              <div>
+                <dt>Sobra livre</dt>
+                <dd className={caixa.saldoLivre < 0 ? 'ctb-alerta' : undefined}>
+                  {reaisCurto.format(caixa.saldoLivre)}
+                </dd>
+              </div>
+              <div>
+                <dt>Saída média por mês</dt>
+                <dd>{reaisCurto.format(caixa.saidaMensalMedia)}</dd>
+              </div>
+              {caixa.mesesDeFolga !== null && (
+                <div>
+                  <dt>Folga no ritmo atual</dt>
+                  <dd className={caixa.mesesDeFolga < 1 ? 'ctb-alerta' : undefined}>
+                    {caixa.mesesDeFolga < 0.05
+                      ? 'nenhuma'
+                      : `${caixa.mesesDeFolga.toFixed(1).replace('.', ',')} ${caixa.mesesDeFolga < 2 ? 'mês' : 'meses'}`}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            {caixa.piorTrimestre && caixa.piorTrimestre.resultado < 0 && (
+              <p className="ctb-nota-bloco">
+                O trimestre que mais consumiu caixa foi {nomeMes(caixa.piorTrimestre.de)} a{' '}
+                {nomeMes(caixa.piorTrimestre.ate)}, com {reaisCurto.format(Math.abs(caixa.piorTrimestre.resultado))}{' '}
+                a menos. Vale olhar o que se concentrou aí antes de repetir o calendário no ano seguinte.
+              </p>
+            )}
+
+            <div className="ig-tabela-rolavel">
+              <table className="ctb-tabela">
+                <caption className="ctb-legenda">Entradas e saídas da conta corrente, mês a mês</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mês</th>
+                    <th scope="col">Entrou</th>
+                    <th scope="col">Saiu</th>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {caixa.meses.map((m) => (
+                    <tr key={m.competencia}>
+                      <th scope="row">{nomeMes(m.competencia)}</th>
+                      <td>{reaisCurto.format(m.entradas)}</td>
+                      <td>{reaisCurto.format(m.saidas)}</td>
+                      <td className={m.resultado < 0 ? 'ctb-alerta' : undefined}>
+                        {reaisCurto.format(m.resultado)}
+                      </td>
+                      <td className={m.saldo < 0 ? 'ctb-alerta' : undefined}>
+                        {reaisCurto.format(m.saldo)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="perfis-bloco" aria-labelledby="tes-tabela">
         <header className="perfis-faixa"><IconeKpi chave="fundo" /><h2 id="tes-tabela">Mês a mês</h2></header>

@@ -2735,11 +2735,18 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .ctb-linhas dd { margin: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .ctb-destaque dt, .ctb-destaque dd { font-weight: 600; color: var(--ds-texto); }
 .ctb-tabela { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
-.ctb-tabela th, .ctb-tabela td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--ds-borda); font-variant-numeric: tabular-nums; }
+/* Valor não se parte: em tela estreita a tabela rola, que é mais legível. */
+.ctb-tabela th, .ctb-tabela td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--ds-borda); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctb-tabela th[scope='row'] { white-space: normal; }
 .ctb-tabela th[scope='row'] { text-align: left; font-weight: 400; }
 .ctb-tabela thead th { color: var(--gp-texto-secundario); font-weight: 500; }
 .ctb-grupo th[scope='row'], .ctb-grupo td { font-weight: 600; background: var(--ds-bege); }
 .ctb-codigo { color: var(--gp-texto-secundario); font-variant-numeric: tabular-nums; margin-right: 6px; }
+/* Leitura de caixa: o que está no vermelho precisa saltar sem depender só da cor. */
+.ctb-alerta { color: var(--ds-status-erro-texto, #a3302c); font-weight: 600; }
+.ctb-nota-bloco { margin: 0 0 12px; color: var(--gp-texto-secundario); font-size: 0.93rem; max-width: 70ch; }
+.ctb-nota-bloco + .ctb-linhas { margin-top: 4px; }
+.ctb-legenda { caption-side: top; text-align: left; padding: 10px 0 6px; color: var(--gp-texto-secundario); font-size: 0.9rem; }
 .ctb-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .fin-adm-pendencias { margin: 10px 0 0; padding-left: 20px; color: var(--gp-texto-secundario); }
 .fin-adm-pendencias li { padding: 2px 0; }

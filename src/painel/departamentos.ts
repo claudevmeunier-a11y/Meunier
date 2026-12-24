@@ -43,7 +43,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'obras', rotulo: 'Setor de Obras', href: '/admin/projetos', icone: 'escudo', permissoes: ['projetos.ver'] },
       { id: 'financeiro', rotulo: 'Financeiro', href: '/admin/financeiro', icone: 'moeda', permissoes: ['financeiro.ver'] },
       { id: 'contabilidade', rotulo: 'Tesouraria', href: '/admin/contabilidade', icone: 'grafico', permissoes: ['contabilidade.ver'] },
-      { id: 'tesouraria', rotulo: 'Radar financeiro', href: '/admin/tesouraria', icone: 'moeda', permissoes: ['contabilidade.ver'] },
+      { id: 'tesouraria', rotulo: 'Radar financeiro', href: '/admin/tesouraria', icone: 'moeda', permissoes: ['contabilidade.ver', 'caixa.ver'] },
       { id: 'notas_fiscais', rotulo: 'Notas fiscais', href: '/admin/notas-fiscais', icone: 'doc', permissoes: ['fiscal.ver'] },
       { id: 'perfis', rotulo: 'Perfis e acessos', href: '/admin/usuarios', icone: 'pessoas', permissoes: ['usuarios.ver'] },
       { id: 'contratos', rotulo: 'Contratos', href: '/admin/contratos', icone: 'doc', permissoes: ['contratos.ver'] },

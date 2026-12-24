@@ -446,3 +446,12 @@ Documentos fiscais: leitura validada contra sete anexos reais da caixa da admini
 (dois XML, dois boletos, três PDFs de nota), de sete fornecedores diferentes. Os sete
 foram lidos sem pendência e os valores conferem com o papel, inclusive os dois boletos,
 cujo valor e vencimento saíram da linha digitável.
+
+### 2026-12-24 — Leitura de caixa
+Veio de uma constatação no fluxo de caixa de 2026 da administradora: a associação gerou
+R$ 204.857 de caixa de janeiro a setembro e consumiu R$ 476.701 no último trimestre,
+fechando o ano com a conta corrente negativa. Nada disso aparecia no sistema, que só lia
+competência. A diferença não é erro de nenhuma das duas: parcelas entram inteiras na
+competência e saem do caixa aos poucos, e o 13º é provisionado o ano todo e sai de uma vez.
+A tela agora explica isso em uma frase, para ninguém comparar os dois números achando que
+um está errado.

@@ -3512,6 +3512,15 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .ctb-codigo {
     color: hsl(120 5% 74%)
 }
+:where(html[data-tema="escuro"]) .ctb-alerta {
+    color: hsl(2 55% 74%)
+}
+:where(html[data-tema="escuro"]) .ctb-nota-bloco {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ctb-legenda {
+    color: hsl(120 5% 74%)
+}
 :where(html[data-tema="escuro"]) .fin-adm-pendencias {
     color: hsl(120 5% 74%)
 }

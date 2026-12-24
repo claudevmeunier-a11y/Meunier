@@ -824,3 +824,18 @@
 - "Contabilidade" passou a se chamar "Tesouraria" (a escrituração e os demonstrativos).
 - O painel que se chamava "Tesouraria" passou a se chamar "Radar financeiro".
 - Os títulos das telas acompanham os botões, como manda a regra 20.
+
+## Leitura de caixa no Radar financeiro
+- Novas tabelas `servicos.caixa_lancamentos` e `servicos.caixa_aberturas`, com isolamento
+  por organização e RLS com FORCE. Um lançamento é entrada ou saída, nunca os dois, e a
+  reimportação do mesmo movimento não duplica.
+- Três situações: movimento (saiu de fato), cheque (emitido, não compensado) e compromisso
+  (previsto, não pago). Só o movimento mexe no saldo; os outros dois entram como
+  comprometido e reduzem a sobra livre.
+- Indicadores: resultado e saldo mês a mês, saldo livre, saída média, meses de folga no
+  ritmo atual e o pior trimestre do exercício.
+- O Radar passa a mostrar as duas leituras lado a lado, dizendo na tela o que cada uma
+  responde: competência é se a taxa cobre o custeio; caixa é se o dinheiro está na conta
+  quando a despesa vence.
+- Permissões `caixa.ver` e `caixa.importar`.
+- Valores em tabela deixam de quebrar em tela estreita: a tabela rola.

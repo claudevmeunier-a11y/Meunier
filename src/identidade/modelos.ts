@@ -15,7 +15,7 @@ export const MODELOS_PAPEL = [
       'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar',
       'agenda.criar', 'agenda.ver', 'regulamentos.gerenciar',
       'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
-      'fiscal.ver', 'fiscal.registrar',
+      'fiscal.ver', 'fiscal.registrar', 'caixa.ver', 'caixa.importar',
     ],
   },
   {
@@ -63,7 +63,7 @@ export const MODELOS_PAPEL = [
       'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
       'financeiro.ver', 'food_truck.documentos', 'modulos.ver', 'mudanca.acompanhar', 'org.ver',
       'portal.acessar', 'projetos.ver', 'unidades.ver', 'usuarios.ver', 'veiculos.ver', 'estoque.ver', 'reservas.ver',
-      'fiscal.ver',
+      'fiscal.ver', 'caixa.ver',
     ],
   },
   {
@@ -92,7 +92,7 @@ export const MODELOS_PAPEL = [
     permissoes: [
       'org.ver', 'portal.acessar', 'financeiro.ver',
       'contabilidade.ver', 'contabilidade.lancar',
-      'fiscal.ver', 'fiscal.registrar',
+      'fiscal.ver', 'fiscal.registrar', 'caixa.ver', 'caixa.importar',
     ],
   },
   {
@@ -101,7 +101,7 @@ export const MODELOS_PAPEL = [
     // Quem encerra a competência. Por segregação de funções, não lança.
     permissoes: [
       'org.ver', 'portal.acessar', 'financeiro.ver',
-      'contabilidade.ver', 'contabilidade.fechar', 'fiscal.ver',
+      'contabilidade.ver', 'contabilidade.fechar', 'fiscal.ver', 'caixa.ver',
     ],
   },
 ] as const;
