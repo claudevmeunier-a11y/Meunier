@@ -347,6 +347,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: rodar de novo a ação "Preparar homologação" e configurar as variáveis de Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Reclassificação financeira em produção
+- Atividade: migração 0123 aplicada e tabelas de referência carregadas na organização Golden Park.
+- Arquivos modificados: `src/financeiro/plano.ts` e `classificacao.ts` (de-para pelos nomes que o sistema grava, desempate pelo grupo, impostos sobre aplicações); `tests/financeiro_classificacao.test.ts`; `docs/PENDENCIAS.md`.
+- Decisões técnicas: o de-para casa com o nome já traduzido pela importação, não com o do PDF. Rótulos que se repetem em grupos diferentes ("Quadras e campo", "Reparos prediais", "Outros encargos de pessoal") são desempatados por uma chave "grupo|conta", que tem prioridade sobre o nome sozinho.
+- Testes realizados: suíte completa e typecheck. Em produção, os dez meses de 2026 classificam sem nenhuma conta pendente e os totais continuam idênticos aos dos demonstrativos.
+- Resultado da publicação: publicado no main; migração e carga aplicadas em produção com autorização do proprietário.
+- Pendências e próxima etapa: diretoria decidir recapeamento, construção/reforma e honorários de engenharia; fase 2 (centro de custo e origem na autorização da despesa).
+
 ### 2026-12-24 — Claude Code — Reclassificação financeira (fase 1, implementação)
 - Atividade: implementação da fase 1 especificada em `docs/ESPEC_RECLASSIFICACAO_FINANCEIRA.md`.
 - Arquivos modificados: `db/migrations/0123_classificacao_financeira.sql`; novos `src/financeiro/plano.ts`, `classificacao.ts` e `indicadores.ts`; `src/financeiro/servico.ts`; `app/portal/financeiro/page.tsx` e `painel-financeiro.tsx`; `app/admin/financeiro/page.tsx`; `app/globals.css` e `tema-escuro.css`; novos `tests/financeiro_classificacao.test.ts` e `financeiro_plano_banco.test.ts`; `docs/CHANGELOG.md`.

@@ -17,7 +17,6 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Testar um agendamento real de Food Truck e conferir o evento no Google Agenda.
 
 ## Técnicas
-- [ ] Carregar o plano de contas e o de-para em produção (ação com permissão de lançamento) e conferir as pendências de classificação.
 - [ ] Decidir com a diretoria: recapeamento asfáltico, construção/reforma e honorários de engenharia são custeio ou investimento.
 - [ ] Item próprio da Agenda Oficial no menu lateral (hoje fica em Configurações).
 - [ ] Menu lateral destaca "Agenda" ao abrir `/admin/agenda-oficial`.
