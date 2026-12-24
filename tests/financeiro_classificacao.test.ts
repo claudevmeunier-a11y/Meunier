@@ -3,6 +3,7 @@ import { classificar } from '../src/financeiro/classificacao.js';
 import { calcularIndicadores, provisionar } from '../src/financeiro/indicadores.js';
 import { CENTROS_CUSTO, CONTA_A_CLASSIFICAR, DE_PARA, PLANO_CONTAS } from '../src/financeiro/plano.js';
 import type { DadosDemonstrativo } from '../src/financeiro/modelo.js';
+import { AGRUPADO_PESSOAL, ITENS, ITENS_AGRUPADOS } from '../src/financeiro/nomes.js';
 
 const UNIDADES = 657;
 
@@ -40,9 +41,15 @@ describe('plano de contas', () => {
     expect(new Set(DE_PARA.map((l) => l.contaOrigem)).size).toBe(DE_PARA.length);
   });
 
+  it('cobre todos os nomes que o sistema grava, já traduzidos e com o pessoal agregado', () => {
+    const chaves = new Set(DE_PARA.map((l) => l.contaOrigem));
+    const gravados = new Set(Object.entries(ITENS).map(([cru, traduzido]) => (ITENS_AGRUPADOS.includes(cru) ? AGRUPADO_PESSOAL : traduzido)));
+    expect([...gravados].filter((n) => !chaves.has(n))).toEqual([]);
+  });
+
   it('reduz as contas da contabilidade a um conjunto menor', () => {
     expect(DE_PARA.length).toBeGreaterThan(100);
-    expect(new Set(DE_PARA.map((l) => l.codigoDestino)).size).toBeLessThan(DE_PARA.length / 2);
+    expect(new Set(DE_PARA.map((l) => l.codigoDestino)).size).toBeLessThan(DE_PARA.length / 4);
   });
 });
 
