@@ -56,7 +56,7 @@ export default async function Pagina() {
   const painel = montarPainel(demonstrativos, referencia.plano, referencia.dePara, unidades);
   const { exercicio, meses, composicao } = painel;
   const ultimo = meses[meses.length - 1]!;
-  const cobertura = exercicio.coberturaDaTaxa ?? 0;
+  const cobertura = exercicio.cobertura ?? 0;
   const deficit = exercicio.deficitMensalMedio;
   const periodo = `${nomeMes(meses[0]!.competencia)} a ${nomeMes(ultimo.competencia)}`;
 
@@ -64,15 +64,15 @@ export default async function Pagina() {
     <div className="perfis-tela">
       <div className="perfis-titulo">
         <h1>Tesouraria</h1>
-        <p>Painel de decisão da tesouraria · {periodo} · {meses.length} {meses.length === 1 ? 'competência' : 'competências'}</p>
+        <p>Leitura de gestão da associação · {periodo} · {meses.length} {meses.length === 1 ? 'competência' : 'competências'}</p>
       </div>
 
       <section className="ig-kpis" aria-label="Indicadores da tesouraria">
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: cobertura >= 100 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 0 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">A taxa cobre o custeio?</span><IconeKpi chave="cobertura" /></span>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">O que o morador paga cobre o custeio?</span><IconeKpi chave="cobertura" /></span>
           <strong className="ig-num"><PercentualAnimado valor={cobertura} /></strong>
-          <small>{cobertura >= 100 ? 'A taxa paga o custeio' : 'Falta a taxa pagar o custeio'}</small>
-          <Medidor pct={cobertura} rotulo="Cobertura da taxa sobre o custeio" />
+          <small>{cobertura >= 100 ? 'A arrecadação paga a operação' : 'Falta cobrir a operação'} · realizado</small>
+          <Medidor pct={cobertura} rotulo="Cobertura da arrecadação sobre o custeio" />
         </div>
 
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#1d392b', ['--ig-i' as string]: 1 }}>
@@ -82,9 +82,9 @@ export default async function Pagina() {
         </div>
 
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#3b7bb5', ['--ig-i' as string]: 2 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Taxa arrecadada por unidade</span><IconeKpi chave="moeda" /></span>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">O que cada unidade paga</span><IconeKpi chave="moeda" /></span>
           <strong className="ig-num"><ValorAnimado valor={exercicio.taxaPorUnidade ?? 0} /></strong>
-          <small>Já líquida do desconto de pontualidade</small>
+          <small>Taxa e investimento juntos, líquidos do desconto</small>
         </div>
 
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: deficit >= 0 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 3 }}>
@@ -102,26 +102,42 @@ export default async function Pagina() {
           </strong>
           <small>
             {(exercicio.reajusteParaEquilibrio ?? 0) > 0
-              ? 'Sobre a taxa de hoje, para a taxa pagar o custeio'
-              : 'A taxa já paga o custeio'}
+              ? 'Sobre o que se paga hoje, para cobrir a operação'
+              : 'A arrecadação de hoje já cobre a operação'}
           </small>
         </div>
       </section>
+
+      {cobertura >= 100 && (
+        <section className="perfis-bloco" aria-labelledby="tes-folga">
+          <header className="perfis-faixa"><IconeKpi chave="balanca" /><h2 id="tes-folga">Como a conta fecha</h2></header>
+          <div className="perfis-conteudo">
+            <p>
+              A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
+              custeio, com sobra de cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>.
+              As receitas acessórias e o fundo de reserva ficam por cima disso.
+            </p>
+            <p className="fin-nota">
+              A cobertura é do realizado: um gasto grande que não se repete derruba o mês em que caiu,
+              sem dizer nada sobre o ano seguinte. Para dimensionar a taxa, o orçamento tira esses itens
+              da base.
+            </p>
+          </div>
+        </section>
+      )}
 
       {cobertura < 100 && (
         <section className="perfis-bloco" aria-labelledby="tes-alerta">
           <header className="perfis-faixa"><IconeKpi chave="alerta" /><h2 id="tes-alerta">De onde vem a diferença</h2></header>
           <div className="perfis-conteudo">
             <p>
-              A taxa associativa paga <strong>{cobertura.toFixed(1)}%</strong> do custeio. O restante,
-              cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>, está sendo coberto
-              por outras receitas e pela arrecadação destinada a investimento. Ou seja, dinheiro que entrou
-              para construir está pagando conta de luz e folha de pagamento.
+              A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
+              custeio. O restante, cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>, vem
+              de receitas que não se repetem iguais todo mês: locação, rendimento de aplicação, ressarcimento.
             </p>
             <p className="fin-nota">
-              Isso importa para a decisão sobre o fundo de investimento: se a arrecadação de investimento
-              acabar sem que a taxa seja reajustada, a diferença deixa de ter de onde sair e aparece no caixa
-              em poucos meses.
+              Receita acessória paga conta no mês em que aparece, mas não se pode contar com ela para
+              dimensionar a operação do ano. É isso que o reajuste ao lado corrige.
             </p>
           </div>
         </section>
@@ -149,8 +165,8 @@ export default async function Pagina() {
         <section className="ig-painel" aria-labelledby="tes-confronto">
           <h3 id="tes-confronto">Taxa contra custeio, mês a mês</h3>
           <ColunasComparadas
-            meses={meses.map((m) => ({ mes: m.competencia, valores: [m.receitaOrdinaria, m.custeio] }))}
-            series={[{ rotulo: 'Taxa associativa', cor: '#3b7bb5' }, { rotulo: 'Custeio', cor: '#c0504d' }]}
+            meses={meses.map((m) => ({ mes: m.competencia, valores: [m.receitaUnificada, m.custeio] }))}
+            series={[{ rotulo: 'Taxa + investimento', cor: '#3b7bb5' }, { rotulo: 'Custeio', cor: '#c0504d' }]}
             formatar={(v) => reaisCurto.format(v)}
           />
           <div className="ig-painel-rodape">
@@ -161,7 +177,7 @@ export default async function Pagina() {
         <section className="ig-painel" aria-labelledby="tes-cobertura-mes">
           <h3 id="tes-cobertura-mes">Cobertura ao longo do ano</h3>
           <Tendencia
-            pontos={meses.map((m) => Math.round(m.coberturaDaTaxa ?? 0))}
+            pontos={meses.map((m) => Math.round(m.cobertura ?? 0))}
             rotulos={meses.map((m) => `${m.competencia.slice(5)}/${m.competencia.slice(2, 4)}`)}
             cor={cobertura >= 100 ? '#3f8a5c' : '#c0504d'}
             base="ajustada"
@@ -169,7 +185,7 @@ export default async function Pagina() {
           <dl className="ctb-linhas">
             <div><dt>Melhor mês</dt><dd>{melhor(meses)}</dd></div>
             <div><dt>Pior mês</dt><dd>{pior(meses)}</dd></div>
-            <div><dt>Último apurado</dt><dd>{(ultimo.coberturaDaTaxa ?? 0).toFixed(1)}% · {nomeMes(ultimo.competencia)}</dd></div>
+            <div><dt>Último apurado</dt><dd>{(ultimo.cobertura ?? 0).toFixed(1)}% · {nomeMes(ultimo.competencia)}</dd></div>
           </dl>
         </section>
 
@@ -177,17 +193,18 @@ export default async function Pagina() {
           <h3 id="tes-origem">De onde vem o dinheiro</h3>
           <Rosca
             titulo="Origem dos recursos no período"
-            centro={curto((exercicio.receitaOrdinaria + exercicio.receitaAcessoria + exercicio.recursosDeFundo) / meses.length)}
+            centro={curto((exercicio.receitaUnificada + exercicio.receitaAcessoria + exercicio.fundoDeReserva) / meses.length)}
             legendaCentro="média/mês"
             formatar={reaisCurto.format}
             fatias={[
               { rotulo: 'Taxa associativa', valor: Math.round(exercicio.receitaOrdinaria), cor: '#3b7bb5' },
-              { rotulo: 'Fundos e investimento', valor: Math.round(exercicio.recursosDeFundo), cor: '#c9a040' },
+              { rotulo: 'Verba de investimento', valor: Math.round(exercicio.verbaInvestimento), cor: '#3f8a5c' },
               { rotulo: 'Receitas acessórias', valor: Math.round(exercicio.receitaAcessoria), cor: '#5b8c7d' },
+              { rotulo: 'Fundo de reserva', valor: Math.round(exercicio.fundoDeReserva), cor: '#c9a040' },
             ].filter((f) => f.valor > 0)}
           />
           <div className="ig-painel-rodape">
-            <span>Fundos têm destinação definida em assembleia e não deveriam pagar custeio</span>
+            <span>O fundo de reserva tem destinação do estatuto e fica fora da conta de custeio</span>
           </div>
         </section>
       </div>
@@ -201,7 +218,7 @@ export default async function Pagina() {
             <thead>
               <tr>
                 <th scope="col">Competência</th>
-                <th scope="col">Taxa</th>
+                <th scope="col">Taxa + invest.</th>
                 <th scope="col">Custeio</th>
                 <th scope="col">Cobertura</th>
                 <th scope="col">Resultado</th>
@@ -212,16 +229,16 @@ export default async function Pagina() {
               {meses.map((m) => (
                 <tr key={m.competencia}>
                   <th scope="row">{nomeMes(m.competencia)}</th>
-                  <td>{reaisCurto.format(m.receitaOrdinaria)}</td>
+                  <td>{reaisCurto.format(m.receitaUnificada)}</td>
                   <td>{reaisCurto.format(m.custeio)}</td>
-                  <td>{(m.coberturaDaTaxa ?? 0).toFixed(1)}%</td>
+                  <td>{(m.cobertura ?? 0).toFixed(1)}%</td>
                   <td>{reaisCurto.format(m.resultadoOperacional)}</td>
                   <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                 </tr>
               ))}
               <tr className="ctb-grupo">
                 <th scope="row">Período</th>
-                <td>{reaisCurto.format(exercicio.receitaOrdinaria)}</td>
+                <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
                 <td>{reaisCurto.format(exercicio.custeio)}</td>
                 <td>{cobertura.toFixed(1)}%</td>
                 <td>{reaisCurto.format(exercicio.resultadoOperacional)}</td>
@@ -231,9 +248,16 @@ export default async function Pagina() {
           </table>
           </div>
           <p className="fin-nota">
-            Custeio é o que mantém a associação funcionando. Investimento, financiamento e contas de
-            passagem ficam fora da conta de cobertura, porque não se pagam com a taxa do mês.
-            O custo por unidade considera as {unidades} unidades cadastradas.
+            Este painel é a leitura de gestão da associação, feita sob medida para o Golden Park. A
+            prestação de contas oficial continua sendo a que a administradora emite, no plano de contas
+            padrão que ela usa para os condomínios que atende. Os dois partem dos mesmos lançamentos.
+          </p>
+          <p className="fin-nota">
+            A arrecadação soma a taxa associativa e a verba de investimento: é o que o morador paga
+            para a associação operar. O fundo de reserva fica fora, porque o estatuto lhe dá destinação
+            própria, e a taxa extraordinária também, porque pertence ao projeto que a aprovou.
+            Custeio é o que mantém a associação funcionando; compra de patrimônio e financiamento ficam
+            fora dele. O custo por unidade considera as {unidades} unidades cadastradas.
           </p>
         </div>
       </section>
@@ -241,12 +265,12 @@ export default async function Pagina() {
   );
 }
 
-const melhor = (meses: { competencia: string; coberturaDaTaxa: number | null }[]) => {
-  const m = meses.reduce((a, b) => ((b.coberturaDaTaxa ?? 0) > (a.coberturaDaTaxa ?? 0) ? b : a));
-  return `${(m.coberturaDaTaxa ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
+const melhor = (meses: { competencia: string; cobertura: number | null }[]) => {
+  const m = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
+  return `${(m.cobertura ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
 };
 
-const pior = (meses: { competencia: string; coberturaDaTaxa: number | null }[]) => {
-  const m = meses.reduce((a, b) => ((b.coberturaDaTaxa ?? 0) < (a.coberturaDaTaxa ?? 0) ? b : a));
-  return `${(m.coberturaDaTaxa ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
+const pior = (meses: { competencia: string; cobertura: number | null }[]) => {
+  const m = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
+  return `${(m.cobertura ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
 };

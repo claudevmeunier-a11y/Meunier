@@ -395,6 +395,13 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: segredos, rodar a ação, variáveis Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Receita unificada no painel da Tesouraria
+- Atividade: o painel passa a tratar taxa associativa e verba de investimento como uma arrecadação só.
+- Arquivos modificados: `src/financeiro/painel-tesouraria.ts`, `app/admin/tesouraria/page.tsx`, `tests/painel_tesouraria.test.ts`, `docs/CHANGELOG.md`.
+- Decisões técnicas: decisão do diretor tesoureiro, registrada aqui porque muda o sentido do indicador principal. A verba de investimento já vinha cobrindo custeio, então somá-la à taxa descreve o que acontece, em vez de manter duas etiquetas para o mesmo dinheiro. O fundo de reserva segue separado (estatuto art. 48) e a taxa extraordinária também. A cobertura de 2026 vai de 92,8% para 102,9% sobre o realizado; sobre o custeio recorrente, sem o processo judicial de fevereiro, dá 105,2%. A tela declara que é leitura de gestão: a prestação de contas oficial continua sendo a da administradora, cujo plano de contas é padrão para os condomínios que ela atende, enquanto o nosso é específico do Golden Park.
+- Testes realizados: suíte completa (796 testes, 6 pulados, 155 arquivos) e typecheck.
+- Pendências e próxima etapa: marcar itens não recorrentes na classificação, para o painel separar o que se repete do que não se repete sem depender de leitura humana.
+
 ### 2026-12-24 — Claude Code — Painel da Tesouraria
 - Atividade: tela de decisão da tesouraria, com os indicadores de cobertura da taxa sobre o custeio.
 - Arquivos modificados: `src/financeiro/painel-tesouraria.ts` (novo), `app/admin/tesouraria/page.tsx` (novo), `src/site/valor-animado.tsx` (novo), `tests/painel_tesouraria.test.ts` (novo), `src/site/infograficos.tsx` e `.css` (movidos de `app/admin/food-truck/`), `src/cadastro/servico.ts` (`contarUnidades`), `src/painel/departamentos.ts`, `app/globals.css`, `app/tema-escuro.css`.

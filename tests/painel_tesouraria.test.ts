@@ -24,12 +24,13 @@ const dePara: LinhaDePara[] = [
   { contaOrigem: 'Portaria dos fundos', codigoDestino: '3.2.01', centroCustoPadrao: 'CC01', observacao: '' },
 ];
 
-/** Mês com taxa de 1000, acessórias de 100, fundo de 200 e custeio de 1200. */
+/** Mês com taxa 1000, investimento 100, acessórias 100, fundo de reserva 200 e custeio 1200. */
 const mes = (competencia: string, taxa = 1000, custeioPessoal = 600): Demonstrativo => ({
   competencia,
   contas: [],
   receitas: [
     { nome: 'Taxa associativa do mês', valor: taxa },
+    { nome: 'Fundo de investimento', valor: 100 },
     { nome: 'Locação do Golden Gourmet e quiosques', valor: 100 },
     { nome: 'Contribuição ao Fundo de Reserva', valor: 200 },
   ],
@@ -42,50 +43,54 @@ const mes = (competencia: string, taxa = 1000, custeioPessoal = 600): Demonstrat
 });
 
 describe('painel da tesouraria', () => {
-  it('a cobertura compara a taxa com o custeio, sem contar investimento', () => {
+  it('a taxa e a verba de investimento contam juntas, e o investimento gasto fica de fora', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
     const m = p.meses[0]!;
-    expect(m.custeio).toBe(1200); // a obra de 5000 fica de fora
+    expect(m.custeio).toBe(1200); // a obra de 5000 fica de fora do custeio
     expect(m.investimento).toBe(5000);
     expect(m.receitaOrdinaria).toBe(1000);
-    expect(m.coberturaDaTaxa).toBeCloseTo(83.33, 1);
+    expect(m.verbaInvestimento).toBe(100);
+    expect(m.receitaUnificada).toBe(1100);
+    // 1100 de 1200: a arrecadação quase cobre.
+    expect(m.cobertura).toBeCloseTo(91.67, 1);
   });
 
-  it('separa a receita acessória da taxa e da captação com restrição', () => {
+  it('o fundo de reserva fica fora da arrecadação que paga a operação', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
     const m = p.meses[0]!;
+    expect(m.fundoDeReserva).toBe(200);
+    expect(m.receitaUnificada).toBe(1100); // não soma os 200 do fundo
     expect(m.receitaAcessoria).toBe(100); // locação
-    expect(m.recursosDeFundo).toBe(200); // fundo de reserva: não é receita de custeio
-    // Com a acessória somada, a cobertura sobe, mas ainda não fecha.
-    expect(m.coberturaTotal).toBeCloseTo(91.67, 1);
+    // Com a acessória somada, fecha exatamente.
+    expect(m.coberturaTotal).toBeCloseTo(100, 5);
   });
 
-  it('mostra quanto do custeio não é pago pela taxa', () => {
+  it('mostra quanto do custeio não é pago pela arrecadação', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
-    // Faltam 200 de 1200 de custeio: 16,67%.
-    expect(p.meses[0]!.dependenciaAcessoria).toBeCloseTo(16.67, 1);
+    // Faltam 100 de 1200 de custeio: 8,33%.
+    expect(p.meses[0]!.dependenciaAcessoria).toBeCloseTo(8.33, 1);
   });
 
-  it('quando a taxa cobre o custeio, não há dependência', () => {
+  it('quando a arrecadação cobre o custeio, não há dependência', () => {
     const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
     expect(p.meses[0]!.dependenciaAcessoria).toBe(0);
-    expect(p.meses[0]!.coberturaDaTaxa).toBeCloseTo(166.67, 1);
+    expect(p.meses[0]!.cobertura).toBeCloseTo(175, 1);
   });
 
-  it('divide custeio e taxa pelas unidades', () => {
+  it('divide custeio e arrecadação pelas unidades', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
     expect(p.meses[0]!.custeioPorUnidade).toBe(120);
-    expect(p.meses[0]!.taxaPorUnidade).toBe(100);
+    expect(p.meses[0]!.taxaPorUnidade).toBe(110); // taxa mais investimento
   });
 
-  it('o reajuste de equilíbrio é a diferença sobre a taxa atual', () => {
+  it('o reajuste de equilíbrio é a diferença sobre o que se paga hoje', () => {
     const p = montarPainel([mes('2026-01'), mes('2026-02')], plano, dePara, 10);
-    // Taxa 2000, custeio 2400 no exercício: faltam 400, ou 20% sobre a taxa.
-    expect(p.exercicio.reajusteParaEquilibrio).toBeCloseTo(20, 5);
-    expect(p.exercicio.deficitMensalMedio).toBe(-200);
+    // Arrecadação 2200, custeio 2400: faltam 200, ou 9,09% sobre 2200.
+    expect(p.exercicio.reajusteParaEquilibrio).toBeCloseTo(9.09, 1);
+    expect(p.exercicio.deficitMensalMedio).toBe(-100);
   });
 
-  it('não propõe reajuste quando a taxa já cobre o custeio', () => {
+  it('não propõe reajuste quando a arrecadação já cobre o custeio', () => {
     const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
     expect(p.exercicio.reajusteParaEquilibrio).toBeLessThan(0);
     expect(p.exercicio.deficitMensalMedio).toBeGreaterThan(0);
@@ -103,7 +108,9 @@ describe('painel da tesouraria', () => {
     expect(p.meses.map((m) => m.competencia)).toEqual(['2026-01', '2026-02']); // ordena sozinho
     expect(p.exercicio.custeio).toBe(2400);
     expect(p.exercicio.receitaOrdinaria).toBe(2000);
-    expect(p.exercicio.resultadoOperacional).toBe(-400);
+    expect(p.exercicio.verbaInvestimento).toBe(200);
+    expect(p.exercicio.receitaUnificada).toBe(2200);
+    expect(p.exercicio.resultadoOperacional).toBe(-200);
     // A média por unidade é mensal, não do acumulado.
     expect(p.exercicio.custeioPorUnidade).toBe(120);
   });
@@ -118,7 +125,7 @@ describe('painel da tesouraria', () => {
     const p = montarPainel([], plano, dePara, 10);
     expect(p.meses).toEqual([]);
     expect(p.exercicio.custeio).toBe(0);
-    expect(p.exercicio.coberturaDaTaxa).toBeNull();
+    expect(p.exercicio.cobertura).toBeNull();
     expect(p.composicao).toEqual([]);
   });
 

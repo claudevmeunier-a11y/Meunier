@@ -5,21 +5,39 @@ import { calcularIndicadores, type IndicadoresMes } from './indicadores';
 
 /**
  * Painel de decisão da tesouraria. Responde a uma pergunta que o demonstrativo da
- * administradora não responde: a taxa associativa paga o custo de manter a associação
- * funcionando? E, se não paga, de onde vem a diferença?
+ * administradora não responde: o que o morador paga por mês cobre o custo de manter a
+ * associação funcionando? E, se não cobre, de onde vem a diferença?
+ *
+ * A taxa associativa e a verba de investimento contam juntas, como uma receita só:
+ * é o que o morador paga e o que a associação tem para operar. O fundo de reserva fica
+ * de fora, porque o estatuto lhe dá destinação própria, e a taxa extraordinária também,
+ * porque pertence ao projeto que a aprovou.
  *
  * Tudo aqui deriva da classificação já conferida — nada é estimado.
  */
 
+/** Captação que o estatuto amarra ao fundo de reserva: não paga operação. */
+const FUNDO_RESERVA: readonly string[] = ['Contribuição ao Fundo de Reserva'];
+/** Verba de investimento: entra na receita da associação junto com a taxa. */
+const VERBA_INVESTIMENTO: readonly string[] = ['Fundo de investimento'];
+
 export type MesPainel = IndicadoresMes & {
   competencia: string;
-  /** Receita que não é taxa associativa nem captação com restrição. */
+  /** Verba de investimento do mês, que conta junto com a taxa. */
+  verbaInvestimento: number;
+  /** Taxa associativa mais verba de investimento: o que o morador paga para a operação. */
+  receitaUnificada: number;
+  /** Receita unificada sobre o custeio, em percentual. É o indicador principal. */
+  cobertura: number | null;
+  /** Captação destinada ao fundo de reserva, fora da conta de custeio. */
+  fundoDeReserva: number;
+  /** Receita que não é da taxa nem captação com restrição: locação, rendimento, ressarcimento. */
   receitaAcessoria: number;
   /** Cobertura considerando também a receita acessória. */
   coberturaTotal: number | null;
-  /** Quanto do custeio é pago por receita que não a taxa. */
+  /** Quanto do custeio não é pago pela receita unificada. */
   dependenciaAcessoria: number | null;
-  /** Receita da taxa dividida pelas unidades: o que cada uma paga, em média. */
+  /** Receita unificada dividida pelas unidades: o que cada uma paga, em média. */
   taxaPorUnidade: number | null;
   /** Composição do custeio por bloco do plano gerencial. */
   porAgrupamento: { nome: string; valor: number }[];
@@ -31,17 +49,19 @@ export type PainelTesouraria = {
   /** Totais do exercício, somando as competências escrituradas. */
   exercicio: {
     receitaOrdinaria: number;
+    verbaInvestimento: number;
+    receitaUnificada: number;
     receitaAcessoria: number;
+    fundoDeReserva: number;
     custeio: number;
     investimento: number;
-    recursosDeFundo: number;
     resultadoOperacional: number;
-    coberturaDaTaxa: number | null;
+    cobertura: number | null;
     custeioPorUnidade: number | null;
     taxaPorUnidade: number | null;
-    /** Diferença média por mês entre o que a taxa arrecada e o que o custeio consome. */
+    /** Diferença média por mês entre o que o morador paga e o que o custeio consome. */
     deficitMensalMedio: number;
-    /** Reajuste que zeraria o déficit de custeio, em percentual sobre a taxa atual. */
+    /** Reajuste que zeraria o déficit, em percentual sobre o que se paga hoje. */
     reajusteParaEquilibrio: number | null;
   };
   /** Variação do custeio por agrupamento contra a média dos meses anteriores. */
@@ -54,6 +74,9 @@ const somar = (vs: number[]) => vs.reduce((t, v) => t + centavos(v), 0);
 
 /** Receita total do mês, com sinal (o desconto de pontualidade já vem negativo). */
 const receitaTotal = (d: Demonstrativo) => somar(d.receitas.map((r) => r.valor));
+/** Soma das receitas do mês cujos nomes estão na lista. */
+const somarReceitas = (d: Demonstrativo, nomes: readonly string[]) =>
+  somar(d.receitas.filter((r) => nomes.includes(r.nome)).map((r) => r.valor));
 
 export function montarPainel(
   demonstrativos: Demonstrativo[],
@@ -68,16 +91,21 @@ export function montarPainel(
       const classificacao = classificar(d, dePara, plano);
       const base = calcularIndicadores(d, classificacao, unidades);
 
-      // O que sobra depois da taxa e das captações com restrição: locação, ressarcimento,
-      // rendimento, taxa de serviço. Receita que existe, mas que não se pode contar como certa.
+      const investimentoC = somarReceitas(d, VERBA_INVESTIMENTO);
+      const reservaC = somarReceitas(d, FUNDO_RESERVA);
+      const ordinariaC = centavos(base.receitaOrdinaria);
+      // O que o morador paga para a associação operar: a taxa e a verba de investimento.
+      const unificadaC = ordinariaC + investimentoC;
+
+      // O que sobra depois disso e das captações com destinação própria: locação,
+      // ressarcimento, rendimento, taxa de serviço. Receita que existe, mas não se repete igual.
       const acessoria =
         receitaTotal(d)
-        - centavos(base.receitaOrdinaria)
+        - unificadaC
         - centavos(base.receitaExtraordinaria)
-        - centavos(base.recursosDeFundo);
+        - reservaC;
 
       const custeioC = centavos(base.custeio);
-      const ordinariaC = centavos(base.receitaOrdinaria);
 
       // Custeio por agrupamento do plano gerencial, do maior para o menor.
       const porAgrupamento = agrupar(classificacao.linhas.filter((l) => l.bloco === 'custeio'));
@@ -85,19 +113,23 @@ export function montarPainel(
       return {
         ...base,
         competencia: d.competencia,
+        verbaInvestimento: reais(investimentoC),
+        receitaUnificada: reais(unificadaC),
+        fundoDeReserva: reais(reservaC),
+        cobertura: custeioC > 0 ? (unificadaC / custeioC) * 100 : null,
         receitaAcessoria: reais(acessoria),
-        coberturaTotal: custeioC > 0 ? ((ordinariaC + acessoria) / custeioC) * 100 : null,
-        dependenciaAcessoria: custeioC > 0 ? (Math.max(0, custeioC - ordinariaC) / custeioC) * 100 : null,
-        taxaPorUnidade: unidades > 0 ? reais(Math.round(ordinariaC / unidades)) : null,
+        coberturaTotal: custeioC > 0 ? ((unificadaC + acessoria) / custeioC) * 100 : null,
+        dependenciaAcessoria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,
+        taxaPorUnidade: unidades > 0 ? reais(Math.round(unificadaC / unidades)) : null,
         porAgrupamento,
       };
     });
 
-  const soma = (campo: keyof IndicadoresMes | 'receitaAcessoria') =>
-    somar(meses.map((m) => (m[campo] as number) ?? 0));
+  const soma = (campo: keyof MesPainel) => somar(meses.map((m) => (m[campo] as number) ?? 0));
 
   const custeio = soma('custeio');
   const ordinaria = soma('receitaOrdinaria');
+  const unificada = soma('receitaUnificada');
   const n = meses.length || 1;
 
   // Agregado do exercício: a composição média do custeio, que é o que se leva à assembleia.
@@ -114,17 +146,19 @@ export function montarPainel(
     unidades,
     exercicio: {
       receitaOrdinaria: reais(ordinaria),
+      verbaInvestimento: reais(soma('verbaInvestimento')),
+      receitaUnificada: reais(unificada),
       receitaAcessoria: reais(soma('receitaAcessoria')),
+      fundoDeReserva: reais(soma('fundoDeReserva')),
       custeio: reais(custeio),
       investimento: reais(soma('investimento')),
-      recursosDeFundo: reais(soma('recursosDeFundo')),
-      resultadoOperacional: reais(ordinaria - custeio),
-      coberturaDaTaxa: custeio > 0 ? (ordinaria / custeio) * 100 : null,
+      resultadoOperacional: reais(unificada - custeio),
+      cobertura: custeio > 0 ? (unificada / custeio) * 100 : null,
       custeioPorUnidade: unidades > 0 ? reais(Math.round(custeio / n / unidades)) : null,
-      taxaPorUnidade: unidades > 0 ? reais(Math.round(ordinaria / n / unidades)) : null,
-      deficitMensalMedio: reais(Math.round((ordinaria - custeio) / n)),
-      // Quanto a taxa teria de subir para pagar o custeio sozinha.
-      reajusteParaEquilibrio: ordinaria > 0 ? ((custeio - ordinaria) / ordinaria) * 100 : null,
+      taxaPorUnidade: unidades > 0 ? reais(Math.round(unificada / n / unidades)) : null,
+      deficitMensalMedio: reais(Math.round((unificada - custeio) / n)),
+      // Quanto o que o morador paga teria de subir para o custeio se pagar sozinho.
+      reajusteParaEquilibrio: unificada > 0 ? ((custeio - unificada) / unificada) * 100 : null,
     },
     composicao,
   };
