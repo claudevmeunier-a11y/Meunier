@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Contabilidade própria (fase 1): plano de contas contábil de 170 contas no padrão NBC ITG 2002 (R1), lançamentos em partida dobrada com conferência de débito e crédito, balancete, demonstração do resultado e balanço patrimonial. Conversão dos demonstrativos publicados em lançamentos, corrigindo obra para imobilizado, captação com restrição para patrimônio social, retenção para obrigação a recolher e amortização para baixa de passivo. Área restrita: só quem tem `contabilidade.ver` entra, e quem lança não encerra a competência. Migração 0124.
 - Financeiro: reclassificação do demonstrativo pela estrutura da associação (fase 1). A contabilidade mantém o plano de contas dela; o sistema traduz na leitura, pelo de-para das contas, e separa custeio, investimento, financiamento e contas de passagem. O portal do morador ganha "Como o mês se divide" e quanto da taxa cobre o custeio; a administração mostra as contas que chegaram sem classificação, resolvidas por quem tem a permissão de lançamento. Migração 0123.
 - Biblioteca: o regulamento interno passa a ficar em Documentos institucionais, junto do estatuto social, e a pasta Regulamento interno sai da tela. A categoria continua aceita no banco, para não quebrar o histórico dos documentos arquivados.
 - Administração: o botão "Controle de veículos" passa a se chamar "Controle de frota" (título da tela igual).

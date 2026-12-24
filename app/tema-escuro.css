@@ -3482,6 +3482,36 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .fin-bloco small {
     color: hsl(120 5% 74%)
 }
+:where(html[data-tema="escuro"]) .ctb-meses a {
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .ctb-meses a[aria-current='page'] {
+    background: var(--ds-verde);
+    color: #fff;
+    border-color: hsl(141 30% 45%)
+}
+:where(html[data-tema="escuro"]) .ctb-linhas > div {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ctb-linhas dt {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ctb-destaque dt, :where(html[data-tema="escuro"]) .ctb-destaque dd {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .ctb-tabela th, :where(html[data-tema="escuro"]) .ctb-tabela td {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .ctb-tabela thead th {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .ctb-grupo th[scope='row'], :where(html[data-tema="escuro"]) .ctb-grupo td {
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .ctb-codigo {
+    color: hsl(120 5% 74%)
+}
 :where(html[data-tema="escuro"]) .fin-adm-pendencias {
     color: hsl(120 5% 74%)
 }

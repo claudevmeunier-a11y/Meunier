@@ -347,6 +347,14 @@ Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md
 - Resultado da publicação: PR aberto.
 - Pendências e próxima etapa: rodar de novo a ação "Preparar homologação" e configurar as variáveis de Preview na Vercel.
 
+### 2026-12-24 — Claude Code — Contabilidade própria (fase 1)
+- Atividade: a associação passa a escriturar a própria contabilidade, em vez de depender do demonstrativo de caixa da contabilidade terceirizada.
+- Arquivos modificados: `db/migrations/0124_contabilidade.sql`; novos `src/contabilidade/plano-contabil.ts`, `modelo.ts`, `conversao.ts` e `servico.ts`; novas telas `app/admin/contabilidade/page.tsx` e `acoes.ts`; `src/painel/departamentos.ts`; `app/globals.css` e `tema-escuro.css`; novos `tests/contabilidade_modelo.test.ts` e `contabilidade_banco.test.ts`; `docs/CHANGELOG.md`.
+- Decisões técnicas: partida dobrada conferida em centavos antes de qualquer escrita; conta de agrupamento não recebe lançamento; competência encerrada não aceita lançamento novo; a conversão do demonstrativo entra uma vez por competência, garantida por índice único. O acesso é restrito por `contabilidade.ver`, que o papel de administrador padrão não tem, e `contabilidade.fechar` conflita com `contabilidade.lancar`.
+- Testes realizados: suíte completa (767 passando, 6 pulados) e typecheck. Inclui conferência de que nem o administrador padrão enxerga a contabilidade e de que uma organização não vê a outra.
+- Resultado da publicação: a publicar no main; migração ainda não aplicada em produção.
+- Pendências e próxima etapa: aplicar a migração e conceder o papel ao diretor tesoureiro e ao tesoureiro adjunto; provisões, depreciação e captura das notas fiscais na fase 2.
+
 ### 2026-12-24 — Claude Code — Reclassificação financeira em produção
 - Atividade: migração 0123 aplicada e tabelas de referência carregadas na organização Golden Park.
 - Arquivos modificados: `src/financeiro/plano.ts` e `classificacao.ts` (de-para pelos nomes que o sistema grava, desempate pelo grupo, impostos sobre aplicações); `tests/financeiro_classificacao.test.ts`; `docs/PENDENCIAS.md`.
