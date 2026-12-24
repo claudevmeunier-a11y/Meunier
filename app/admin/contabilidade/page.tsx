@@ -8,7 +8,7 @@ import { listarDemonstrativos } from '@/src/financeiro/servico';
 import { importarDemonstrativoAcao, instalarPlanoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Contabilidade · Administração' };
+export const metadata = { title: 'Tesouraria · Administração' };
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -41,7 +41,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Contabilidade</h1>
+        <h1>Tesouraria</h1>
         <p>Escrituração própria da associação, em partida dobrada. Acesso restrito à tesouraria.</p>
       </div>
 

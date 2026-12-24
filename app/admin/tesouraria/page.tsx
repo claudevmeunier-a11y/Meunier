@@ -9,7 +9,7 @@ import { ColunasComparadas, IconeKpi, Medidor, Rosca, Tendencia } from '@/src/si
 import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Tesouraria · Administração' };
+export const metadata = { title: 'Radar financeiro · Administração' };
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const nomeMes = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice(0, 4)}`;
@@ -45,7 +45,7 @@ export default async function Pagina() {
   if (demonstrativos.length === 0) {
     return (
       <div className="perfis-tela">
-        <div className="perfis-titulo"><h1>Tesouraria</h1></div>
+        <div className="perfis-titulo"><h1>Radar financeiro</h1></div>
         <p className="perfis-aviso">
           Nenhuma competência publicada ainda. O painel se monta assim que o primeiro demonstrativo for publicado em Financeiro.
         </p>
@@ -63,7 +63,7 @@ export default async function Pagina() {
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
-        <h1>Tesouraria</h1>
+        <h1>Radar financeiro</h1>
         <p>Leitura de gestão da associação · {periodo} · {meses.length} {meses.length === 1 ? 'competência' : 'competências'}</p>
       </div>
 

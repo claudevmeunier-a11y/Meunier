@@ -819,3 +819,8 @@
 - Permissões `fiscal.ver` e `fiscal.registrar`; tela em /admin/notas-fiscais.
 - Os papéis `tesouraria` e `tesouraria_fechamento` entraram no catálogo de modelos: a
   migração 0125 só os havia criado nas organizações que já existiam.
+
+## Nomes no menu da administração
+- "Contabilidade" passou a se chamar "Tesouraria" (a escrituração e os demonstrativos).
+- O painel que se chamava "Tesouraria" passou a se chamar "Radar financeiro".
+- Os títulos das telas acompanham os botões, como manda a regra 20.
