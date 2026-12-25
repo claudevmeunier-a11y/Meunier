@@ -1,4 +1,5 @@
 'use client';
+import { pct } from '@/src/financeiro/formato';
 import { useEffect, useRef, useState } from 'react';
 import { resumir, totalGrupo, type Demonstrativo, type LinhaDemonstrativo } from '@/src/financeiro/modelo';
 import type { IndicadoresMes } from '@/src/financeiro/indicadores';
@@ -126,7 +127,7 @@ export function PainelFinanceiro({ meses, analises = {} }: { meses: Demonstrativ
           ))}
           {analise.coberturaDaTaxa !== null && (
             <p className="fin-cobertura">
-              A taxa associativa do mês cobriu <strong>{analise.coberturaDaTaxa.toFixed(0)}%</strong> do custo de manter a associação funcionando
+              A taxa associativa do mês cobriu <strong>{pct(analise.coberturaDaTaxa, 0)}</strong> do custo de manter a associação funcionando
               {analise.custeioPorUnidade !== null && <> — {reais.format(analise.custeioPorUnidade)} por unidade</>}.
             </p>
           )}

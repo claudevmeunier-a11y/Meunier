@@ -1,3 +1,4 @@
+import { pct } from '@/src/financeiro/formato';
 import { carregarReferencia, listarDemonstrativos } from '@/src/financeiro/servico';
 import { classificar } from '@/src/financeiro/classificacao';
 import { calcularIndicadores } from '@/src/financeiro/indicadores';
@@ -107,7 +108,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <div><dt>Custeio</dt><dd>{reais.format(indicadores.custeio)}</dd></div>
                     <div><dt>Investimento</dt><dd>{reais.format(indicadores.investimento)}</dd></div>
                     <div><dt>Financiamento</dt><dd>{reais.format(indicadores.financiamento)}</dd></div>
-                    <div><dt>Taxa cobre o custeio</dt><dd>{indicadores.coberturaDaTaxa === null ? '—' : `${indicadores.coberturaDaTaxa.toFixed(0)}%`}</dd></div>
+                    <div><dt>Taxa cobre o custeio</dt><dd>{indicadores.coberturaDaTaxa === null ? '—' : pct(indicadores.coberturaDaTaxa, 0)}</dd></div>
                     <div><dt>Custeio por unidade</dt><dd>{indicadores.custeioPorUnidade === null ? '—' : reais.format(indicadores.custeioPorUnidade)}</dd></div>
                     {classificacao.pendencias.length > 0 && <div><dt>Sem classificação</dt><dd>{classificacao.pendencias.length}</dd></div>}
                   </dl>

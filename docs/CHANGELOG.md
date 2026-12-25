@@ -896,3 +896,5 @@
   dito em palavras, porque não há para onde a barra subir.
 - Nas colunas por unidade, a diferença saiu do rodapé e ficou entre as duas barras, que
   é o vão que ela mede; as colunas se aproximaram.
+- Percentuais com vírgula decimal. toFixed sempre escreve ponto, e "102.8%" em
+  português se lê como separador de milhar: pareciam cento e dois mil por cento.

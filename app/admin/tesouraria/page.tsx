@@ -6,6 +6,7 @@ import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financ
 import { montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
+import { pct } from '@/src/financeiro/formato';
 import { BarrasRotuladas, ColunasComparadas, ColunasDeValor, IconeKpi, Medidor, Tendencia } from '@/src/site/infograficos';
 import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
 
@@ -141,7 +142,7 @@ export default async function Pagina() {
           <header className="perfis-faixa"><IconeKpi chave="balanca" /><h2 id="tes-folga">Como a conta fecha</h2></header>
           <div className="perfis-conteudo">
             <p>
-              A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
+              A taxa associativa e a verba de investimento, somadas, pagam <strong>{pct(cobertura)}</strong> do
               custeio, com sobra de cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>.
               As receitas extraordinárias e o fundo de reserva ficam por cima disso.
             </p>
@@ -159,7 +160,7 @@ export default async function Pagina() {
           <header className="perfis-faixa"><IconeKpi chave="alerta" /><h2 id="tes-alerta">De onde vem a diferença</h2></header>
           <div className="perfis-conteudo">
             <p>
-              A taxa associativa e a verba de investimento, somadas, pagam <strong>{cobertura.toFixed(1)}%</strong> do
+              A taxa associativa e a verba de investimento, somadas, pagam <strong>{pct(cobertura)}</strong> do
               custeio. O restante, cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>, vem
               de receitas que não estão previstas: juros, taxa de uso do Golden Gourmet, rendimento de
               aplicação, ressarcimento.
@@ -216,7 +217,7 @@ export default async function Pagina() {
           <dl className="ctb-linhas">
             <div><dt>Melhor mês</dt><dd>{melhor(meses)}</dd></div>
             <div><dt>Pior mês</dt><dd>{pior(meses)}</dd></div>
-            <div><dt>Último apurado</dt><dd>{(ultimo.cobertura ?? 0).toFixed(1)}% · {nomeMes(ultimo.competencia)}</dd></div>
+            <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura)} · {nomeMes(ultimo.competencia)}</dd></div>
           </dl>
         </section>
 
@@ -352,7 +353,7 @@ export default async function Pagina() {
                   <th scope="row">{nomeMes(m.competencia)}</th>
                   <td>{reaisCurto.format(m.receitaUnificada)}</td>
                   <td>{reaisCurto.format(m.custeio)}</td>
-                  <td>{(m.cobertura ?? 0).toFixed(1)}%</td>
+                  <td>{pct(m.cobertura)}</td>
                   <td className={corDoResultado(m.resultadoOperacional)}>
                     {reaisCurto.format(m.resultadoOperacional)}
                   </td>
@@ -363,7 +364,7 @@ export default async function Pagina() {
                 <th scope="row">Período</th>
                 <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
                 <td>{reaisCurto.format(exercicio.custeio)}</td>
-                <td>{cobertura.toFixed(1)}%</td>
+                <td>{pct(cobertura)}</td>
                 <td className={corDoResultado(exercicio.resultadoOperacional)}>
                   {reaisCurto.format(exercicio.resultadoOperacional)}
                 </td>
@@ -392,10 +393,10 @@ export default async function Pagina() {
 
 const melhor = (meses: { competencia: string; cobertura: number | null }[]) => {
   const m = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
-  return `${(m.cobertura ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
+  return `${pct(m.cobertura)} · ${nomeMes(m.competencia)}`;
 };
 
 const pior = (meses: { competencia: string; cobertura: number | null }[]) => {
   const m = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
-  return `${(m.cobertura ?? 0).toFixed(1)}% · ${nomeMes(m.competencia)}`;
+  return `${pct(m.cobertura)} · ${nomeMes(m.competencia)}`;
 };

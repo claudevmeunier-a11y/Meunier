@@ -1,6 +1,9 @@
 import './infograficos.css';
 import { Fragment } from 'react';
 
+/** Uma casa decimal com vírgula: toFixed escreve ponto, que em português é separador de milhar. */
+const comVirgula = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 /** Infográficos animados dos painéis da plataforma (SVG e CSS puros, sem dependências).
  *  Compartilhados entre o Food Truck e a Tesouraria: antes de criar um gráfico novo,
  *  verifique se um destes serve. Toda animação respeita prefers-reduced-motion. */
@@ -220,13 +223,13 @@ export function Medidor({
   const cor = pct > 100 ? '#c0504d' : pct > 97 ? '#c9a040' : '#3f8a5c';
   const excedeu = pct > 100;
   return (
-    <div className="ig-medidor" role="img" aria-label={`${rotulo}: ${pct.toFixed(1)}%`}>
+    <div className="ig-medidor" role="img" aria-label={`${rotulo}: ${comVirgula(pct)}%`}>
       <div className="ig-medidor-trilho">
         <span className="ig-medidor-cheio ig-barra-sobe" style={{ height: `${altura}%`, background: cor }} />
       </div>
       <div className="ig-medidor-escala" aria-hidden="true">
         <span className={excedeu ? 'ig-medidor-acima' : undefined}>
-          {excedeu ? `${(pct - 100).toFixed(1)}% acima` : 'toda a receita'}
+          {excedeu ? `${comVirgula(pct - 100)}% acima` : 'toda a receita'}
         </span>
         <span>0%</span>
       </div>
