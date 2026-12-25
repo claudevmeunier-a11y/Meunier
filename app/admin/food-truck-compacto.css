@@ -79,3 +79,15 @@
   .admin-conteudo .ft-adm-nav { flex-wrap:nowrap; overflow-x:auto; }
   .admin-conteudo .ft-adm-nav > .ft-adm-nav-item { white-space:nowrap; flex:0 0 auto; }
 }
+
+/* Celular: abas da Central do Food com rolagem horizontal visível (degradê na borda e faixa até o fim do cartão). */
+@media (max-width:700px) {
+  .admin-conteudo .ft-central > .ft-adm-nav {
+    margin-inline:-12px; padding:4px 12px 6px; scroll-padding-inline:12px; scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 32px), transparent);
+            mask-image:linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    scrollbar-width:thin; scrollbar-color:var(--ds-dourado, #c5a059) transparent;
+  }
+  .admin-conteudo .ft-central > .ft-adm-nav > .ft-adm-nav-item { scroll-snap-align:start; min-height:36px; display:inline-flex; align-items:center; }
+  .admin-conteudo .ft-central > .ft-adm-nav > .ft-adm-nav-item:last-child { margin-right:20px; }
+}
