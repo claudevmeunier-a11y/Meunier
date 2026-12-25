@@ -207,7 +207,7 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
             <li><strong>Meu perfil:</strong> a sua ficha, os documentos, o veículo e os tipos de comida.</li>
             <li><strong>Regras de uso:</strong> esta página.</li>
           </ul>
-          <p className="regras-nota">A tela de Avaliações já aparece no menu, mas as notas dos moradores ainda não estão disponíveis. Quando forem liberadas, a regra de uso será descrita aqui antes de valer.</p>
+          <p className="regras-nota">Em <strong>Avaliações</strong> você vê a sua nota de 1 a 5 estrelas, quantas avaliações recebeu e os comentários dos moradores. Quem avalia é o morador, depois que a visita acontece, e cada pessoa avalia uma vez por visita. Comentário ofensivo é escondido pela Administração; a nota continua contando.</p>
         </div>
       </details>
 

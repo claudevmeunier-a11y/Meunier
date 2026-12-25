@@ -3753,6 +3753,67 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .regras-faq-resposta {
     border-top: 1px solid hsl(43 15% 28%)
 }
+:where(html[data-tema="escuro"]) .av-estrelas {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .av-nota {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .av-total {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-vazio {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-dist-nota {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .av-dist-barra {
+    background: rgba(199, 166, 107, 0.2)
+}
+:where(html[data-tema="escuro"]) .av-dist-cheio {
+    background: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .av-dist-qtd {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-comentario {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .av-comentario-autor {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .av-comentario-data {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-visita {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .av-visita-nome {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .av-visita-data {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-escolha label {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .av-escolha label svg {
+    fill: none;
+    stroke: currentColor
+}
+:where(html[data-tema="escuro"]) .av-escolha input:checked ~ label svg, :where(html[data-tema="escuro"]) .av-escolha label:hover svg, :where(html[data-tema="escuro"]) .av-escolha label:hover ~ label svg {
+    fill: none
+}
+:where(html[data-tema="escuro"]) .av-escolha input:focus-visible + label {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .av-comentario-campo {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .av-feita {
+    color: hsl(136 39% 75%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

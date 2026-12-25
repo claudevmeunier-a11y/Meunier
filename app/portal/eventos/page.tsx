@@ -5,6 +5,8 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
 import { CALENDARIOS, listarEventos, resumoEventosPorTipo, TIPOS_EVENTO, visitasDoAno, type Calendario, type TipoEvento } from '@/src/servicos/eventos_associacao';
+import { visitasAvaliaveis } from '@/src/servicos/food_truck_avaliacoes';
+import { AvaliarVisitas } from './avaliar-visitas';
 const ROTULO_FT: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
 const SITUACAO_VISITA: Record<string, { rotulo: string; classe: string }> = {
   confirmada: { rotulo: 'Confirmado', classe: 'ft-situacao-confirmada' },
@@ -36,6 +38,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const eventos = await listarEventos(pool, sessao.ctx, ano);
   const resumo = await resumoEventosPorTipo(pool, sessao.ctx, ano);
   const visitas = await visitasDoAno(pool, sessao.ctx, ano);
+  // Visitas já realizadas que este morador pode avaliar. Sem a permissão, a lista nem é consultada.
+  const paraAvaliar = permissoes.has('food_truck.avaliar')
+    ? await visitasAvaliaveis(pool, sessao.ctx, hojeSaoPaulo(), 6).catch(() => [])
+    : [];
   // Caixa em flash com os eventos de hoje (mesma da tela inicial do morador).
   const hojeFlash = hojeSaoPaulo();
   const destaques = await destaquesDeHoje(pool, sessao.ctx, hojeFlash, (data, id) => `/portal/agenda/evento?data=${data}&id=${encodeURIComponent(id)}`);
@@ -51,6 +57,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       <p><Link href="/portal/food-truck">Ver agenda do food truck</Link></p>
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      {paraAvaliar.length > 0 && (
+        <section className="perfis-bloco" aria-labelledby="avaliar-ft">
+          <header className="perfis-faixa">
+            <svg {...ICONE}><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4-6.2-4.6-6.2 4.6 2.4-7.4L2 9.4h7.6z" /></svg>
+            <span id="avaliar-ft">Avalie as visitas do Food Truck</span>
+          </header>
+          <div className="perfis-conteudo">
+            <p>Sua nota ajuda a Administração e o próprio fornecedor. Você pode mudá-la depois.</p>
+            <AvaliarVisitas visitas={paraAvaliar} />
+          </div>
+        </section>
+      )}
 
       <section className="perfis-bloco" aria-labelledby="ano-resumo">
         <header className="perfis-faixa">

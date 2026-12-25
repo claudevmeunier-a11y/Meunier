@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não lançado]
+- Avaliações do Food Truck. O morador dá nota de 1 a 5 estrelas e escreve um comentário sobre uma visita que já aconteceu, na própria agenda do portal; o fornecedor vê em "Avaliações" a média com meia estrela (4,5 são quatro cheias e meia), a nota ao lado, a distribuição das notas e os comentários recebidos. Uma avaliação por morador por visita, que pode ser corrigida. A Administração esconde um comentário ofensivo sem apagar a nota.
+- Ciência das regras: passou da ficha de cadastro para o agendamento. A ficha agora é só preenchimento e aprovação pela Administração; a confirmação "li o regulamento e estou ciente das regras" é marcada a cada agendamento e fica gravada na ficha.
+- "Meu perfil" do Food Truck: os botões "Editar dados", "Trocar senha" e "Trocar e-mail" ficam do mesmo tamanho e alinhados, em três colunas na tela larga e duas no celular.
 - Central do Food, filtro "De"/"Até": o botão Filtrar passa para a mesma linha dos dois campos, os três com 36 px de altura e alinhados. Os campos ficam mais estreitos, com fonte e ícone ajustados para "dezembro de 2026" caber inteiro. Abaixo de 360 px o botão desce de linha, porque ali o mês por extenso seria cortado.
 - Central do Food: os botões "Consultar agendamentos" e "Gerenciar fornecedores" ficaram mais baixos (de 80 px para 51 px no celular), lado a lado e do mesmo tamanho.
 - Regras de uso do Food Truck: títulos das seções encurtados e faixa mais compacta — os treze cabem em uma linha de 360 px para cima. Cada seção passou a abrir ao toque na faixa, e todas começam fechadas, de modo que a tela inteira serve de índice.

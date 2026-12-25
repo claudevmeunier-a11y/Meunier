@@ -12,7 +12,7 @@ export const MODELOS_PAPEL = [
       'cadastro.gerenciar', 'servicos.decidir', 'posse.verificar',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
-      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar',
+      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar', 'food_truck.avaliar',
       'agenda.criar', 'agenda.ver', 'regulamentos.gerenciar',
       'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
       'fiscal.ver', 'fiscal.registrar', 'caixa.ver', 'caixa.importar',
@@ -36,7 +36,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'morador',
     nome: 'Morador',
-    permissoes: ['portal.acessar', 'biblioteca.ver', 'reservas.ver', 'reservas.solicitar'],
+    permissoes: ['portal.acessar', 'biblioteca.ver', 'reservas.ver', 'reservas.solicitar', 'food_truck.avaliar'],
   },
   {
     codigo: 'food_truck',
@@ -74,7 +74,7 @@ export const MODELOS_PAPEL = [
       'agenda.criar', 'agenda.ver', 'agenda.escolher', 'sistema.configurar', 'regulamentos.gerenciar', 'auditoria.ver', 'biblioteca.enviar', 'biblioteca.publicar', 'biblioteca.ver', 'biblioteca.configurar_leitura',
       'cadastro.gerenciar', 'comunicados.editar', 'comunicados.publicar', 'conteudo.editar', 'conteudo.publicar', 'conteudo.ver',
       'contratos.gerenciar', 'contratos.ver', 'documentos_unidade.administrativo', 'documentos_unidade.juridico', 'documentos_unidade.obras',
-      'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.documentos', 'food_truck.gerenciar',
+      'exportacao.solicitar', 'financeiro.aprovar_fechamento', 'financeiro.ver', 'food_truck.agendar', 'food_truck.avaliar', 'food_truck.documentos', 'food_truck.gerenciar',
       'modulos.ver', 'mudanca.acompanhar', 'ocorrencias.administrar', 'org.configurar', 'org.ver', 'papeis.gerenciar', 'portal.acessar', 'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
       'posse.verificar', 'projetos.excluir', 'projetos.ver', 'servicos.decidir', 'unidades.dados', 'unidades.ver',
       'usuarios.gerenciar', 'usuarios.ver',

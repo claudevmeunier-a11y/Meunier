@@ -2127,7 +2127,10 @@ button.botao { font-size: 1rem; cursor: pointer; }
 @media (max-width: 600px) { .ft-documento-acoes { grid-template-columns: 1fr; } }
 
 /* Ficha do Food Truck: Editar dados no mesmo padrão e tamanho do botão Trocar senha; Cancelar (vermelho) ao lado. */
-.ft-editar-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+/* Grade de colunas iguais, não flex: com três botões o flex deixava dois em cima e um sozinho
+   embaixo, de larguras diferentes. Na grade eles ficam do mesmo tamanho e as linhas se completam. */
+.ft-editar-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 12px; max-width: 540px; }
+@media (max-width: 520px) { .ft-editar-acoes { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ft-btn-cancelar-edicao { border: 1.5px solid transparent; border-radius: 10px; padding: 8px 14px; background: var(--ds-status-pendencia); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .ft-btn-cancelar-edicao:hover { filter: brightness(0.92); }
 .ft-btn-cancelar-edicao:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
@@ -2166,7 +2169,7 @@ button.botao { font-size: 1rem; cursor: pointer; }
 /* Agendar visita: instrução "Selecione a data pretendida" em destaque. */
 .ft-agenda-unica h1.ft-agenda-instrucao { font-size: 1.5rem; line-height: 1.25; }
 /* Ficha do Food Truck: botões de ação (dourado, verde, vermelho) no tamanho do Trocar senha. */
-.ft-editar-acoes .ft-acao-btn, .ft-senha-form .ft-acao-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.ft-editar-acoes .ft-acao-btn, .ft-senha-form .ft-acao-btn { display: inline-flex; text-align: center; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
 .ft-acao-ouro { background: var(--ds-dourado); color: #1c1c1c; }
 .ft-acao-verde { background: var(--ds-verde); color: #fff; }
 .ft-acao-azul { background: var(--ds-status-info); color: #fff; }
@@ -2934,3 +2937,48 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
   .regras-tempo-hora { flex-basis: 78px; font-size: .9rem; }
   .regras-semana > li { font-size: .7rem; padding: 7px 1px; }
 }
+
+/* ---- Avaliações do Food Truck ---- */
+/* A nota é o primeiro número que o fornecedor procura, então ela vem grande e junto do desenho
+   das estrelas: as duas formas dizem a mesma coisa, uma rápida de bater o olho e outra exata. */
+.av-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.av-estrelas { display: inline-flex; align-items: center; gap: 2px; color: var(--ds-dourado); line-height: 0; }
+.av-estrela { flex: 0 0 auto; }
+.av-estrela-vazia { opacity: .45; }
+.av-nota { font-family: var(--fonte-titulos); font-size: 2rem; line-height: 1; color: var(--ds-verde-escuro); }
+.av-total { font-size: .9rem; color: #55625a; }
+.av-vazio { margin: 10px 0 0; color: #55625a; }
+
+/* Distribuição: a barra é relativa à nota mais votada, não ao total, senão com poucas avaliações
+   todas as barras ficariam invisíveis e o quadro não diria nada. */
+.av-distribuicao { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; max-width: 380px; }
+.av-distribuicao > li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 28px; align-items: center; gap: 10px; }
+.av-dist-nota { font-size: .85rem; font-weight: 600; color: var(--ds-verde-escuro); text-align: right; }
+.av-dist-barra { height: 9px; border-radius: 99px; background: rgba(199, 166, 107, 0.2); overflow: hidden; }
+.av-dist-cheio { display: block; height: 100%; border-radius: 99px; background: var(--ds-dourado); }
+.av-dist-qtd { font-size: .82rem; color: #55625a; }
+
+.av-comentarios { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.av-comentario { border: 1px solid var(--ds-borda); border-radius: 12px; padding: 12px 14px; }
+.av-comentario-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.av-comentario-autor { font-weight: 600; color: var(--ds-verde-escuro); }
+.av-comentario-data { font-size: .82rem; color: #55625a; }
+.av-comentario-texto { margin: 8px 0 0; line-height: 1.55; }
+
+/* Tela do morador: uma visita por cartão, com as cinco estrelas clicáveis. Os rádios ficam
+   escondidos e as estrelas são os rótulos, para o toque valer no desenho inteiro. */
+.av-avaliar { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.av-visita { border: 1px solid var(--ds-borda); border-radius: 12px; padding: 14px; }
+.av-visita-topo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+.av-visita-nome { font-weight: 600; color: var(--ds-verde-escuro); }
+.av-visita-data { font-size: .85rem; color: #55625a; }
+.av-escolha { display: flex; gap: 4px; margin-bottom: 10px; }
+.av-escolha input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.av-escolha label { cursor: pointer; color: var(--ds-dourado); line-height: 0; border-radius: 6px; }
+.av-escolha label svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.av-escolha input:checked ~ label svg,
+.av-escolha label:hover svg, .av-escolha label:hover ~ label svg { fill: none; }
+.av-escolha input:focus-visible + label { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+.av-comentario-campo { width: 100%; box-sizing: border-box; min-height: 68px; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 10px; font: inherit; font-size: .92rem; resize: vertical; }
+.av-visita-acoes { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.av-feita { font-size: .85rem; color: #2f6b3f; font-weight: 600; }

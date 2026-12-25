@@ -10,7 +10,7 @@ import { desistirDaFila, minhasInscricoesFila } from '@/src/servicos/food_truck_
 import { lerFicha, salvarFicha, salvarHorarioFicha, removerDocumentoFicha, montarEndereco, validarComercial, type FichaFoodTruck } from '@/src/servicos/food_truck_ficha';
 import { excluirEventoAgenda, AGENDA_ASSOCIACAO_ID } from '@/src/servicos/agenda_google';
 import { publicarVisitaFoodTruck } from '@/src/servicos/publicacao_agenda/visita';
-import { aceitarRegulamentoFoodTruck } from '@/src/servicos/regulamentos';
+import { aceitarRegulamentoFoodTruck, registrarCienciaDoAgendamento } from '@/src/servicos/regulamentos';
 import { ErroValidacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
@@ -126,6 +126,8 @@ export async function agendarAcao(fd: FormData): Promise<void> {
       agendadoPor: sessao.ctx.usuarioId,
       criarEvento: ({ data }) => publicarVisita(ficha, data, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
+    // A ciência das regras é confirmada a cada agendamento; fica gravada na ficha.
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => registrarCienciaDoAgendamento(c, sessao.ctx.organizacaoId, sessao.ctx.usuarioId));
     await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');

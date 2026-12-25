@@ -767,3 +767,42 @@ Em seguida as seções viraram `<details>`, todas fechadas. Com as treze abertas
 muito para achar a dúvida dela; fechadas, a tela inteira cabe em uma olhada e funciona como índice,
 que é como o fornecedor vai usar a página depois da primeira leitura. O conteúdo não mudou, só
 deixou de estar todo visível de uma vez.
+
+## 25/12 — Avaliações do Food Truck
+
+A tela de Avaliações existia no menu do fornecedor avisando que a funcionalidade não estava
+disponível. Agora ela funciona, nas duas pontas.
+
+A decisão que organiza o resto é que a nota pertence à visita, não ao fornecedor. Só avalia quem
+tinha o Food Truck no condomínio naquela noite, e uma vez por visita — a chave primária é
+(organização, visita, morador). É o que impede uma média montada por quem nunca comprou nada, e é
+mais forte do que qualquer verificação na tela, porque está no banco.
+
+Só visita realizada entra. Visita cancelada ou com falta não tem o que avaliar, e deixar avaliar
+uma falta transformaria a nota em punição por ausência, que já tem o mecanismo dela (bloqueio por
+faltas). A própria consulta de inserção filtra estado e data, de modo que a regra não depende de a
+tela ter escondido o botão.
+
+A média é desenhada com meia estrela porque foi o pedido: 4,5 são quatro cheias e a quinta pela
+metade. A meia estrela é um gradiente que corta a mesma silhueta ao meio, não duas imagens
+sobrepostas — assim a estrela parcial tem exatamente o contorno das outras. O arredondamento é para
+a meia mais próxima, e não para o inteiro, senão o desenho e o número ao lado discordariam.
+
+O morador avalia dentro da agenda do portal, onde já vê quem veio e quando, em vez de em uma tela
+separada que ele precisaria lembrar de abrir. Reenviar corrige a nota em vez de criar uma segunda.
+
+Moderação é esconder, nunca apagar: a Administração tira da tela um comentário ofensivo, fica
+registrado quem tirou, e a nota continua contando na média. Apagar a nota junto com o texto daria
+à moderação o poder de mexer na média, que é outra coisa.
+
+O nome do morador aparece só pelo primeiro nome na tela do fornecedor: identifica o suficiente para
+o comentário fazer sentido, sem entregar o nome completo de um morador a um fornecedor externo.
+
+## 25/12 — A ciência das regras saiu do cadastro e foi para o agendamento
+
+Antes o fornecedor aceitava o regulamento uma vez, ao criar a ficha, e nunca mais. Isso tem dois
+furos: o regulamento muda e o aceite antigo continua valendo, e quem marca uma data meses depois
+não releu nada. Agora a ficha é só preenchimento e aprovação, e a confirmação de ciência é marcada
+a cada agendamento — é a data concreta que está sendo assumida, então é ali que a confirmação
+pertence. A caixa já existia na tela de agendamento; o que mudou foi ela passar a gravar a data do
+aceite na ficha, que é o que a Administração consulta e o que resolve o aviso de versão nova.

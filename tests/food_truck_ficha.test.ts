@@ -4,6 +4,8 @@ import { lerFicha, salvarFicha, salvarHorarioFicha, validarFicha, validarTiposAl
 import { descricaoFoodTruck } from '../src/servicos/publicacao_agenda/food_truck.js';
 import { contextoFoodTruck } from '../src/servicos/publicacao_agenda/contexto.js';
 import { agendarFoodTruck, vagasDoDia, primeiroAgendamentoFornecedor } from '../src/servicos/food_truck.js';
+import { registrarCienciaDoAgendamento } from '../src/servicos/regulamentos.js';
+import { comOrganizacao } from '../src/nucleo/db.js';
 
 const app = bancos.app;
 const descricaoEvento = (f: Parameters<typeof dadosPublicacaoDaFicha>[0]) => descricaoFoodTruck(dadosPublicacaoDaFicha(f, '2030-01-01'), contextoFoodTruck());
@@ -92,14 +94,25 @@ describe('ficha do Food Truck', () => {
     expect((await lerFicha(app, org.id, p.id))?.corVeiculo).toBe('Azul');
   });
 
-  it('não cria ficha sem aceitar o regulamento; atualizar não exige o aceite de novo', async () => {
+  // A ficha é só preenchimento e aprovação. A ciência das regras saiu daqui e passou a ser
+  // confirmada a cada agendamento, onde é a data concreta que está sendo assumida.
+  it('cria a ficha sem pedir aceite de regulamento', async () => {
     const outra = await novoUsuario('aceite');
     const base = { nome: 'Truck Verde', tipoComida: 'livre', descricao: 'Pipoca', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
-    await expect(salvarFicha(app, org.id, outra.id, base)).rejects.toThrow('aceite o regulamento');
-    expect(await lerFicha(app, org.id, outra.id)).toBeNull();
-    await salvarFicha(app, org.id, outra.id, { ...base, aceiteRegulamento: true });
+    await salvarFicha(app, org.id, outra.id, base);
+    expect((await lerFicha(app, org.id, outra.id))!.nome).toBe('Truck Verde');
     await salvarFicha(app, org.id, outra.id, { ...base, descricao: 'Pipoca doce' });
     expect((await lerFicha(app, org.id, outra.id))!.descricao).toBe('Pipoca doce');
+  });
+
+  it('a ficha nova nasce sem data de aceite; o agendamento é que grava a ciência das regras', async () => {
+    const outra = await novoUsuario('ciencia');
+    await salvarFicha(app, org.id, outra.id, { nome: 'Truck Azul', tipoComida: 'livre', descricao: 'Churros', whatsapp: '19999990001', responsavelNome: 'João Souza', cpf: '52998224725', endereco: 'Rua B, 20', placa: 'XYZ4E56', tipoVeiculo: 'van', marcaVeiculo: 'Fiat', modeloVeiculo: 'Ducato', corVeiculo: 'Azul' });
+    const antes = await bancos.dono.query('SELECT regulamento_aceito_em FROM servicos.fichas_food_truck WHERE usuario_id = $1', [outra.id]);
+    expect(antes.rows[0].regulamento_aceito_em).toBeNull();
+    await comOrganizacao(app, org.id, (c) => registrarCienciaDoAgendamento(c, org.id, outra.id));
+    const depois = await bancos.dono.query('SELECT regulamento_aceito_em FROM servicos.fichas_food_truck WHERE usuario_id = $1', [outra.id]);
+    expect(depois.rows[0].regulamento_aceito_em).not.toBeNull();
   });
 
   it('o agendamento usa a categoria da ficha e respeita o limite', async () => {

@@ -68,7 +68,11 @@ describe('Regras de uso do Food Truck', () => {
     expect(new Set(faq.map((q) => q.pergunta)).size).toBe(faq.length);
   });
 
-  it('não promete a tela de Avaliações, que ainda não está disponível', () => {
-    expect(ler('app/portal/food-truck/regras/conteudo.tsx')).toContain('ainda não estão disponíveis');
+  it('descreve a tela de Avaliações como ela funciona de verdade', () => {
+    const conteudo = readFileSync('app/portal/food-truck/regras/conteudo.tsx', 'utf8');
+    // A funcionalidade existe: a página precisa explicá-la, e não mais avisar que falta.
+    expect(conteudo).not.toContain('ainda não estão disponíveis');
+    expect(conteudo).toContain('Avaliações');
+    expect(conteudo).toMatch(/depois que a visita acontece/);
   });
 });

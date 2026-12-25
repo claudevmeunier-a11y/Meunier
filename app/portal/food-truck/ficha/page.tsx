@@ -128,7 +128,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   </div>
                 </form>
               </div>}>
-              <FormularioFicha ficha={ficha} temRegulamento={Boolean(regulamento)} faixa={faixa} email={email} />
+              <FormularioFicha ficha={ficha} faixa={faixa} email={email} />
             </EditarFicha>
           </div>
         </section>
@@ -140,7 +140,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <h2 id="dados-ficha">Cadastro do Food Truck</h2>
           </header>
           <div className="perfis-corpo">
-            <FormularioFicha temRegulamento={Boolean(regulamento)} faixa={faixa} email={email} />
+            <FormularioFicha faixa={faixa} email={email} />
           </div>
         </section>
       )}

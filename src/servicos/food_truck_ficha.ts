@@ -160,7 +160,6 @@ export const TIPOS_VEICULO = { caminhao: 'Caminhão', van: 'Van', utilitario: 'U
 export const CORES_VEICULO = ['Branco', 'Preto', 'Prata', 'Cinza', 'Vermelho', 'Azul', 'Verde', 'Amarelo', 'Laranja', 'Marrom', 'Bege', 'Rosa', 'Roxo'] as const;
 export type TipoVeiculo = keyof typeof TIPOS_VEICULO;
 
-export const MENSAGEM_ACEITE_REGULAMENTO = 'Para concluir o cadastro, leia e aceite o regulamento do Food Truck.';
 
 export const LIMITE_BYTES_DOCUMENTO_FICHA = 5 * 1024 * 1024;
 
@@ -311,7 +310,8 @@ export async function salvarFicha(
   }
   const tiposAlimento = dados.tiposAlimento === undefined ? undefined : validarTiposAlimento(dados.tiposAlimento);
   const tiposPrincipais = dados.tiposPrincipais === undefined ? undefined : validarTiposPrincipais(dados.tiposPrincipais);
-  // O aceite do regulamento é obrigatório só na criação da ficha.
+  // A ficha é só preenchimento e aprovação: a ciência das regras é confirmada a cada agendamento.
+  // O campo continua aceito aqui para as telas antigas que ainda o enviam, mas não trava o cadastro.
   const aceite = dados.aceiteRegulamento === true;
   let tipoDoc: string | null = null;
   if (documento && dados.removerDocumento) throw new ErroValidacao('Escolha substituir ou excluir o documento, não os dois.');
@@ -329,7 +329,6 @@ export async function salvarFicha(
       'SELECT tipo_comida, cpf_cifrado, descricao FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $2 FOR UPDATE',
       [organizacaoId, usuarioId],
     );
-    if (!existente.rows[0] && !aceite) throw new ErroValidacao(MENSAGEM_ACEITE_REGULAMENTO);
     const atual = existente.rows[0];
     let horario: ReturnType<typeof validarHorarioFornecedor> | undefined;
     if (dados.horario !== undefined) {

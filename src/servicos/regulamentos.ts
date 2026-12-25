@@ -105,3 +105,17 @@ export async function aceitarRegulamentoFoodTruck(pool: pg.Pool, ctx: Contexto, 
     });
   });
 }
+
+/**
+ * Registra, no agendamento, que o fornecedor confirmou estar ciente das regras.
+ * A ciência passou a ser pedida a cada agendamento, e não uma única vez no cadastro: quem marca a
+ * data é quem assume as regras daquela visita, e o regulamento pode ter mudado desde o cadastro.
+ * Grava a data do aceite na ficha, que é o que a Administração consulta e o que resolve o aviso de
+ * versão nova. Sem regulamento publicado não há o que aceitar, e o agendamento segue assim mesmo.
+ */
+export async function registrarCienciaDoAgendamento(c: pg.PoolClient, organizacaoId: string, usuarioId: string): Promise<void> {
+  await c.query(
+    'UPDATE servicos.fichas_food_truck SET regulamento_aceito_em = now() WHERE organizacao_id = $1 AND usuario_id = $2',
+    [organizacaoId, usuarioId],
+  );
+}

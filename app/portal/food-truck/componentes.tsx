@@ -50,7 +50,7 @@ export function AceiteRegulamento({ versao }: { versao: string }) {
   );
 }
 
-export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 18, horaFim: 22 }, email }: { ficha?: FichaFoodTruck; temRegulamento: boolean; faixa?: { horaInicio: number; horaFim: number }; email?: string | null }) {
+export function FormularioFicha({ ficha, faixa = { horaInicio: 18, horaFim: 22 }, email }: { ficha?: FichaFoodTruck; faixa?: { horaInicio: number; horaFim: number }; email?: string | null }) {
   const novo = !ficha;
   const end0 = partesEndereco(ficha?.endereco);
   const padrao = horarioPadraoFornecedor(faixa);
@@ -199,24 +199,7 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
         </div>
         <small className="ft-horario-nota">O horário vale para novos agendamentos e deve ficar entre {padrao.inicio} e {padrao.fim}.</small>
       </div>
-      {novo && (
-        <div className="ft-aceite">
-          {temRegulamento ? (
-            <p className="ft-aceite-aviso">
-              Antes de salvar, <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>leia o regulamento do Food Truck (PDF)</BotaoVisualizarDocumento>.
-            </p>
-          ) : (
-            <p className="ft-aceite-aviso ft-aceite-pendente">
-              O regulamento ainda não foi publicado pela Administração.
-            </p>
-          )}
-          <label className="ft-aceite-linha">
-            <input type="checkbox" name="aceiteRegulamento" required disabled={!temRegulamento} />
-            <span>Li o regulamento e concordo com as regras de agendamento, cancelamento e falta.</span>
-          </label>
-        </div>
-      )}
-      {novo && <button className="perfis-cadastrar" type="submit" disabled={!temRegulamento}>Salvar ficha</button>}
+      {novo && <button className="perfis-cadastrar" type="submit">Salvar ficha</button>}
     </form>
   );
 }
