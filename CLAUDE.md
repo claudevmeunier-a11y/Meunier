@@ -8,6 +8,11 @@ Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a e
 - Ramos do Claude Code: `claude/<assunto>`. Em conflito, manter as duas alterações; nunca descartar trabalho de outro agente.
 - Ao concluir: atualizar `docs/CHANGELOG.md` e `docs/REGISTRO_ATIVIDADES.md` (e os demais documentos de `docs/` afetados) no mesmo pull request.
 
+## O Golden Park
+- O Golden Park Ecolazer Residence é uma **associação de moradores horizontal**, em Mirassol/SP: os moradores vivem em **casas**, não em apartamentos.
+- Textos para o morador nunca usam linguagem de prédio: ele **sai de casa** ou **vem até a praça**, nunca "desce". Não usar apartamento, andar, elevador, torre ou bloco ao falar do Golden Park.
+- A plataforma continua multi-tenant e atende também condomínios verticais; a regra acima vale para o conteúdo do Golden Park, não para a estrutura de dados.
+
 ## Regras de trabalho
 - Implementar uma fase por vez. Aguardar aprovação antes de iniciar a próxima.
 - Não declarar funcionalidade pronta sem testes.

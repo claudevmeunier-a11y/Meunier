@@ -92,7 +92,7 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
         <div className="perfis-corpo">
           <p>Além das vagas, existe uma segunda trava: <strong>no mesmo dia não entram dois Food Trucks do mesmo tipo principal</strong>. A regra olha o dia inteiro, não a vaga.</p>
           <p>Na prática: se já existe um truck de churros marcado para sexta, outro truck de churros não entra nessa sexta — nem mesmo numa vaga de categoria diferente. A tela avisa com o motivo, e não só com um "indisponível".</p>
-          <PorQue>sem essa trava, uma noite poderia ter churros na vaga de doce e churros-e-pastéis na vaga de salgado. Para o morador que desceu de casa, são dois churros. A variedade é o que faz o morador descer; se ele encontra sempre a mesma coisa, para de descer, e aí todo mundo vende menos.</PorQue>
+          <PorQue>sem essa trava, uma noite poderia ter churros na vaga de doce e churros-e-pastéis na vaga de salgado. Para o morador que saiu de casa, são dois churros. A variedade é o que traz o morador até a praça; se ele encontra sempre a mesma coisa, deixa de vir, e aí todo mundo vende menos.</PorQue>
           <p className="regras-nota">Fornecedores especiais, que atendem em outro horário e em outro ponto, ficam fora dessa conta.</p>
         </div>
       </details>

@@ -806,3 +806,11 @@ não releu nada. Agora a ficha é só preenchimento e aprovação, e a confirma�
 a cada agendamento — é a data concreta que está sendo assumida, então é ali que a confirmação
 pertence. A caixa já existia na tela de agendamento; o que mudou foi ela passar a gravar a data do
 aceite na ficha, que é o que a Administração consulta e o que resolve o aviso de versão nova.
+
+## 25/12 — Linguagem de condomínio horizontal
+
+As Regras de uso diziam que o morador "desce de casa". O Golden Park é uma associação de moradores
+horizontal: as pessoas moram em casas, não em apartamentos, e "descer" é vocabulário de prédio.
+Troquei por "sai de casa" e "vem até a praça", e registrei a regra no CLAUDE.md para não voltar.
+A estrutura de dados continua aceitando apartamento, torre e andar, porque a plataforma atende
+também condomínios verticais; o que mudou é o texto do Golden Park.
