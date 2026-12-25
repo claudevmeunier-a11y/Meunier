@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food: o gráfico "Fornecedores por categoria" passa a mostrar a legenda abaixo da rosca, em cartões com faixa de cor, nome, quantidade e percentual. Ganha espaço no celular. Opção `legendaCompacta` no gráfico, usada só aqui.
 - Agenda do morador e cartão "Hoje" do dashboard passam a usar a mesma fonte: visitas de Food Truck do sistema e eventos da associação. O arquivo do Google deixa de aparecer no dashboard. A visita cancelada no sistema não aparece mais como agendada.
 - Agenda do morador mostra a situação de cada visita de Food Truck: Confirmado (verde), Cancelado (vermelho), Faltou (amarelo) e A confirmar (neutro).
 - Menu lateral da administração reduzido a Agenda e Food Truck, mais Meu perfil e Sair. As telas de financeiro, notas fiscais, tesouraria e perfis seguem existindo, protegidas por permissão. Teste de financeiro atualizado para o novo menu.

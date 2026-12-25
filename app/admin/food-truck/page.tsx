@@ -251,7 +251,7 @@ export default async function Pagina({ searchParams }: {
             <div className="ig-paineis">
               <section className="ig-painel" aria-labelledby="ig-categorias">
                 <h3 id="ig-categorias">Fornecedores por categoria</h3>
-                <Rosca titulo="Fornecedores por categoria" centro={fornecedoresTotal} legendaCentro="cadastrados"
+                <Rosca titulo="Fornecedores por categoria" centro={fornecedoresTotal} legendaCentro="cadastrados" legendaCompacta
                   fatias={fornecedoresPorCategoria.map(({ categoria, total }) => ({ rotulo: ROTULO[categoria], valor: total, href: `/admin/food-truck/fornecedores?categoria=${categoria}`,
                     cor: categoria === 'salgado' ? '#c9a040' : categoria === 'doce' ? '#d97b7b' : '#3f8a5c' }))} />
                 <p className="ig-painel-rodape"><a href="/admin/food-truck/fornecedores">Ver todos os fornecedores ›</a></p>

@@ -33,7 +33,7 @@ export function IconeKpi({ chave }: { chave: keyof typeof ICONES }) {
 export type Fatia = { rotulo: string; valor: number; cor: string; href?: string };
 
 /** Rosca com o total no centro e legenda ao lado. */
-export function Rosca({ fatias, centro, legendaCentro, titulo, formatar }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string; formatar?: (v: number) => string }) {
+export function Rosca({ fatias, centro, legendaCentro, titulo, formatar, legendaCompacta = false }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string; formatar?: (v: number) => string; legendaCompacta?: boolean }) {
   const total = fatias.reduce((s, f) => s + f.valor, 0);
   const mostrar = formatar ?? ((v: number) => String(v));
   const centroTexto = String(centro);
@@ -41,7 +41,7 @@ export function Rosca({ fatias, centro, legendaCentro, titulo, formatar }: { fat
   let acumulado = 0;
   const descricao = fatias.map((f) => `${f.rotulo}: ${mostrar(f.valor)}`).join('; ');
   return (
-    <div className="ig-rosca">
+    <div className={legendaCompacta ? 'ig-rosca ig-rosca-compacta' : 'ig-rosca'}>
       <svg viewBox="0 0 110 110" width="118" height="118" role="img" aria-label={`${titulo}. ${descricao}`}>
         <circle cx="55" cy="55" r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth="16" />
         {total > 0 && fatias.map((f) => {

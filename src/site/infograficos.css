@@ -243,3 +243,12 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 /* O cartão das duas colunas precisa de mais largura que um indicador simples. */
 .ig-kpi-largo { grid-column: span 2; }
 @container (max-width: 420px) { .ig-kpi-largo { grid-column: span 1; } }
+
+/* Rosca com legenda em cartões abaixo (ex.: categorias de fornecedores): cada categoria com uma faixa de cor, nome e, embaixo, quantidade e percentual. */
+.ig-rosca-compacta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ig-rosca-compacta .ig-legenda { width: 100%; flex: none; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px 12px; }
+.ig-rosca-compacta .ig-legenda li, .ig-rosca-compacta .ig-legenda li > a { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+.ig-rosca-compacta .ig-legenda i { width: 100%; height: 4px; border-radius: 2px; }
+.ig-rosca-compacta .ig-legenda span { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.ig-rosca-compacta .ig-legenda strong { font-size: 1rem; }
+.ig-rosca-compacta .ig-legenda small { text-align: left; }
