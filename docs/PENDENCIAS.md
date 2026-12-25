@@ -3,7 +3,10 @@
 Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende do proprietário.
 
 ## Aguardando decisão do proprietário
-- [ ] Ativar a rotina de prazos do Food Truck em produção (falta automática às 16h, lembretes, expiração da fila) — `processarPrazos` não está agendada.
+- [ ] Conferir na Vercel se `CRON_SECRET` está definido em Production. Verificado em 25/12/2026: a
+  rotina **está** agendada no `vercel.json` (de hora em hora, das 10h às 18h) — a pendência antiga
+  dizia o contrário e estava errada. Sem `CRON_SECRET`, porém, a rota responde 401 e nada roda, e
+  só quem tem acesso à Vercel pode confirmar isso.
 - [ ] Conta de teste "Administração (teste sintético)" (`teste-administracao@teste.invalid`) está ativa em produção: desativar?
 - [ ] Coleta de CPF/RG e documentos da ficha: base legal (LGPD).
 - [ ] Conteúdo oficial do site (textos, contatos, horários, fotos).
@@ -20,6 +23,10 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Aplicar "Padronizar eventos existentes" em Configurações → Identidade visual dos eventos (conta Gestor do Sistema).
 - [ ] Definir a categoria dos fornecedores do Google Agenda sem pista no título (ex.: "Nossa…", "Elizab…", "Jujuda…", "YAKIF…", "Albera…", "Don…").
 - [ ] Testar um agendamento real de Food Truck e conferir o evento no Google Agenda.
+- [ ] A confirmação de presença começa em **01/02/2027** (parâmetro `confirmacao_desde` em
+  produção). Até lá, por decisão de negócio, **não** há lembrete nem falta automática: o último
+  lembrete registrado é de 20/12/2026 e isso é o esperado, não uma falha. Conferir a rotina de
+  verdade só será possível depois dessa data.
 
 ## Técnicas
 - [ ] Decidir com a diretoria: recapeamento asfáltico, construção/reforma e honorários de engenharia são custeio ou investimento.
