@@ -2,6 +2,10 @@
 
 Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a especificação prevalece.
 
+Contexto do projeto (de onde veio cada coisa, infraestrutura, decisões já tomadas):
+[docs/CONTEXTO.md](docs/CONTEXTO.md). É um retrato de 25/12/2026 — onde divergir do repositório, o
+repositório manda.
+
 ## Colaboração com ChatGPT e outros desenvolvedores
 - Regras comuns a todas as IAs em [AGENTS.md](AGENTS.md); seguir também aqui.
 - Antes de começar: `git pull`, ler os commits recentes (`git log -20`), `docs/PENDENCIAS.md`, `docs/STATUS_PROJETO.md` e o fim de `docs/REGISTRO_ATIVIDADES.md`.
