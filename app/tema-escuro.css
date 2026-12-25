@@ -3827,6 +3827,122 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .av-feita {
     color: hsl(136 39% 75%)
 }
+:where(html[data-tema="escuro"]) .mapa-desenho {
+    background: radial-gradient(circle at 50% 50%, #17402c 0%, #0f2c1e 55%, #0a2016 100%)
+}
+:where(html[data-tema="escuro"]) .mapa-halo {
+    fill: rgba(240, 207, 128, .07)
+}
+:where(html[data-tema="escuro"]) .mapa-centro-agenda {
+    background: rgba(10, 32, 22, .88);
+    border: 1px solid rgba(240, 207, 128, .45)
+}
+:where(html[data-tema="escuro"]) .mapa-ag-hoje {
+    border-bottom: 1px solid rgba(240, 207, 128, .25)
+}
+:where(html[data-tema="escuro"]) .mapa-ag-hoje strong {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .mapa-ag-hoje span {
+    color: #cfc8b6
+}
+:where(html[data-tema="escuro"]) .mapa-ag-dia {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .mapa-ag-nome {
+    color: #e8e2d2
+}
+:where(html[data-tema="escuro"]) .mapa-ag-vazio {
+    color: #a9a295
+}
+:where(html[data-tema="escuro"]) .mapa-no-alvo {
+    fill: transparent
+}
+:where(html[data-tema="escuro"]) .mapa-no-ponto {
+    fill: hsl(148 50% 78%);
+    stroke: rgba(199, 166, 107, .45)
+}
+:where(html[data-tema="escuro"]) .mapa-no text {
+    fill: #e8e2d2
+}
+:where(html[data-tema="escuro"]) .mapa-no-ativo .mapa-no-ponto {
+    fill: #f0cf80;
+    stroke: #fff6e0
+}
+:where(html[data-tema="escuro"]) .mapa-no-ativo text {
+    fill: #fff
+}
+:where(html[data-tema="escuro"]) .mapa-no-planejado text {
+    fill: #b9b3a3
+}
+:where(html[data-tema="escuro"]) .mapa-no:hover .mapa-no-ponto, :where(html[data-tema="escuro"]) .mapa-no-aberto .mapa-no-ponto {
+    stroke: #fff6e0
+}
+:where(html[data-tema="escuro"]) .mapa-no:hover text {
+    fill: #fff
+}
+:where(html[data-tema="escuro"]) .mapa-no:focus-visible {
+    outline: none
+}
+:where(html[data-tema="escuro"]) .mapa-no:focus-visible .mapa-no-ponto {
+    stroke: #fff
+}
+:where(html[data-tema="escuro"]) .mapa-dica {
+    border: 1px dashed hsl(43 15% 28%);
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .mapa-mini {
+    background: #18211c;
+    border: 1px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-planejado {
+    border-color: rgba(240, 207, 128, .4)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-link {
+    color: inherit
+}
+:where(html[data-tema="escuro"]) a.mapa-mini-link:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-faixa {
+    background: var(--ds-verde-escuro)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-nome {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .mapa-mini-icone {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-planejado .mapa-mini-faixa {
+    background: #4a5750
+}
+:where(html[data-tema="escuro"]) .mapa-mini-fechar {
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .mapa-mini-fechar:hover {
+    background: rgba(255, 255, 255, .14)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-fechar:focus-visible {
+    outline: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-corpo {
+    background: #18211c
+}
+:where(html[data-tema="escuro"]) .mapa-mini-resumo {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-sem {
+    color: hsl(120 5% 74%)
+}
+:where(html[data-tema="escuro"]) .mapa-mini-abrir {
+    color: hsl(45 55% 75%)
+}
+:where(html[data-tema="escuro"]) .mapa-numero strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .mapa-numero small {
+    color: hsl(120 5% 78%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

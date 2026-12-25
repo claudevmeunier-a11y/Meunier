@@ -834,3 +834,65 @@ parâmetro muda as duas telas de uma vez.
 Os três botões do "Meu perfil" ficaram em colunas automáticas: elas acompanham quantos botões estão
 visíveis, que muda conforme o que está aberto. No celular a fonte encolhe em vez de um botão descer
 sozinho para a linha de baixo, e "e-mail" ganhou hífen não separável para não quebrar como "e-/mail".
+
+## 2026-12-25 — Mapa de gestão do Golden Park
+
+Pedido: "Agora cria o mapa de gestão do Golden Park", a partir de uma referência visual de um
+"mapa da empresa": um quadro escuro em que cada departamento é um painel numerado em volta de uma
+constelação central.
+
+Decisões:
+
+1. **O estado de cada módulo é derivado, não declarado.** A lista de módulos diz quais telas do
+   Administrativo implementam cada um; o estado sai de `MENU_ADMINISTRATIVO_LIBERADO`. Assim o mapa
+   não pode envelhecer para o lado errado: quando um módulo for liberado, ele acende sozinho, e
+   enquanto não for, não há como escrever "em operação" nele (regra 11). O teste trava isso.
+2. **Tela da Diretoria, com permissão própria (`gestao.mapa`, migração 0134).** Correção do dono no
+   meio do trabalho: o mapa é instrumento de gestão. Quem administra opera um módulo por vez; quem
+   dirige precisa do conjunto. Não se reaproveitou permissão operacional.
+3. **Numeração por importância para uma associação de moradores**, e não pela ordem em que os
+   módulos foram construídos: primeiro o que afeta todo mundo todo dia, por último as conveniências.
+4. **O estado está escrito, não só na cor** (selo "Em operação" / "Pronto, ainda não liberado" /
+   "Previsto"), e módulo fora de operação não vira link para lugar nenhum.
+
+Visual: fundo escuro com clarão central, neon feito com filtro SVG (`feGaussianBlur` + `feMerge`)
+aplicado só nos ramos e nós acesos — sombra de CSS não serve, pinta a figura inteira. O centro passou por três ideias, nesta ordem: a logomarca escrita, a árvore da Olivia e, por fim,
+a agenda. A escolha final é da agenda porque ela é o que todos os setores têm em comum — e, entre
+três desenhos de agenda que foram ao dono para comparar (lista do que vem aí, mês com dias
+marcados, régua de sete dias), ficou a lista: as outras duas mostram quantos dias têm compromisso,
+mas não dizem o que é cada um, que é justamente a pergunta de quem dirige. A lista junta eventos
+da associação e visitas de Food Truck na ordem da data, cada compromisso numa linha só, com o
+nome recortado por reticências quando não cabe.
+
+Estado hoje, por pedido do dono ("vamos considerar somente o que a gente está trabalhando"):
+Administrativo, Agenda e Food Truck em operação, todo o resto previsto — o Morador incluído, mesmo
+com o portal no ar. O Administrativo entra como em operação por confirmação do dono: é o perfil que
+aprova as fichas e cuida dos agendamentos e das faltas, e sem ele o Food Truck não funcionaria.
+Como as telas dele ainda não estão no menu enxuto, a derivação sozinha o marcaria como previsto, o
+que seria falso; a exceção está nomeada em `EM_OPERACAO_CONFIRMADA`, com a data da confirmação.
+
+O desenho passou por duas rodadas. A segunda virou os módulos em cards presos à linha da Olivia;
+vendo pronto, o dono preferiu voltar à constelação e abrir o setor ao tocar no módulo — que é o
+que ficou. Cada módulo é um botão do desenho; o setor aberto vai em `?setor=` e um mini card abre
+ao lado do próprio módulo, dentro do desenho, com resumo e números — e o card inteiro leva para a
+tela do módulo. A seleção na URL, em vez de estado
+de componente, mantém a tela servida pelo servidor, faz o botão de voltar funcionar e deixa o
+setor ser enviado por link. O alvo de toque de cada módulo é bem maior que o ponto desenhado,
+porque o ponto é pequeno demais para o dedo e o rótulo fica longe dele.
+
+O posicionamento do mini card custou três tentativas, todas medidas com Playwright nos 11 setores
+em cinco larguras. O que funcionou: âncora em porcentagem do palco (o SVG escala, então pixels
+descolam do ponto), `min()` com uma folga vinda do CSS para o card avançar na margem do quadro só
+onde ela existe, o rótulo do módulo aberto escondido (o nome já está no cabeçalho do card) e,
+abaixo de 1000px, o card inteiro sob o desenho — ali não cabe nada ao lado sem cobrir o módulo.
+
+Os números do Food Truck — fornecedores, visitas marcadas, faltas a tratar e fila — reaproveitam
+`indicadoresFoodTruck`, para o mapa e o painel nunca divergirem sobre o mesmo fato.
+
+Estoque e frota passaram do Patrimônio para o Administrativo, e a tela saiu de `/admin` para
+`/diretoria/mapa`, com layout próprio sem menu lateral.
+
+Medido com Playwright a 360/390/430/1100 px: 0 colisões entre os 11 rótulos, nenhum rótulo fora do
+quadro (o viewBox foi de 520 para 620 de largura porque "Administrativo" era cortado na direita), e
+a logomarca centrada e dentro do círculo.
+

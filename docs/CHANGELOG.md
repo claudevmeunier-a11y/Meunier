@@ -1,5 +1,29 @@
 # Changelog
 
+
+## Mapa de gestão do Golden Park (Diretoria)
+
+- Nova tela **Mapa de gestão**, no menu da Diretoria (`/admin/mapa`): a associação inteira em uma
+  tela, sem menu lateral. No centro, a data de hoje e os próximos compromissos da associação
+  (eventos e visitas de Food Truck na mesma lista) — é a agenda que liga todos os setores. Em
+  volta, um módulo por ponto; tocar num
+  módulo abre um mini card ao lado dele, dentro do próprio desenho, com o resumo e os números
+  daquele setor; o card inteiro leva para a tela do módulo. O setor aberto vai na URL (`?setor=`),
+  então o voltar funciona e o link pode ser enviado. O Food Truck mostra fornecedores, visitas
+  marcadas, faltas a tratar e fila, dos mesmos indicadores do painel do módulo. Abaixo de 1000px
+  o card abre inteiro sob o desenho, porque ao lado ele cobriria o módulo.
+- Os módulos são numerados por importância para uma associação de moradores: Administrativo,
+  Agenda, Morador, Financeiro, Segurança, Manutenção, Obras, Jurídico, Patrimônio, Food Truck e
+  Restaurante. O mesmo número aparece no ramo e no painel.
+- O estado de cada módulo é **derivado** da navegação liberada (`MENU_ADMINISTRATIVO_LIBERADO`),
+  nunca escrito à mão: o mapa não consegue anunciar como operacional um módulo que ninguém abre
+  (regra 11). Módulo fora de operação não vira link. Hoje: Administrativo, Agenda e Food Truck em
+  operação; o resto previsto. Estoque e frota passaram do Patrimônio para o Administrativo.
+- Migração `0134_mapa_gestao_diretoria.sql`: permissão `gestao.mapa`, concedida à Diretoria e ao
+  Gestor do Sistema. O Administrativo opera um módulo por vez; a visão do conjunto é de quem dirige.
+- A tela fica em `/diretoria/mapa`, com layout próprio sem lateral (`LayoutAdmin semLateral`).
+- Os números do Food Truck só são lidos para quem tem `food_truck.gerenciar`.
+
 ## [Não lançado]
 - Food Truck: o botão "Avaliações" passou a se chamar "Minhas avaliações", e a tela mostra, abaixo da nota do fornecedor, a média dos Food Trucks da mesma categoria, com quantos fornecedores entram na conta e se ele está acima, abaixo ou na média.
 - Administrativo: novo botão "Regras de uso" no menu, com a mesma tela que o fornecedor vê — a mesma página, não uma cópia, para os dois textos não divergirem.

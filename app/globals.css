@@ -2993,3 +2993,87 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .av-comentario-campo { width: 100%; box-sizing: border-box; min-height: 68px; padding: 8px 10px; border: 1px solid var(--ds-borda); border-radius: 10px; font: inherit; font-size: .92rem; resize: vertical; }
 .av-visita-acoes { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .av-feita { font-size: .85rem; color: #2f6b3f; font-weight: 600; }
+
+/* ---- Mapa de gestão ---- */
+.mapa { display: grid; gap: 16px; }
+/* O desenho é o palco do mini card: largura igual à do SVG, para a âncora em porcentagem cair
+   exatamente sobre o ponto do módulo. */
+.mapa-desenho { width: 100%; max-width: 900px; margin: 0 auto; box-sizing: border-box; background: radial-gradient(circle at 50% 50%, #17402c 0%, #0f2c1e 55%, #0a2016 100%); border-radius: 18px; padding: 10px; }
+.mapa-palco { position: relative; width: 100%; max-width: 640px; margin: 0 auto; }
+.mapa-tela { position: relative; }
+.mapa-desenho svg { display: block; width: 100%; height: auto; }
+
+.mapa-halo { fill: rgba(240, 207, 128, .07); }
+
+/* O centro: a data de hoje e os próximos compromissos. É o que liga todos os setores. */
+.mapa-centro-agenda { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: rgba(10, 32, 22, .88); border: 1px solid rgba(240, 207, 128, .45); box-shadow: 0 0 26px rgba(240, 207, 128, .18); }
+.mapa-ag-hoje { margin: 0; display: flex; align-items: center; gap: 9px; padding-bottom: 7px; border-bottom: 1px solid rgba(240, 207, 128, .25); }
+.mapa-ag-hoje strong { font-family: var(--fonte-titulos); font-size: 2.2rem; line-height: 1; color: var(--ds-dourado); }
+.mapa-ag-hoje span { font-size: .64rem; line-height: 1.25; color: #cfc8b6; text-transform: uppercase; letter-spacing: .04em; }
+.mapa-ag-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+/* Cada compromisso numa linha só: o dia numa coluna fixa e o nome recortado com reticências. */
+.mapa-ag-lista li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.mapa-ag-dia { font-size: .6rem; font-weight: 700; color: var(--ds-dourado); text-transform: uppercase; }
+.mapa-ag-nome { font-size: .7rem; color: #e8e2d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapa-ag-vazio { margin: 0; font-size: .72rem; color: #a9a295; }
+
+/* Cada módulo é um botão: alvo de toque grande, foco visível e estado dito em palavras. */
+.mapa-no { cursor: pointer; }
+.mapa-no-alvo { fill: transparent; }
+.mapa-no-ponto { fill: #10301f; stroke: rgba(199, 166, 107, .45); stroke-width: 1.5; }
+.mapa-no text { fill: #e8e2d2; font-size: 13px; font-weight: 600; }
+.mapa-no-ativo .mapa-no-ponto { fill: #f0cf80; stroke: #fff6e0; stroke-width: 1.8; }
+.mapa-no-ativo text { fill: #fff; }
+.mapa-no-planejado .mapa-no-ponto { stroke-dasharray: 3 3; }
+.mapa-no-planejado text { fill: #b9b3a3; font-weight: 500; }
+.mapa-no:hover .mapa-no-ponto, .mapa-no-aberto .mapa-no-ponto { stroke: #fff6e0; stroke-width: 3; }
+.mapa-no:hover text { fill: #fff; }
+.mapa-no-aberto text { opacity: 0; }
+.mapa-no:focus-visible { outline: none; }
+.mapa-no:focus-visible .mapa-no-ponto { stroke: #fff; stroke-width: 3.5; }
+
+.mapa-dica { margin: 0; padding: 14px; border: 1px dashed var(--ds-borda); border-radius: 14px; text-align: center; color: #55625a; font-size: .92rem; }
+
+/* O mini card do setor, ancorado ao lado do módulo, dentro do próprio desenho. */
+.mapa-mini { position: absolute; z-index: 2; width: 220px; max-width: calc(100% - 24px); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); border: 1px solid var(--ds-dourado); }
+.mapa-mini-dir, .mapa-mini-esq { transform: translateY(-50%); }
+.mapa-mini-planejado { border-color: rgba(240, 207, 128, .4); }
+
+.mapa-mini-link { display: grid; color: inherit; text-decoration: none; border-radius: inherit; overflow: hidden; }
+a.mapa-mini-link:hover .mapa-mini-abrir { text-decoration: underline; }
+a.mapa-mini-link:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: -3px; }
+.mapa-mini-faixa { display: flex; align-items: center; gap: 8px; padding: 9px 40px 9px 12px; background: var(--ds-verde-escuro); }
+.mapa-mini-nome { font-family: var(--fonte-titulos); font-size: 1rem; font-weight: 600; color: #f5efe0; }
+.mapa-mini-icone { display: inline-flex; color: var(--ds-dourado); flex: 0 0 auto; }
+.mapa-mini-icone svg { width: 18px; height: 18px; }
+.mapa-mini-planejado .mapa-mini-faixa { background: #4a5750; }
+.mapa-mini-fechar { position: absolute; top: 6px; right: 7px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #f5efe0; font-size: 1.25rem; line-height: 1; text-decoration: none; }
+.mapa-mini-fechar:hover { background: rgba(255, 255, 255, .14); }
+.mapa-mini-fechar:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: 1px; }
+
+.mapa-mini-corpo { display: grid; gap: 7px; padding: 11px 12px; justify-items: start; background: #fff; }
+.mapa-mini-resumo { font-size: .82rem; line-height: 1.45; color: #55625a; }
+.mapa-mini-sem { font-size: .78rem; color: #6a756e; }
+.mapa-mini-abrir { font-size: .82rem; font-weight: 700; color: #7d6520; }
+
+/* Em tela estreita não há lugar ao lado do ponto: o card desce para baixo do desenho. */
+@media (min-width: 1000px) {
+  .mapa-desenho { padding: 14px 130px; --mapa-folga: 122px; }
+}
+
+@media (max-width: 999px) {
+  .mapa-mini { position: static; width: auto; max-width: none; transform: none; margin-top: 10px; }
+}
+
+.mapa-mini-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; width: 100%; }
+.mapa-numero { display: grid; }
+.mapa-numero strong { font-family: var(--fonte-titulos); font-size: 1.3rem; line-height: 1.1; color: var(--ds-verde-escuro); }
+.mapa-numero small { font-size: .68rem; color: #55625a; }
+
+/* Em tela estreita o desenho encolhe junto com o SVG e não sobra vão no meio: encolher o
+   calendário até caber ali o deixaria ilegível, então ele sai do centro e fica acima do mapa. */
+@media (max-width: 700px) {
+  .mapa-tela { display: grid; gap: 10px; }
+  .mapa-centro-agenda { position: static; transform: none; justify-self: center; width: 100%; max-width: 320px; }
+  .mapa-no text { font-size: 15px; }
+}
