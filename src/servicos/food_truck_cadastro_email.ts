@@ -41,6 +41,8 @@ export type EnvioPedido = {
 };
 
 export const LIMITE_DIARIO_ORGANIZACAO = 20;
+/** Motivo registrado quando o teto diário barra a criação da conta; é o único limite que recebe resposta. */
+const TETO_DIARIO = 'teto diário atingido';
 const VALIDADE_PRIMEIRO_ACESSO_HORAS = 72;
 
 const REMETENTES_AUTOMATICOS = /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce[s]?|notifica(c|ç)(o|õ)es|notifications?)@/i;
@@ -96,6 +98,22 @@ function textoResposta(nome: string, link: string): string {
   ].join('\n');
 }
 
+/**
+ * Resposta quando o teto diário é atingido. O pedido não se perde: a Administração é avisada
+ * e o fornecedor sabe que foi recebido, em vez de ficar sem retorno e reenviar.
+ */
+function textoTetoDiario(): string {
+  return [
+    'Olá!',
+    '',
+    'Recebemos seu pedido de cadastro no Food Truck do Golden Park.',
+    'Hoje chegaram muitos pedidos, então o seu será tratado pela Administração em seguida.',
+    'Você receberá o passo a passo para criar seu acesso assim que isso acontecer. Não é preciso enviar outra mensagem.',
+    '',
+    'Associação Golden Park',
+  ].join('\n');
+}
+
 function textoJaCadastrado(entrar: string): string {
   return [
     'Olá!',
@@ -142,22 +160,32 @@ export async function processarPedidoCadastroEmail(
       [organizacaoId, email],
     )).rows[0].n as number;
     if (doRemetente > 0) { await gravar('limite', 'pedido repetido em 24 h'); return { tipo: 'limite', motivo: 'pedido repetido em 24 h' }; }
-    const doDia = (await c.query(
-      `SELECT count(*)::int AS n FROM servicos.pedidos_cadastro_food_truck_email
-        WHERE organizacao_id = $1 AND resultado = 'conta_criada' AND recebido_em > now() - interval '24 hours'`,
-      [organizacaoId],
-    )).rows[0].n as number;
-    if (doDia >= (opcoes.limiteDiario ?? LIMITE_DIARIO_ORGANIZACAO)) { await gravar('limite', 'teto diário atingido'); return { tipo: 'limite', motivo: 'teto diário atingido' }; }
+    // Quem já tem acesso é atendido antes do teto: ele não cria conta, então não deve ser barrado por ele.
     const vinculo = (await c.query(
       `SELECT 1 FROM identidade.participacoes p JOIN identidade.usuarios u ON u.id = p.usuario_id
         WHERE p.organizacao_id = $1 AND u.email = $2 AND p.excluido_em IS NULL`,
       [organizacaoId, email],
     )).rows[0];
     if (vinculo) { await gravar('ja_cadastrado', null); return { tipo: 'ja_cadastrado' }; }
+    const doDia = (await c.query(
+      `SELECT count(*)::int AS n FROM servicos.pedidos_cadastro_food_truck_email
+        WHERE organizacao_id = $1 AND resultado = 'conta_criada' AND recebido_em > now() - interval '24 hours'`,
+      [organizacaoId],
+    )).rows[0].n as number;
+    if (doDia >= (opcoes.limiteDiario ?? LIMITE_DIARIO_ORGANIZACAO)) { await gravar('limite', TETO_DIARIO); return { tipo: 'limite', motivo: TETO_DIARIO }; }
     return { tipo: 'criar' };
   });
 
   if (decisao.tipo === 'duplicado') return { resultado: 'duplicado' };
+  if (decisao.tipo === 'limite' && decisao.motivo === TETO_DIARIO) {
+    // Pedido repetido em 24 h não recebe resposta, para não realimentar envios em série.
+    await envio.responder({ para: email!, assunto: 'Recebemos seu pedido · Food Truck Golden Park', texto: textoTetoDiario() });
+    await envio.avisarAdministracao({
+      assunto: 'Pedido de cadastro de Food Truck acima do teto diário',
+      texto: 'Um pedido de cadastro chegou depois do teto diário e não gerou conta automaticamente.\nO fornecedor foi avisado de que a Administração vai tratá-lo. Cadastre-o pela Central de Food Trucks ou peça que ele reenvie amanhã.',
+    });
+    return { resultado: 'limite', motivo: decisao.motivo };
+  }
   if (decisao.tipo === 'ignorado' || decisao.tipo === 'limite') return { resultado: decisao.tipo, motivo: decisao.motivo };
   const entrar = `${opcoes.urlPublica}/entrar`;
   if (decisao.tipo === 'ja_cadastrado') {

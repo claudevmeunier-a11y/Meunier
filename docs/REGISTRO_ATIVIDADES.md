@@ -2,6 +2,15 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-25 — Claude Code — Food Truck: ordem e resposta do teto diário no cadastro por e-mail
+- Atividade: no pedido de cadastro por e-mail, a checagem de "já tem acesso" passou para antes do teto diário, e o teto passou a responder ao fornecedor e a avisar a Administração.
+- Motivo: os dois defeitos apareceriam juntos no lançamento. Dos 111 fornecedores, 33 não têm e-mail e escreveriam no mesmo dia; com teto de 20, treze criariam conta nenhuma e, pela ordem antiga, os 78 que já têm cadastro também seriam barrados depois do vigésimo. Sem resposta, todos reenviariam e cairiam no limite de um pedido por remetente a cada 24 h.
+- Arquivos modificados: src/servicos/food_truck_cadastro_email.ts; tests/food_truck_cadastro_email.test.ts; docs.
+- Decisões técnicas: o teto conta só `conta_criada`, então atender antes quem já tem vínculo não afrouxa o limite — apenas deixa de punir quem não o consome. Só o teto diário responde; pedido repetido em 24 h continua em silêncio, para não realimentar envios em série. O motivo virou constante (`TETO_DIARIO`), já que agora decide o fluxo e não só o registro.
+- Testes realizados: 2 testes novos; suíte completa (979 passando) e typecheck ok. As 3 falhas de `tests/backup.test.ts` são anteriores e locais (falta `MEUNIER_CHAVE_BACKUP` no `.env.test`).
+- Resultado da publicação: PR aberto, aguardando autorização.
+- Pendências e próxima etapa: avaliar limite de fornecedores por tipo de comida (pedido do proprietário em 25/12); hoje 110 das 111 fichas estão sem `tipos_alimento`, então a regra só teria efeito conforme os fornecedores classificarem a ficha.
+
 ### 2026-12-25 — Claude Code — Food Truck: vínculo de pedido por e-mail a ficha existente
 - Atividade: tela "Vincular cadastro" na Central do Food Truck, para a Administração apontar que um pedido recebido por e-mail é de um fornecedor que já tem ficha. O e-mail verdadeiro passa para a ficha existente, que preserva histórico, visitas futuras e vaga fixa; a conta aberta pelo pedido é removida e o fornecedor recebe um novo link de primeiro acesso.
 - Motivo: dos 111 fornecedores em produção, 33 estão com e-mail provisório (`pendente.%`) porque foram cadastrados a partir do grupo de WhatsApp e nunca informaram o endereço. Todos os 33 têm histórico, 7 têm visitas futuras e 4 têm vaga fixa. Sem o vínculo, o pedido por e-mail criaria um cadastro paralelo e deixaria tudo isso órfão.
