@@ -6,7 +6,7 @@ import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financ
 import { montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
-import { ColunasComparadas, IconeKpi, Medidor, Rosca, Tendencia } from '@/src/site/infograficos';
+import { BarrasRotuladas, ColunasComparadas, IconeKpi, Medidor, Rosca, Tendencia } from '@/src/site/infograficos';
 import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
 
 export const dynamic = 'force-dynamic';
@@ -64,6 +64,13 @@ export default async function Pagina() {
   const { exercicio, meses, composicao } = painel;
   const ultimo = meses[meses.length - 1]!;
   const cobertura = exercicio.cobertura ?? 0;
+  // O espelho da cobertura: o que cabe numa barra que vai de zero a toda a receita.
+  const consumo = exercicio.consumoDaReceita ?? 0;
+  const precisaReajuste = (exercicio.reajusteParaEquilibrio ?? 0) > 0;
+  // Quanto o custeio ainda pode crescer antes de passar da arrecadação.
+  const folga = consumo > 0 ? (100 / consumo) * 100 - 100 : 0;
+  // A mesma conta em reais: o que a unidade paga menos o que ela custa.
+  const diferenca = exercicio.diferencaPorUnidade ?? 0;
   const deficit = exercicio.deficitMensalMedio;
   const periodo = `${nomeMes(meses[0]!.competencia)} a ${nomeMes(ultimo.competencia)}`;
 
@@ -76,10 +83,14 @@ export default async function Pagina() {
 
       <section className="ig-kpis" aria-label="Indicadores da tesouraria">
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: cobertura >= 100 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 0 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">O que o morador paga cobre o custeio?</span><IconeKpi chave="cobertura" /></span>
-          <strong className="ig-num"><PercentualAnimado valor={cobertura} /></strong>
-          <small>{cobertura >= 100 ? 'A arrecadação paga a operação' : 'Falta cobrir a operação'} · realizado</small>
-          <Medidor pct={cobertura} rotulo="Cobertura da arrecadação sobre o custeio" />
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Quanto da arrecadação a operação consome</span><IconeKpi chave="cobertura" /></span>
+          <strong className="ig-num"><PercentualAnimado valor={consumo} /></strong>
+          <small>
+            {consumo <= 100
+              ? `Sobram ${(100 - consumo).toFixed(1).replace('.', ',')}% do que entra`
+              : `Falta ${(consumo - 100).toFixed(1).replace('.', ',')}% para fechar`} · realizado
+          </small>
+          <Medidor pct={consumo} rotulo="Parte da arrecadação consumida pelo custeio" />
         </div>
 
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#1d392b', ['--ig-i' as string]: 1 }}>
@@ -100,19 +111,26 @@ export default async function Pagina() {
           <small>Média do período · {reaisCurto.format(Math.abs(deficit * meses.length))} acumulados</small>
         </div>
 
-        <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#c9a040', ['--ig-i' as string]: 4 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Reajuste para equilibrar</span><IconeKpi chave="alerta" /></span>
-          <strong className="ig-num">
-            {(exercicio.reajusteParaEquilibrio ?? 0) > 0
-              ? <PercentualAnimado valor={exercicio.reajusteParaEquilibrio ?? 0} />
-              : <span>—</span>}
-          </strong>
-          <small>
-            {(exercicio.reajusteParaEquilibrio ?? 0) > 0
-              ? 'Sobre o que se paga hoje, para cobrir a operação'
-              : 'A arrecadação de hoje já cobre a operação'}
-          </small>
-        </div>
+        {/* Quando falta, o cartão diz quanto reajustar. Quando sobra, a pergunta
+            vira outra: quanto o custeio pode subir antes de faltar. Um traço no
+            lugar do número não respondia nenhuma das duas. */}
+        {precisaReajuste ? (
+          <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#c9a040', ['--ig-i' as string]: 4 }}>
+            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Falta na taxa de cada unidade</span><IconeKpi chave="alerta" /></span>
+            <strong className="ig-num"><ValorAnimado valor={Math.abs(diferenca)} /></strong>
+            <small>
+              Por mês, para cobrir a operação · {(exercicio.reajusteParaEquilibrio ?? 0).toFixed(1).replace('.', ',')}% de reajuste
+            </small>
+          </div>
+        ) : (
+          <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#3f8a5c', ['--ig-i' as string]: 4 }}>
+            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Sobra na taxa de cada unidade</span><IconeKpi chave="balanca" /></span>
+            <strong className="ig-num"><ValorAnimado valor={diferenca} /></strong>
+            <small>
+              Por mês, acima do que a unidade custa · {folga.toFixed(1).replace('.', ',')}% de folga
+            </small>
+          </div>
+        )}
       </section>
 
       {cobertura >= 100 && (
@@ -154,19 +172,21 @@ export default async function Pagina() {
       <div className="ig-paineis ig-paineis-tesouraria">
         <section className="ig-painel" aria-labelledby="tes-composicao">
           <h3 id="tes-composicao">Em que o dinheiro é gasto</h3>
-          <Rosca
+          <BarrasRotuladas
             titulo="Composição do custeio no período"
-            centro={curto(exercicio.custeio / meses.length)}
-            legendaCentro="média/mês"
             formatar={reaisCurto.format}
-            fatias={composicao.slice(0, 8).map((c, i) => ({
+            fatias={composicao.map((c, i) => ({
               rotulo: c.nome,
               valor: Math.round(c.valor),
               cor: CORES[i % CORES.length]!,
             }))}
           />
           <div className="ig-painel-rodape">
-            <span>{composicao.length} grupos de despesa no período</span>
+            {/* Os valores são a soma do período, não a média: dizer qual é evita
+                que alguém os compare com o custo mensal por unidade. */}
+            <span>
+              {composicao.length} grupos · total de {meses.length} meses, {reaisCurto.format(Math.round(exercicio.custeio))}
+            </span>
           </div>
         </section>
 

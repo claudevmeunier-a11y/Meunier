@@ -864,3 +864,17 @@
 - Botão "Buscar notas no e-mail" na tela, para quem tem fiscal.registrar.
 - Variáveis de ambiente: ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET e ZOHO_REFRESH_TOKEN; os
   domínios (ZOHO_DOMINIO_CONTAS e ZOHO_DOMINIO_API) só mudam fora do Brasil.
+
+## Radar financeiro: a barra, o cartão de reajuste e a composição
+- A barra do primeiro cartão media a cobertura, que cresce quando está bom: enchia
+  justamente quando não havia problema, e transbordava quando ia bem. Agora mede quanto
+  da arrecadação a operação consome — 100% é toda a receita do mês, e passar disso é
+  gastar mais do que entra. É o espelho da cobertura, e o que cabe numa barra.
+- O cartão de reajuste mostrava um traço quando não havia reajuste a fazer. Agora diz,
+  em reais por unidade, o que falta ou o que sobra em relação ao que a unidade custa —
+  a mesma conta que o leitor faz com os dois cartões de valor ao lado, com o percentual
+  no rodapé. Há teste travando essa coerência.
+- A composição do custeio virou barras com o rótulo dentro: nome e percentual à esquerda,
+  valor à direita. Mostra todos os grupos, não só os oito maiores, e o rodapé diz que os
+  valores são a soma do período — antes o centro da rosca trazia a média mensal ao lado
+  de valores acumulados.

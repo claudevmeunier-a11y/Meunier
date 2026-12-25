@@ -145,7 +145,9 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 .ig-medidor-trilho { position: relative; height: 10px; border-radius: 999px; background: var(--ig-trilho); overflow: hidden; }
 .ig-medidor-cheio { display: block; height: 100%; border-radius: 999px; }
 .ig-medidor-marca { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ig-texto); opacity: .45; }
-.ig-medidor-escala { display: flex; justify-content: space-between; margin-top: 4px; font-size: .68rem; color: var(--ig-suave); }
+.ig-medidor-escala { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: .68rem; color: var(--ig-suave); }
+/* A marca do fim do trilho é a receita inteira, não um limite de escala. */
+.ig-medidor-sobra { margin-left: auto; }
 .ig-medidor-cem { margin-right: 18%; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,3 +182,31 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 /* Tabela larga em tela estreita: rola na horizontal em vez de espremer as colunas. */
 .ig-tabela-rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .ig-tabela-rolavel > table { min-width: 560px; }
+
+/* Barras rotuladas: o texto fica sobre o trilho inteiro, para caber mesmo
+   quando a parte colorida é curta. O preenchimento é translúcido, de modo que
+   o mesmo texto escuro se lê dentro e fora dele. */
+.ig-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ig-barra-linha {
+  position: relative; display: flex; align-items: center; min-height: 38px;
+  padding: 0 12px; border-radius: 8px; overflow: hidden;
+  background: var(--ig-trilho, #eef2ef);
+}
+.ig-barra-preenchida {
+  position: absolute; inset: 0 auto 0 0; border-radius: 8px; opacity: .26;
+}
+.ig-barra-linha::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--ig-cor-linha, transparent);
+}
+.ig-barra-texto {
+  position: relative; display: flex; align-items: baseline; gap: 10px;
+  width: 100%; justify-content: space-between;
+}
+.ig-barra-nome { color: var(--ig-texto, #17301f); font-size: .9rem; line-height: 1.25; }
+.ig-barra-pct { color: var(--ig-suave); font-variant-numeric: tabular-nums; }
+.ig-barra-valor { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .95rem; }
+@container (max-width: 300px) {
+  .ig-barra-texto { flex-direction: column; align-items: flex-start; gap: 0; }
+  .ig-barra-linha { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+}

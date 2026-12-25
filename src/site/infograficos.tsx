@@ -204,17 +204,75 @@ export function ColunasComparadas({
  * Medidor de cobertura: a barra anda até o percentual e a marca dos 100% fica fixa,
  * para o gestor ver num relance se a taxa paga o custeio ou fica aquém dele.
  */
-export function Medidor({ pct, rotulo }: { pct: number; rotulo: string }) {
-  // Acima de 125% a escala satura, senão a marca dos 100% some para a esquerda.
+export function Medidor({
+  pct,
+  rotulo,
+}: {
+  /** Quanto do total foi consumido. 100 é o total inteiro. */
+  pct: number;
+  rotulo: string;
+}) {
+  // O trilho é o todo disponível. Passar de 100% significa gastar mais do que
+  // entrou, e aí a barra transborda para dentro da faixa de alerta.
   const escala = Math.min(125, Math.max(0, pct));
-  const cor = pct >= 100 ? '#3f8a5c' : pct >= 95 ? '#c9a040' : '#c0504d';
+  const cor = pct > 100 ? '#c0504d' : pct > 97 ? '#c9a040' : '#3f8a5c';
   return (
     <div className="ig-medidor" role="img" aria-label={`${rotulo}: ${pct.toFixed(1)}%`}>
       <div className="ig-medidor-trilho">
-        <span className="ig-medidor-cheio ig-barra-cheia" style={{ width: `${(escala / 125) * 100}%`, background: cor }} />
+        <span
+          className="ig-medidor-cheio ig-barra-cheia"
+          style={{ width: `${(escala / 125) * 100}%`, background: cor }}
+        />
         <span className="ig-medidor-marca" style={{ left: `${(100 / 125) * 100}%` }} aria-hidden="true" />
       </div>
-      <div className="ig-medidor-escala" aria-hidden="true"><span>0%</span><span className="ig-medidor-cem">100%</span></div>
+      <div className="ig-medidor-escala" aria-hidden="true">
+        <span>0%</span>
+        <span className="ig-medidor-cem">toda a receita</span>
+      </div>
     </div>
+  );
+}
+
+/**
+ * Barras empilhadas verticalmente, uma por categoria, com o rótulo dentro.
+ *
+ * O preenchimento colorido mostra a proporção; o texto fica sobre o trilho
+ * inteiro, e não só sobre a parte pintada, senão as categorias pequenas
+ * ficariam com o nome espremido num pedaço de barra de poucos pixels.
+ */
+export function BarrasRotuladas({
+  fatias,
+  formatar,
+  titulo,
+}: {
+  fatias: { rotulo: string; valor: number; cor: string }[];
+  formatar: (v: number) => string;
+  titulo: string;
+}) {
+  const total = fatias.reduce((s, f) => s + f.valor, 0);
+  if (total <= 0) return null;
+  const maior = Math.max(...fatias.map((f) => f.valor));
+  return (
+    <ul className="ig-barras" aria-label={titulo}>
+      {fatias.map((f, i) => {
+        const parte = (f.valor / total) * 100;
+        return (
+          <li key={f.rotulo} className="ig-barra-linha" style={{ ['--ig-i' as string]: i }}>
+            <span
+              className="ig-barra-preenchida ig-barra-cheia"
+              // A escala é pela maior fatia, para que a diferença entre elas se veja.
+              style={{ width: `${(f.valor / maior) * 100}%`, background: f.cor }}
+              aria-hidden="true"
+            />
+            <span className="ig-barra-texto">
+              <span className="ig-barra-nome">
+                {f.rotulo} <span className="ig-barra-pct">({parte.toFixed(1).replace('.', ',')}%)</span>
+              </span>
+              <strong className="ig-barra-valor">{formatar(f.valor)}</strong>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

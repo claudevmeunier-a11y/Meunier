@@ -59,6 +59,18 @@ export type PainelTesouraria = {
     cobertura: number | null;
     custeioPorUnidade: number | null;
     taxaPorUnidade: number | null;
+    /**
+     * Quanto da arrecadação a operação consome, em percentual. É o espelho da
+     * cobertura, e o que cabe numa barra: 100% é toda a receita do mês. Acima
+     * de 100% a operação custa mais do que entra.
+     */
+    consumoDaReceita: number | null;
+    /**
+     * Diferença por unidade entre o que ela paga e o que ela custa. Positiva
+     * quando sobra, negativa quando o reajuste é preciso — e é esse o valor
+     * que falta na taxa de cada um.
+     */
+    diferencaPorUnidade: number | null;
     /** Diferença média por mês entre o que o morador paga e o que o custeio consome. */
     deficitMensalMedio: number;
     /** Reajuste que zeraria o déficit, em percentual sobre o que se paga hoje. */
@@ -154,8 +166,16 @@ export function montarPainel(
       investimento: reais(soma('investimento')),
       resultadoOperacional: reais(unificada - custeio),
       cobertura: custeio > 0 ? (unificada / custeio) * 100 : null,
+      // Sem receita não há o que consumir, e dividir por zero não diria nada.
+      consumoDaReceita: unificada > 0 ? (custeio / unificada) * 100 : null,
       custeioPorUnidade: unidades > 0 ? reais(Math.round(custeio / n / unidades)) : null,
       taxaPorUnidade: unidades > 0 ? reais(Math.round(unificada / n / unidades)) : null,
+      // Pelos mesmos arredondamentos dos dois cartões acima, para que a conta
+      // que o leitor faz de cabeça bata com a que a tela mostra.
+      diferencaPorUnidade:
+        unidades > 0
+          ? reais(Math.round(unificada / n / unidades) - Math.round(custeio / n / unidades))
+          : null,
       deficitMensalMedio: reais(Math.round((unificada - custeio) / n)),
       // Quanto o que o morador paga teria de subir para o custeio se pagar sozinho.
       reajusteParaEquilibrio: unificada > 0 ? ((custeio - unificada) / unificada) * 100 : null,

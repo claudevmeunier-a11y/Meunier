@@ -136,3 +136,56 @@ describe('painel da tesouraria', () => {
     expect(p.exercicio.custeioPorUnidade).toBeNull();
   });
 });
+
+describe('coerência entre o percentual e os valores por unidade', () => {
+  it('o consumo é o custo da unidade dividido pelo que ela paga', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    const { custeioPorUnidade, taxaPorUnidade, consumoDaReceita } = p.exercicio;
+    // Os três cartões da tela dizem a mesma coisa: dois em reais, um em percentual.
+    const pelaUnidade = ((custeioPorUnidade as number) / (taxaPorUnidade as number)) * 100;
+    expect(consumoDaReceita as number).toBeCloseTo(pelaUnidade, 6);
+  });
+
+  it('é o espelho da cobertura', () => {
+    const { cobertura, consumoDaReceita } = montarPainel([mes('2026-01')], plano, dePara, 10).exercicio;
+    expect((cobertura as number) * (consumoDaReceita as number)).toBeCloseTo(10000, 4);
+  });
+
+  it('passa de 100% quando a operação custa mais do que entra', () => {
+    // Custeio de 1800 contra 1100 de arrecadação.
+    const p = montarPainel([mes('2026-01', 1000, 1200)], plano, dePara, 10);
+    expect(p.exercicio.consumoDaReceita as number).toBeGreaterThan(100);
+    expect(p.exercicio.cobertura as number).toBeLessThan(100);
+  });
+
+  it('fica abaixo de 100% quando sobra', () => {
+    // Taxa de 2000: arrecadação de 2100 contra custeio de 1200.
+    const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
+    expect(p.exercicio.consumoDaReceita as number).toBeCloseTo(57.14, 1);
+  });
+});
+
+describe('diferença por unidade', () => {
+  it('é o que a unidade paga menos o que ela custa', () => {
+    const { taxaPorUnidade, custeioPorUnidade, diferencaPorUnidade } =
+      montarPainel([mes('2026-01')], plano, dePara, 10).exercicio;
+    // A conta que o leitor faz de cabeça com os dois cartões tem de bater.
+    expect(diferencaPorUnidade).toBe((taxaPorUnidade as number) - (custeioPorUnidade as number));
+  });
+
+  it('é negativa quando falta, e esse é o valor que falta na taxa de cada um', () => {
+    // Custeio de 1800 contra 1100 de arrecadação, em 10 unidades.
+    const p = montarPainel([mes('2026-01', 1000, 1200)], plano, dePara, 10);
+    expect(p.exercicio.diferencaPorUnidade as number).toBeLessThan(0);
+    expect(p.exercicio.diferencaPorUnidade).toBe(110 - 180);
+  });
+
+  it('é positiva quando sobra', () => {
+    const p = montarPainel([mes('2026-01', 2000)], plano, dePara, 10);
+    expect(p.exercicio.diferencaPorUnidade as number).toBeGreaterThan(0);
+  });
+
+  it('não existe sem unidades cadastradas', () => {
+    expect(montarPainel([mes('2026-01')], plano, dePara, 0).exercicio.diferencaPorUnidade).toBeNull();
+  });
+});
