@@ -32,36 +32,79 @@ export function IconeKpi({ chave }: { chave: keyof typeof ICONES }) {
 
 export type Fatia = { rotulo: string; valor: number; cor: string; href?: string };
 
-/** Rosca com o total no centro e legenda ao lado. */
-export function Rosca({ fatias, centro, legendaCentro, titulo, formatar, legendaCompacta = false }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string; formatar?: (v: number) => string; legendaCompacta?: boolean }) {
+/**
+ * Rosca com o total no centro e rótulos por fora, ligados à fatia por uma linha.
+ * Os rótulos ficam fora do desenho para não espremer o texto em tela estreita, que era o
+ * que partia os nomes letra a letra na legenda ao lado. Quando dois caem na mesma altura,
+ * o de baixo desce o necessário para não encobrir o de cima.
+ */
+export function Rosca({ fatias, centro, legendaCentro, titulo, formatar }: { fatias: Fatia[]; centro: string | number; legendaCentro: string; titulo: string; formatar?: (v: number) => string }) {
   const total = fatias.reduce((s, f) => s + f.valor, 0);
   const mostrar = formatar ?? ((v: number) => String(v));
   const centroTexto = String(centro);
-  const R = 42; const C = 2 * Math.PI * R;
-  let acumulado = 0;
+  const LARGURA = 360, ALTURA = 200, cx = 180, cy = 97, R = 52, ESPESSURA = 16;
+  const C = 2 * Math.PI * R;
   const descricao = fatias.map((f) => `${f.rotulo}: ${mostrar(f.valor)}`).join('; ');
+
+  let somaAngulo = 0;
+  const marcas = fatias.filter((f) => f.valor > 0).map((f) => {
+    const meio = somaAngulo + f.valor / 2;
+    somaAngulo += f.valor;
+    const angulo = (meio / total) * 2 * Math.PI - Math.PI / 2;
+    const borda = R + ESPESSURA / 2;
+    return {
+      fatia: f,
+      pct: Math.round((f.valor * 100) / total),
+      direita: Math.cos(angulo) >= 0,
+      x1: cx + Math.cos(angulo) * borda, y1: cy + Math.sin(angulo) * borda,
+      x2: cx + Math.cos(angulo) * (borda + 12), y2: cy + Math.sin(angulo) * (borda + 12),
+      y: cy + Math.sin(angulo) * (borda + 12),
+    };
+  });
+  const ALTURA_ROTULO = 32, TOPO = 18, BASE = ALTURA - 18;
+  for (const lado of [true, false]) {
+    const grupo = marcas.filter((m) => m.direita === lado).sort((a, b) => a.y - b.y);
+    let minimo = TOPO;
+    for (const m of grupo) { m.y = Math.max(m.y, minimo); minimo = m.y + ALTURA_ROTULO; }
+    let maximo = BASE;
+    for (const m of [...grupo].reverse()) { m.y = Math.min(m.y, maximo); maximo = m.y - ALTURA_ROTULO; }
+  }
+  const temLink = marcas.some((m) => m.fatia.href);
+  // Fatia zerada não tem onde apontar na rosca; vai numa linha à parte para o número não sumir da tela.
+  const zerados = fatias.filter((f) => f.valor === 0);
+
+  let acumulado = 0;
   return (
-    <div className={legendaCompacta ? 'ig-rosca ig-rosca-compacta' : 'ig-rosca'}>
-      <svg viewBox="0 0 110 110" width="118" height="118" role="img" aria-label={`${titulo}. ${descricao}`}>
-        <circle cx="55" cy="55" r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth="16" />
+    <div className="ig-rosca">
+      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} role={temLink ? 'group' : 'img'} aria-label={`${titulo}. ${descricao}`}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--ig-trilho)" strokeWidth={ESPESSURA} />
         {total > 0 && fatias.map((f) => {
           const parte = (f.valor / total) * C;
-          const el = parte > 0 ? <circle key={f.rotulo} className="ig-fatia" cx="55" cy="55" r={R} fill="none" stroke={f.cor} strokeWidth="16"
-            strokeDasharray={`${parte} ${C - parte}`} strokeDashoffset={-acumulado} transform="rotate(-90 55 55)"
+          const el = parte > 0 ? <circle key={f.rotulo} className="ig-fatia" cx={cx} cy={cy} r={R} fill="none" stroke={f.cor} strokeWidth={ESPESSURA}
+            strokeDasharray={`${parte} ${C - parte}`} strokeDashoffset={-acumulado} transform={`rotate(-90 ${cx} ${cy})`}
             style={{ ['--ig-c' as string]: C, ['--ig-o' as string]: -acumulado }} /> : null;
           acumulado += parte;
           return el;
         })}
-        <text x="55" y="54" textAnchor="middle" className="ig-rosca-num" {...(centroTexto.length > 7 ? { textLength: 62, lengthAdjust: 'spacingAndGlyphs' as const } : {})}>{centroTexto}</text>
-        <text x="55" y="70" textAnchor="middle" className="ig-rosca-leg" {...(legendaCentro.length > 9 ? { textLength: 56, lengthAdjust: 'spacingAndGlyphs' } : {})}>{legendaCentro}</text>
-      </svg>
-      <ul className="ig-legenda">
-        {fatias.map((f) => {
-          const pct = total ? Math.round((f.valor * 100) / total) : 0;
-          const corpo = <><i style={{ background: f.cor }} aria-hidden="true" /><span>{f.rotulo}</span><strong>{mostrar(f.valor)}</strong><small>{pct}%</small></>;
-          return <li key={f.rotulo}>{f.href ? <a href={f.href}>{corpo}</a> : corpo}</li>;
+        <text x={cx} y={cy - 1} textAnchor="middle" className="ig-rosca-num" {...(centroTexto.length > 7 ? { textLength: 62, lengthAdjust: 'spacingAndGlyphs' as const } : {})}>{centroTexto}</text>
+        <text x={cx} y={cy + 15} textAnchor="middle" className="ig-rosca-leg" {...(legendaCentro.length > 9 ? { textLength: 56, lengthAdjust: 'spacingAndGlyphs' as const } : {})}>{legendaCentro}</text>
+        {marcas.map((m) => {
+          const xCotovelo = m.direita ? cx + 86 : cx - 86;
+          const xTexto = m.direita ? xCotovelo + 6 : xCotovelo - 6;
+          const conteudo = (
+            <>
+              <polyline className="ig-chamada-linha" points={`${m.x1},${m.y1} ${m.x2},${m.y2} ${xCotovelo},${m.y}`} fill="none" />
+              <circle cx={xCotovelo} cy={m.y} r="2.5" fill={m.fatia.cor} />
+              <text x={xTexto} y={m.y - 3} textAnchor={m.direita ? 'start' : 'end'} className="ig-chamada-nome">{m.fatia.rotulo}</text>
+              <text x={xTexto} y={m.y + 12} textAnchor={m.direita ? 'start' : 'end'} className="ig-chamada-valor">{mostrar(m.fatia.valor)} · {m.pct}%</text>
+            </>
+          );
+          return m.fatia.href
+            ? <a key={m.fatia.rotulo} href={m.fatia.href} className="ig-chamada" aria-label={`${m.fatia.rotulo}: ${mostrar(m.fatia.valor)}, ${m.pct}%`}>{conteudo}</a>
+            : <g key={m.fatia.rotulo} className="ig-chamada">{conteudo}</g>;
         })}
-      </ul>
+      </svg>
+      {zerados.length > 0 && <p className="ig-rosca-zerados">{zerados.map((f) => `${f.rotulo}: 0`).join(' · ')}</p>}
     </div>
   );
 }

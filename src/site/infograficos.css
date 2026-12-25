@@ -1,17 +1,18 @@
 /* Infográficos do dashboard do Food Truck. Cores do Design System (verde-escuro e dourado) com tons de apoio. */
 :root { --ig-trilho: #edf1ee; --ig-texto: #19422c; --ig-suave: #536d5c; }
 html[data-tema="escuro"] { --ig-trilho: #2b3a31; --ig-texto: #e3efe7; --ig-suave: #b9c9be; }
-.ig-rosca { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.ig-rosca svg { flex: 0 0 auto; }
+.ig-rosca { display: block; }
+.ig-rosca svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; overflow: visible; }
 .ig-rosca-num { font-size: 22px; font-weight: 700; fill: var(--ig-texto); }
 .ig-rosca-leg { font-size: 9px; fill: var(--ig-suave); }
-.ig-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1 1 170px; min-width: min(100%, 158px); }
-.ig-legenda li > a, .ig-legenda li { display: grid; grid-template-columns: 12px 1fr auto 40px; align-items: center; gap: 8px; font-size: .86rem; color: var(--ig-texto); text-decoration: none; }
-.ig-legenda li > a { border-radius: 6px; padding: 3px 4px; margin: -3px -4px; }
-.ig-legenda li > a:hover, .ig-legenda li > a:focus-visible { background: var(--ds-status-ok-fundo); }
-.ig-legenda i { width: 12px; height: 12px; border-radius: 3px; }
-.ig-legenda strong { font-size: .95rem; }
-.ig-legenda small { color: var(--ig-suave); text-align: right; }
+/* Rótulos por fora da rosca, ligados à fatia por uma linha. */
+.ig-chamada-linha { stroke: var(--ig-suave); stroke-width: 1; opacity: .5; }
+.ig-chamada-nome { font-size: 12.5px; font-weight: 600; fill: var(--ig-texto); }
+.ig-chamada-valor { font-size: 11.5px; fill: var(--ig-suave); font-variant-numeric: tabular-nums; }
+.ig-rosca a.ig-chamada { text-decoration: none; cursor: pointer; }
+.ig-rosca a.ig-chamada:hover .ig-chamada-nome, .ig-rosca a.ig-chamada:focus-visible .ig-chamada-nome { text-decoration: underline; }
+.ig-rosca a.ig-chamada:hover .ig-chamada-linha, .ig-rosca a.ig-chamada:focus-visible .ig-chamada-linha { opacity: 1; }
+.ig-rosca-zerados { margin: 2px 0 0; text-align: center; font-size: .78rem; color: var(--ig-suave); }
 .ig-barra { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .ig-barra-trilho { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.75); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(25,66,44,.08); }
 .ig-barra-trilho > span { display: block; height: 100%; border-radius: 999px; }
@@ -70,10 +71,8 @@ html[data-tema="escuro"] .ig-barra-trilho { background: rgba(0,0,0,.25); }
 .ig-painel { box-shadow: 0 1px 2px rgba(16, 40, 27, .04), 0 8px 24px rgba(16, 40, 27, .06); border-color: rgba(25, 66, 44, .08); border-radius: 16px; padding: 18px 20px; animation: ig-surgir .5s ease both .25s; }
 .ig-painel h3 { font-size: 1rem; font-weight: 700; }
 .ig-barra-trilho { height: 8px; background: var(--ig-trilho); box-shadow: none; }
-.ig-rosca svg, .ig-anel svg { width: 124px; height: 124px; }
-.ig-rosca, .ig-anel { justify-content: center; }
-.ig-legenda { gap: 4px; }
-.ig-legenda li > a { padding: 6px 8px; margin: 0; }
+.ig-anel svg { width: 124px; height: 124px; }
+.ig-anel { justify-content: center; }
 @media (prefers-reduced-motion: reduce) {
   .ig-kpi, .ig-painel, .ig-fatia, .ig-barra-cheia, .ig-linha, .ig-area, .ig-ponto, .ig-num-anim { animation: none !important; }
 }
@@ -173,15 +172,6 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 @container (max-width: 160px) { .ig-num { font-size: 1.1rem; } .ig-kpi small { font-size: .68rem; } }
 /* Rótulo do indicador: até duas linhas, sem empurrar o número para fora. */
 .ig-kpi-rotulo { overflow-wrap: anywhere; }
-/* Legenda da rosca: nome longo quebra entre palavras; o valor nunca se parte. */
-.ig-legenda li > a, .ig-legenda li { grid-template-columns: 12px minmax(0, 1fr) auto 38px; }
-.ig-legenda span { overflow-wrap: break-word; hyphens: none; }
-.ig-legenda strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
-@container (max-width: 230px) {
-  .ig-legenda li > a, .ig-legenda li { grid-template-columns: 12px minmax(0, 1fr); row-gap: 2px; }
-  .ig-legenda strong { grid-column: 2; }
-  .ig-legenda small { grid-column: 2; text-align: left; }
-}
 
 /* Tabela larga em tela estreita: rola na horizontal em vez de espremer as colunas. */
 .ig-tabela-rolavel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -244,11 +234,3 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 .ig-kpi-largo { grid-column: span 2; }
 @container (max-width: 420px) { .ig-kpi-largo { grid-column: span 1; } }
 
-/* Rosca com legenda em cartões abaixo (ex.: categorias de fornecedores): cada categoria com uma faixa de cor, nome e, embaixo, quantidade e percentual. */
-.ig-rosca-compacta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.ig-rosca-compacta .ig-legenda { width: 100%; flex: none; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px 12px; }
-.ig-rosca-compacta .ig-legenda li, .ig-rosca-compacta .ig-legenda li > a { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
-.ig-rosca-compacta .ig-legenda i { width: 100%; height: 4px; border-radius: 2px; }
-.ig-rosca-compacta .ig-legenda span { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-.ig-rosca-compacta .ig-legenda strong { font-size: 1rem; }
-.ig-rosca-compacta .ig-legenda small { text-align: left; }

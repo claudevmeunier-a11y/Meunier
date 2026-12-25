@@ -681,3 +681,13 @@ teste que olhasse só a conta 4.1.2 não pegaria a próxima tela que o trouxesse
 ## 25/12 — Agenda do morador e dashboard do Food Truck
 
 O cartão "Hoje" do dashboard mostrava uma visita cancelada da Trattoria: a consulta juntava o arquivo do Google, que tinha o registro desativado, e não olhava o estado da visita. Agora o dashboard usa só o que o morador vê na agenda: visitas do sistema e eventos da associação. Para o morador, cada visita aparece com a situação (Confirmado, Cancelado, Faltou ou A confirmar). O menu lateral da administração ficou com Agenda e Food Truck, por pedido do gestor. A tela de financeiro continua protegida por permissão, e o teste que exigia o item no menu foi atualizado.
+
+## 25/12 — Gráficos de rosca da Central do Food
+
+No celular a legenda ao lado da rosca ficava com uns 20 px de largura, e nomes como "Confirmadas"
+desciam letra por letra. A primeira tentativa foi pôr a legenda em cartões abaixo da rosca; resolveu
+a largura, mas ainda separava a cor do valor que ela representa. A versão publicada segue o modelo de
+relatório que o gestor indicou: os rótulos ficam fora do desenho, cada um ligado à sua fatia por uma
+linha, com nome em cima e quantidade e percentual embaixo. Os rótulos que caem na mesma altura são
+afastados por cálculo, e cada rótulo continua levando à lista filtrada. Fatia com valor zero não tem
+onde apontar na rosca, então vai numa linha de texto abaixo do gráfico, para o número não sumir.
