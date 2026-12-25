@@ -29,7 +29,11 @@ export type ParametrosFoodTruck = {
   regrasOficiaisDesde?: string | null;
 };
 
-/** Vigentes enquanto a organização não salva os próprios parâmetros. */
+/**
+ * Vigentes enquanto a organização não salva os próprios parâmetros. São um ponto de partida, não a
+ * regra da casa: o Golden Park usa hora limite 17h, gravada na Parametrização. Toda tela que mostra
+ * esses números ao fornecedor lê a Parametrização da organização, nunca estes valores.
+ */
 export const PARAMETROS_PADRAO: ParametrosFoodTruck = {
   vagas: { salgado: 2, doce: 1, livre: 1 },
   visitasSemana: 1, visitasMes: 31, horaInicio: 18, horaFim: 22, horaLimite: 16, mesesBloqueio: [1, 3, 6], cancelaApartir: 2, confirmacaoDesde: null, regrasOficiaisDesde: null,

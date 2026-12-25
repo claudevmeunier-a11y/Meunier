@@ -716,3 +716,36 @@ dividida ao meio. O espaço foi para 16 px. Só aumentar o vão fazia os campos 
 "dezembro de 2026", então a largura mínima subiu junto, e abaixo de 380 px de tela cada campo passa
 a ocupar a sua linha, os dois do mesmo tamanho. Conferido em 320, 375, 390, 430, 768 e 1200 px: em
 todas as larguras os dois campos têm o mesmo tamanho e 16 px de vão quando ficam lado a lado.
+
+## 25/12 — Regras de uso do Food Truck
+
+Nova tela no menu do fornecedor. O objetivo é prático: quando os Food Trucks entrarem no sistema,
+as mesmas perguntas vão chegar à Administração dezenas de vezes, e ter tudo escrito permite
+responder com um link em vez de repetir a explicação.
+
+A tela não é um regulamento jurídico; é uma aula. Cada regra vem com uma caixa "Por que é assim",
+porque regra sem motivo é obedecida de má vontade e contestada na primeira falta. As explicações
+visuais são feitas em HTML e CSS, não em imagem: o caminho do cadastro à visita em seis etapas, as
+vagas do dia por categoria, a semana de domingo a sábado com o dia ocupado, a linha do tempo do dia
+da visita e o quadro que contrasta cancelar com não confirmar. Em HTML elas respondem ao tamanho da
+tela, funcionam no tema escuro e são lidas por leitor de tela, o que uma imagem não faz.
+
+O ponto mais importante da página é essa diferença entre cancelar e não confirmar: cancelar não gera
+falta, não conta na semana e chama a fila de espera; não confirmar vira falta automática e não chama
+ninguém. É o que mais vai gerar reclamação, e está em três lugares da tela.
+
+Os números saem da Parametrização da organização, nunca escritos à mão. Regra divulgada que diverge
+da regra aplicada é pior do que regra nenhuma: o fornecedor seguiria a tela, levaria uma falta e
+teria razão. Em produção a hora limite é 17h, e é isso que a tela mostra. O valor padrão do código
+(16h) só vale para organização que nunca salvou parâmetros, e ficou comentado como tal.
+
+O conteúdo ficou em `conteudo.tsx`, separado da página, para poder ser renderizado e conferido sem
+sessão nem banco. Foi assim que as telas desta entrega foram verificadas.
+
+## 25/12 — Filtro de período e botões da Central do Food
+
+Os campos "De" e "Até" continuavam encostados. O flex dava larguras diferentes conforme o conteúdo
+e, quando eu aumentava o vão, um dos campos descia de linha em tela estreita. Troquei por uma grade
+de duas colunas iguais: largura idêntica, 16 px de vão e sempre na mesma linha, medido em 320, 390,
+430, 768 e 1200 px. Os botões "Consultar agendamentos" e "Gerenciar fornecedores" passaram a dividir
+a linha em duas colunas iguais, com altura menor.

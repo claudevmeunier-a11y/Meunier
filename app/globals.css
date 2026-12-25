@@ -2848,3 +2848,72 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .ft-situacao-cancelada { background: #f8d7d4; color: #8c1d18; }
 .ft-situacao-falta { background: #fbf0c9; color: #6b5210; }
 .ft-situacao-agendada { background: #ece8dc; color: #4a4a4a; }
+
+/* ---- Regras de uso do Food Truck ---- */
+.regras-tela p { line-height: 1.6; }
+.regras-tela .perfis-corpo > p { margin: 0 0 12px; }
+.regras-tela .perfis-corpo > :last-child { margin-bottom: 0; }
+.regras-bloco-chave { border-color: var(--ds-dourado); }
+.regras-destaque { padding: 12px 14px; border-radius: 10px; background: #f6f1e2; border-left: 4px solid var(--ds-dourado); }
+.regras-porque { padding: 12px 14px; border-radius: 10px; background: #eef3ee; border-left: 4px solid var(--ds-verde-escuro); color: #27352c; }
+.regras-nota { font-size: .92rem; color: #55625a; }
+.regras-lista { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 7px; }
+.regras-lista-num { list-style: decimal; }
+
+/* Caminho do cadastro à visita */
+.regras-fluxo { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.regras-fluxo > li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--ds-borda); border-radius: 12px; }
+.regras-fluxo-num { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ds-verde-escuro); color: #f5efe0; font-weight: 700; }
+.regras-fluxo strong { display: block; color: var(--ds-verde-escuro); }
+.regras-fluxo p { margin: 2px 0 0; font-size: .94rem; }
+
+/* Vagas do dia */
+.regras-vagas { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.regras-vagas > li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--ds-borda); border-left-width: 5px; border-radius: 12px; }
+.regras-vaga-qtd { font-size: 1.7rem; font-weight: 700; color: var(--ds-verde-escuro); line-height: 1; }
+.regras-vaga-rotulo { font-size: .9rem; color: #55625a; }
+.regras-vaga-salgado { border-left-color: #c9a040; }
+.regras-vaga-doce { border-left-color: #d97b7b; }
+.regras-vaga-livre { border-left-color: #3f8a5c; }
+
+/* Semana de domingo a sábado */
+.regras-semana { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.regras-semana > li { display: grid; gap: 4px; justify-items: center; padding: 8px 2px; border: 1px solid var(--ds-borda); border-radius: 10px; font-size: .78rem; color: #55625a; }
+.regras-semana-dia { font-weight: 600; }
+.regras-semana-marca { min-height: 1em; font-size: .68rem; }
+.regras-semana > li.regras-semana-marcado { background: var(--ds-verde-escuro); border-color: var(--ds-verde-escuro); color: #f5efe0; }
+.regras-semana-marcado .regras-semana-marca { color: var(--ds-dourado); font-weight: 700; }
+
+/* Linha do tempo do dia da visita */
+.regras-tempo { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.regras-tempo > li { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border-left: 3px solid var(--ds-dourado); background: #faf8f2; border-radius: 0 10px 10px 0; }
+.regras-tempo-hora { flex: 0 0 92px; font-weight: 700; color: var(--ds-verde-escuro); }
+.regras-tempo p { margin: 0; font-size: .94rem; }
+.regras-tempo-limite { font-weight: 600; }
+
+/* Cancelar x não confirmar */
+.regras-contraste { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.regras-contraste > div { padding: 14px; border: 1px solid var(--ds-borda); border-radius: 12px; }
+.regras-contraste h3 { margin: 0 0 8px; font-size: 1rem; }
+.regras-contraste ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; font-size: .94rem; }
+.regras-contraste-bom { background: #eef5ef; border-color: #bcd6c3; }
+.regras-contraste-bom h3 { color: #1d5b2c; }
+.regras-contraste-ruim { background: #fbeeec; border-color: #e3bdb7; }
+.regras-contraste-ruim h3 { color: #8c1d18; }
+.regras-escada { padding: 12px 14px; border-radius: 10px; background: #fbf4e6; font-weight: 500; }
+
+/* Perguntas frequentes */
+.regras-faq { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.regras-faq > li { border: 1px solid var(--ds-borda); border-radius: 12px; overflow: hidden; }
+.regras-faq summary { list-style: none; cursor: pointer; padding: 13px 16px; font-weight: 600; color: var(--ds-verde-escuro); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.regras-faq summary::-webkit-details-marker { display: none; }
+.regras-faq summary::after { content: "+"; flex: 0 0 auto; font-size: 1.3rem; line-height: 1; color: var(--ds-dourado); }
+.regras-faq details[open] > summary::after { content: "\2212"; }
+.regras-faq summary:hover { background: rgba(199, 166, 107, 0.14); }
+.regras-faq summary:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: -3px; }
+.regras-faq-resposta { padding: 0 16px 14px; border-top: 1px solid var(--ds-borda); }
+.regras-faq-resposta p { margin: 12px 0 0; font-size: .95rem; }
+@media (max-width: 600px) {
+  .regras-tempo-hora { flex-basis: 78px; font-size: .9rem; }
+  .regras-semana > li { font-size: .7rem; padding: 7px 1px; }
+}

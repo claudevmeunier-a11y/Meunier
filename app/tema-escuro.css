@@ -3647,6 +3647,106 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: #202b25;
     color: hsl(120 5% 81%)
 }
+:where(html[data-tema="escuro"]) .regras-bloco-chave {
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .regras-destaque {
+    background: hsl(45 35% 18%);
+    border-left: 4px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .regras-porque {
+    background: hsl(120 17% 17%);
+    border-left: 4px solid hsl(144 30% 45%);
+    color: hsl(141 15% 77%)
+}
+:where(html[data-tema="escuro"]) .regras-nota {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .regras-fluxo > li {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-fluxo-num {
+    background: var(--ds-verde-escuro);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .regras-fluxo strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .regras-vagas > li {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-vaga-qtd {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .regras-vaga-rotulo {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .regras-vaga-salgado {
+    border-left-color: #c9a040
+}
+:where(html[data-tema="escuro"]) .regras-vaga-doce {
+    border-left-color: hsl(0 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-vaga-livre {
+    border-left-color: #3f8a5c
+}
+:where(html[data-tema="escuro"]) .regras-semana > li {
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .regras-semana > li.regras-semana-marcado {
+    background: var(--ds-verde-escuro);
+    border-color: hsl(144 30% 45%);
+    color: #f5efe0
+}
+:where(html[data-tema="escuro"]) .regras-semana-marcado .regras-semana-marca {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .regras-tempo > li {
+    border-left: 3px solid var(--ds-dourado);
+    background: #101713
+}
+:where(html[data-tema="escuro"]) .regras-tempo-hora {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .regras-contraste > div {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-contraste-bom {
+    background: hsl(129 26% 17%);
+    border-color: hsl(136 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-contraste-bom h3 {
+    color: hsl(135 52% 76%)
+}
+:where(html[data-tema="escuro"]) .regras-contraste-ruim {
+    background: hsl(8 35% 17%);
+    border-color: hsl(8 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-contraste-ruim h3 {
+    color: hsl(3 55% 75%)
+}
+:where(html[data-tema="escuro"]) .regras-escada {
+    background: hsl(40 35% 17%)
+}
+:where(html[data-tema="escuro"]) .regras-faq > li {
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .regras-faq summary {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .regras-faq summary::after {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .regras-faq summary:hover {
+    background: rgba(199, 166, 107, 0.14)
+}
+:where(html[data-tema="escuro"]) .regras-faq summary:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .regras-faq-resposta {
+    border-top: 1px solid hsl(43 15% 28%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
