@@ -12,6 +12,11 @@ import { obterPool } from '@/src/nucleo/pool';
 export async function areaInicialDoContexto(ctx: Contexto): Promise<string> {
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   if (permissoes.has('sistema.configurar')) return '/admin/painel';
+  // Quem administra entra no painel, que é a tela de trabalho dele. Antes caía no portal do
+  // morador, porque o administrador também tem `portal.acessar`.
+  if (permissoes.has('gestao.mapa') && (permissoes.has('ocorrencias.administrar') || permissoes.has('servicos.decidir'))) {
+    return '/admin/painel';
+  }
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) return '/portal/food-truck';
   return '/portal';
 }

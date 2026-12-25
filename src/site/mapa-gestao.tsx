@@ -55,11 +55,15 @@ export function MapaGestao({
   agenda,
   saudacao,
   nome,
+  atalhos = [],
 }: {
   modulos: ModuloDoMapa[];
   agenda: AgendaDoMapa;
   saudacao: string;
   nome: string;
+  /** Telas que não são setores (Meu perfil, Regras de uso). Sem menu lateral, é por aqui que se
+   *  chega a elas: nenhuma tela do perfil pode ficar sem caminho (regra 19). */
+  atalhos?: { rotulo: string; href: string }[];
 }) {
   // Em operação primeiro: é onde há número para acompanhar. Dentro de cada grupo vale a ordem de
   // importância da lista de módulos, que não muda.
@@ -96,6 +100,12 @@ export function MapaGestao({
         </li>
         {ordenados.map((m) => <BlocoModulo key={m.id} modulo={m} />)}
       </ul>
+
+      {atalhos.length > 0 && (
+        <nav className="painel-mapa-atalhos" aria-label="Outras telas">
+          {atalhos.map((a) => <Link key={a.href} href={a.href}>{a.rotulo}</Link>)}
+        </nav>
+      )}
     </div>
   );
 }

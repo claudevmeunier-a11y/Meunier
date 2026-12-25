@@ -3904,6 +3904,19 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .ag-vazio {
     color: var(--pm-fraco)
 }
+:where(html[data-tema="escuro"]) .painel-mapa-atalhos {
+    border-top: 1px solid rgba(255, 255, 255, .08)
+}
+:where(html[data-tema="escuro"]) .painel-mapa-atalhos a {
+    color: var(--pm-ouro);
+    border: 1px solid rgba(240, 207, 128, .28)
+}
+:where(html[data-tema="escuro"]) .painel-mapa-atalhos a:hover {
+    background: rgba(240, 207, 128, .1)
+}
+:where(html[data-tema="escuro"]) .painel-mapa-atalhos a:focus-visible {
+    outline: 3px solid var(--pm-ouro-forte)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

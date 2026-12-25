@@ -84,13 +84,16 @@ export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: Readonly
 
 
 /**
- * Telas da administração que rodam sem o menu lateral, porque já têm a sua própria navegação no
- * alto. Duas barras de navegação na mesma tela só repetem caminho e roubam espaço.
+ * Caminhos que rodam sem o menu lateral.
  *
- * Vale só para o Administrativo. O portal do fornecedor de Food Truck (`/portal/food-truck`) tem
- * o seu próprio menu lateral e não é tocado por isto.
+ * O Administrativo inteiro: a navegação dele é o painel da tela inicial, onde cada setor é um
+ * bloco com os seus números. Um menu lateral ao lado disso só repetiria o mesmo caminho e tiraria
+ * espaço da tela. "Sair" fica no cabeçalho, como já acontece no Gestor do sistema.
+ *
+ * O portal do fornecedor de Food Truck (`/portal/food-truck`) e o portal do morador mantêm o seu
+ * menu lateral: não são tocados por isto.
  */
-export const TELAS_SEM_MENU_LATERAL = ['/admin/food-truck'] as const;
+export const TELAS_SEM_MENU_LATERAL = ['/admin'] as const;
 
 export function semMenuLateral(caminho: string): boolean {
   return TELAS_SEM_MENU_LATERAL.some((t) => caminho === t || caminho.startsWith(`${t}/`));

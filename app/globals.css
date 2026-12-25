@@ -3052,6 +3052,11 @@ a.bloco-link:focus-visible { outline: 3px solid var(--pm-ouro-forte); outline-of
 .ag-nome { font-size: .76rem; color: var(--pm-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-vazio { font-size: .74rem; color: var(--pm-fraco); }
 
+.painel-mapa-atalhos { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.painel-mapa-atalhos a { font-size: .74rem; font-weight: 600; color: var(--pm-ouro); text-decoration: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(240, 207, 128, .28); }
+.painel-mapa-atalhos a:hover { background: rgba(240, 207, 128, .1); }
+.painel-mapa-atalhos a:focus-visible { outline: 3px solid var(--pm-ouro-forte); outline-offset: 2px; }
+
 @media (max-width: 420px) {
   .painel-mapa { padding: 14px; border-radius: 18px; }
   .painel-mapa-grade { grid-template-columns: minmax(0, 1fr); }

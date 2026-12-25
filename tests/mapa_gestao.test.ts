@@ -278,22 +278,55 @@ describe('o painel é a tela inicial do Administrativo e da Diretoria', () => {
 });
 
 describe('telas com navegação própria no alto', () => {
-  it('a tela do Food Truck no Administrativo roda sem o menu lateral', () => {
-    expect(semMenuLateral('/admin/food-truck')).toBe(true);
-    expect(semMenuLateral('/admin/food-truck/fornecedores')).toBe(true);
+  it('o Administrativo inteiro roda sem o menu lateral', () => {
+    for (const c of ['/admin', '/admin/painel', '/admin/food-truck', '/admin/food-truck/fornecedores', '/admin/usuarios']) {
+      expect(semMenuLateral(c), c).toBe(true);
+    }
   });
 
   it('o portal do fornecedor e as demais telas mantêm o menu lateral', () => {
     // O login do fornecedor não é tocado: ele tem o seu próprio menu lateral.
     expect(semMenuLateral('/portal/food-truck')).toBe(false);
-    expect(semMenuLateral('/admin/painel')).toBe(false);
-    expect(semMenuLateral('/admin/usuarios')).toBe(false);
+    expect(semMenuLateral('/portal')).toBe(false);
+    expect(semMenuLateral('/meu-perfil')).toBe(false);
     // Um caminho que só começa igual não conta.
-    expect(semMenuLateral('/admin/food-truck-relatorio')).toBe(false);
+    expect(semMenuLateral('/administradora')).toBe(false);
   });
 
   it('a estrutura decide pelo caminho, e não tela por tela', () => {
     const e = readFileSync('src/site/admin/estrutura-admin.tsx', 'utf8');
     expect(e).toContain('semMenuLateral(caminho');
+  });
+});
+
+describe('nada fica sem caminho quando o menu lateral sai', () => {
+  it('o painel leva a Meu perfil e às telas que não são setores (regra 19)', () => {
+    const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
+    expect(p).toContain("{ rotulo: 'Meu perfil', href: '/meu-perfil' }");
+    // Os atalhos saem da navegação permitida: nada escrito à mão, nada sem permissão.
+    expect(p).toContain('navegacaoPermitida');
+    expect(p).toContain('atalhos={atalhos}');
+    const c = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(c).toContain('painel-mapa-atalhos');
+  });
+
+  it('o setor que já é bloco não vira atalho repetido', () => {
+    const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
+    for (const id of ['agenda', 'food_trucks', 'mapa_gestao']) expect(p).toContain(`'${id}'`);
+    expect(p).toContain('jaNosBlocos');
+  });
+
+  it('"Sair" fica no cabeçalho quando não há menu lateral', () => {
+    const e = readFileSync('src/site/admin/estrutura-admin.tsx', 'utf8');
+    expect(e).toContain('semLateral && <form action={sairAcao}');
+  });
+
+  it('quem administra entra direto no painel, e não no portal do morador', () => {
+    const a = readFileSync('src/site/area_inicial.ts', 'utf8');
+    const i = a.indexOf("permissoes.has('gestao.mapa')");
+    expect(i).toBeGreaterThan(-1);
+    expect(a.slice(i, i + 200)).toContain("'/admin/painel'");
+    // O morador comum continua no portal.
+    expect(a).toContain("return '/portal'");
   });
 });
