@@ -499,3 +499,17 @@ do mês fecha com a cobertura dele, outro de que os meses somam o período.
 
 Nada foi perdido da tela anterior: as duas tabelas, as notas de rodapé e o aviso de
 permissão continuam, no visual novo.
+
+Na sequência, duas correções de leitura no painel. As colunas por unidade estavam na
+ordem errada: mostravam primeiro o que a unidade custa e depois o que ela paga, quando a
+conta se lê ao contrário — entra, sai, sobra. Inverteram-se, e a diferença ganhou um traço
+no vão que a ancora às duas barras; a diferença é pequena demais (2,8%) para se ver na
+altura delas, então quem a diz é o número.
+
+O cabeçalho ganhou seletor de período. O recorte viaja na query, e não em estado de
+cliente, para sobreviver ao recarregar e poder ser mandado por link a outra pessoa. Com
+uma competência escolhida, vários textos mudam: "no período" e "por mês" passariam a
+dizer o mesmo número com dois nomes, a linha de total repetiria a única linha da tabela,
+e melhor e pior mês não diriam nada. O caixa continua sendo do ano inteiro, e o painel
+passa a declarar isso. `escolherRecorte` saiu para o módulo do painel com três testes,
+entre eles o do link guardado de um mês que saiu do ar.

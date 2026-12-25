@@ -227,6 +227,10 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 /* A diferença fica entre as duas colunas, na altura do topo delas: ali ela se lê
    como o degrau de uma para a outra, e não como mais um número no rodapé. */
 .ig-colunas-valor-dif { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0 0 26px; padding: 0 2px; font-size: .74rem; line-height: 1.25; text-align: center; color: var(--ig-suave); }
+/* Um traço no vão separa as duas colunas e ancora a diferença, que de outro modo
+   flutuaria entre elas sem dizer a que se refere. A diferença aqui é pequena
+   demais para se ver na altura das barras: quem a diz é o número. */
+.ig-colunas-valor-dif::after { content: ""; display: block; width: 1px; height: 30px; margin-top: 5px; background: var(--ig-suave); opacity: .4; }
 .ig-colunas-valor-dif strong { font-size: .95rem; }
 .ig-dif-sobra strong { color: #2f6b49; }
 .ig-dif-falta strong { color: #a3302c; }

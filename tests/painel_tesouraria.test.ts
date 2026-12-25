@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { montarPainel } from '../src/financeiro/painel-tesouraria.js';
+import { escolherRecorte, montarPainel } from '../src/financeiro/painel-tesouraria.js';
 import type { Demonstrativo } from '../src/financeiro/modelo.js';
 import type { ContaPlano, LinhaDePara } from '../src/financeiro/plano.js';
 
@@ -205,5 +205,24 @@ describe('diferença por unidade', () => {
 
   it('não existe sem unidades cadastradas', () => {
     expect(montarPainel([mes('2026-01')], plano, dePara, 0).exercicio.diferencaPorUnidade).toBeNull();
+  });
+});
+
+describe('recorte do painel', () => {
+  const publicados = ['2026-01', '2026-02', '2026-03'];
+
+  it('aceita uma competência publicada', () => {
+    expect(escolherRecorte(publicados, '2026-02')).toBe('2026-02');
+  });
+
+  it('sem pedido, mostra o período inteiro', () => {
+    expect(escolherRecorte(publicados, undefined)).toBe('');
+    expect(escolherRecorte(publicados, '')).toBe('');
+  });
+
+  it('um mês que não existe volta ao período inteiro, em vez de dar tela vazia', () => {
+    // Link guardado de um mês que saiu do ar, ou query editada à mão.
+    expect(escolherRecorte(publicados, '2025-12')).toBe('');
+    expect(escolherRecorte(publicados, 'qualquer coisa')).toBe('');
   });
 });

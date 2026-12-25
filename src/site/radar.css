@@ -54,6 +54,22 @@
 .rf-etiqueta { border: 1px solid var(--rf-borda); border-radius: 999px; padding: 4px 11px; font-size: .75rem; color: var(--rf-suave); }
 .rf-etiqueta b { color: var(--rf-texto); font-weight: 600; }
 
+/* O seletor de período tem o desenho das etiquetas ao lado: ele é uma delas,
+   só que esta se pode trocar. */
+.rf-seletor { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--rf-borda); border-radius: 999px; padding: 3px 5px 3px 11px; font-size: .75rem; color: var(--rf-suave); }
+.rf-seletor select {
+  appearance: none; border: 0; border-radius: 999px; padding: 3px 26px 3px 9px;
+  background: var(--rf-poco); color: var(--rf-texto); font: inherit; font-weight: 600; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--rf-suave) 50%), linear-gradient(135deg, var(--rf-suave) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.rf-seletor select:disabled { opacity: .6; cursor: progress; }
+.rf-seletor select:focus-visible { outline: 2px solid var(--rf-ouro); outline-offset: 1px; }
+/* A lista aberta é desenhada pelo sistema, que não herda o fundo escuro do painel. */
+.rf-seletor option { background: var(--rf-cartao); color: var(--rf-texto); }
+
 /* ---- indicadores ---- */
 .rf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .rf-kpi {

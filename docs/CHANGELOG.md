@@ -906,3 +906,10 @@
 - A coluna "Resultado" do mês mostrava dez meses negativos sob um total positivo: o mês
   comparava só a taxa com o custeio e o período comparava taxa mais investimento. O painel
   passou a expor `sobraUnificada`, na mesma base da cobertura que está ao lado.
+- As colunas por unidade trocaram de ordem: o que entra primeiro, o que sai depois, com
+  um traço no vão ancorando a diferença.
+- O cabeçalho do Radar financeiro ganhou seletor de período: todo o período ou uma
+  competência. O recorte vai na query (`?mes=AAAA-MM`), para sobreviver ao recarregar e
+  poder ser mandado por link; um mês que não existe volta ao período inteiro, em vez de
+  dar tela vazia. Com um mês só, os textos mudam — "no período" e "por mês" diriam o
+  mesmo número com dois nomes.

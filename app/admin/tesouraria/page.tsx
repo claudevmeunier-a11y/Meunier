@@ -3,12 +3,13 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financeiro/servico';
-import { montarPainel } from '@/src/financeiro/painel-tesouraria';
+import { escolherRecorte, montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
 import { BarraRelativa, BarraValor, ColunasDoMes } from '@/src/site/radar';
+import { SeletorPeriodo } from '@/src/site/seletor-periodo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Radar financeiro · Administração' };
@@ -28,8 +29,9 @@ const CORES_GRUPO = [
 /** Resultado negativo em vermelho, positivo em verde. Zero fica neutro. */
 const corDoResultado = (v: number) => (v < 0 ? 'rf-menos' : v > 0 ? 'rf-mais' : undefined);
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const { ctx } = await exigirAdministracao();
+  const { mes: mesPedido } = await searchParams;
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
   // Mesma restrição da contabilidade: o painel mostra a situação financeira inteira da associação.
@@ -64,7 +66,13 @@ export default async function Pagina() {
     );
   }
 
-  const painel = montarPainel(demonstrativos, referencia.plano, referencia.dePara, unidades);
+  // O recorte escolhido no cabeçalho. Um mês que não existe volta a ser o período
+  // inteiro, em vez de dar tela vazia: um link velho não deve virar erro.
+  const publicados = demonstrativos.map((d) => d.competencia);
+  const mesEscolhido = escolherRecorte(publicados, mesPedido);
+  const recorte = mesEscolhido ? demonstrativos.filter((d) => d.competencia === mesEscolhido) : demonstrativos;
+
+  const painel = montarPainel(recorte, referencia.plano, referencia.dePara, unidades);
   const { exercicio, meses, composicao } = painel;
   const ultimo = meses[meses.length - 1]!;
   const cobertura = exercicio.cobertura ?? 0;
@@ -76,8 +84,14 @@ export default async function Pagina() {
   // A mesma conta em reais: o que a unidade paga menos o que ela custa.
   const diferenca = exercicio.diferencaPorUnidade ?? 0;
   const deficit = exercicio.deficitMensalMedio;
-  const periodo = `${curto(meses[0]!.competencia)}–${curto(ultimo.competencia)} de ${ultimo.competencia.slice(0, 4)}`;
+  const todoOPeriodo = publicados.length === 1
+    ? nomeMes(publicados[0]!)
+    : `${curto(publicados[0]!)}–${curto(publicados[publicados.length - 1]!)} de ${publicados[publicados.length - 1]!.slice(0, 4)}`;
   const arrecadado = exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva;
+  // Com um mês só, "no período" e "por mês" dizem a mesma coisa: os textos mudam
+  // para não repetir o mesmo número com dois nomes.
+  const umMes = meses.length === 1;
+  const janela = umMes ? 'no mês' : 'no período';
   const maiorGrupo = composicao[0];
   const pessoalEEncargos = composicao.slice(0, 2).reduce((t, g) => t + g.participacao, 0);
 
@@ -104,7 +118,11 @@ export default async function Pagina() {
             </div>
           </div>
           <div className="rf-etiquetas">
-            <span className="rf-etiqueta">Período · <b>{periodo}</b></span>
+            <SeletorPeriodo
+              meses={[...publicados].reverse().map((c) => ({ valor: c, rotulo: nomeMes(c) }))}
+              atual={mesEscolhido}
+              rotulo={`Todo o período (${todoOPeriodo})`}
+            />
             <span className="rf-etiqueta">Unidades · <b>{unidades}</b></span>
             <span className="rf-etiqueta">Regime · <b>competência</b></span>
           </div>
@@ -112,14 +130,14 @@ export default async function Pagina() {
 
         <section className="rf-kpis" aria-label="Indicadores da tesouraria">
           <div className="rf-kpi">
-            <span>Receita do período</span>
+            <span>Receita {janela}</span>
             <strong>{reaisCurto.format(exercicio.receitaUnificada)}</strong>
             <small>taxa + verba de investimento</small>
           </div>
           <div className="rf-kpi">
             <span>Custeio</span>
             <strong>{reaisCurto.format(exercicio.custeio)}</strong>
-            <small>{reaisCurto.format(exercicio.custeio / meses.length)} por mês</small>
+            <small>{umMes ? nomeMes(ultimo.competencia) : `${reaisCurto.format(exercicio.custeio / meses.length)} por mês`}</small>
           </div>
           <div className={`rf-kpi ${consumo > 100 ? 'rf-atencao' : 'rf-ok'}`}>
             <span>Consumo da receita</span>
@@ -129,9 +147,9 @@ export default async function Pagina() {
             </small>
           </div>
           <div className={`rf-kpi ${deficit >= 0 ? 'rf-ok' : 'rf-atencao'}`}>
-            <span>{deficit >= 0 ? 'Sobra no período' : 'Falta no período'}</span>
+            <span>{deficit >= 0 ? `Sobra ${janela}` : `Falta ${janela}`}</span>
             <strong>{reaisCurto.format(Math.abs(deficit * meses.length))}</strong>
-            <small>{reaisCurto.format(Math.abs(deficit))} por mês</small>
+            <small>{umMes ? nomeMes(ultimo.competencia) : `${reaisCurto.format(Math.abs(deficit))} por mês`}</small>
           </div>
           <div className="rf-kpi rf-neutro">
             <span>Por unidade</span>
@@ -145,7 +163,10 @@ export default async function Pagina() {
 
         <div className="rf-grade">
           <section className="rf-painel" aria-labelledby="rf-confronto">
-            <h2 id="rf-confronto">Receita e custeio, mês a mês <small>o número acima é a cobertura</small></h2>
+            <h2 id="rf-confronto">
+              {umMes ? 'Receita e custeio do mês' : 'Receita e custeio, mês a mês'}{' '}
+              <small>o número acima é a cobertura</small>
+            </h2>
             <ColunasDoMes
               titulo="Receita e custeio de cada competência, com a cobertura"
               meses={meses.map((m) => ({
@@ -180,8 +201,8 @@ export default async function Pagina() {
               />
             ))}
             <p className="rf-nota">
-              Total de {meses.length} {meses.length === 1 ? 'mês' : 'meses'}. O fundo de reserva tem destinação
-              do estatuto e fica fora da conta de custeio.
+              {umMes ? nomeMes(ultimo.competencia) : `Total de ${meses.length} meses`}. O fundo de reserva tem
+              destinação do estatuto e fica fora da conta de custeio.
             </p>
           </section>
         </div>
@@ -201,8 +222,8 @@ export default async function Pagina() {
               />
             ))}
             <p className="rf-nota">
-              {composicao.length} grupos · {reaisCurto.format(exercicio.custeio)} em {meses.length}{' '}
-              {meses.length === 1 ? 'mês' : 'meses'}. São somas do período, não médias mensais.
+              {composicao.length} grupos · {reaisCurto.format(exercicio.custeio)}{' '}
+              {umMes ? `em ${nomeMes(ultimo.competencia)}` : `em ${meses.length} meses, somados`}.
             </p>
           </section>
 
@@ -214,9 +235,10 @@ export default async function Pagina() {
             <ColunasDeValor
               titulo="O que a unidade custa e o que ela paga"
               formatar={reaisCurto.format}
+              /* O que entra vem primeiro, o que sai depois: é a ordem em que se lê a conta. */
               colunas={[
-                { rotulo: 'Custa', valor: Math.round(exercicio.custeioPorUnidade ?? 0), cor: 'var(--rf-ouro)' },
                 { rotulo: 'Paga', valor: Math.round(exercicio.taxaPorUnidade ?? 0), cor: 'var(--rf-verde)' },
+                { rotulo: 'Custa', valor: Math.round(exercicio.custeioPorUnidade ?? 0), cor: 'var(--rf-ouro)' },
               ]}
               diferenca={{ rotulo: diferenca >= 0 ? 'Sobram' : 'Faltam', valor: diferenca, positiva: diferenca >= 0 }}
             />
@@ -230,7 +252,10 @@ export default async function Pagina() {
         <div className="rf-grade">
           {caixa ? (
             <section className="rf-painel" aria-labelledby="rf-caixa">
-              <h2 id="rf-caixa">Quando o dinheiro anda <small>regime de caixa</small></h2>
+              <h2 id="rf-caixa">
+                Quando o dinheiro anda{' '}
+                <small>{umMes ? 'regime de caixa · do ano inteiro' : 'regime de caixa'}</small>
+              </h2>
               <dl className="rf-lista">
                 <div>
                   <dt>Saldo em conta</dt>
@@ -292,9 +317,17 @@ export default async function Pagina() {
                 <dt>{precisaReajuste ? 'Falta na taxa de cada unidade' : 'Folga antes de faltar'}</dt>
                 <dd>{precisaReajuste ? reais.format(Math.abs(diferenca)) : pct(folga)}</dd>
               </div>
-              <div><dt>Melhor mês de cobertura</dt><dd>{pct(melhorMes.cobertura, 0)} · {curto(melhorMes.competencia)}</dd></div>
-              <div><dt>Pior mês de cobertura</dt><dd>{pct(piorMes.cobertura, 0)} · {curto(piorMes.competencia)}</dd></div>
-              <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura, 0)} · {nomeMes(ultimo.competencia)}</dd></div>
+              {umMes ? (
+                <div><dt>Cobertura do mês</dt><dd>{pct(cobertura)}</dd></div>
+              ) : (
+                <>
+                  <div><dt>Melhor mês de cobertura</dt><dd>{pct(melhorMes.cobertura, 0)} · {curto(melhorMes.competencia)}</dd></div>
+                  <div><dt>Pior mês de cobertura</dt><dd>{pct(piorMes.cobertura, 0)} · {curto(piorMes.competencia)}</dd></div>
+                </>
+              )}
+              {!umMes && (
+                <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura, 0)} · {nomeMes(ultimo.competencia)}</dd></div>
+              )}
               {maiorGrupo && (
                 <div><dt>Maior grupo de despesa</dt><dd>{maiorGrupo.nome} · {pct(maiorGrupo.participacao, 0)}</dd></div>
               )}
@@ -303,7 +336,7 @@ export default async function Pagina() {
             {precisaReajuste ? (
               <p className="rf-nota">
                 A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio. O restante,
-                cerca de {reaisCurto.format(Math.abs(deficit))} por mês, vem de receitas que não estão
+                {umMes ? '' : 'cerca de '}{reaisCurto.format(Math.abs(deficit))}{umMes ? ' no mês' : ' por mês'}, vem de receitas que não estão
                 previstas: juros, taxa de uso do Golden Gourmet, rendimento de aplicação, ressarcimento.
                 Receita extraordinária paga conta no mês em que aparece, mas não se pode contar com ela
                 para dimensionar a operação do ano.
@@ -311,7 +344,7 @@ export default async function Pagina() {
             ) : (
               <p className="rf-nota">
                 A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio, com sobra de
-                cerca de {reaisCurto.format(Math.abs(deficit))} por mês — mas {pct(folga)} de folga é menos de
+                {umMes ? '' : 'cerca de '}{reaisCurto.format(Math.abs(deficit))}{umMes ? ' no mês' : ' por mês'} — mas {pct(folga)} de folga é menos de
                 um mês de respiro. Os dois maiores grupos de despesa pesam {pct(pessoalEEncargos, 0)} do
                 custeio, e é neles que um reajuste de convenção bate primeiro.
               </p>
@@ -379,6 +412,7 @@ export default async function Pagina() {
                       <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                     </tr>
                   ))}
+                  {!umMes && (
                   <tr className="rf-total">
                     <th scope="row">Período</th>
                     <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
@@ -389,6 +423,7 @@ export default async function Pagina() {
                     </td>
                     <td>{reaisCurto.format(exercicio.investimento)}</td>
                   </tr>
+                  )}
                 </tbody>
               </table>
             </div>

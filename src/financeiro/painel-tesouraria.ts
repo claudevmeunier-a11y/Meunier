@@ -203,3 +203,13 @@ function agrupar(linhas: { agrupamento: string; valor: number }[]): { nome: stri
     .map(([nome, valor]) => ({ nome, valor: reais(valor) }))
     .sort((a, b) => b.valor - a.valor);
 }
+
+/**
+ * Qual competência o painel deve mostrar, dado o que veio na query.
+ *
+ * Um mês que não existe entre as publicadas volta a ser o período inteiro: um
+ * link guardado de um mês que saiu do ar não deve virar tela vazia nem erro.
+ */
+export function escolherRecorte(publicados: string[], pedido: string | undefined): string {
+  return pedido && publicados.includes(pedido) ? pedido : '';
+}
