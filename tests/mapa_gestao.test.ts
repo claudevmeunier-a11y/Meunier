@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { saudacaoSaoPaulo } from '../src/painel/datas.js';
 import { quandoEscrito, estadoDoModulo, estruturaDoMapa, ESTADOS_MODULO, ROTULO_ESTADO } from '../src/painel/mapa_gestao.js';
-import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO } from '../src/painel/departamentos.js';
+import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, semMenuLateral } from '../src/painel/departamentos.js';
 
 describe('mapa de gestão do Golden Park', () => {
   const mapa = estruturaDoMapa();
@@ -257,5 +257,43 @@ describe('imports do mapa', () => {
       const linhas = readFileSync(arq, 'utf8').split('\n').filter((l) => /^import .*\.js';?$/.test(l.trim()));
       expect(linhas, `${arq} importa com .js, e o Turbopack não resolve isso`).toEqual([]);
     }
+  });
+});
+
+describe('o painel é a tela inicial do Administrativo e da Diretoria', () => {
+  it('o Início do Administrativo mostra o mesmo painel', () => {
+    const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
+    expect(p).toContain("permissoes.has('gestao.mapa')");
+    expect(p).toContain('<MapaGestao');
+    expect(p).toContain('RecarregarPeriodico');
+    // Regra 20: o botão do menu chama-se "Início", e o título da tela acompanha.
+    expect(p).toContain('<h1>Início</h1>');
+  });
+
+  it('conta sem a permissão continua com a tela antiga, nunca sem início', () => {
+    const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
+    const i = p.indexOf("permissoes.has('gestao.mapa')");
+    expect(p.slice(i)).toContain("const verFila = permissoes.has('servicos.decidir')");
+  });
+});
+
+describe('telas com navegação própria no alto', () => {
+  it('a tela do Food Truck no Administrativo roda sem o menu lateral', () => {
+    expect(semMenuLateral('/admin/food-truck')).toBe(true);
+    expect(semMenuLateral('/admin/food-truck/fornecedores')).toBe(true);
+  });
+
+  it('o portal do fornecedor e as demais telas mantêm o menu lateral', () => {
+    // O login do fornecedor não é tocado: ele tem o seu próprio menu lateral.
+    expect(semMenuLateral('/portal/food-truck')).toBe(false);
+    expect(semMenuLateral('/admin/painel')).toBe(false);
+    expect(semMenuLateral('/admin/usuarios')).toBe(false);
+    // Um caminho que só começa igual não conta.
+    expect(semMenuLateral('/admin/food-truck-relatorio')).toBe(false);
+  });
+
+  it('a estrutura decide pelo caminho, e não tela por tela', () => {
+    const e = readFileSync('src/site/admin/estrutura-admin.tsx', 'utf8');
+    expect(e).toContain('semMenuLateral(caminho');
   });
 });

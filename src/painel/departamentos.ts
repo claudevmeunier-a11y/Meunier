@@ -81,3 +81,17 @@ export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'food_
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));
 }
+
+
+/**
+ * Telas da administração que rodam sem o menu lateral, porque já têm a sua própria navegação no
+ * alto. Duas barras de navegação na mesma tela só repetem caminho e roubam espaço.
+ *
+ * Vale só para o Administrativo. O portal do fornecedor de Food Truck (`/portal/food-truck`) tem
+ * o seu próprio menu lateral e não é tocado por isto.
+ */
+export const TELAS_SEM_MENU_LATERAL = ['/admin/food-truck'] as const;
+
+export function semMenuLateral(caminho: string): boolean {
+  return TELAS_SEM_MENU_LATERAL.some((t) => caminho === t || caminho.startsWith(`${t}/`));
+}

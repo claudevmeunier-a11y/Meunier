@@ -17,6 +17,10 @@ import type { ChaveIcone } from '@/src/site/areas';
 import { AgendaResumo } from './agenda-resumo';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { GradeGestor } from '@/src/site/admin/grade-gestor';
+import { mapaDeGestao } from '@/src/painel/mapa_gestao';
+import { MapaGestao } from '@/src/site/mapa-gestao';
+import { RecarregarPeriodico } from '@/src/site/recarregar-periodico';
+import { saudacaoSaoPaulo } from '@/src/painel/datas';
 import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +50,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         itens={[...modulos, { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'pessoa' as const }]}
         descricao="Tudo o que a plataforma oferece, numa tela só."
       />
+    );
+  }
+
+  // Tela inicial do Administrativo: o mesmo painel da Diretoria. Os dois olham para os mesmos
+  // números, e daqui se entra direto no setor. Quem não tem a permissão continua vendo a tela
+  // antiga, para nenhuma conta ficar sem início.
+  if (permissoes.has('gestao.mapa')) {
+    const mapa = await mapaDeGestao(obterPool(), ctx, hoje, permissoes);
+    const nome = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
+    return (
+      <div className="perfis-tela">
+        <div className="perfis-titulo">
+          <h1>Início</h1>
+          <span className="perfis-titulo-linha" aria-hidden="true" />
+        </div>
+        <RecarregarPeriodico segundos={30} />
+        <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} saudacao={saudacaoSaoPaulo()} nome={nome} />
+      </div>
     );
   }
 

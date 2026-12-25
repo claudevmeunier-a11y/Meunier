@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { semMenuLateral } from '@/src/painel/departamentos';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ordenarMenu } from './ordenar-menu';
 import { Icone } from '../icones';
@@ -20,7 +21,7 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = null, perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, semLateral = false, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = null, perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, semLateral: semLateralPedido = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
   /** Fornecedor: conta estática no topo e perfil no menu lateral. */
@@ -57,6 +58,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   children: ReactNode;
 }) {
   const caminho = usePathname() ?? '';
+  // Telas com navegação própria no alto dispensam o menu lateral.
+  const semLateral = semLateralPedido || semMenuLateral(caminho ?? '');
   const router = useRouter();
   const [recolhido, setRecolhido] = useState(false);
   const [aberto, setAberto] = useState(false); // gaveta no celular
