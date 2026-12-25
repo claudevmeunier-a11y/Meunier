@@ -208,6 +208,49 @@ describe('diferença por unidade', () => {
   });
 });
 
+describe('composição em três níveis', () => {
+  it('cada grupo traz as contas dentro dele', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    const pessoal = p.composicao.find((g) => g.nome === 'Pessoal')!;
+    expect(pessoal.valor).toBe(600);
+    expect(pessoal.contas).toHaveLength(1);
+    expect(pessoal.contas[0]!.codigo).toBe('3.1.01');
+    expect(pessoal.contas[0]!.valor).toBe(600);
+  });
+
+  it('a conta traz os lançamentos como a administradora os escreve', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    const conta = p.composicao.find((g) => g.nome === 'Pessoal')!.contas[0]!;
+    expect(conta.lancamentos).toEqual([{ nome: 'Salários', valor: 600 }]);
+  });
+
+  it('as contas de um grupo somam o grupo, e os grupos somam o custeio', () => {
+    // É a conta que o leitor refaz ao abrir a barra: se não fechar, ele perde a
+    // confiança no painel inteiro.
+    const p = montarPainel([mes('2026-01'), mes('2026-02', 1000, 900)], plano, dePara, 10);
+    for (const g of p.composicao) {
+      const somaDasContas = g.contas.reduce((s, c) => s + c.valor, 0);
+      expect(somaDasContas).toBeCloseTo(g.valor, 2);
+      for (const c of g.contas) {
+        const somaDosLancamentos = c.lancamentos.reduce((s, l) => s + l.valor, 0);
+        expect(somaDosLancamentos).toBeCloseTo(c.valor, 2);
+      }
+    }
+    const somaDosGrupos = p.composicao.reduce((s, g) => s + g.valor, 0);
+    expect(somaDosGrupos).toBeCloseTo(p.exercicio.custeio, 2);
+  });
+
+  it('soma os meses, em vez de mostrar só o último', () => {
+    const p = montarPainel([mes('2026-01'), mes('2026-02')], plano, dePara, 10);
+    expect(p.composicao.find((g) => g.nome === 'Pessoal')!.contas[0]!.valor).toBe(1200);
+  });
+
+  it('o investimento fica fora: a composição é do custeio', () => {
+    const p = montarPainel([mes('2026-01')], plano, dePara, 10);
+    expect(p.composicao.some((g) => g.nome === 'Investimento')).toBe(false);
+  });
+});
+
 describe('consumo da receita', () => {
   it('é o inverso da cobertura, e é o que a tela mostra', () => {
     // 1100 de receita contra 1200 de custeio: a receita cobre 91,7% do custeio,

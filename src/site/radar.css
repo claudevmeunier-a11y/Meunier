@@ -164,3 +164,24 @@
 /* Precisa ser mais específica que `.rf-mes .rf-eixo`, que centraliza: o rótulo
    leva as duas classes, e centrado em x=largura metade dele cai fora do SVG. */
 .rf-linha .rf-referencia-texto { text-anchor: end; font-size: 9.5px; fill: var(--rf-suave); }
+
+/* ---- barra que abre ---- */
+.rf-abre { margin-bottom: 8px; }
+.rf-abre > summary { cursor: pointer; list-style: none; border-radius: 6px; }
+.rf-abre > summary::-webkit-details-marker { display: none; }
+.rf-abre > summary:focus-visible { outline: 2px solid var(--rf-ouro); outline-offset: 3px; }
+.rf-abre > summary:hover .rf-trilho i { filter: brightness(1.15); }
+.rf-seta {
+  display: inline-block; width: 0; height: 0; margin-right: 7px; vertical-align: 1px;
+  border-left: 5px solid var(--rf-suave); border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform .15s ease;
+}
+.rf-abre[open] > summary .rf-seta { transform: rotate(90deg); }
+.rf-dentro { margin: 7px 0 12px 16px; padding-left: 11px; border-left: 2px solid var(--rf-linha); }
+.rf-conta { padding: 5px 0; }
+.rf-conta-topo { display: flex; justify-content: space-between; gap: 10px; font-size: .79rem; }
+.rf-conta-topo b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-conta-codigo { color: var(--rf-suave); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.rf-lanc { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 2px 12px; font-size: .74rem; color: var(--rf-suave); }
+.rf-lanc b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .rf-seta { transition: none; } }

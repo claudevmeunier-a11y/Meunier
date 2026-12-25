@@ -10,7 +10,7 @@ import { listarBoletos } from '@/src/financeiro/boleto-servico';
 import { medirAdesao, valoresDoBoleto } from '@/src/financeiro/boleto';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
-import { BarraRelativa, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
+import { BarraQueAbre, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
 import { SeletorPeriodo } from '@/src/site/seletor-periodo';
 
 export const dynamic = 'force-dynamic';
@@ -259,7 +259,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <section className="rf-painel rf-largo" aria-labelledby="rf-composicao">
             <h2 id="rf-composicao">Em que o dinheiro é gasto <small>soma do período</small></h2>
             {composicao.map((g, i) => (
-              <BarraRelativa
+              <BarraQueAbre
                 key={g.nome}
                 nome={g.nome}
                 valor={g.valor}
@@ -267,11 +267,31 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 maior={maiorCusteio}
                 cor={CORES_GRUPO[i % CORES_GRUPO.length]!}
                 formatar={reaisCurto.format}
-              />
+              >
+                {g.contas.map((c) => (
+                  <div key={c.codigo} className="rf-conta">
+                    <div className="rf-conta-topo">
+                      <span><span className="rf-conta-codigo">{c.codigo}</span>{c.nome}</span>
+                      <b>{reaisCurto.format(c.valor)}</b>
+                    </div>
+                    {/* Os lançamentos como a administradora os escreve. Com um só,
+                        e de mesmo valor, ele repetiria a linha de cima. */}
+                    {(c.lancamentos.length > 1 || c.lancamentos[0]?.nome !== c.nome) &&
+                      c.lancamentos.map((l) => (
+                        <div key={l.nome} className="rf-lanc">
+                          <span>{l.nome}</span>
+                          <b>{reaisCurto.format(l.valor)}</b>
+                        </div>
+                      ))}
+                  </div>
+                ))}
+              </BarraQueAbre>
             ))}
             <p className="rf-nota">
               {composicao.length} grupos · {reaisCurto.format(exercicio.custeio)}{' '}
               {umMes ? `em ${nomeMes(ultimo.competencia)}` : `em ${meses.length} meses, somados`}.
+              Clique num grupo para ver as contas dentro dele e os lançamentos como a
+              administradora os escreve.
             </p>
           </section>
 

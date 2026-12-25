@@ -51,6 +51,14 @@ export type MesPainel = IndicadoresMes & {
   porAgrupamento: { nome: string; valor: number }[];
   /** Verbas brutas da competência, para cruzar com o boleto e achar quem pagou. */
   verbas: ReceitasDaCompetencia;
+  /** Custeio linha a linha, para quem quiser descer do grupo até o lançamento. */
+  linhasCusteio: {
+    codigo: string;
+    conta: string;
+    agrupamento: string;
+    valor: number;
+    origens: { nome: string; valor: number }[];
+  }[];
   /**
    * Receita unificada menos custeio. Difere de resultadoOperacional, que vem dos
    * indicadores e conta só a taxa: aqui a verba de investimento entra, na mesma
@@ -58,6 +66,25 @@ export type MesPainel = IndicadoresMes & {
    * ao lado de um resultado negativo — e os meses não somam o total do período.
    */
   sobraUnificada: number;
+};
+
+/**
+ * Um grupo de custeio e o que há dentro dele, em três níveis: o agrupamento do
+ * plano gerencial, as contas dentro dele e os lançamentos como vieram do
+ * demonstrativo da administradora. Quem vê o total quer poder descer até a linha
+ * que o explica, sem trocar de tela.
+ */
+export type GrupoDeCusteio = {
+  nome: string;
+  valor: number;
+  participacao: number;
+  contas: {
+    codigo: string;
+    nome: string;
+    valor: number;
+    /** Os nomes como a administradora os escreve, somados no período. */
+    lancamentos: { nome: string; valor: number }[];
+  }[];
 };
 
 export type PainelTesouraria = {
@@ -100,7 +127,7 @@ export type PainelTesouraria = {
     reajusteParaEquilibrio: number | null;
   };
   /** Variação do custeio por agrupamento contra a média dos meses anteriores. */
-  composicao: { nome: string; valor: number; participacao: number }[];
+  composicao: GrupoDeCusteio[];
 };
 
 const centavos = (v: number) => Math.round(v * 100);
@@ -143,7 +170,8 @@ export function montarPainel(
       const custeioC = centavos(base.custeio);
 
       // Custeio por agrupamento do plano gerencial, do maior para o menor.
-      const porAgrupamento = agrupar(classificacao.linhas.filter((l) => l.bloco === 'custeio'));
+      const deCusteio = classificacao.linhas.filter((l) => l.bloco === 'custeio');
+      const porAgrupamento = agrupar(deCusteio);
 
       return {
         ...base,
@@ -155,6 +183,13 @@ export function montarPainel(
         consumoDaReceita: unificadaC > 0 ? (custeioC / unificadaC) * 100 : null,
         sobraUnificada: reais(unificadaC - custeioC),
         verbas: receitasParaBoleto(d.receitas),
+        linhasCusteio: deCusteio.map((l) => ({
+          codigo: l.codigo,
+          conta: l.conta,
+          agrupamento: l.agrupamento || 'Outros',
+          valor: l.valor,
+          origens: l.origens.map((o) => ({ nome: o.nome, valor: o.valor })),
+        })),
         receitaExtraordinaria: reais(extraordinaria),
         coberturaTotal: custeioC > 0 ? ((unificadaC + extraordinaria) / custeioC) * 100 : null,
         dependenciaExtraordinaria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,
@@ -170,14 +205,39 @@ export function montarPainel(
   const unificada = soma('receitaUnificada');
   const n = meses.length || 1;
 
-  // Agregado do exercício: a composição média do custeio, que é o que se leva à assembleia.
+  // Agregado do exercício: a composição do custeio, que é o que se leva à assembleia,
+  // somada nos três níveis para quem quiser descer do grupo até o lançamento.
   const acumulado = new Map<string, number>();
+  const contasPorGrupo = new Map<string, Map<string, { codigo: string; nome: string; valor: number; origens: Map<string, number> }>>();
   for (const m of meses) {
     for (const a of m.porAgrupamento) acumulado.set(a.nome, (acumulado.get(a.nome) ?? 0) + centavos(a.valor));
+    for (const l of m.linhasCusteio) {
+      const contas = contasPorGrupo.get(l.agrupamento) ?? new Map();
+      contasPorGrupo.set(l.agrupamento, contas);
+      const conta = contas.get(l.codigo) ?? { codigo: l.codigo, nome: l.conta, valor: 0, origens: new Map<string, number>() };
+      conta.valor += centavos(l.valor);
+      for (const o of l.origens) conta.origens.set(o.nome, (conta.origens.get(o.nome) ?? 0) + centavos(o.valor));
+      contas.set(l.codigo, conta);
+    }
   }
+  const maior = (a: { valor: number }, b: { valor: number }) => b.valor - a.valor;
   const composicao = [...acumulado.entries()]
-    .map(([nome, valor]) => ({ nome, valor: reais(valor), participacao: custeio > 0 ? (valor / custeio) * 100 : 0 }))
-    .sort((a, b) => b.valor - a.valor);
+    .map(([nome, valor]) => ({
+      nome,
+      valor: reais(valor),
+      participacao: custeio > 0 ? (valor / custeio) * 100 : 0,
+      contas: [...(contasPorGrupo.get(nome)?.values() ?? [])]
+        .map((c) => ({
+          codigo: c.codigo,
+          nome: c.nome,
+          valor: reais(c.valor),
+          lancamentos: [...c.origens.entries()]
+            .map(([n, v]) => ({ nome: n, valor: reais(v) }))
+            .sort(maior),
+        }))
+        .sort(maior),
+    }))
+    .sort(maior);
 
   return {
     meses,

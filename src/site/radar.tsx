@@ -33,34 +33,6 @@ export function BarraValor({
   );
 }
 
-/** Como BarraValor, mas a largura é relativa à maior do grupo, não ao total. */
-export function BarraRelativa({
-  nome,
-  valor,
-  participacao,
-  maior,
-  cor,
-  formatar,
-}: {
-  nome: string;
-  valor: number;
-  participacao: number;
-  maior: number;
-  cor: string;
-  formatar: (v: number) => string;
-}) {
-  const largura = maior > 0 ? (valor / maior) * 100 : 0;
-  return (
-    <div className="rf-lin">
-      <div className="rf-lin-topo"><span>{nome}</span><b>{formatar(valor)}</b></div>
-      <div className="rf-trilho" style={{ ['--rf-cor' as string]: cor }}>
-        <span><i style={{ width: `${Math.max(0, Math.min(100, largura))}%` }} /></span>
-        <em>{participacao.toFixed(1).replace('.', ',')}%</em>
-      </div>
-    </div>
-  );
-}
-
 export type MesConfronto = { rotulo: string; receita: number; custeio: number; consumo: number | null };
 
 /**
@@ -176,5 +148,46 @@ export function LinhaDoTempo({
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * Barra que abre e mostra o que há dentro dela. Usa `details`, do próprio
+ * navegador: abre sem JavaScript, funciona pelo teclado e o leitor de tela já
+ * sabe anunciar o estado. Um botão com estado no cliente daria o mesmo e
+ * quebraria com o script desligado.
+ */
+export function BarraQueAbre({
+  nome,
+  valor,
+  participacao,
+  maior,
+  cor,
+  formatar,
+  children,
+}: {
+  nome: string;
+  valor: number;
+  participacao: number;
+  maior: number;
+  cor: string;
+  formatar: (v: number) => string;
+  children: React.ReactNode;
+}) {
+  const largura = maior > 0 ? (valor / maior) * 100 : 0;
+  return (
+    <details className="rf-abre">
+      <summary>
+        <div className="rf-lin-topo">
+          <span><i className="rf-seta" aria-hidden="true" />{nome}</span>
+          <b>{formatar(valor)}</b>
+        </div>
+        <div className="rf-trilho" style={{ ['--rf-cor' as string]: cor }}>
+          <span><i style={{ width: `${Math.max(0, Math.min(100, largura))}%` }} /></span>
+          <em>{participacao.toFixed(1).replace('.', ',')}%</em>
+        </div>
+      </summary>
+      <div className="rf-dentro">{children}</div>
+    </details>
   );
 }
