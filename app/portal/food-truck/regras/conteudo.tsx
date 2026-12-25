@@ -32,16 +32,16 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg><span>Comece por aqui</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg><span>Comece por aqui</span></summary>
         <div className="perfis-corpo">
           <p>Esta página explica como funciona o agendamento do Food Truck no Golden Park: o que o sistema faz, o que ele espera de você e por que cada regra existe. Leia uma vez com calma. Depois disso, quase toda dúvida do dia a dia se resolve aqui.</p>
           <p className="regras-destaque">Se você só puder guardar uma frase, guarde esta: <strong>marcar a visita não garante a visita. É preciso confirmar a presença até as {n.horaLimite} do dia.</strong> Quem não confirma e não cancela leva falta.</p>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M3 3v18h18" /><path d="M7 14l3-3 3 3 5-6" /></svg><span>1. O caminho completo, do cadastro à visita</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M3 3v18h18" /><path d="M7 14l3-3 3 3 5-6" /></svg><span>1. Do cadastro à visita</span></summary>
         <div className="perfis-corpo">
           <p>São seis etapas. As três primeiras acontecem uma vez só; as três últimas se repetem a cada visita.</p>
           <ol className="regras-fluxo">
@@ -54,10 +54,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           </ol>
           <PorQue>cada etapa existe para resolver um problema real. Sem cadastro aprovado, a portaria não sabe quem está entrando. Sem agendamento, chegariam cinco Food Trucks numa noite e nenhum na outra. Sem confirmação, ninguém saberia quem realmente vem, e a vaga de quem desistiu ficaria vazia.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span>2. Seu cadastro precisa estar aprovado</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span>2. Cadastro aprovado</span></summary>
         <div className="perfis-corpo">
           <p>Enquanto a Administração não aprova a sua ficha, você entra no portal, vê as telas, mas não consegue marcar. A tela de Agendamento avisa em qual situação você está:</p>
           <ul className="regras-lista">
@@ -68,10 +68,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p>Dentro da ficha você declara de <strong>um a dois tipos principais</strong> — o que o seu Food Truck é, não tudo o que ele vende. Um truck de churros que também vende refrigerante é um truck de churros.</p>
           <PorQue>o condomínio é residencial e responde por quem entra. Documento, veículo e responsável conferidos antes evitam problema na portaria no dia da visita. E o tipo principal é o que permite a regra de variedade do item 4 funcionar: sem ele, o sistema não teria como saber que dois trucks diferentes vendem a mesma coisa.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /></svg><span>3. As vagas de cada dia</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /></svg><span>3. As vagas do dia</span></summary>
         <div className="perfis-corpo">
           <p>Cada dia tem um número fixo de vagas, divididas por categoria. Hoje são <strong>{n.capacidade} vagas por dia</strong>:</p>
           <ul className="regras-vagas">
@@ -85,20 +85,20 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p>No calendário, cada dia mostra quantas vagas de cada categoria ainda estão abertas. Dia sem vaga nenhuma aparece fechado, mas ainda aceita entrada na fila de espera.</p>
           <PorQue>o Golden Park é um condomínio residencial, não uma praça de alimentação. O limite por dia evita que a área comum vire evento todas as noites. E a divisão em categorias é o que garante ao morador encontrar opções diferentes na mesma noite, em vez de três salgados concorrendo entre si — o que também seria ruim para vocês.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4-6.2-4.6-6.2 4.6 2.4-7.4L2 9.4h7.6z" /></svg><span>4. Um Food Truck de cada tipo por dia</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4-6.2-4.6-6.2 4.6 2.4-7.4L2 9.4h7.6z" /></svg><span>4. Um de cada tipo por dia</span></summary>
         <div className="perfis-corpo">
           <p>Além das vagas, existe uma segunda trava: <strong>no mesmo dia não entram dois Food Trucks do mesmo tipo principal</strong>. A regra olha o dia inteiro, não a vaga.</p>
           <p>Na prática: se já existe um truck de churros marcado para sexta, outro truck de churros não entra nessa sexta — nem mesmo numa vaga de categoria diferente. A tela avisa com o motivo, e não só com um "indisponível".</p>
           <PorQue>sem essa trava, uma noite poderia ter churros na vaga de doce e churros-e-pastéis na vaga de salgado. Para o morador que desceu de casa, são dois churros. A variedade é o que faz o morador descer; se ele encontra sempre a mesma coisa, para de descer, e aí todo mundo vende menos.</PorQue>
           <p className="regras-nota">Fornecedores especiais, que atendem em outro horário e em outro ponto, ficam fora dessa conta.</p>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span>5. Uma visita por semana</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span>5. Uma visita por semana</span></summary>
         <div className="perfis-corpo">
           <p>Cada Food Truck pode ter <strong>uma visita por semana</strong>. A semana do sistema vai de <strong>domingo a sábado</strong> — não são sete dias contados a partir da sua última visita.</p>
           <ul className="regras-semana" aria-label="Semana de domingo a sábado, com uma visita marcada na quarta-feira">
@@ -116,19 +116,19 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           </ul>
           <PorQue>são mais de cem Food Trucks cadastrados para poucas vagas por dia. Sem o rodízio, os cinco mais rápidos no calendário ocupariam o mês inteiro e os outros nunca entrariam. O limite semanal é o que mantém a fila andando para todo mundo.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /><path d="M9 16l2 2 4-4" /></svg><span>6. Quando o calendário abre: {n.antecedencia} dias</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M3 10h18M8 2v4M16 2v4" /><path d="M9 16l2 2 4-4" /></svg><span>6. Janela de {n.antecedencia} dias</span></summary>
         <div className="perfis-corpo">
           <p>Você marca de hoje até <strong>{n.antecedencia} dias à frente</strong>. Datas passadas não abrem, e datas além desse prazo também não.</p>
           <p>Se o seu Food Truck tem <strong>agenda fixa</strong> (semanal ou quinzenal), as datas são lançadas pela Administração e não pelo portal. Para mudar alguma coisa, fale com a Administração.</p>
           <PorQue>{n.antecedencia} dias é tempo suficiente para você se organizar e curto o bastante para a agenda não ficar travada com meses de antecedência. Se o prazo fosse longo, quem marcasse em janeiro ocuparia o ano todo, e quem se cadastrasse depois não acharia uma data livre.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco regras-bloco-chave">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4L12 14.01l-3-3" /></svg><span>7. Confirmação de presença (a parte que mais gera falta)</span></header>
+      <details className="perfis-bloco portal-bloco regras-bloco-chave">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4L12 14.01l-3-3" /></svg><span>7. Confirmação de presença</span></summary>
         <div className="perfis-corpo">
           <p>Marcar a visita é só a primeira metade. A segunda é confirmar que você vem.</p>
           <ol className="regras-tempo">
@@ -140,10 +140,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p>A confirmação está sempre no portal. O e-mail é um lembrete a mais, não o único caminho — se ele não chegar, a sua obrigação de confirmar continua a mesma.</p>
           <PorQue>a Administração precisa saber na tarde do dia quem realmente vem, para avisar a portaria e os moradores. Sem confirmação, a única forma de descobrir seria esperar a noite chegar e ver quem apareceu.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg><span>8. Cancelar é diferente de não confirmar</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg><span>8. Cancelar ou não confirmar</span></summary>
         <div className="perfis-corpo">
           <p>Esta é a distinção mais importante do sistema, e a que mais gera reclamação de quem não leu as regras.</p>
           <div className="regras-contraste">
@@ -169,10 +169,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p className="regras-destaque">Não vai dar para ir? <strong>Cancele.</strong> Cancelar cedo não tem punição nenhuma. O silêncio, sim.</p>
           <PorQue>quem cancela devolve a vaga a tempo de outro Food Truck aproveitar e de o morador ter o que comer. Quem some deixa a noite vazia. As duas atitudes não podem ter a mesma consequência, senão ninguém se daria ao trabalho de avisar.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4M12 17h.01" /></svg><span>9. Faltas e bloqueios</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4M12 17h.01" /></svg><span>9. Faltas e bloqueios</span></summary>
         <div className="perfis-corpo">
           <p>Uma falta acontece de duas formas: você não confirmou nem cancelou até o prazo, ou você confirmou e não apareceu — nesse segundo caso a Administração registra a falta manualmente.</p>
           <p>As faltas são cumulativas e o bloqueio aumenta a cada uma:</p>
@@ -180,10 +180,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p>Durante o bloqueio você continua entrando no portal e vendo o seu histórico, mas não consegue marcar datas novas.</p>
           <PorQue>a primeira falta pode ser um imprevisto, e por isso o bloqueio inicial é curto. A repetição é outra coisa: significa vaga ocupada que ficou vazia, morador sem opção e outro Food Truck que poderia ter ido no seu lugar. A escada existe para separar o acidente do hábito.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg><span>10. Fila de espera</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg><span>10. Fila de espera</span></summary>
         <div className="perfis-corpo">
           <p>Quando o dia que você quer já está cheio, você pode entrar na <strong>fila de espera</strong> daquela data e categoria. A ordem é a de chegada.</p>
           <ol className="regras-lista regras-lista-num">
@@ -195,10 +195,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           <p>Você pode entrar na fila de um dia que já tem um Food Truck do seu tipo principal — aquele truck pode cancelar. O que o sistema não faz é convocar você enquanto o conflito existir: nesse caso a vaga passa para o próximo.</p>
           <PorQue>vaga devolvida perto da data só serve se alguém for avisado rápido. A convocação automática com prazo curto é o que transforma um cancelamento em visita de verdade, em vez de uma noite vazia.</PorQue>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco">
-        <header className="perfis-faixa"><svg {...ICONE}><path d="M12 17v4M8 21h8" /><rect x="2" y="3" width="20" height="14" rx="2" /></svg><span>11. O que você acompanha no portal</span></header>
+      <details className="perfis-bloco portal-bloco">
+        <summary className="perfis-faixa"><svg {...ICONE}><path d="M12 17v4M8 21h8" /><rect x="2" y="3" width="20" height="14" rx="2" /></svg><span>11. As telas do portal</span></summary>
         <div className="perfis-corpo">
           <ul className="regras-lista">
             <li><strong>Controle:</strong> a sua visão geral — próxima visita, situação do cadastro e avisos.</li>
@@ -209,10 +209,10 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           </ul>
           <p className="regras-nota">A tela de Avaliações já aparece no menu, mas as notas dos moradores ainda não estão disponíveis. Quando forem liberadas, a regra de uso será descrita aqui antes de valer.</p>
         </div>
-      </section>
+      </details>
 
-      <section className="perfis-bloco portal-bloco" id="faq">
-        <header className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg><span>Perguntas frequentes</span></header>
+      <details className="perfis-bloco portal-bloco" id="faq">
+        <summary className="perfis-faixa"><svg {...ICONE}><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg><span>Perguntas frequentes</span></summary>
         <div className="perfis-corpo">
           <p>As dúvidas que mais chegam à Administração. Toque na pergunta para abrir a resposta.</p>
           <ul className="regras-faq">
@@ -227,7 +227,7 @@ export function ConteudoRegras({ n, faq }: { n: ReturnType<typeof numerosDasRegr
           </ul>
           <p className="regras-nota">Não achou a sua dúvida aqui? Fale com a Administração. Se a pergunta se repetir, ela entra nesta lista.</p>
         </div>
-      </section>
+      </details>
     </div>
   );
 }

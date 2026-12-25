@@ -3647,6 +3647,12 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: #202b25;
     color: hsl(120 5% 81%)
 }
+:where(html[data-tema="escuro"]) .regras-tela summary.perfis-faixa::after {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .regras-tela summary.perfis-faixa:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
 :where(html[data-tema="escuro"]) .regras-bloco-chave {
     border-color: var(--ds-dourado)
 }

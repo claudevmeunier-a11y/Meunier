@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food, filtro "De"/"Até": o botão Filtrar passa para a mesma linha dos dois campos, os três com 36 px de altura e alinhados. Os campos ficam mais estreitos, com fonte e ícone ajustados para "dezembro de 2026" caber inteiro. Abaixo de 360 px o botão desce de linha, porque ali o mês por extenso seria cortado.
+- Central do Food: os botões "Consultar agendamentos" e "Gerenciar fornecedores" ficaram mais baixos (de 80 px para 51 px no celular), lado a lado e do mesmo tamanho.
+- Regras de uso do Food Truck: títulos das seções encurtados e faixa mais compacta — os treze cabem em uma linha de 360 px para cima. Cada seção passou a abrir ao toque na faixa, e todas começam fechadas, de modo que a tela inteira serve de índice.
 - Food Truck: novo botão "Regras de uso" no menu do fornecedor, com a tela correspondente. Explica em linguagem didática as regras do sistema — cadastro, vagas do dia, um Food Truck por tipo, uma visita por semana, janela de 30 dias, confirmação de presença, cancelamento, faltas e fila de espera —, cada uma com o motivo de existir, e termina com 16 perguntas frequentes. Os números (vagas, horário, hora limite, meses de bloqueio) são lidos da Parametrização da organização, não escritos à mão.
 - Central do Food, filtro "De"/"Até": trocado o flex por grade de duas colunas iguais. Os campos ficam do mesmo tamanho, lado a lado e com 16 px entre eles em qualquer largura; antes encostavam um no outro e, em tela estreita, um descia de linha.
 - Central do Food: os botões "Consultar agendamentos" e "Gerenciar fornecedores" ficam lado a lado, do mesmo tamanho, e mais baixos (de 80 px para 51 px no celular).

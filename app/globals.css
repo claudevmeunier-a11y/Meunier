@@ -2850,6 +2850,23 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .ft-situacao-agendada { background: #ece8dc; color: #4a4a4a; }
 
 /* ---- Regras de uso do Food Truck ---- */
+/* Faixa de título desta tela: são treze seções numeradas, e o título em duas linhas dobra a altura
+   de cada faixa sem acrescentar informação. Aproveita a largura antes de reduzir a fonte. */
+.regras-tela .perfis-faixa { gap: 10px; padding: 12px 14px; min-height: 48px; }
+/* Cada seção abre ao toque na faixa. São treze: todas abertas, a pessoa rola muito para achar a
+   dúvida dela; fechadas, a tela inteira cabe em uma olhada e serve de índice. */
+.regras-tela summary.perfis-faixa { cursor: pointer; list-style: none; }
+.regras-tela summary.perfis-faixa::-webkit-details-marker { display: none; }
+.regras-tela summary.perfis-faixa::after { content: "+"; margin-left: auto; flex: 0 0 auto; font-size: 1.45rem; line-height: 1; color: var(--ds-dourado); }
+.regras-tela details[open] > summary.perfis-faixa::after { content: "\2212"; }
+.regras-tela summary.perfis-faixa:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: -3px; }
+.regras-tela .perfis-faixa span { font-size: 1.18rem; line-height: 1.2; text-wrap: balance; }
+.regras-tela .perfis-faixa > svg { width: 20px; height: 20px; }
+@media (max-width: 420px) {
+  .regras-tela .perfis-faixa { gap: 8px; padding: 11px 12px; }
+  .regras-tela .perfis-faixa span { font-size: 1.04rem; }
+  .regras-tela .perfis-faixa > svg { width: 18px; height: 18px; }
+}
 .regras-tela p { line-height: 1.6; }
 .regras-tela .perfis-corpo > p { margin: 0 0 12px; }
 .regras-tela .perfis-corpo > :last-child { margin-bottom: 0; }

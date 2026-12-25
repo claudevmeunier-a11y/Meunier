@@ -749,3 +749,21 @@ e, quando eu aumentava o vão, um dos campos descia de linha em tela estreita. T
 de duas colunas iguais: largura idêntica, 16 px de vão e sempre na mesma linha, medido em 320, 390,
 430, 768 e 1200 px. Os botões "Consultar agendamentos" e "Gerenciar fornecedores" passaram a dividir
 a linha em duas colunas iguais, com altura menor.
+
+## 25/12 — Filtro de período, botões e seções retráteis
+
+O botão Filtrar foi para a mesma linha dos campos, os três com 36 px e alinhados pelo topo e pela
+base. Para os três caberem, os campos ficaram mais estreitos, e aí "dezembro de 2026" passou a ser
+cortado. Em vez de chutar, medi o texto no navegador contra o espaço interno do campo: com a fonte
+anterior faltava 1 px em 390 px de tela. Reduzindo a fonte, a sobra lateral e escondendo o ícone do
+calendário no celular (onde o toque no campo já abre o seletor), o mês por extenso cabe de 360 px
+para cima. Abaixo disso o botão desce de linha, senão o texto seria cortado de novo.
+
+Nas Regras de uso, os treze títulos quebravam em duas linhas e dobravam a altura da faixa.
+Encurtei os textos ("1. O caminho completo, do cadastro à visita" virou "1. Do cadastro à visita")
+e apertei a faixa só nessa tela; medido, cabem em uma linha em 360, 390 e 430 px.
+
+Em seguida as seções viraram `<details>`, todas fechadas. Com as treze abertas a pessoa rolava
+muito para achar a dúvida dela; fechadas, a tela inteira cabe em uma olhada e funciona como índice,
+que é como o fornecedor vai usar a página depois da primeira leitura. O conteúdo não mudou, só
+deixou de estar todo visível de uma vez.
