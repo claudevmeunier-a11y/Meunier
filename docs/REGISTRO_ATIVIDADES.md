@@ -2,6 +2,15 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-25 — Claude Code — Food Truck: link de primeiro acesso enviado pela Administração
+- Atividade: na ficha do fornecedor, em "Acesso ao portal", a Administração registra o e-mail que o fornecedor informou e envia o link de primeiro acesso (72 h, uso único, sem senha no e-mail).
+- Motivo: ninguém tem acesso ainda. As 111 contas estão ativas, mas nenhuma senha temporária foi entregue e só uma pessoa já teve link; 33 seguem com endereço provisório `pendente.%@cadastro.goldenpark.invalid`. O caminho de "Esqueci minha senha" foi descartado como primeiro contato: o link dura 60 minutos, admite 3 pedidos por hora e confunde quem nunca teve senha. O proprietário preferiu que os 33 informem o e-mail e a associação envie, em vez de convite em lote.
+- Arquivos modificados: src/servicos/food_truck_primeiro_acesso.ts; app/admin/food-truck/fornecedores/acoes.ts e [usuarioId]/page.tsx; tests/food_truck_primeiro_acesso.test.ts; docs.
+- Decisões técnicas: sem migração — usa `identidade.redefinicoes_senha`, a mesma tabela do cadastro por e-mail, com 72 h em vez dos 60 minutos da redefinição comum. O envio é recusado enquanto o e-mail for provisório (`pendente.%` ou `.invalid`), porque o convite não chegaria a lugar nenhum; `.invalid` é a convenção de endereço provisório já usada na tela de acesso. Registrar o e-mail e enviar o link ficaram na mesma ação, para a Administração resolver em um passo o que o fornecedor informou pelo WhatsApp. Troca de e-mail confere duplicidade em `identidade.usuarios`, que é único. Dois eventos de auditoria: `food_truck.email_acesso_definido` e `food_truck.primeiro_acesso_enviado`. A senha temporária permanece como alternativa.
+- Testes realizados: 6 testes novos, incluindo validade de 72 h, uso único do link, duplicidade de e-mail e autorização; suíte completa (998 passando) e typecheck ok. As 3 falhas de `tests/backup.test.ts` são anteriores e locais (falta `MEUNIER_CHAVE_BACKUP` no `.env.test`).
+- Resultado da publicação: PR aberto, aguardando autorização.
+- Pendências e próxima etapa: enviar o link aos 78 com e-mail verdadeiro e, conforme os 33 informarem o endereço, registrar e enviar. A ativação do Zoho deixa de ser pré-requisito para abrir o sistema.
+
 ### 2026-12-25 — Claude Code — Food Truck: anulação da punição de falta pela Administração
 - Atividade: botão "Anular punição" na ficha do fornecedor, com motivo obrigatório. Remove o bloqueio, devolve a contagem de bloqueios aplicados e registra o motivo na auditoria.
 - Motivo: a partir de 1º/2/2027 o sistema aplica punição sozinho, e não havia como desfazer — uma falta aplicada ficava aplicada, com ajuste só por acesso direto ao banco. O proprietário levantou a hipótese de aceitar justificativa com foto; foi descartada em conjunto, porque reabriria a negociação que o prazo de cancelamento fecha, obrigaria a Administração a julgar se a foto é daquele carro e daquele dia, e levaria a mesma desculpa a ser aceita para um e recusada para outro. A saída foi manter a regra dura e dar à Administração uma exceção caso a caso, rastreável.

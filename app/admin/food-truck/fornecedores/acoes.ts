@@ -7,6 +7,8 @@ import { editarFichaAdmin, montarEndereco, validarComercial } from '@/src/servic
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { definirModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
 import { anularPunicaoFoodTruck } from '@/src/servicos/food_truck_punicao';
+import { definirEmailFornecedor, gerarLinkPrimeiroAcesso, textoPrimeiroAcesso } from '@/src/servicos/food_truck_primeiro_acesso';
+import { urlPublica } from '@/src/site/url_publica';
 import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
@@ -175,4 +177,29 @@ export async function anularPunicaoAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(caminho);
   redirect(`${caminho}?ok=${encodeURIComponent(`Punição anulada para ${nome}. O bloqueio foi removido e a falta deixa de contar para a próxima.`)}#ficha-restricoes`);
+}
+
+/** Registra o e-mail que o fornecedor informou e, em seguida, manda o link de primeiro acesso. */
+export async function enviarPrimeiroAcessoAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const email = String(fd.get('email') ?? '').trim();
+  const caminho = UUID.test(usuarioId) ? `/admin/food-truck/fornecedores/${usuarioId}` : '/admin/food-truck/fornecedores';
+  let destino: string;
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    if (email) await definirEmailFornecedor(obterPool(), ctx, usuarioId, email);
+    const r = await gerarLinkPrimeiroAcesso(obterPool(), ctx, usuarioId);
+    destino = r.email;
+    await enviarEmail({
+      para: r.email,
+      assunto: 'Seu acesso ao Food Truck · Golden Park',
+      texto: textoPrimeiroAcesso(r.nome, `${urlPublica()}/entrar/redefinir?token=${r.token}`),
+    });
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}#ficha-acesso`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  redirect(`${caminho}?ok=${encodeURIComponent(`Link de primeiro acesso enviado para ${destino}. Vale 72 horas e só pode ser usado uma vez.`)}#ficha-acesso`);
 }

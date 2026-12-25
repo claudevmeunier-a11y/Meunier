@@ -15,7 +15,7 @@ import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
-import { anularPunicaoAcao, definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
+import { anularPunicaoAcao, enviarPrimeiroAcessoAcao, definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
@@ -53,9 +53,11 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const participacaoId = await comOrganizacao(pool, ctx.organizacaoId, async (c) =>
     ((await c.query('SELECT id FROM identidade.participacoes WHERE usuario_id = $1 AND excluido_em IS NULL', [usuarioId])).rows[0]?.id as string | undefined) ?? null);
   let acesso: Awaited<ReturnType<typeof pessoaParaEdicao>> = null;
+  // Fichas vindas do grupo de WhatsApp ficaram com endereço provisório: sem e-mail verdadeiro, nenhum convite chega.
   if (participacaoId) {
     try { acesso = await pessoaParaEdicao(pool, ctx, participacaoId); } catch (e) { if (!(e instanceof ErroAutorizacao)) throw e; }
   }
+  const semEmail = Boolean(acesso && (acesso.email.endsWith('.invalid') || acesso.email.startsWith('pendente.')));
   const voltarAcesso = `/admin/food-truck/fornecedores/${usuarioId}`;
 
   return (
@@ -336,7 +338,24 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               {acesso.email.endsWith('.invalid') && <p><small>Ainda sem e-mail: o fornecedor não consegue entrar.</small></p>}
               <button className="perfis-cadastrar" type="submit">Salvar e-mail</button>
             </form>
+
+            <h3 className="ft-acesso-sub">Link de primeiro acesso</h3>
+            <form action={enviarPrimeiroAcessoAcao} className="ft-editar-admin-form">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <p className="ft-param-nota">
+                O fornecedor recebe um link para criar a própria senha, válido por 72 horas e de uso único. Nenhuma senha
+                vai por e-mail. Depois de entrar, ele completa a ficha e aceita o regulamento; a aprovação continua sendo sua.
+                {semEmail && ' Como ele ainda está sem e-mail, informe abaixo o endereço que ele passou.'}
+              </p>
+              <label>E-mail informado pelo fornecedor{semEmail ? '' : ' (deixe em branco para usar o atual)'}
+                <input name="email" type="email" maxLength={200} autoComplete="off" required={semEmail}
+                  placeholder={semEmail ? 'exemplo@provedor.com' : acesso.email} />
+              </label>
+              <button className="botao" type="submit">Enviar link de primeiro acesso</button>
+            </form>
+
             <h3 className="ft-acesso-sub">Senha temporária</h3>
+            <p className="ft-param-nota">Alternativa para quem não tem e-mail em uso: a senha aparece uma vez e é você quem a repassa.</p>
             <FormularioSenha participacao={acesso.participacaoId} nome={acesso.nome} />
           </div>
         </section>
