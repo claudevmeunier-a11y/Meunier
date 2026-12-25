@@ -2,30 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { medirAdesao, receitasParaBoleto, valoresDoBoleto, type BoletoCompetencia, type ReceitasDaCompetencia } from '../src/financeiro/boleto.js';
 
 /**
- * Adesão derivada do boleto. Os números de outubro de 2026 são reais e foram
- * conferidos à mão: é o caso que provou que o método funciona, e por isso ele
- * fica guardado como teste.
+ * Adesão derivada do boleto, com valores inventados que reproduzem a forma do
+ * caso real: 613 unidades pagaram de 655, e 581 delas levaram o desconto.
  */
 
 const outubro: BoletoCompetencia = {
   competencia: '2026-10',
-  taxa: 766.44,
-  fundoReserva: 38.32,
-  investimento: 82.62,
-  aporte: 105.0,
-  descontoPontualidade: 88.73,
+  taxa: 500.0,
+  fundoReserva: 25.0,
+  investimento: 50.0,
+  aporte: 70.0,
+  descontoPontualidade: 57.5, // 10% de taxa + reserva + investimento
 };
 
+/** 613 unidades pagantes; 581 delas no prazo. */
 const recebidoEmOutubro: ReceitasDaCompetencia = {
-  taxa: 469827.72,
-  fundoReserva: 23490.16,
-  investimento: 50646.06,
-  aporte: 64365.0,
-  desconto: 51552.13,
+  taxa: 500.0 * 613,
+  fundoReserva: 25.0 * 613,
+  investimento: 50.0 * 613,
+  aporte: 70.0 * 613,
+  desconto: 57.5 * 581,
 };
 
 describe('adesão derivada do boleto', () => {
-  it('as quatro verbas do boleto de outubro concordam nas mesmas 613 unidades', () => {
+  it('as quatro verbas concordam nas mesmas 613 unidades', () => {
     const a = medirAdesao(outubro, recebidoEmOutubro, 655)!;
     expect(a.pagantes).toBe(613);
     expect(a.verbasUsadas).toBe(4);
@@ -84,47 +84,48 @@ describe('adesão derivada do boleto', () => {
 
 describe('valores do boleto', () => {
   it('o boleto cheio soma as quatro verbas', () => {
-    expect(valoresDoBoleto(outubro).cheio).toBeCloseTo(992.38, 2);
+    expect(valoresDoBoleto(outubro).cheio).toBeCloseTo(645, 2);
   });
 
   it('com o desconto, é o que paga quem é pontual', () => {
-    expect(valoresDoBoleto(outubro).comDesconto).toBeCloseTo(903.65, 2);
+    expect(valoresDoBoleto(outubro).comDesconto).toBeCloseTo(587.5, 2);
   });
 
   it('taxa e investimento, que é o que paga a operação', () => {
-    expect(valoresDoBoleto(outubro).operacaoCheio).toBeCloseTo(849.06, 2);
+    expect(valoresDoBoleto(outubro).operacaoCheio).toBeCloseTo(550, 2);
   });
 
   it('o desconto cabe a taxa, fundo e investimento, não ao aporte', () => {
-    // 88,73 sobre 887,38 é 10%: a parcela de taxa e investimento fica em 764,15.
-    expect(valoresDoBoleto(outubro).operacaoComDesconto).toBeCloseTo(764.15, 1);
+    // O desconto é 10% de 575, não do boleto inteiro: a parcela de taxa e
+    // investimento fica em 495, e não nos 580,50 que 10% de 645 daria.
+    expect(valoresDoBoleto(outubro).operacaoComDesconto).toBeCloseTo(495, 2);
   });
 });
 
 describe('verbas lidas do demonstrativo', () => {
   it('pega os valores brutos, com o desconto em positivo', () => {
     const r = receitasParaBoleto([
-      { nome: 'Taxa associativa do mês', valor: 469827.72 },
-      { nome: 'Taxas em atraso recebidas', valor: 37651.74 },
-      { nome: 'Contribuição ao Fundo de Reserva', valor: 23490.16 },
-      { nome: 'Fundo de investimento', valor: 50646.06 },
-      { nome: 'Aporte', valor: 64365.0 },
-      { nome: 'Desconto de pontualidade', valor: -51552.13 },
+      { nome: 'Taxa associativa do mês', valor: 306500.0 },
+      { nome: 'Taxas em atraso recebidas', valor: 9000.0 },
+      { nome: 'Contribuição ao Fundo de Reserva', valor: 15325.0 },
+      { nome: 'Fundo de investimento', valor: 30650.0 },
+      { nome: 'Aporte', valor: 42910.0 },
+      { nome: 'Desconto de pontualidade', valor: -33407.5 },
       { nome: 'Juros recebidos', valor: 104.36 },
     ]);
     // As taxas em atraso são de competências passadas e ficam de fora.
-    expect(r.taxa).toBe(469827.72);
-    expect(r.desconto).toBe(51552.13);
-    expect(r.aporte).toBe(64365.0);
+    expect(r.taxa).toBe(306500.0);
+    expect(r.desconto).toBe(33407.5);
+    expect(r.aporte).toBe(42910.0);
   });
 
-  it('o que vem do demonstrativo de outubro dá as 613 unidades', () => {
+  it('o que vem do demonstrativo dá as 613 unidades', () => {
     const r = receitasParaBoleto([
-      { nome: 'Taxa associativa do mês', valor: 469827.72 },
-      { nome: 'Contribuição ao Fundo de Reserva', valor: 23490.16 },
-      { nome: 'Fundo de investimento', valor: 50646.06 },
-      { nome: 'Aporte', valor: 64365.0 },
-      { nome: 'Desconto de pontualidade', valor: -51552.13 },
+      { nome: 'Taxa associativa do mês', valor: 500.0 * 613 },
+      { nome: 'Contribuição ao Fundo de Reserva', valor: 25.0 * 613 },
+      { nome: 'Fundo de investimento', valor: 50.0 * 613 },
+      { nome: 'Aporte', valor: 70.0 * 613 },
+      { nome: 'Desconto de pontualidade', valor: -57.5 * 581 },
     ]);
     expect(medirAdesao(outubro, r, 655)!.pagantes).toBe(613);
   });

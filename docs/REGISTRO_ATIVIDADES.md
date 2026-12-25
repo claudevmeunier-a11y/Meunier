@@ -569,3 +569,23 @@ componente: um replace que corrompia o atributo y1 e transformava as linhas de g
 diagonais — vale registrar porque custou tempo e quase virou correção no lugar errado. O outro
 era real: o rótulo da linha de média levava duas classes, e a do eixo, mais específica,
 centralizava o texto em x=largura, jogando metade dele para fora do SVG.
+
+## 25/12/2026 — Captura por e-mail
+
+O usuário pediu as três automações de e-mail e, no meio do caminho, corrigiu o rumo duas
+vezes: as notas que chegam na caixa da administração são repassadas à Siscar, e as fichas e
+boletos virão pela API da administradora mais adiante. O leitor da ficha já estava escrito e
+conferido contra três PDFs reais (março, maio e dezembro, com o aporte mudando de nome entre
+eles), então ficou commitado — serve se a API não cobrir, e custou pouco.
+
+O trabalho foi para o repasse. A captura varre agora também os enviados, filtrando pelo
+domínio da administradora, e marca `repassado_em` quando reencontra o mesmo arquivo ali. O
+COALESCE no ON CONFLICT está na ordem certa de propósito: a mesma nota passa pela entrada e
+pelos enviados, e uma releitura da entrada não pode apagar o repasse já registrado.
+
+A comparação de destinatário é por domínio inteiro, com teste para os casos que enganam um
+`includes`: `@siscarcondominios.com.br.golpe.com` e `@falsosiscarcondominios.com.br`.
+
+Os testes do boleto foram reescritos com valores inventados. Estavam com os números reais de
+outubro, o que contraria a regra do projeto; os números reais seguem nos documentos e na
+observação de cada competência.

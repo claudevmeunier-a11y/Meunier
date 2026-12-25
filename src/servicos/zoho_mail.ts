@@ -107,6 +107,8 @@ export type MensagemZoho = {
   assunto: string;
   remetente: string;
   recebidoEm: string;
+  /** Para quem foi, quando a mensagem é de uma pasta de enviados. */
+  destinatario: string;
 };
 
 /** Mensagens com anexo de uma pasta, da mais recente para a mais antiga. */
@@ -122,13 +124,22 @@ export async function listarMensagens(
     start: String(inicio),
   });
   const d = await chamar<
-    { messageId: string; subject?: string; fromAddress?: string; receivedTime?: string }[]
+    {
+      messageId: string;
+      subject?: string;
+      fromAddress?: string;
+      receivedTime?: string;
+      toAddress?: string;
+      sentDateInGMT?: string;
+    }[]
   >(`/accounts/${encodeURIComponent(accountId)}/messages/view?${q}`, o);
   return d.map((m) => ({
     messageId: m.messageId,
     assunto: m.subject ?? '',
     remetente: endereco(m.fromAddress ?? ''),
-    recebidoEm: dataDoZoho(m.receivedTime),
+    // Numa pasta de enviados não há hora de recebimento: vale a de envio.
+    recebidoEm: dataDoZoho(m.receivedTime ?? m.sentDateInGMT),
+    destinatario: endereco(m.toAddress ?? ''),
   }));
 }
 

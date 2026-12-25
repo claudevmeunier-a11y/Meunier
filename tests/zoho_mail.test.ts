@@ -102,7 +102,21 @@ describe('leitura da caixa', () => {
     const m = await listarMensagens('123', { folderId: '9' }, { credenciais, buscar, token: 't' });
     expect(m[0]).toEqual({
       messageId: '7', assunto: 'NF 123', remetente: 'vendas@exemplo.br', recebidoEm: '2026-12-23',
+      destinatario: '',
     });
+  });
+
+  it('nos enviados, lê o destinatário e a hora de envio', async () => {
+    // A pasta de enviados não traz receivedTime: quem data a mensagem é o envio.
+    const buscar = comToken({
+      data: [{
+        messageId: '8', subject: 'Encaminhando NF 123',
+        toAddress: '"Contabilidade" <Contabilidade@Exemplo.BR>', sentDateInGMT: '1798022351077',
+      }],
+    });
+    const m = await listarMensagens('123', { folderId: '9' }, { credenciais, buscar, token: 't' });
+    expect(m[0]!.destinatario).toBe('contabilidade@exemplo.br');
+    expect(m[0]!.recebidoEm).toBe('2026-12-23');
   });
 
   it('lista os anexos de uma mensagem', async () => {

@@ -935,3 +935,14 @@
   começa no zero: entre 6,3% e 8,7% a linha seria reta — e por isso o eixo fica escrito.
 - As dez competências de 2026 foram cadastradas, então o cartão de inadimplência e a tabela
   acompanham o mês escolhido no seletor, em vez de aparecer só em outubro.
+
+## Captura de notas: o repasse à contabilidade
+- A captura passou a varrer também os enviados, filtrando pelo domínio da administradora, e
+  grava em `repassado_em` quando o mesmo arquivo aparece num e-mail a ela. A pergunta que a
+  caixa de entrada não respondia — desta nota que chegou, já mandei? — passa a ter resposta.
+- Um repasse já gravado não é apagado quando a nota é relida da caixa de entrada.
+- Leitor da ficha mensal da administradora (`ficha-siscar.ts`): extrai as verbas do boleto, o
+  vencimento e o período da prestação de contas que vem junto. O aporte é identificado por
+  exclusão, porque o nome muda com a obra.
+- Os testes do boleto passaram a usar valores inventados, como o projeto exige. Os números
+  reais ficam nos documentos e na observação de cada competência, que é onde cabem.

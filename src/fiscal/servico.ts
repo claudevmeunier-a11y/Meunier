@@ -26,6 +26,13 @@ export type ParaGravar = DocumentoCompleto & {
   conteudo: Buffer;
   /** Texto extraído, guardado para busca e conferência. */
   texto: string;
+  /**
+   * Quando o documento foi encaminhado à contabilidade, se já foi. Uma vez
+   * marcado, não volta a ficar vazio: a nota aparece primeiro na caixa de
+   * entrada e só depois nos enviados, e as duas passagens gravam o mesmo
+   * arquivo.
+   */
+  repassadoEm?: string;
 };
 
 /** Hash do anexo: é ele que impede o mesmo documento de entrar duas vezes. */
@@ -50,19 +57,23 @@ export async function registrarDocumento(
       `INSERT INTO servicos.documentos_fiscais
          (organizacao_id, tipo, emitente_nome, emitente_cnpj, numero, serie, chave_acesso,
           emissao, vencimento, valor, competencia, origem, origem_referencia,
-          arquivo_nome, arquivo_sha256, arquivo_bytes, texto, pendencia, criado_por)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+          arquivo_nome, arquivo_sha256, arquivo_bytes, texto, pendencia, criado_por, repassado_em)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
        ON CONFLICT (organizacao_id, arquivo_sha256) DO UPDATE SET
          tipo = EXCLUDED.tipo, emitente_nome = EXCLUDED.emitente_nome,
          emitente_cnpj = EXCLUDED.emitente_cnpj, numero = EXCLUDED.numero, serie = EXCLUDED.serie,
          chave_acesso = EXCLUDED.chave_acesso, emissao = EXCLUDED.emissao,
          vencimento = EXCLUDED.vencimento, valor = EXCLUDED.valor,
-         competencia = EXCLUDED.competencia, pendencia = EXCLUDED.pendencia
+         competencia = EXCLUDED.competencia, pendencia = EXCLUDED.pendencia,
+         -- COALESCE na ordem certa: um repasse já registrado não se apaga
+         -- quando a mesma nota é relida da caixa de entrada.
+         repassado_em = COALESCE(servicos.documentos_fiscais.repassado_em, EXCLUDED.repassado_em)
        RETURNING id, (xmax = 0) AS novo`,
       [
         ctx.organizacaoId, d.tipo, d.emitenteNome, d.emitenteCnpj, d.numero, d.serie, d.chaveAcesso,
         d.emissao, d.vencimento, d.valor, d.competencia, d.origem, d.origemReferencia,
         d.arquivoNome, sha, d.conteudo.length, d.texto, d.pendencia, ctx.usuarioId ?? null,
+        d.repassadoEm ?? null,
       ],
     );
     const { id, novo } = r.rows[0] as { id: string; novo: boolean };
@@ -91,7 +102,7 @@ export async function listarDocumentos(
     const r = await c.query(
       `SELECT id, tipo, emitente_nome, emitente_cnpj, numero, serie, chave_acesso,
               emissao, vencimento, valor, competencia, origem, origem_referencia,
-              arquivo_nome, arquivo_sha256, arquivo_bytes, pendencia
+              arquivo_nome, arquivo_sha256, arquivo_bytes, pendencia, repassado_em
          FROM servicos.documentos_fiscais
         WHERE organizacao_id = $1
           AND ($2::date IS NULL OR competencia = $2)
@@ -118,6 +129,7 @@ export async function listarDocumentos(
       arquivoSha256: l.arquivo_sha256 as string,
       arquivoBytes: l.arquivo_bytes === null ? null : Number(l.arquivo_bytes),
       pendencia: l.pendencia as string,
+      repassadoEm: l.repassado_em === null ? null : new Date(l.repassado_em as string).toISOString(),
     }));
   });
 }

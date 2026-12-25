@@ -27,8 +27,29 @@ import { impressao, registrarDocumento } from './servico';
  * mensagem nenhuma: a caixa continua como estava.
  */
 
-/** Pastas onde a administração guarda os documentos. */
+/** Pastas onde a administração guarda os documentos que recebe. */
 export const PASTAS_PADRAO = ['Notas fiscais e boletos', 'Boletos e faturas'];
+
+/**
+ * Pastas de enviados, varridas à procura do repasse à contabilidade.
+ *
+ * A administração recebe a nota do fornecedor e a encaminha para a
+ * administradora, que é quem lança. Varrer os enviados responde a pergunta que
+ * a caixa de entrada não responde: desta nota que chegou, já mandei? É também
+ * onde aparece a nota que o fornecedor mandou para outro endereço e alguém
+ * repassou sem guardar na pasta.
+ */
+export const PASTAS_ENVIADOS = ['Sent', 'Enviados', 'Itens enviados'];
+
+/** Para quem o repasse é feito. Confere o domínio, não o endereço exato. */
+export const DOMINIO_CONTABILIDADE = 'siscarcondominios.com.br';
+
+/** O destinatário é a contabilidade? Compara só o domínio, em minúsculas. */
+export function paraAContabilidade(destinatario: string, dominio = DOMINIO_CONTABILIDADE): boolean {
+  const limpo = destinatario.trim().toLowerCase();
+  const arroba = limpo.lastIndexOf('@');
+  return arroba > 0 && limpo.slice(arroba + 1) === dominio.toLowerCase();
+}
 
 /** Extensões que a captura sabe ler. O resto é ignorado em silêncio. */
 const LEGIVEIS = /\.(pdf|xml)$/i;
@@ -39,6 +60,8 @@ export type Resultado = {
   documentosNovos: number;
   documentosRelidos: number;
   comPendencia: number;
+  /** Documentos vistos num e-mail enviado à contabilidade. */
+  repassados: number;
   /** Anexos que não deu para ler, com o motivo. */
   falhas: { arquivo: string; motivo: string }[];
 };
@@ -48,6 +71,12 @@ export type OpcoesCaptura = {
   buscar?: Buscar;
   /** Nomes das pastas a varrer. */
   pastas?: string[];
+  /** Varrer também os enviados, para saber o que já foi à contabilidade. */
+  comRepasse?: boolean;
+  /** Nomes das pastas de enviados. */
+  pastasEnviados?: string[];
+  /** Domínio da contabilidade, se não for o padrão. */
+  dominioContabilidade?: string;
   /** Quantas mensagens olhar por pasta, da mais recente para a mais antiga. */
   limitePorPasta?: number;
   /** Para testes: como transformar um PDF em texto. */
@@ -72,13 +101,19 @@ export async function capturarNotas(
   await comOrganizacao(pool, ctx.organizacaoId, (c) => exigir(c, ctx, 'fiscal.registrar'));
 
   const conta = await obterConta(conexao);
-  const pastas = (await listarPastas(conta.accountId, conexao)).filter((p) =>
-    nomesDePasta.some((n) => p.nome.toLowerCase() === n.toLowerCase()),
-  );
+  const todas = await listarPastas(conta.accountId, conexao);
+  const bate = (nomes: string[], nome: string) => nomes.some((n) => n.toLowerCase() === nome.toLowerCase());
+  const nomesEnviados = o.pastasEnviados ?? PASTAS_ENVIADOS;
+  const dominio = o.dominioContabilidade ?? DOMINIO_CONTABILIDADE;
+  const pastas = [
+    ...todas.filter((p) => bate(nomesDePasta, p.nome)).map((p) => ({ ...p, enviados: false })),
+    ...(o.comRepasse ? todas.filter((p) => bate(nomesEnviados, p.nome)).map((p) => ({ ...p, enviados: true })) : []),
+  ];
 
   const r: Resultado = {
     mensagensVistas: 0,
     anexosLidos: 0,
+    repassados: 0,
     documentosNovos: 0,
     documentosRelidos: 0,
     comPendencia: 0,
@@ -92,6 +127,9 @@ export async function capturarNotas(
       conexao,
     );
     for (const mensagem of mensagens) {
+      // Nos enviados só interessa o que foi para a contabilidade: o resto da
+      // correspondência da administração não tem por que ser lido.
+      if (pasta.enviados && !paraAContabilidade(mensagem.destinatario, dominio)) continue;
       r.mensagensVistas += 1;
       let anexos;
       try {
@@ -120,8 +158,11 @@ export async function capturarNotas(
             conteudo,
             // O texto do documento fica guardado para conferência e busca.
             texto: texto.slice(0, 20000),
+            // Visto num e-mail à contabilidade: é o repasse, com a data do envio.
+            repassadoEm: pasta.enviados ? mensagem.recebidoEm : undefined,
           });
           r.anexosLidos += 1;
+          if (pasta.enviados) r.repassados += 1;
           if (novo) r.documentosNovos += 1;
           else r.documentosRelidos += 1;
           if (lido.pendencia) r.comPendencia += 1;

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bancos, novaOrganizacao } from './apoio';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico';
-import { capturarNotas } from '../src/fiscal/captura';
+import { capturarNotas, paraAContabilidade } from '../src/fiscal/captura';
 import { listarDocumentos } from '../src/fiscal/servico';
 import type { Contexto } from '../src/autorizacao/permissoes';
 import type { CredenciaisZoho } from '../src/servicos/zoho_mail';
@@ -155,5 +155,30 @@ describe('acesso', () => {
       capturarNotas(bancos.app, deFora, opcoes({ buscar: espiao })),
     ).rejects.toThrow();
     expect(tocouNoEmail).toBe(false);
+  });
+});
+
+describe('repasse à contabilidade', () => {
+  it('reconhece o destinatário pelo domínio', () => {
+    expect(paraAContabilidade('contabilidade@siscarcondominios.com.br')).toBe(true);
+    expect(paraAContabilidade('  BOLETO@SiscarCondominios.com.BR ')).toBe(true);
+  });
+
+  it('não confunde um domínio parecido com o da contabilidade', () => {
+    // O que importa é o domínio inteiro, não o começo nem o que contém.
+    expect(paraAContabilidade('alguem@siscarcondominios.com.br.golpe.com')).toBe(false);
+    expect(paraAContabilidade('alguem@falsosiscarcondominios.com.br')).toBe(false);
+    expect(paraAContabilidade('siscarcondominios.com.br@outro.com')).toBe(false);
+  });
+
+  it('trata endereço vazio ou torto sem quebrar', () => {
+    expect(paraAContabilidade('')).toBe(false);
+    expect(paraAContabilidade('sem arroba')).toBe(false);
+    expect(paraAContabilidade('@siscarcondominios.com.br')).toBe(false);
+  });
+
+  it('aceita outro domínio quando a associação trocar de administradora', () => {
+    expect(paraAContabilidade('nota@outra.com.br', 'outra.com.br')).toBe(true);
+    expect(paraAContabilidade('nota@siscarcondominios.com.br', 'outra.com.br')).toBe(false);
   });
 });
