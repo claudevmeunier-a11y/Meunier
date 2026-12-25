@@ -144,14 +144,15 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 /* Com muitos meses os rótulos se encavalam: mostra um sim, outro não. */
 .ig-comparadas[data-denso="sim"] .ig-comparada:nth-child(even) small { visibility: hidden; }
 
-.ig-medidor { margin-top: 10px; }
-.ig-medidor-trilho { position: relative; height: 10px; border-radius: 999px; background: var(--ig-trilho); overflow: hidden; }
-.ig-medidor-cheio { display: block; height: 100%; border-radius: 999px; }
-.ig-medidor-marca { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ig-texto); opacity: .45; }
-.ig-medidor-escala { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: .68rem; color: var(--ig-suave); }
+/* O medidor é vertical: o trilho inteiro é a receita, e o topo é 100%. A escala
+   fica ao lado, lida de cima para baixo, junto das duas pontas que ela nomeia. */
+.ig-medidor { margin-top: 12px; display: flex; align-items: stretch; gap: 8px; }
+.ig-medidor-trilho { position: relative; display: flex; align-items: flex-end; width: 22px; height: 92px; border-radius: 7px; background: var(--ig-trilho); overflow: hidden; }
+.ig-medidor-cheio { display: block; width: 100%; border-radius: 7px 7px 0 0; }
+.ig-medidor-escala { display: flex; flex-direction: column; justify-content: space-between; padding: 1px 0; font-size: .68rem; color: var(--ig-suave); }
+.ig-medidor-acima { color: #c0504d; font-weight: 600; }
 /* A marca do fim do trilho é a receita inteira, não um limite de escala. */
 .ig-medidor-sobra { margin-left: auto; }
-.ig-medidor-cem { margin-right: 18%; }
 
 @media (prefers-reduced-motion: reduce) {
   .ig-comparada-barra { animation: none !important; }
@@ -215,15 +216,18 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 }
 
 /* Duas colunas para o mesmo fato: custo e pagamento da unidade. */
-.ig-colunas-valor-grade { display: flex; align-items: flex-end; gap: 22px; justify-content: center; }
-.ig-coluna-valor { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 84px; }
+.ig-colunas-valor-grade { display: flex; align-items: flex-end; gap: 10px; justify-content: center; }
+.ig-coluna-valor { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 70px; }
 .ig-coluna-valor-num { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ig-coluna-valor-trilho { display: flex; align-items: flex-end; height: 110px; width: 52px; background: var(--ig-trilho, #eef2ef); border-radius: 7px; overflow: hidden; }
 .ig-coluna-valor-barra { display: block; width: 100%; border-radius: 7px 7px 0 0; }
 .ig-barra-sobe { animation: ig-subir .8s cubic-bezier(.22,.8,.3,1) both; animation-delay: calc(.1s + var(--ig-i, 0) * .12s); transform-origin: bottom; }
 @keyframes ig-subir { from { transform: scaleY(0); } }
 .ig-coluna-valor-rotulo { color: var(--ig-suave); text-align: center; line-height: 1.25; max-width: 110px; }
-.ig-colunas-valor-dif { margin: 12px 0 0; text-align: center; font-size: .9rem; color: var(--ig-suave); }
+/* A diferença fica entre as duas colunas, na altura do topo delas: ali ela se lê
+   como o degrau de uma para a outra, e não como mais um número no rodapé. */
+.ig-colunas-valor-dif { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0 0 26px; padding: 0 2px; font-size: .74rem; line-height: 1.25; text-align: center; color: var(--ig-suave); }
+.ig-colunas-valor-dif strong { font-size: .95rem; }
 .ig-dif-sobra strong { color: #2f6b49; }
 .ig-dif-falta strong { color: #a3302c; }
 @media (prefers-reduced-motion: reduce) { .ig-barra-sobe { animation: none !important; } }

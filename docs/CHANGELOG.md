@@ -891,3 +891,8 @@
   parecidas mesmo, e um eixo truncado faria 2,8% parecer um abismo.
 - Nas linhas de destaque, rótulo e valor voltam a ficar lado a lado sempre que cabem; só
   o que não couber quebra.
+- O medidor de consumo virou vertical: o trilho inteiro é a receita, o topo é 100% e a
+  barra sobe até onde o gasto alcançou. Gastar mais do que entrou enche o trilho e fica
+  dito em palavras, porque não há para onde a barra subir.
+- Nas colunas por unidade, a diferença saiu do rodapé e ficou entre as duas barras, que
+  é o vão que ela mede; as colunas se aproximaram.

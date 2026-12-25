@@ -1,4 +1,5 @@
 import './infograficos.css';
+import { Fragment } from 'react';
 
 /** Infográficos animados dos painéis da plataforma (SVG e CSS puros, sem dependências).
  *  Compartilhados entre o Food Truck e a Tesouraria: antes de criar um gráfico novo,
@@ -212,22 +213,22 @@ export function Medidor({
   pct: number;
   rotulo: string;
 }) {
-  // O trilho é o todo disponível. Passar de 100% significa gastar mais do que
-  // entrou, e aí a barra transborda para dentro da faixa de alerta.
-  const escala = Math.min(125, Math.max(0, pct));
+  // O trilho inteiro é a receita: o topo é 100%, e a barra sobe até onde o gasto
+  // alcançou. Gastar mais do que entrou enche o trilho e fica dito em palavras,
+  // porque não há para onde a barra subir.
+  const altura = Math.min(100, Math.max(0, pct));
   const cor = pct > 100 ? '#c0504d' : pct > 97 ? '#c9a040' : '#3f8a5c';
+  const excedeu = pct > 100;
   return (
     <div className="ig-medidor" role="img" aria-label={`${rotulo}: ${pct.toFixed(1)}%`}>
       <div className="ig-medidor-trilho">
-        <span
-          className="ig-medidor-cheio ig-barra-cheia"
-          style={{ width: `${(escala / 125) * 100}%`, background: cor }}
-        />
-        <span className="ig-medidor-marca" style={{ left: `${(100 / 125) * 100}%` }} aria-hidden="true" />
+        <span className="ig-medidor-cheio ig-barra-sobe" style={{ height: `${altura}%`, background: cor }} />
       </div>
       <div className="ig-medidor-escala" aria-hidden="true">
+        <span className={excedeu ? 'ig-medidor-acima' : undefined}>
+          {excedeu ? `${(pct - 100).toFixed(1)}% acima` : 'toda a receita'}
+        </span>
         <span>0%</span>
-        <span className="ig-medidor-cem">toda a receita</span>
       </div>
     </div>
   );
@@ -290,7 +291,7 @@ export function ColunasDeValor({
   titulo,
 }: {
   colunas: { rotulo: string; valor: number; cor: string }[];
-  /** Texto da diferença entre as duas, mostrado abaixo. */
+  /** Texto da diferença, mostrado entre as duas colunas. */
   diferenca?: { rotulo: string; valor: number; positiva: boolean };
   formatar: (v: number) => string;
   titulo: string;
@@ -301,21 +302,26 @@ export function ColunasDeValor({
       <div className="ig-colunas-valor-grade" role="img"
         aria-label={`${titulo}: ${colunas.map((c) => `${c.rotulo} ${formatar(c.valor)}`).join(', ')}`}>
         {colunas.map((c, i) => (
-          <div key={c.rotulo} className="ig-coluna-valor" style={{ ['--ig-i' as string]: i }}>
-            <strong className="ig-coluna-valor-num">{formatar(c.valor)}</strong>
-            <div className="ig-coluna-valor-trilho">
-              <span className="ig-coluna-valor-barra ig-barra-sobe"
-                style={{ height: `${(c.valor / max) * 100}%`, background: c.cor }} />
+          <Fragment key={c.rotulo}>
+            {/* A diferença fica entre as duas colunas, que é onde ela se lê:
+                é o vão entre uma e outra que ela mede. */}
+            {diferenca && i === 1 ? (
+              <p className={`ig-colunas-valor-dif ${diferenca.positiva ? 'ig-dif-sobra' : 'ig-dif-falta'}`}>
+                <span>{diferenca.rotulo}</span>
+                <strong>{formatar(Math.abs(diferenca.valor))}</strong>
+              </p>
+            ) : null}
+            <div className="ig-coluna-valor" style={{ ['--ig-i' as string]: i }}>
+              <strong className="ig-coluna-valor-num">{formatar(c.valor)}</strong>
+              <div className="ig-coluna-valor-trilho">
+                <span className="ig-coluna-valor-barra ig-barra-sobe"
+                  style={{ height: `${(c.valor / max) * 100}%`, background: c.cor }} />
+              </div>
+              <small className="ig-coluna-valor-rotulo">{c.rotulo}</small>
             </div>
-            <small className="ig-coluna-valor-rotulo">{c.rotulo}</small>
-          </div>
+          </Fragment>
         ))}
       </div>
-      {diferenca ? (
-        <p className={`ig-colunas-valor-dif ${diferenca.positiva ? 'ig-dif-sobra' : 'ig-dif-falta'}`}>
-          {diferenca.rotulo} <strong>{formatar(Math.abs(diferenca.valor))}</strong>
-        </p>
-      ) : null}
     </div>
   );
 }
