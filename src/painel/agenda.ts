@@ -166,6 +166,7 @@ export async function listarAgenda(
              LEFT JOIN servicos.fichas_food_truck f ON f.organizacao_id=g.organizacao_id AND f.usuario_id=g.fornecedor_id
              LEFT JOIN identidade.usuarios u ON u.id=f.usuario_id
             WHERE g.organizacao_id=$1 AND g.calendar_id=$2 AND g.data BETWEEN $3 AND $4
+              AND g.ativo
               AND g.origem IS DISTINCT FROM 'meunier'`,
           [ctx.organizacaoId, AGENDA_ASSOCIACAO_ID, de, ate],
         );

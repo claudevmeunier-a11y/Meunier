@@ -22,7 +22,7 @@ export type Calendario = keyof typeof CALENDARIOS;
 export type EventoAssociacao = { id: string; titulo: string; tipo: TipoEvento; data: string; descricao: string | null; agenda: Calendario };
 
 /** Visita do food truck na agenda (sem dados pessoais de quem marcou). */
-export type VisitaAgenda = { data: string; nome: string; categoria: string };
+export type VisitaAgenda = { data: string; nome: string; categoria: string; estado: 'agendada' | 'confirmada' | 'falta' | 'cancelada' };
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -84,12 +84,12 @@ export async function visitasDoAno(pool: pg.Pool, ctx: Contexto, ano: number): P
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'agenda.ver');
     const r = await c.query(
-      `SELECT to_char(data, 'YYYY-MM-DD') AS data, nome, categoria
+      `SELECT to_char(data, 'YYYY-MM-DD') AS data, nome, categoria, estado
          FROM servicos.agendamentos_food_truck
-        WHERE estado IN ('agendada','confirmada','falta') AND data BETWEEN $1 AND $2
+        WHERE estado IN ('agendada','confirmada','falta','cancelada') AND data BETWEEN $1 AND $2
         ORDER BY data, nome`,
       [`${ano}-01-01`, `${ano}-12-31`],
     );
-    return r.rows.map((l) => ({ data: l.data as string, nome: l.nome as string, categoria: l.categoria as string }));
+    return r.rows.map((l) => ({ data: l.data as string, nome: l.nome as string, categoria: l.categoria as string, estado: l.estado as VisitaAgenda['estado'] }));
   });
 }

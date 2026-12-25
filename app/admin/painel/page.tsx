@@ -83,7 +83,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   if (verAgenda) {
     try {
       const agenda = await listarAgenda(obterPool(), ctx, hoje, amanha);
-      itensAgenda = agenda.itens;
+      // Mesma fonte da agenda do morador: visitas do sistema, sem o arquivo do Google do Food Truck.
+      itensAgenda = agenda.itens.filter((i) => !(i.origem === 'google' && i.calendario === 'food_truck'));
       googleIndisponivel = agenda.googleIndisponivel;
     } catch {
       itensAgenda = null;

@@ -3631,6 +3631,22 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .gestor-grade-vazia {
     color: var(--ds-texto-suave)
 }
+:where(html[data-tema="escuro"]) .ft-situacao-confirmada {
+    background: hsl(130 35% 19%);
+    color: hsl(135 52% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-situacao-cancelada {
+    background: hsl(5 35% 18%);
+    color: hsl(3 55% 75%)
+}
+:where(html[data-tema="escuro"]) .ft-situacao-falta {
+    background: hsl(47 35% 19%);
+    color: hsl(44 55% 76%)
+}
+:where(html[data-tema="escuro"]) .ft-situacao-agendada {
+    background: #202b25;
+    color: hsl(120 5% 81%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

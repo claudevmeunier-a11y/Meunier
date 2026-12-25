@@ -677,3 +677,7 @@ organizações.
 O teste não verifica a conta: varre src e app inteiros atrás de "receita acessória". O nome
 antigo é o do plano padrão da administradora, e ele volta por cópia, não por decisão — um
 teste que olhasse só a conta 4.1.2 não pegaria a próxima tela que o trouxesse de volta.
+
+## 25/12 — Agenda do morador e dashboard do Food Truck
+
+O cartão "Hoje" do dashboard mostrava uma visita cancelada da Trattoria: a consulta juntava o arquivo do Google, que tinha o registro desativado, e não olhava o estado da visita. Agora o dashboard usa só o que o morador vê na agenda: visitas do sistema e eventos da associação. Para o morador, cada visita aparece com a situação (Confirmado, Cancelado, Faltou ou A confirmar). O menu lateral da administração ficou com Agenda e Food Truck, por pedido do gestor. A tela de financeiro continua protegida por permissão, e o teste que exigia o item no menu foi atualizado.

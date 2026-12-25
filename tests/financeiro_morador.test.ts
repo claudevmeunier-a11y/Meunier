@@ -151,6 +151,7 @@ describe('tela do financeiro na administração', () => {
   it('aparece no menu da administração só com financeiro.ver', () => {
     expect(itens(['financeiro.ver'])).toContain('/admin/financeiro');
     expect(itens(['agenda.ver'])).not.toContain('/admin/financeiro');
-    expect(MENU_ADMINISTRATIVO_LIBERADO).toContain('financeiro');
+    // Menu lateral da administração: só Agenda e Food Truck (pedido do gestor). A tela segue existindo, protegida por permissão.
+    expect(MENU_ADMINISTRATIVO_LIBERADO).not.toContain('financeiro');
   });
 });

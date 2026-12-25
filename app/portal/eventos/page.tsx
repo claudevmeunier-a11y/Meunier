@@ -6,6 +6,12 @@ import { obterPool } from '@/src/nucleo/pool';
 import { sessaoBase } from '@/src/site/sessao';
 import { CALENDARIOS, listarEventos, resumoEventosPorTipo, TIPOS_EVENTO, visitasDoAno, type Calendario, type TipoEvento } from '@/src/servicos/eventos_associacao';
 const ROTULO_FT: Record<string, string> = { salgado: 'Salgado', doce: 'Doce', livre: 'Livre' };
+const SITUACAO_VISITA: Record<string, { rotulo: string; classe: string }> = {
+  confirmada: { rotulo: 'Confirmado', classe: 'ft-situacao-confirmada' },
+  cancelada: { rotulo: 'Cancelado', classe: 'ft-situacao-cancelada' },
+  falta: { rotulo: 'Faltou', classe: 'ft-situacao-falta' },
+  agendada: { rotulo: 'A confirmar', classe: 'ft-situacao-agendada' },
+};
 import { cadastrarEventoAcao } from './acoes';
 
 export const dynamic = 'force-dynamic';
@@ -135,6 +141,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           {visitas.map((v, i) => (
             <li key={`${v.data}-${i}`} className="ft-linha">
               <span className="ft-linha-texto"><strong>{data(v.data)}</strong> · {v.nome} · {ROTULO_FT[v.categoria] ?? v.categoria}</span>
+              <span className={`ft-situacao ${SITUACAO_VISITA[v.estado]?.classe ?? ''}`}>{SITUACAO_VISITA[v.estado]?.rotulo ?? v.estado}</span>
             </li>
           ))}
         </ul>

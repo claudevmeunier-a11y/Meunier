@@ -71,7 +71,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
  * existindo e protegidas por permissão; para liberar de novo, inclua o id aqui.
  */
 // O Início (/admin/painel) fica como primeira aba da Central do Food, não no menu lateral (decisão de 19/12/2026).
-export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'financeiro', 'contabilidade', 'tesouraria', 'notas_fiscais', 'perfis', 'food_trucks'];
+export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'food_trucks'];
 
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));
