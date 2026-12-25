@@ -3,7 +3,7 @@ import type { ChaveIcone } from '../site/areas';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO } from './departamentos';
-import { indicadoresFoodTruck } from '../servicos/food_truck_central.js';
+import { indicadoresFoodTruck } from '../servicos/food_truck_central';
 
 /**
  * Mapa de gestão do Golden Park: a associação inteira em uma tela, com um núcleo e um ramo por

@@ -246,3 +246,16 @@ describe('saudacaoSaoPaulo', () => {
     expect(saudacaoSaoPaulo(new Date('2026-12-26T03:00:00Z'))).toBe('Bom dia');
   });
 });
+
+describe('imports do mapa', () => {
+  /**
+   * O build de produção usa Turbopack, que não resolve import com extensão `.js` em TypeScript.
+   * O typecheck e o vitest aceitam, então o erro só aparecia na Vercel, depois do push.
+   */
+  it('nenhum import leva extensão .js', () => {
+    for (const arq of ['src/painel/mapa_gestao.ts', 'src/site/mapa-gestao.tsx', 'app/diretoria/mapa/page.tsx']) {
+      const linhas = readFileSync(arq, 'utf8').split('\n').filter((l) => /^import .*\.js';?$/.test(l.trim()));
+      expect(linhas, `${arq} importa com .js, e o Turbopack não resolve isso`).toEqual([]);
+    }
+  });
+});
