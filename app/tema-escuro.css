@@ -3777,6 +3777,19 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .av-dist-qtd {
     color: hsl(120 5% 78%)
 }
+:where(html[data-tema="escuro"]) .av-comparacao {
+    border: 1px solid hsl(43 15% 28%);
+    background: rgba(199, 166, 107, 0.08)
+}
+:where(html[data-tema="escuro"]) .av-comparacao-rotulo {
+    color: hsl(120 5% 78%)
+}
+:where(html[data-tema="escuro"]) .av-comparacao-valor strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .av-comparacao-frase {
+    color: hsl(144 33% 77%)
+}
 :where(html[data-tema="escuro"]) .av-comentario {
     border: 1px solid hsl(43 15% 28%)
 }

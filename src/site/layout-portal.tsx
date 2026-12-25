@@ -28,7 +28,7 @@ const MENU_FOOD_TRUCK: ItemMenuAdmin[] = [
   { id: 'ft-visao', rotulo: 'Controle', href: '/portal/food-truck', icone: 'grafico' },
   { id: 'ft-agendar', rotulo: 'Agendamento', href: '/portal/food-truck/agendar', icone: 'calendario' },
   { id: 'ft-historico', rotulo: 'Histórico de visitas', href: '/portal/food-truck/historico', icone: 'relogio' },
-  { id: 'ft-avaliacoes', rotulo: 'Avaliações', href: '/portal/food-truck/avaliacoes', icone: 'estrela' },
+  { id: 'ft-avaliacoes', rotulo: 'Minhas avaliações', href: '/portal/food-truck/avaliacoes', icone: 'estrela' },
   { id: 'ft-regras', rotulo: 'Regras de uso', href: '/portal/food-truck/regras', icone: 'livro' },
   { id: 'ft-perfil', rotulo: 'Meu perfil', href: '/portal/food-truck/ficha', icone: 'pessoas' },
 ];

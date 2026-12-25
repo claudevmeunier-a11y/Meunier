@@ -227,3 +227,34 @@ export async function ocultarComentario(
     );
   });
 }
+
+export type MediaDaCategoria = { media: number | null; total: number; fornecedores: number };
+
+/**
+ * Média das notas de todos os Food Trucks da mesma categoria, para o fornecedor ter com o que
+ * comparar a nota dele. Um 4,2 sozinho não diz nada; ao lado de uma média 3,8 da categoria ele diz
+ * que o fornecedor está acima, e ao lado de 4,7 diz o contrário.
+ *
+ * A média inclui o próprio fornecedor: é a média da categoria a que ele pertence, não a dos
+ * concorrentes. Tirar ele mudaria o número conforme quem está olhando, e duas pessoas veriam
+ * "médias da categoria" diferentes para a mesma categoria.
+ */
+export async function mediaDaCategoria(pool: pg.Pool, ctx: Contexto, categoria: string): Promise<MediaDaCategoria> {
+  try {
+    return await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+      const r = await c.query(
+        `SELECT avg(av.nota)::float AS media, count(*)::int AS total, count(DISTINCT av.fornecedor_id)::int AS fornecedores
+           FROM servicos.avaliacoes_food_truck av
+           JOIN servicos.agendamentos_food_truck a
+             ON a.organizacao_id = av.organizacao_id AND a.id = av.visita_id
+          WHERE a.categoria = $1`,
+        [categoria],
+      );
+      const l = r.rows[0];
+      return { media: l.media === null ? null : Number(l.media), total: Number(l.total), fornecedores: Number(l.fornecedores) };
+    });
+  } catch (erro) {
+    if (tabelaAindaNaoExiste(erro)) return { media: null, total: 0, fornecedores: 0 };
+    throw erro;
+  }
+}

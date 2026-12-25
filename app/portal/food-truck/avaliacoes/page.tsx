@@ -4,11 +4,14 @@ import { comOrganizacao } from '@/src/nucleo/db';
 import { exigir } from '@/src/autorizacao/permissoes';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
 import { obterPool } from '@/src/nucleo/pool';
-import { comentariosDoFornecedor, estrelas, notaEscrita, resumoDoFornecedor } from '@/src/servicos/food_truck_avaliacoes';
+import { comentariosDoFornecedor, estrelas, mediaDaCategoria, notaEscrita, resumoDoFornecedor } from '@/src/servicos/food_truck_avaliacoes';
+import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { Estrelas } from './estrelas';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Avaliações · Golden Park Ecolazer Residence' };
+export const metadata = { title: 'Minhas avaliações · Golden Park Ecolazer Residence' };
+
+const NOME_CATEGORIA: Record<string, string> = { salgado: 'salgado', doce: 'doce', livre: 'livre' };
 
 function dataCurta(iso: string): string {
   const [a, m, d] = iso.split('-');
@@ -23,9 +26,11 @@ export default async function Pagina() {
   catch (e) { if (e instanceof ErroAutorizacao) return <p role="alert">Sua conta não tem acesso ao Food Truck.</p>; throw e; }
 
   const eu = sessao.ctx.usuarioId;
-  const [resumo, comentarios] = await Promise.all([
+  const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, eu);
+  const [resumo, comentarios, categoria] = await Promise.all([
     resumoDoFornecedor(pool, sessao.ctx, eu),
     comentariosDoFornecedor(pool, sessao.ctx, eu),
+    ficha ? mediaDaCategoria(pool, sessao.ctx, ficha.tipoComida) : Promise.resolve({ media: null, total: 0, fornecedores: 0 }),
   ]);
   const nota = notaEscrita(resumo.media);
   const desenho = estrelas(resumo.media ?? 0);
@@ -33,7 +38,7 @@ export default async function Pagina() {
 
   return (
     <div className="perfis-tela portal-tela av-tela">
-      <div className="perfis-titulo"><h1>Avaliações</h1><span className="perfis-titulo-linha" aria-hidden="true" /></div>
+      <div className="perfis-titulo"><h1>Minhas avaliações</h1><span className="perfis-titulo-linha" aria-hidden="true" /></div>
 
       <section className="perfis-bloco portal-bloco">
         <header className="perfis-faixa">
@@ -48,6 +53,28 @@ export default async function Pagina() {
               {resumo.total === 0 ? 'nenhuma avaliação ainda' : resumo.total === 1 ? '1 avaliação' : `${resumo.total} avaliações`}
             </span>
           </div>
+
+          {categoria.media !== null && (
+            <div className="av-comparacao">
+              <span className="av-comparacao-rotulo">
+                Média dos Food Trucks de {NOME_CATEGORIA[ficha?.tipoComida ?? ''] ?? 'mesma categoria'}
+                {categoria.fornecedores > 1 ? ` (${categoria.fornecedores} fornecedores)` : ''}
+              </span>
+              <span className="av-comparacao-valor">
+                <Estrelas estrelas={estrelas(categoria.media)} tamanho={16} rotulo={`Média da categoria: ${notaEscrita(categoria.media)} de 5`} />
+                <strong>{notaEscrita(categoria.media)}</strong>
+              </span>
+              {resumo.media !== null && (
+                <span className="av-comparacao-frase">
+                  {resumo.media > categoria.media
+                    ? 'Sua nota está acima da média da sua categoria.'
+                    : resumo.media < categoria.media
+                      ? 'Sua nota está abaixo da média da sua categoria.'
+                      : 'Sua nota está na média da sua categoria.'}
+                </span>
+              )}
+            </div>
+          )}
 
           {resumo.total > 0 ? (
             <ul className="av-distribuicao">

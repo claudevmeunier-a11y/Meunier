@@ -7,7 +7,7 @@ import { ErroAutorizacao } from '../src/nucleo/erros.js';
 import { salvarFicha } from '../src/servicos/food_truck_ficha.js';
 import { agendarFoodTruck } from '../src/servicos/food_truck.js';
 import {
-  avaliarVisita, comentariosDoFornecedor, ErroAvaliacao, estrelas, notaEscrita,
+  avaliarVisita, comentariosDoFornecedor, ErroAvaliacao, estrelas, mediaDaCategoria, notaEscrita,
   ocultarComentario, resumoDoFornecedor, visitasAvaliaveis,
 } from '../src/servicos/food_truck_avaliacoes.js';
 
@@ -41,6 +41,18 @@ describe('estrelas e nota (sem banco)', () => {
 
 describe('a tela do Food Truck não promete o que não existe', () => {
   const pagina = readFileSync('app/portal/food-truck/avaliacoes/page.tsx', 'utf8');
+
+  it('o título da tela é igual ao nome do botão do menu (regra 20)', () => {
+    const menu = readFileSync('src/site/layout-portal.tsx', 'utf8');
+    expect(menu).toContain("rotulo: 'Minhas avaliações'");
+    expect(pagina).toContain('<h1>Minhas avaliações</h1>');
+    expect(pagina).toContain("title: 'Minhas avaliações");
+  });
+
+  it('mostra a média dos Food Trucks da mesma categoria, para servir de régua', () => {
+    expect(pagina).toContain('mediaDaCategoria');
+    expect(pagina).toContain('Média dos Food Trucks de');
+  });
 
   it('saiu o aviso de funcionalidade indisponível', () => {
     expect(pagina).not.toContain('ainda não está disponível');
@@ -167,5 +179,32 @@ describe('avaliação da visita do Food Truck', () => {
     const resumo = await resumoDoFornecedor(app, { organizacaoId: outraOrg.id, usuarioId: outraOrg.admin.id }, ft.id);
     expect(resumo.total).toBe(0);
     expect(resumo.media).toBeNull();
+  });
+
+  it('a média da categoria junta os Food Trucks do mesmo tipo de comida', async () => {
+    // Um segundo fornecedor de doce, com nota 3, ao lado do primeiro (5 e 4).
+    const ft2 = await novoUsuario('ft_avaliado2');
+    await adicionarParticipante(app, gestor, { email: ft2.email, papeis: ['food_truck'] });
+    await salvarFicha(app, org.id, ft2.id, {
+      nome: 'Truck Doce 2', tipoComida: 'doce', descricao: 'Churros', whatsapp: '19999990002', responsavelNome: 'Rui Alves',
+      cpf: '52998224725', endereco: 'Rua C, 3', placa: 'QRS7H89', tipoVeiculo: 'van', marcaVeiculo: 'Fiat',
+      modeloVeiculo: 'Ducato', corVeiculo: 'Verde',
+    });
+    await bancos.dono.query("UPDATE servicos.fichas_food_truck SET situacao_cadastro = 'aprovado' WHERE usuario_id = $1", [ft2.id]);
+    await agendarFoodTruck(app, org.id, { data: '2030-03-17', categoria: 'doce', nome: 'Truck Doce 2', agendadoPor: ft2.id });
+    const v2 = (await bancos.dono.query(
+      "UPDATE servicos.agendamentos_food_truck SET estado = 'confirmada' WHERE organizacao_id = $1 AND agendado_por = $2 RETURNING id",
+      [org.id, ft2.id])).rows[0].id;
+    await avaliarVisita(app, ctxMorador(), { visitaId: v2, nota: 3, hoje: '2030-03-18' });
+
+    const cat = await mediaDaCategoria(app, ctxMorador(), 'doce');
+    expect(cat.fornecedores).toBe(2);
+    expect(cat.total).toBe(3);
+    expect(cat.media).toBeCloseTo((5 + 4 + 3) / 3, 5);
+
+    // A categoria de outro tipo de comida não é misturada.
+    const salgado = await mediaDaCategoria(app, ctxMorador(), 'salgado');
+    expect(salgado.media).toBeNull();
+    expect(salgado.fornecedores).toBe(0);
   });
 });

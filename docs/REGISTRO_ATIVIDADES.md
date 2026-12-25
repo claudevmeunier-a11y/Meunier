@@ -814,3 +814,23 @@ horizontal: as pessoas moram em casas, não em apartamentos, e "descer" é vocab
 Troquei por "sai de casa" e "vem até a praça", e registrei a regra no CLAUDE.md para não voltar.
 A estrutura de dados continua aceitando apartamento, torre e andar, porque a plataforma atende
 também condomínios verticais; o que mudou é o texto do Golden Park.
+
+## 25/12 — Minhas avaliações, régua da categoria e Regras de uso no Administrativo
+
+O botão virou "Minhas avaliações", e o título da tela acompanhou, porque a regra 20 pede que os
+dois sejam iguais.
+
+Abaixo da nota entrou a média dos Food Trucks da mesma categoria. Uma nota sozinha não informa: 4,2
+parece bom até se descobrir que a categoria inteira está em 4,7. A média inclui o próprio
+fornecedor, de propósito — é a média da categoria a que ele pertence, não a dos concorrentes. Se
+excluísse ele, dois fornecedores veriam "médias da categoria" diferentes para a mesma categoria, e
+o número deixaria de ser uma régua.
+
+No Administrativo, as Regras de uso são a mesma página do fornecedor, importada, e não uma segunda
+cópia do texto. Duas cópias divergem na primeira correção, e aí a Administração estaria conferindo
+algo diferente do que o fornecedor lê. Os números continuam vindo da Parametrização, então mudar um
+parâmetro muda as duas telas de uma vez.
+
+Os três botões do "Meu perfil" ficaram em colunas automáticas: elas acompanham quantos botões estão
+visíveis, que muda conforme o que está aberto. No celular a fonte encolhe em vez de um botão descer
+sozinho para a linha de baixo, e "e-mail" ganhou hífen não separável para não quebrar como "e-/mail".

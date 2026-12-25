@@ -75,4 +75,20 @@ describe('Regras de uso do Food Truck', () => {
     expect(conteudo).toContain('Avaliações');
     expect(conteudo).toMatch(/depois que a visita acontece/);
   });
+
+  it('o Administrativo tem o mesmo botão e a mesma tela de Regras de uso', () => {
+    const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
+    expect(menu).toContain("href: '/admin/food-truck/regras'");
+    expect(menu).toContain("rotulo: 'Regras de uso'");
+    // Liberado no menu enxuto do Administrativo, senão o botão não apareceria.
+    expect(menu).toMatch(/MENU_ADMINISTRATIVO_LIBERADO[^=]*=[^\]]*'food_truck_regras'/);
+  });
+
+  it('a tela do Administrativo reaproveita o conteúdo do fornecedor, não uma cópia', () => {
+    const admin = readFileSync('app/admin/food-truck/regras/page.tsx', 'utf8');
+    expect(admin).toContain("from '@/app/portal/food-truck/regras/conteudo'");
+    expect(admin).toContain('<ConteudoRegras');
+    // E continua protegida no servidor pela permissão da Administração.
+    expect(admin).toContain("'food_truck.gerenciar'");
+  });
 });

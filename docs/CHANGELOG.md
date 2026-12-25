@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não lançado]
+- Food Truck: o botão "Avaliações" passou a se chamar "Minhas avaliações", e a tela mostra, abaixo da nota do fornecedor, a média dos Food Trucks da mesma categoria, com quantos fornecedores entram na conta e se ele está acima, abaixo ou na média.
+- Administrativo: novo botão "Regras de uso" no menu, com a mesma tela que o fornecedor vê — a mesma página, não uma cópia, para os dois textos não divergirem.
+- "Meu perfil" do Food Truck: os três botões ficam sempre na mesma linha, do mesmo tamanho e da mesma altura; no celular a fonte encolhe em vez de um deles descer de linha.
 - Regras de uso: linguagem corrigida para condomínio horizontal. O morador do Golden Park mora em casa, então ele "sai de casa" e "vem até a praça"; não "desce".
 - Avaliações do Food Truck. O morador dá nota de 1 a 5 estrelas e escreve um comentário sobre uma visita que já aconteceu, na própria agenda do portal; o fornecedor vê em "Avaliações" a média com meia estrela (4,5 são quatro cheias e meia), a nota ao lado, a distribuição das notas e os comentários recebidos. Uma avaliação por morador por visita, que pode ser corrigida. A Administração esconde um comentário ofensivo sem apagar a nota.
 - Ciência das regras: passou da ficha de cadastro para o agendamento. A ficha agora é só preenchimento e aprovação pela Administração; a confirmação "li o regulamento e estou ciente das regras" é marcada a cada agendamento e fica gravada na ficha.

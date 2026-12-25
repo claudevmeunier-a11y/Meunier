@@ -40,6 +40,8 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
       { id: 'comunicados', rotulo: 'Comunicados', href: '/admin/comunicados', icone: 'megafone', permissoes: ['comunicados.editar'] },
       { id: 'reservas', rotulo: 'Reservas', href: '/admin/reservas', icone: 'calendario', permissoes: ['reservas.gerenciar'] },
       { id: 'food_trucks', rotulo: 'Food Truck', href: '/admin/food-truck', icone: 'food_truck', permissoes: ['food_truck.gerenciar', 'food_truck.documentos'] },
+      // Mesma tela de Regras de uso do fornecedor, para a Administração conferir o que foi publicado.
+      { id: 'food_truck_regras', rotulo: 'Regras de uso', href: '/admin/food-truck/regras', icone: 'livro', permissoes: ['food_truck.gerenciar'] },
       { id: 'obras', rotulo: 'Setor de Obras', href: '/admin/projetos', icone: 'escudo', permissoes: ['projetos.ver'] },
       { id: 'financeiro', rotulo: 'Financeiro', href: '/admin/financeiro', icone: 'moeda', permissoes: ['financeiro.ver'] },
       { id: 'contabilidade', rotulo: 'Tesouraria', href: '/admin/contabilidade', icone: 'grafico', permissoes: ['contabilidade.ver'] },
@@ -71,7 +73,7 @@ export const DEPARTAMENTOS: Record<string, DepartamentoConfig> = {
  * existindo e protegidas por permissão; para liberar de novo, inclua o id aqui.
  */
 // O Início (/admin/painel) fica como primeira aba da Central do Food, não no menu lateral (decisão de 19/12/2026).
-export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'food_trucks'];
+export const MENU_ADMINISTRATIVO_LIBERADO: readonly string[] = ['agenda', 'food_trucks', 'food_truck_regras'];
 
 export function navegacaoPermitida(dep: DepartamentoConfig, permissoes: ReadonlySet<string>): ItemNavegacao[] {
   return dep.navegacao.filter((i) => i.permissoes.some((p) => permissoes.has(p)));

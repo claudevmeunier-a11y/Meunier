@@ -26,7 +26,7 @@ export function EditarFicha({ children, senha, email, leitura }: { children: Rea
           <button type="button" className="ft-acao-btn ft-acao-ouro" aria-controls="ft-trocar-senha" onClick={() => setAberto('senha')}>Trocar senha</button>
         )}
         {email && aberto !== 'email' && (
-          <button type="button" className="ft-acao-btn ft-acao-ouro" aria-controls="ft-trocar-email" onClick={() => setAberto('email')}>Trocar e-mail</button>
+          <button type="button" className="ft-acao-btn ft-acao-ouro" aria-controls="ft-trocar-email" onClick={() => setAberto('email')}>Trocar e‑mail</button>
         )}
       </div>
     </div>
