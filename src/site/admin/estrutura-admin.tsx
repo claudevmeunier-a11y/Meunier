@@ -20,7 +20,7 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = '/meu-perfil', perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = null, perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
   /** Fornecedor: conta estática no topo e perfil no menu lateral. */
@@ -41,7 +41,11 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   rotuloMenu?: string;
   /** Substitui a busca da administração. */
   busca?: ReactNode | null;
-  /** Destino de "Meu perfil" no menu da conta. Nulo: conta estática, sem menu. */
+  /**
+   * Destino de "Meu perfil" no menu da conta. O padrão é nulo: desde dez/2026 o
+   * item fica no menu lateral em todos os perfis, e o avatar do cabeçalho não
+   * abre menu nenhum. Continua aqui para um perfil que precise do contrário.
+   */
   perfilHref?: string | null;
   perfilRotulo?: string;
   children: ReactNode;

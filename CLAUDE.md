@@ -54,7 +54,7 @@ Hierarquia recomendada (ver [ARQUITETURA.md](docs/ARQUITETURA.md)):
 16. Cada implementação contribui para a evolução sustentável do produto.
 17. O menu lateral de todos os perfis fica em ordem alfabética (a tela inicial do perfil no topo), aplicado em `ordenarMenu`. "Sair" é sempre o último item, em todos os perfis (não fica no menu da conta).
 18. O cabeçalho de todas as telas logadas segue o padrão do Administrativo (`EstruturaAdmin`): logomarca e área à esquerda, conta à direita.
-19. Todo perfil tem uma ficha de cadastro, aberta por "Meu perfil" (no portal do morador e no Food Truck, pelo menu lateral; nos demais, pelo menu da conta, no cabeçalho à direita). Dentro dela fica a foto do perfil (`EditorFotoPerfil`: adicionar, trocar, editar/recortar e remover).
+19. Todo perfil tem uma ficha de cadastro, aberta por "Meu perfil" no menu lateral, em todos os perfis. O avatar do cabeçalho não abre menu. Dentro da ficha fica a foto do perfil (`EditorFotoPerfil`: adicionar, trocar, editar/recortar e remover).
 20. O título de cada tela (cabeçalho da página e aba do navegador) é igual ao nome do botão do menu que a abre.
 
 Padronização (fases e critérios): ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), seção 14.

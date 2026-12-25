@@ -956,3 +956,6 @@
   abrem para os lançamentos. Conta com um lançamento só, de mesmo nome, não abre.
 - O consumo abaixo de 100% passou a sair em azul, como o resultado positivo ao lado. Antes só
   o estouro tinha cor, e o mês bom ficava igual a um mês sem informação.
+- "Meu perfil" saiu do menu da conta e foi para o menu lateral, em todos os perfis. O avatar
+  do cabeçalho deixou de abrir menu: havia dois lugares para a mesma coisa, conforme o perfil.
+  Regra 19 do CLAUDE.md atualizada.

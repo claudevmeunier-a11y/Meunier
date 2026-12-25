@@ -27,8 +27,13 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', childre
   };
   // Gestor do sistema: o topo mostra o perfil logado, sem repetir o nome, e a logomarca volta ao início dele.
   const gestor = permissoes.has('sistema.configurar');
-  const itens = navegacaoPermitida(dep, permissoes)
-    .filter((i) => gestor || MENU_ADMINISTRATIVO_LIBERADO.includes(i.id))
-    .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
-  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={gestor ? '/meu-perfil' : null} inicio={gestor ? '/portal' : '/admin/painel'} topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
+  const itens = [
+    ...navegacaoPermitida(dep, permissoes)
+      .filter((i) => gestor || MENU_ADMINISTRATIVO_LIBERADO.includes(i.id))
+      .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone })),
+    // "Meu perfil" no menu lateral, como em todos os perfis. `ordenarMenu` o põe
+    // na ordem alfabética junto com os demais.
+    { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'pessoa' as const },
+  ];
+  return <EstruturaAdmin departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={null} inicio={gestor ? '/portal' : '/admin/painel'} topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
 }

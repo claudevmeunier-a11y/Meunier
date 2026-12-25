@@ -68,7 +68,7 @@ export async function LayoutPortal({ ctx, permissoes, termo, children }: { ctx: 
   const ehMorador = !atalhos.some((a) => a.grupo === 'Administração');
   const menu = ehMorador ? itens.filter((i) => MENU_MORADOR.has(i.id)) : itens;
   return (
-    <EstruturaAdmin semBuscaMenu={ehMorador} semTituloMenu={ehMorador} perfilHref={ehMorador ? null : undefined} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal do morador'} rotuloMenu="Menu do portal" inicio="/portal" itens={menu} nomeUsuario={nome ?? ''} busca={<BuscaPortal termo={termo} />}>
+    <EstruturaAdmin semBuscaMenu={ehMorador} semTituloMenu={ehMorador} perfilHref={null} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)} departamento={atalhos.some((a) => a.grupo === 'Administração') ? 'Administrativo' : 'Portal do morador'} rotuloMenu="Menu do portal" inicio="/portal" itens={menu} nomeUsuario={nome ?? ''} busca={<BuscaPortal termo={termo} />}>
       {children}
     </EstruturaAdmin>
   );
