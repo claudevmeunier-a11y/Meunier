@@ -917,3 +917,17 @@
   apareciam em lugar nenhum do painel, porque o cálculo o tira das receitas
   extraordinárias e o exercício não o expunha. O exercício passou a expor `aporte`, e um
   teste confere que as quatro origens somam a receita do demonstrativo.
+
+## O boleto da unidade, e quem pagou
+- Nova tabela `servicos.boleto_competencia`: as verbas do boleto de cada mês. Com elas, duas
+  leituras que o sistema não tinha saem por divisão — quantas unidades pagaram (receita de uma
+  verba ÷ o valor dela no boleto) e quantas foram pontuais (desconto concedido ÷ desconto do
+  boleto). Em outubro de 2026 as quatro verbas deram as mesmas 613 unidades, ao centavo, e o
+  desconto deu 581: 42 unidades não pagaram (6,4%) e 94,8% das pagantes levaram o desconto.
+- O cartão "por unidade" mostrava R$ 771,05, que é média de arrecadação e não corresponde a
+  boleto nenhum — fica entre os R$ 764,15 de quem paga pontual e os R$ 849,06 de quem atrasa.
+  Com o boleto cadastrado, o painel mostra o valor real, cheio e com desconto, e discrimina as
+  verbas. Sem cadastro, continua a média, agora dita como tal.
+- `medirAdesao` mede a discordância entre as verbas em vez de supô-las concordes, usa mediana
+  para uma verba errada não arrastar o resultado, e devolve null quando não há o que dividir —
+  zero pagantes seria lido como "ninguém pagou".

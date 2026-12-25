@@ -2,6 +2,7 @@ import type { Demonstrativo } from './modelo';
 import type { ContaPlano, LinhaDePara } from './plano';
 import { classificar } from './classificacao';
 import { calcularIndicadores, type IndicadoresMes } from './indicadores';
+import { receitasParaBoleto, type ReceitasDaCompetencia } from './boleto';
 
 /**
  * Painel de decisão da tesouraria. Responde a uma pergunta que o demonstrativo da
@@ -41,6 +42,8 @@ export type MesPainel = IndicadoresMes & {
   taxaPorUnidade: number | null;
   /** Composição do custeio por bloco do plano gerencial. */
   porAgrupamento: { nome: string; valor: number }[];
+  /** Verbas brutas da competência, para cruzar com o boleto e achar quem pagou. */
+  verbas: ReceitasDaCompetencia;
   /**
    * Receita unificada menos custeio. Difere de resultadoOperacional, que vem dos
    * indicadores e conta só a taxa: aqui a verba de investimento entra, na mesma
@@ -143,6 +146,7 @@ export function montarPainel(
         fundoDeReserva: reais(reservaC),
         cobertura: custeioC > 0 ? (unificadaC / custeioC) * 100 : null,
         sobraUnificada: reais(unificadaC - custeioC),
+        verbas: receitasParaBoleto(d.receitas),
         receitaExtraordinaria: reais(extraordinaria),
         coberturaTotal: custeioC > 0 ? ((unificadaC + extraordinaria) / custeioC) * 100 : null,
         dependenciaExtraordinaria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,

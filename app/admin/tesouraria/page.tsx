@@ -6,6 +6,8 @@ import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financ
 import { escolherRecorte, montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
+import { listarBoletos } from '@/src/financeiro/boleto-servico';
+import { medirAdesao, valoresDoBoleto } from '@/src/financeiro/boleto';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
 import { BarraRelativa, BarraValor, ColunasDoMes } from '@/src/site/radar';
@@ -45,7 +47,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     );
   }
 
-  const [demonstrativos, referencia, unidades, caixa] = await Promise.all([
+  const [demonstrativos, referencia, unidades, caixa, boletos] = await Promise.all([
     listarDemonstrativosPublicados(pool, ctx),
     carregarReferencia(pool, ctx),
     contarUnidades(pool, ctx),
@@ -53,6 +55,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     permissoes.has('caixa.ver')
       ? carregarCaixa(pool, ctx, { exercicio: new Date().getUTCFullYear() }).catch(() => null)
       : Promise.resolve(null),
+    // Os valores do boleto podem não estar cadastrados ainda: sem eles o painel
+    // mostra o que sempre mostrou, sem a leitura de quem pagou.
+    listarBoletos(pool, ctx).catch(() => []),
   ]);
 
   if (demonstrativos.length === 0) {
@@ -107,6 +112,19 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     { nome: 'Fundo de reserva', valor: exercicio.fundoDeReserva, cor: 'var(--rf-vermelho)' },
   ].filter((o) => o.valor > 0);
 
+  // O boleto de cada competência do recorte, e o que ele diz sobre quem pagou.
+  const porCompetencia = new Map(boletos.map((b) => [b.competencia, b]));
+  const adesoes = meses
+    .map((m) => {
+      const b = porCompetencia.get(m.competencia);
+      return b ? medirAdesao(b, m.verbas, unidades) : null;
+    })
+    .filter((a) => a !== null);
+  // O boleto do mês mais recente do recorte que esteja cadastrado.
+  const boletoAtual = [...meses].reverse().map((m) => porCompetencia.get(m.competencia)).find((b) => b);
+  const valores = boletoAtual ? valoresDoBoleto(boletoAtual) : null;
+  const ultimaAdesao = adesoes[adesoes.length - 1];
+
   const melhorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
   const piorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
   const maiorCusteio = Math.max(1, ...composicao.map((g) => g.valor));
@@ -156,14 +174,32 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <strong>{reaisCurto.format(Math.abs(deficit * meses.length))}</strong>
             <small>{umMes ? nomeMes(ultimo.competencia) : `${reaisCurto.format(Math.abs(deficit))} por mês`}</small>
           </div>
-          <div className="rf-kpi rf-neutro">
-            <span>Por unidade</span>
-            <strong>{reais.format(Math.abs(diferenca))}</strong>
-            <small>
-              {diferenca >= 0 ? 'sobram' : 'faltam'} · paga {reais.format(exercicio.taxaPorUnidade ?? 0)} ·
-              custa {reais.format(exercicio.custeioPorUnidade ?? 0)}
-            </small>
-          </div>
+          {/* Com o boleto cadastrado, o cartão mostra o que a unidade recebe para
+              pagar. Sem ele, o que resta é a média de arrecadação — que não é
+              boleto de ninguém, e o rodapé diz isso. */}
+          {valores ? (
+            <div className="rf-kpi rf-neutro">
+              <span>Boleto da unidade</span>
+              <strong>{reais.format(valores.cheio)}</strong>
+              <small>{reais.format(valores.comDesconto)} pagando até o vencimento</small>
+            </div>
+          ) : (
+            <div className="rf-kpi rf-neutro">
+              <span>Arrecadado por unidade</span>
+              <strong>{reais.format(exercicio.taxaPorUnidade ?? 0)}</strong>
+              <small>média do que entra · custa {reais.format(exercicio.custeioPorUnidade ?? 0)}</small>
+            </div>
+          )}
+
+          {ultimaAdesao && (
+            <div className={`rf-kpi ${ultimaAdesao.inadimplencia > 10 ? 'rf-atencao' : 'rf-ok'}`}>
+              <span>Unidades que pagaram</span>
+              <strong>{ultimaAdesao.pagantes}</strong>
+              <small>
+                de {unidades} · {ultimaAdesao.inadimplentes} não pagaram ({pct(ultimaAdesao.inadimplencia)})
+              </small>
+            </div>
+          )}
         </section>
 
         <div className="rf-grade">
@@ -237,7 +273,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               750 mais 21 dá 771. Juntos num gráfico, a relação entre eles se vê
               de uma vez, em vez de o leitor ter de fazer a subtração. */}
           <section className="rf-painel" aria-labelledby="rf-unidade">
-            <h2 id="rf-unidade">Cada unidade, por mês</h2>
+            <h2 id="rf-unidade">
+              Cada unidade, por mês
+              {valores && <small>boleto de {nomeMes(boletoAtual!.competencia)}</small>}
+            </h2>
+            {valores && (
+              <dl className="rf-lista rf-lista-boleto">
+                <div><dt>Taxa associativa</dt><dd>{reais.format(boletoAtual!.taxa)}</dd></div>
+                <div><dt>Verba de investimento</dt><dd>{reais.format(boletoAtual!.investimento)}</dd></div>
+                <div><dt>Fundo de reserva</dt><dd>{reais.format(boletoAtual!.fundoReserva)}</dd></div>
+                {boletoAtual!.aporte > 0 && (
+                  <div><dt>Aporte de obra</dt><dd>{reais.format(boletoAtual!.aporte)}</dd></div>
+                )}
+                <div>
+                  <dt>Desconto de pontualidade</dt>
+                  <dd className="rf-mais">− {reais.format(boletoAtual!.descontoPontualidade)}</dd>
+                </div>
+              </dl>
+            )}
             <ColunasDeValor
               titulo="O que a unidade custa e o que ela paga"
               formatar={reaisCurto.format}
@@ -249,11 +302,65 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               diferenca={{ rotulo: diferenca >= 0 ? 'Sobram' : 'Faltam', valor: diferenca, positiva: diferenca >= 0 }}
             />
             <p className="rf-nota">
-              Taxa e verba de investimento, líquidas do desconto de pontualidade, divididas pelas{' '}
-              {unidades} unidades cadastradas.
+              As colunas são de arrecadação: o que entrou de taxa e investimento, líquido do desconto,
+              dividido pelas {unidades} unidades cadastradas. Fica acima do boleto de quem paga pontual,
+              porque recolhe atrasados de meses anteriores e quem perdeu o desconto.
             </p>
           </section>
         </div>
+
+        {adesoes.length > 0 && (
+          <div className="rf-grade" style={{ gridTemplateColumns: '1fr' }}>
+            <section className="rf-painel" aria-labelledby="rf-adesao">
+              <h2 id="rf-adesao">
+                Quem pagou <small>derivado do boleto, não cadastrado unidade a unidade</small>
+              </h2>
+              <div className="rf-rolavel">
+                <table className="rf-tabela">
+                  <caption>
+                    Quantas unidades pagaram cada competência, e quantas levaram o desconto
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Competência</th>
+                      <th scope="col">Pagaram</th>
+                      <th scope="col">Não pagaram</th>
+                      <th scope="col">Inadimplência</th>
+                      <th scope="col">Pontuais</th>
+                      <th scope="col">Pontualidade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {adesoes.map((a) => (
+                      <tr key={a.competencia}>
+                        <th scope="row">{nomeMes(a.competencia)}</th>
+                        <td>{a.pagantes}</td>
+                        <td className={a.inadimplentes > 0 ? 'rf-menos' : undefined}>{a.inadimplentes}</td>
+                        <td className={a.inadimplencia > 10 ? 'rf-menos' : undefined}>{pct(a.inadimplencia)}</td>
+                        <td>{a.pontuais ?? '—'}</td>
+                        <td>{a.pontualidade === null ? '—' : pct(a.pontualidade)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="rf-nota">
+                Estes números não vêm de um cadastro de pagamentos: saem de uma divisão. Cada verba
+                recebida, dividida pelo valor dela no boleto, dá quantas unidades pagaram; o desconto
+                concedido, dividido pelo desconto do boleto, dá quantas foram pontuais. As verbas são
+                independentes entre si, então elas se conferem umas às outras — em outubro de 2026, taxa,
+                fundo de reserva, investimento e aporte deram as mesmas 613 unidades, ao centavo.
+                {adesoes.some((a) => a.divergencia >= 1) && (
+                  <> Em alguma competência as verbas discordaram entre si: vale conferir o demonstrativo
+                  e o boleto antes de usar o número.</>
+                )}
+              </p>
+              <p className="rf-nota">
+                Vale enquanto a taxa for igual para todas as unidades, que é como a associação cobra hoje.
+              </p>
+            </section>
+          </div>
+        )}
 
         <div className="rf-grade">
           {caixa ? (

@@ -520,3 +520,34 @@ o exercício não o expunha e a tela não tinha a linha: R$ 514.799,60 arrecadad
 não apareciam em lugar nenhum. O exercício passou a expor `aporte`, e o teste que
 protege isso não é sobre a linha, e sim sobre a conta — as quatro origens têm de somar a
 receita do demonstrativo. É o teste que pega o próximo buraco do mesmo tipo.
+
+## 24/12/2026 — O boleto da unidade
+
+O usuário estranhou os R$ 771,05 do cartão "por unidade" contra os R$ 849,06 do boleto dele, e
+mandou a ficha da unidade G2-04. Ela resolveu a dúvida e abriu outra coisa.
+
+Dividindo cada receita do demonstrativo de outubro pela verba correspondente do boleto, as
+quatro contas dão exatamente 613,000 — taxa, fundo de reserva, investimento e o aporte das
+quadras. O desconto concedido dividido pelo desconto do boleto dá exatamente 581,000. Quatro
+verbas independentes concordando ao centavo não é coincidência: prova que a taxa é uniforme e
+que o número de pagantes é derivável sem cadastrar pagamento nenhum.
+
+Daí saem 42 unidades que não pagaram em outubro (6,4%) e 581 das 613 pagantes dentro do prazo
+(94,8%). O desconto de 10% incide sobre taxa, fundo de reserva e investimento (R$ 887,38), não
+sobre o aporte: por isso R$ 88,73 e não R$ 84,91.
+
+Os R$ 771,05 não eram erro: são média de arrecadação, e caem entre os R$ 764,15 de quem paga
+pontual e os R$ 849,06 de quem atrasa, puxados para cima pelos atrasados de meses anteriores.
+O problema é que não correspondem a boleto nenhum, e ninguém reconhece o próprio pagamento ali.
+
+O cálculo foi escrito para desconfiar de si mesmo: mede a divergência entre as verbas em vez de
+supô-las concordes, usa mediana para uma verba errada não arrastar o resultado, ignora verba que
+não cobra nada no mês (dividir por zero não diria nada) e devolve null quando não há o que
+dividir, porque zero pagantes seria lido como "ninguém pagou". A tela avisa quando as verbas
+discordam.
+
+Uma ressalva registrada: a ficha é do boleto com vencimento em 20/12/2026, que vem acompanhado
+da prestação de contas de outubro. Os valores batem com outubro ao centavo nas quatro verbas, o
+que mostra que não houve reajuste entre um mês e outro — mas só outubro está cadastrado. Os
+demais meses precisam das fichas correspondentes, e a tela de cadastro ainda não existe: o
+registro de outubro foi feito direto no banco.

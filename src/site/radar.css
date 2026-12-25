@@ -150,3 +150,7 @@
   .rf-grade, .rf-grade-tres { grid-template-columns: 1fr; }
   .rf-largo { grid-column: auto; }
 }
+
+/* As verbas do boleto são uma lista curta dentro de um painel que já tem gráfico:
+   mais apertada que a lista comum, para as duas caberem juntas. */
+.rf-lista-boleto > div { padding: 5px 0; font-size: .8rem; }
