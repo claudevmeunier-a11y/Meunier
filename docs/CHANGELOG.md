@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food, filtro "De"/"Até": o espaço entre os dois campos passa de 8 px para 16 px, para não se lerem como uma caixa só. Abaixo de 380 px de tela cada campo ocupa a sua própria linha, do mesmo tamanho, porque lado a lado "dezembro de 2026" ficaria cortado.
 - Central do Food, "Agendamentos por mês": as barras voltam a ser proporcionais aos valores. A altura em porcentagem era calculada contra a coluna inteira, de altura automática, e saíam quase todas do mesmo tamanho (87 aparecia igual a 108). Agora a barra mede dentro de uma área de altura própria.
 - Central do Food, "Agendamentos por mês": os 12 meses cabem na tela do celular, sem corte nem rolagem lateral. Em painel estreito o rótulo do mês mostra só o número, já que o período está no topo da seção.
 - Central do Food, filtro "De"/"Até": os dois campos ficam do mesmo tamanho e dividem a linha, e o botão Filtrar não monta mais por cima do campo "Até".

@@ -83,9 +83,11 @@ html[data-tema="escuro"] .ig-kpi { background: #17211b; border-color: #2b3a31; b
 .ig-secao-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
 .ig-secao-topo h2 { margin: 0; font-size: 1.12rem; color: var(--ig-texto); }
 .ig-secao-topo p { margin: 2px 0 0; font-size: .8rem; color: var(--ig-suave); }
-.ig-periodo { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.ig-periodo { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
 /* Os dois campos de mês ficam do mesmo tamanho e dividem a linha; o botão nunca monta por cima. */
-.ig-periodo label { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; max-width: 230px; font-size: .74rem; color: var(--ig-suave); }
+.ig-periodo label { display: grid; gap: 2px; flex: 1 1 165px; min-width: 0; max-width: 196px; font-size: .74rem; color: var(--ig-suave); }
+/* Abaixo disso os dois meses não cabem lado a lado sem cortar "dezembro de 2026": cada um ocupa a sua linha, do mesmo tamanho. */
+@media (max-width: 380px) { .ig-periodo label { flex-basis: 100%; max-width: none; } }
 .ig-periodo input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid var(--ds-borda); border-radius: 8px; font: inherit; font-size: .85rem; }
 .ig-periodo .botao { flex: 0 0 auto; }
 .ig-periodo .botao { min-height: 36px; padding: 6px 14px; }

@@ -708,3 +708,11 @@ seção, então o ano não se perde.
 No filtro, os campos "De" e "Até" tinham largura do conteúdo, ficavam de tamanhos diferentes e o
 botão Filtrar montava por cima do segundo. Os dois passam a dividir a linha em partes iguais, com
 limite de largura para não esticar no computador.
+
+## 25/12 — Espaço entre os campos do filtro de período
+
+Com 8 px entre eles e as bordas arredondadas, os campos "De" e "Até" se liam como uma caixa só
+dividida ao meio. O espaço foi para 16 px. Só aumentar o vão fazia os campos encolherem e cortarem
+"dezembro de 2026", então a largura mínima subiu junto, e abaixo de 380 px de tela cada campo passa
+a ocupar a sua linha, os dois do mesmo tamanho. Conferido em 320, 375, 390, 430, 768 e 1200 px: em
+todas as larguras os dois campos têm o mesmo tamanho e 16 px de vão quando ficam lado a lado.
