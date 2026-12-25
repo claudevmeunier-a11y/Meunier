@@ -2,6 +2,15 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-25 — Claude Code — Food Truck: vínculo de pedido por e-mail a ficha existente
+- Atividade: tela "Vincular cadastro" na Central do Food Truck, para a Administração apontar que um pedido recebido por e-mail é de um fornecedor que já tem ficha. O e-mail verdadeiro passa para a ficha existente, que preserva histórico, visitas futuras e vaga fixa; a conta aberta pelo pedido é removida e o fornecedor recebe um novo link de primeiro acesso.
+- Motivo: dos 111 fornecedores em produção, 33 estão com e-mail provisório (`pendente.%`) porque foram cadastrados a partir do grupo de WhatsApp e nunca informaram o endereço. Todos os 33 têm histórico, 7 têm visitas futuras e 4 têm vaga fixa. Sem o vínculo, o pedido por e-mail criaria um cadastro paralelo e deixaria tudo isso órfão.
+- Arquivos modificados: src/servicos/food_truck_vinculo_cadastro.ts; app/admin/food-truck/vinculos/page.tsx e acoes.ts; src/site/admin/navegacao_food_truck.tsx; app/admin/food-truck/fornecedores/page.tsx; tests/food_truck_vinculo_cadastro.test.ts; docs.
+- Decisões técnicas: sem migração — o vínculo usa as tabelas existentes. O e-mail é único em `identidade.usuarios`, então o endereço da conta do pedido é liberado antes de passar para a ficha antiga. Só entra na lista o pedido sem histórico, e o vínculo é recusado se a conta já tiver visitas, fila ou vaga fixa. Os campos que o fornecedor preencheu completam a ficha antiga por `coalesce`, sem apagar o que ela já tem. O registro de pedidos continua só de inclusão: o vínculo sai da lista porque a participação da conta removida deixa de estar ativa. A sugestão por WhatsApp é só ordenação — a escolha é sempre da Administração, e o vínculo vai para a auditoria.
+- Testes realizados: 4 testes novos; suíte completa (978 passando) e typecheck ok. As 3 falhas de `tests/backup.test.ts` são anteriores e locais (falta `MEUNIER_CHAVE_BACKUP` no `.env.test`), confirmadas sem as alterações desta atividade.
+- Resultado da publicação: PR aberto, aguardando autorização.
+- Pendências e próxima etapa: duas correções no pedido por e-mail, ainda não aprovadas — (1) a cota diária de 20 contas novas é verificada antes de checar se o remetente já tem cadastro, então, atingido o teto, até quem já é cadastrado deixa de receber a orientação de senha; (2) quando a cota estoura, nenhuma resposta é enviada, e o fornecedor fica sem retorno.
+
 ### 2026-12-24 — Claude Code — Food Truck: pedido de cadastro por e-mail
 - Atividade: recebimento automático de pedidos de cadastro enviados a foodtruck@goldenpark.eco.br, com criação da conta pendente, resposta com passo a passo e link de primeiro acesso, e aviso à Administração. Aprovação continua manual.
 - Arquivos modificados: db/migrations/0126_food_truck_pedidos_email.sql; src/servicos/food_truck_cadastro_email.ts e food_truck_cadastro_email_entrada.ts; app/api/food-truck/pedido-cadastro/route.ts; tests/food_truck_cadastro_email.test.ts; .env.example; docs.

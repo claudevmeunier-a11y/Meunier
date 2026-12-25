@@ -5,6 +5,7 @@ const AREAS = [
   { chave: 'inicio', rotulo: 'Dashboard', href: '/admin/food-truck' },
   { chave: 'visao', rotulo: 'Agendamento', href: '/admin/food-truck?aba=agenda#agenda-ft' },
   { chave: 'fornecedores', rotulo: 'Fornecedores', href: '/admin/food-truck/fornecedores' },
+  { chave: 'vinculos', rotulo: 'Vincular cadastro', href: '/admin/food-truck/vinculos' },
   { chave: 'fila', rotulo: 'Fila de espera', href: '/admin/food-truck/fila' },
   { chave: 'cancelados', rotulo: 'Cancelados', href: '/admin/food-truck/historico?situacao=cancelada' },
   { chave: 'vagas_fixas', rotulo: 'Vagas fixas', href: '/admin/food-truck/vagas-fixas' },
