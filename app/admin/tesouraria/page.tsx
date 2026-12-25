@@ -10,7 +10,7 @@ import { listarBoletos } from '@/src/financeiro/boleto-servico';
 import { medirAdesao, valoresDoBoleto } from '@/src/financeiro/boleto';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
-import { BarraRelativa, BarraValor, ColunasDoMes } from '@/src/site/radar';
+import { BarraRelativa, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
 import { SeletorPeriodo } from '@/src/site/seletor-periodo';
 
 export const dynamic = 'force-dynamic';
@@ -125,6 +125,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const boletoAtual = [...meses].reverse().map((m) => porCompetencia.get(m.competencia)).find((b) => b);
   const valores = boletoAtual ? valoresDoBoleto(boletoAtual) : null;
   const ultimaAdesao = adesoes[adesoes.length - 1];
+  const inadimplenciaMedia = adesoes.length
+    ? adesoes.reduce((s, a) => s + a.inadimplencia, 0) / adesoes.length
+    : 0;
 
   // Medidos pelo consumo, como o resto da tela: o melhor mês é o que menos comeu.
   const consumoDe = (m: { consumoDaReceita: number | null }) => m.consumoDaReceita ?? 0;
@@ -318,6 +321,24 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <h2 id="rf-adesao">
                 Quem pagou <small>derivado do boleto, não cadastrado unidade a unidade</small>
               </h2>
+              {adesoes.length > 1 && (
+                <>
+                  <LinhaDoTempo
+                    titulo="Inadimplência mês a mês"
+                    pontos={adesoes.map((a) => ({ rotulo: curto(a.competencia), valor: a.inadimplencia }))}
+                    formatar={(v) => pct(v)}
+                    referencia={{
+                      valor: inadimplenciaMedia,
+                      rotulo: `média ${pct(inadimplenciaMedia)}`,
+                    }}
+                  />
+                  <p className="rf-nota">
+                    O eixo não começa no zero: entre {pct(Math.min(...adesoes.map((a) => a.inadimplencia)))} e{' '}
+                    {pct(Math.max(...adesoes.map((a) => a.inadimplencia)))} a linha seria reta e não diria nada.
+                    Os números à esquerda dizem onde ela está.
+                  </p>
+                </>
+              )}
               <div className="rf-rolavel">
                 <table className="rf-tabela">
                   <caption>

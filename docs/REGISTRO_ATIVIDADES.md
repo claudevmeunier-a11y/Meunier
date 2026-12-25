@@ -551,3 +551,21 @@ da prestação de contas de outubro. Os valores batem com outubro ao centavo nas
 que mostra que não houve reajuste entre um mês e outro — mas só outubro está cadastrado. Os
 demais meses precisam das fichas correspondentes, e a tela de cadastro ainda não existe: o
 registro de outubro foi feito direto no banco.
+
+Para o gráfico da inadimplência faltavam os boletos dos outros meses. O usuário lembrou que
+eles estão no Gmail dele; a ficha de março (1663182) trouxe taxa 734,07, fundo de reserva
+36,70, investimento 79,13, recuperação das represas 71,53 e desconto 84,99. Esses valores
+dividem exato as receitas de janeiro a abril — 613, 603, 604 e 598 pagantes — e os de outubro
+dividem exato as de maio a outubro. Houve reajuste entre abril e maio, de 734,07 para 766,44
+(+4,41%), e o aporte mudou de objeto: as represas encerraram em março (parcela 12/12), abril
+ficou sem aporte nenhum, e a expansão das quadras começou em maio. As dez competências estão
+cadastradas.
+
+A inadimplência de 2026 fica entre 6,3% (junho) e 8,7% (abril), com média de 7,2%. A
+pontualidade entre os pagantes vai de 91,6% a 95,6%.
+
+Dois defeitos apareceram na conferência visual do gráfico. Um era do HTML de teste, não do
+componente: um replace que corrompia o atributo y1 e transformava as linhas de grade em
+diagonais — vale registrar porque custou tempo e quase virou correção no lugar errado. O outro
+era real: o rótulo da linha de média levava duas classes, e a do eixo, mais específica,
+centralizava o texto em x=largura, jogando metade dele para fora do SVG.

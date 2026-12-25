@@ -931,3 +931,7 @@
 - `medirAdesao` mede a discordância entre as verbas em vez de supô-las concordes, usa mediana
   para uma verba errada não arrastar o resultado, e devolve null quando não há o que dividir —
   zero pagantes seria lido como "ninguém pagou".
+- Gráfico de linha da inadimplência mês a mês, com a média do período tracejada. O eixo não
+  começa no zero: entre 6,3% e 8,7% a linha seria reta — e por isso o eixo fica escrito.
+- As dez competências de 2026 foram cadastradas, então o cartão de inadimplência e a tabela
+  acompanham o mês escolhido no seletor, em vez de aparecer só em outubro.

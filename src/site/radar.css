@@ -154,3 +154,13 @@
 /* As verbas do boleto são uma lista curta dentro de um painel que já tem gráfico:
    mais apertada que a lista comum, para as duas caberem juntas. */
 .rf-lista-boleto > div { padding: 5px 0; font-size: .8rem; }
+
+/* Linha do tempo. O eixo vertical fica escrito porque a série não começa no
+   zero: sem os números, a inclinação seria lida como se começasse. */
+.rf-linha .rf-eixo-y { text-anchor: end; font-size: 9.5px; }
+.rf-linha-traco { fill: none; stroke: var(--rf-ouro); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rf-linha-ponto { fill: var(--rf-ouro); stroke: var(--rf-cartao); stroke-width: 1.5; }
+.rf-referencia { stroke: var(--rf-suave); stroke-width: 1; stroke-dasharray: 4 3; opacity: .7; }
+/* Precisa ser mais específica que `.rf-mes .rf-eixo`, que centraliza: o rótulo
+   leva as duas classes, e centrado em x=largura metade dele cai fora do SVG. */
+.rf-linha .rf-referencia-texto { text-anchor: end; font-size: 9.5px; fill: var(--rf-suave); }
