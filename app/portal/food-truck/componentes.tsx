@@ -81,8 +81,15 @@ export function FormularioFicha({ ficha, temRegulamento, faixa = { horaInicio: 1
             <CampoTelefone name="whatsapp" required valorInicial={ficha?.whatsapp} />
           </label>
           <div className="perfis-campo ft-c6 ft-tipos-campo">
+            <span className="perfis-campo-rotulo">Tipo principal (até 2)</span>
+            <TiposComidaDropdown name="tiposPrincipais" maximo={2} textoVazio="O que o seu Food Truck é"
+              opcoes={Object.entries(TIPOS_ALIMENTO).map(([valor, rotulo]) => ({ valor, rotulo }))} selecionados={ficha?.tiposPrincipais ?? []} />
+            <small className="campo-ajuda">O que você é, não tudo o que vende. Só entra um Food Truck de cada tipo principal por dia, para dar variedade aos moradores.</small>
+          </div>
+          <div className="perfis-campo ft-c6 ft-tipos-campo">
             <span className="perfis-campo-rotulo">Tipos de comida</span>
             <TiposComidaDropdown opcoes={Object.entries(TIPOS_ALIMENTO).map(([valor, rotulo]) => ({ valor, rotulo }))} selecionados={ficha?.tiposAlimento ?? []} />
+            <small className="campo-ajuda">Tudo o que você vende. Serve para busca e divulgação, e não limita suas datas.</small>
           </div>
           <label className="perfis-campo ft-c6">
             <span className="perfis-campo-rotulo">Link do cardápio (opcional)</span>

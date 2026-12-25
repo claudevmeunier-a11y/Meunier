@@ -7,6 +7,7 @@ import { ErroLimite, ErroValidacao } from '../nucleo/erros';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 import { motivoJanelaFornecedor, regrasOficiaisAtivas } from './food_truck_janela';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
+import { TIPOS_ALIMENTO } from './food_truck_ficha';
 
 export const CATEGORIAS_FOOD_TRUCK = ['salgado', 'doce', 'livre'] as const;
 export type CategoriaFoodTruck = (typeof CATEGORIAS_FOOD_TRUCK)[number];
@@ -67,16 +68,63 @@ export async function conferirJanelaAgendamento(c: pg.PoolClient, organizacaoId:
   if (motivo) throw new ErroValidacao(motivo);
 }
 
+/**
+ * Um Food Truck de cada tipo principal por dia, olhando o dia inteiro e não a vaga: um churros na
+ * vaga de doce e um churros-e-pastéis na de salgado seriam dois churros na mesma noite. Fornecedores
+ * especiais ficam fora, porque atendem em outro horário e outro lugar. Ficha sem tipo principal não
+ * bloqueia ninguém nem é bloqueada — a regra só vale conforme as fichas forem classificadas.
+ */
+export function tipoPrincipalOcupadoSQL(organizacao: string, usuario: string, data: string): string {
+  return `EXISTS (
+    SELECT 1 FROM servicos.fichas_food_truck eu
+      JOIN servicos.agendamentos_food_truck a
+        ON a.organizacao_id = eu.organizacao_id AND a.data = ${data} AND a.estado IN ('agendada','confirmada')
+       AND a.agendado_por <> eu.usuario_id
+      JOIN servicos.fichas_food_truck outro
+        ON outro.organizacao_id = a.organizacao_id AND outro.usuario_id = a.agendado_por
+     WHERE eu.organizacao_id = ${organizacao} AND eu.usuario_id = ${usuario}
+       AND outro.tipos_principais && eu.tipos_principais
+       AND NOT ${fornecedorEspecialSQL('outro.organizacao_id', 'outro.usuario_id', 'outro.nome')}
+  )`;
+}
+
+async function motivoTipoPrincipalNoDia(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string): Promise<string | null> {
+  const r = await c.query(
+    `SELECT DISTINCT t.tipo
+       FROM servicos.fichas_food_truck eu
+       JOIN servicos.agendamentos_food_truck a
+         ON a.organizacao_id = eu.organizacao_id AND a.data = $3 AND a.estado IN ('agendada','confirmada')
+        AND a.agendado_por <> eu.usuario_id
+       JOIN servicos.fichas_food_truck outro
+         ON outro.organizacao_id = a.organizacao_id AND outro.usuario_id = a.agendado_por
+       JOIN LATERAL unnest(outro.tipos_principais) AS t(tipo) ON t.tipo = ANY (eu.tipos_principais)
+      WHERE eu.organizacao_id = $1 AND eu.usuario_id = $2
+        AND NOT ${fornecedorEspecialSQL('outro.organizacao_id', 'outro.usuario_id', 'outro.nome')}`,
+    [organizacaoId, usuarioId, data],
+  );
+  if (r.rowCount === 0) return null;
+  const rotulo = TIPOS_ALIMENTO[r.rows[0].tipo as keyof typeof TIPOS_ALIMENTO] ?? r.rows[0].tipo;
+  return `Esta data já tem um Food Truck de ${rotulo}. Para dar variedade aos moradores, só entra um de cada tipo por dia. Escolha outra data.`;
+}
+
 /** A interface consulta exatamente os mesmos limites aplicados ao salvar uma visita. */
 export async function motivoLimiteAgendamentoFoodTruck(pool: pg.Pool, organizacaoId: string, usuarioId: string, data: string, p: ParametrosFoodTruck, hoje = new Date().toLocaleDateString('en-CA', {timeZone:'America/Sao_Paulo'})): Promise<string | null> {
-  return comOrganizacao(pool, organizacaoId, async (c) => (await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje)) ?? motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data));
+  return comOrganizacao(pool, organizacaoId, async (c) => (await motivoJanelaAgendamento(c, organizacaoId, usuarioId, data, p, hoje))
+    ?? (await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data))
+    ?? motivoTipoPrincipalNoDia(c, organizacaoId, usuarioId, data));
 }
 
 /** Validação obrigatória no servidor, inclusive na confirmação de uma vaga da fila. */
-export async function conferirLimitesDaPessoa(c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, _p: ParametrosFoodTruck): Promise<void> {
+export async function conferirLimitesDaPessoa(
+  c: pg.PoolClient, organizacaoId: string, usuarioId: string, data: string, _p: ParametrosFoodTruck,
+  opcoes: { conferirTipoPrincipal?: boolean } = {},
+): Promise<void> {
   // A trava por fornecedor impede duas reservas simultâneas em dias diferentes da mesma semana.
   await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck_pessoa:${organizacaoId}:${usuarioId}`]);
-  const motivo = await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data);
+  // Entrar na fila não confere o tipo principal: o Food Truck do mesmo tipo pode cancelar, e aí a vaga
+  // é dele. A regra vale na hora de marcar — convocação e promoção automática não o chamam enquanto houver conflito.
+  const motivo = (await motivoLimitesDaPessoa(c, organizacaoId, usuarioId, data))
+    ?? (opcoes.conferirTipoPrincipal === false ? null : await motivoTipoPrincipalNoDia(c, organizacaoId, usuarioId, data));
   if (motivo) throw new ErroValidacao(motivo);
 }
 

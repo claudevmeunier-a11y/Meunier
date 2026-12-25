@@ -60,6 +60,18 @@ export function validarTiposAlimento(valores: string[]): TipoAlimento[] {
   return unicos as TipoAlimento[];
 }
 
+/**
+ * Tipo principal: o que o Food Truck é, não tudo o que vende. Decide a regra de um tipo por dia.
+ * De 1 a 2 — quem é dos dois (churros e pastéis) declara os dois e colide com os dois grupos.
+ */
+export function validarTiposPrincipais(valores: string[]): TipoAlimento[] {
+  const unicos = [...new Set(valores)];
+  if (unicos.length === 0) throw new ErroValidacao('Escolha o tipo principal do seu Food Truck.');
+  if (unicos.length > 2) throw new ErroValidacao('Escolha no máximo 2 tipos principais. Eles dizem o que o seu Food Truck é, não tudo o que ele vende.');
+  if (unicos.some((v) => !Object.hasOwn(TIPOS_ALIMENTO, v))) throw new ErroValidacao('Selecione tipos principais válidos.');
+  return unicos as TipoAlimento[];
+}
+
 export function rotulosTiposAlimento(valores: readonly TipoAlimento[]): string {
   return valores.map((v) => TIPOS_ALIMENTO[v]).filter(Boolean).join(', ') || 'Não classificado';
 }
@@ -67,6 +79,8 @@ export function rotulosTiposAlimento(valores: readonly TipoAlimento[]): string {
 export type FichaFoodTruck = {
   nome: string;
   tipoComida: CategoriaFoodTruck;
+  /** O que o Food Truck é (1 ou 2). Decide a regra de um tipo por dia. */
+  tiposPrincipais: TipoAlimento[];
   tiposAlimento: TipoAlimento[];
   descricao: string;
   whatsapp: string;
@@ -216,7 +230,7 @@ export function validarFicha(d: {
 export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: string): Promise<FichaFoodTruck | null> {
   const r = await comOrganizacao(pool, organizacaoId, (c) =>
     c.query(
-      `SELECT nome, tipo_comida, tipos_alimento, descricao, whatsapp, cardapio_url, cardapio_pdf_nome, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
+      `SELECT nome, tipo_comida, tipos_alimento, tipos_principais, descricao, whatsapp, cardapio_url, cardapio_pdf_nome, responsavel_nome, cpf_cifrado, endereco, placa, documento_nome,
               tipo_veiculo, marca_veiculo, modelo_veiculo, cor_veiculo, especialidade, instagram, formas_pagamento,
               aceita_encomendas, faz_entrega, observacao_comercial, whatsapp_divulgacao, situacao_cadastro, motivo_correcao,
               to_char(hora_inicio, 'HH24:MI') AS hi, to_char(hora_fim, 'HH24:MI') AS hf
@@ -230,6 +244,7 @@ export async function lerFicha(pool: pg.Pool, organizacaoId: string, usuarioId: 
   return {
     nome: l.nome,
     tipoComida: l.tipo_comida,
+    tiposPrincipais: l.tipos_principais ?? [],
     tiposAlimento: l.tipos_alimento ?? [],
     descricao: l.descricao,
     whatsapp: l.whatsapp,
@@ -271,6 +286,7 @@ export async function salvarFicha(
     tipoVeiculo: string; marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string;
     /** Seleção comercial independente da categoria de vaga. */
     tiposAlimento?: string[];
+    tiposPrincipais?: string[];
     /** Aceite do regulamento do Food Truck. Obrigatório na criação da ficha. */
     aceiteRegulamento?: boolean;
     /** Dados comerciais opcionais. Sem eles, os valores atuais são mantidos. */
@@ -294,6 +310,7 @@ export async function salvarFicha(
     if (tipoDocumentoReal(dados.cardapioPdf.dados) !== 'application/pdf') throw new ErroValidacao('O cardápio deve ser um arquivo PDF.');
   }
   const tiposAlimento = dados.tiposAlimento === undefined ? undefined : validarTiposAlimento(dados.tiposAlimento);
+  const tiposPrincipais = dados.tiposPrincipais === undefined ? undefined : validarTiposPrincipais(dados.tiposPrincipais);
   // O aceite do regulamento é obrigatório só na criação da ficha.
   const aceite = dados.aceiteRegulamento === true;
   let tipoDoc: string | null = null;
@@ -340,6 +357,9 @@ export async function salvarFicha(
       [organizacaoId, usuarioId, f.nome, f.tipoComida, f.descricao, f.whatsapp, f.cardapioUrl,
         f.responsavelNome, atual?.cpf_cifrado && decifrar(atual.cpf_cifrado) === f.cpf ? atual.cpf_cifrado : cifrar(f.cpf), f.endereco, f.placa, aceite, f.tipoVeiculo, f.marcaVeiculo, f.modeloVeiculo, f.corVeiculo],
     );
+    if (tiposPrincipais !== undefined) {
+      await c.query('UPDATE servicos.fichas_food_truck SET tipos_principais = $3 WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId, tiposPrincipais]);
+    }
     if (tiposAlimento !== undefined) {
       await c.query('UPDATE servicos.fichas_food_truck SET tipos_alimento = $3 WHERE organizacao_id = $1 AND usuario_id = $2', [organizacaoId, usuarioId, tiposAlimento]);
     }

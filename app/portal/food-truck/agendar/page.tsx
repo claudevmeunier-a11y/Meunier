@@ -287,7 +287,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                       <p className="ft-fila-faixa"><span>Categoria lotada</span> · {situacaoDaFila.aguardando} {situacaoDaFila.aguardando === 1 ? 'food truck aguardando' : 'food trucks aguardando'}</p>
                       <AcaoConfirmada rotulo="Entrar na fila de espera" titulo="Entrar na fila de espera" confirmar="Entrar na fila"
                         linhas={[['Data pretendida', dataBr], ['Categoria', ROTULO_CURTO[tipo]]]}
-                        nota="Se uma vaga da sua categoria for liberada, você será chamado pela ordem de chegada e terá um prazo para confirmar. Enquanto estiver só na fila, sua visita não aparece na agenda."
+                        nota="Se uma vaga da sua categoria for liberada, você será chamado pela ordem de chegada e terá um prazo para confirmar. A 24 horas da data, se a vaga Diversos estiver livre, ela também é oferecida à fila e o agendamento é feito direto, com aviso por e-mail. Você não será chamado enquanto a data já tiver um Food Truck do seu tipo principal. Enquanto estiver só na fila, sua visita não aparece na agenda."
                         campos={{ data: dataSelecionada }} acao={entrarFilaAcao} />
                     </>
                   )}

@@ -5,7 +5,7 @@ import { comOrganizacao } from '../nucleo/db';
 import { hojeSaoPaulo } from '../painel/datas';
 
 export type ResultadoRotina = {
-  lembretes: number; faltas: number; visitasFixas: number; expiradas: number;
+  lembretes: number; faltas: number; visitasFixas: number; expiradas: number; promovidas: number;
   falhasEmail: number; falhasAgenda: number; falhasOrganizacao: number;
 };
 
@@ -16,7 +16,7 @@ export type ResultadoRotina = {
 export async function rotinaFoodTruck(
   pool: pg.Pool, agora: Date, enviar: Envio, removerEvento: (eventoId: string) => Promise<void>,
 ): Promise<ResultadoRotina> {
-  const t: ResultadoRotina = { lembretes: 0, faltas: 0, visitasFixas: 0, expiradas: 0, falhasEmail: 0, falhasAgenda: 0, falhasOrganizacao: 0 };
+  const t: ResultadoRotina = { lembretes: 0, faltas: 0, visitasFixas: 0, expiradas: 0, promovidas: 0, falhasEmail: 0, falhasAgenda: 0, falhasOrganizacao: 0 };
   const enviarSeguro: Envio = async (a) => {
     try { await enviar(a); } catch { t.falhasEmail++; }
   };
@@ -28,6 +28,7 @@ export async function rotinaFoodTruck(
       t.lembretes += r.lembretes;
       t.faltas += r.liberadas;
       t.expiradas += r.expiradas;
+      t.promovidas += r.promovidas;
       for (const id of r.eventosParaRemover) {
         try { await removerEvento(id); } catch { t.falhasAgenda++; }
       }

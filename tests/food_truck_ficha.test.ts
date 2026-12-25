@@ -29,10 +29,10 @@ describe('ficha do Food Truck', () => {
     expect(await lerFicha(app, org.id, pessoa.id)).toBeNull();
     const base = { nome: 'Truck Azul', whatsapp: '19999990000', responsavelNome: 'Maria Silva', cpf: '52998224725', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco' };
     await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'doce', descricao: 'Bolo', aceiteRegulamento: true, tiposAlimento: ['doces'] });
-    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Brigadeiro', cpf: '', tiposAlimento: ['doces', 'pudim', 'doces'], aceiteRegulamento: true });
+    await salvarFicha(app, org.id, pessoa.id, { ...base, tipoComida: 'salgado', descricao: 'Brigadeiro', cpf: '', tiposAlimento: ['doces', 'pudim', 'doces'], tiposPrincipais: ['doces'], aceiteRegulamento: true });
     const f = await lerFicha(app, org.id, pessoa.id);
     expect(f).toEqual({
-      nome: 'Truck Azul', tipoComida: 'doce', tiposAlimento: ['doces', 'pudim'], descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null, cardapioPdfNome: null, cardapioPdfUrl: null,
+      nome: 'Truck Azul', tipoComida: 'doce', tiposPrincipais: ['doces'], tiposAlimento: ['doces', 'pudim'], descricao: 'Brigadeiro', whatsapp: '19999990000', cardapioUrl: null, cardapioPdfNome: null, cardapioPdfUrl: null,
       responsavelNome: 'Maria Silva', cpfFinal: '25', cpfMascarado: '529.***.***-25', endereco: 'Rua das Flores, 10', placa: 'ABC1D23', tipoVeiculo: 'van', marcaVeiculo: 'Mercedes-Benz', modeloVeiculo: 'Sprinter 415', corVeiculo: 'Branco', documentoNome: null, situacaoCadastro: 'em_analise', motivoCorrecao: null, horario: null,
       comercial: { especialidade: null, instagram: null, formasPagamento: [], aceitaEncomendas: null, fazEntrega: null, observacaoComercial: null, whatsappDivulgacao: false },
     });
