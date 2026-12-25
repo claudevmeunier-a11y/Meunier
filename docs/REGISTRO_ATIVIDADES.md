@@ -691,3 +691,20 @@ relatório que o gestor indicou: os rótulos ficam fora do desenho, cada um liga
 linha, com nome em cima e quantidade e percentual embaixo. Os rótulos que caem na mesma altura são
 afastados por cálculo, e cada rótulo continua levando à lista filtrada. Fatia com valor zero não tem
 onde apontar na rosca, então vai numa linha de texto abaixo do gráfico, para o número não sumir.
+
+## 25/12 — Evolução e desempenho: barras e filtro de período
+
+As barras de "Agendamentos por mês" mostravam 87 e 108 com a mesma altura. A altura em porcentagem
+era calculada contra a coluna, e uma regra posterior tinha trocado a altura fixa do gráfico por
+altura automática: sem altura definida, a porcentagem não resolve e as barras encostavam todas no
+topo. A medição no navegador confirmou: 108 dava 184 px e 87 dava 177 px. A barra agora fica dentro
+de uma área própria (linha 1fr da grade da coluna), que tem altura definida; medido de novo, 108 dá
+200 px e 87 dá 161 px, que é a proporção certa.
+
+Os 12 meses não cabiam em 324 px e o gráfico rolava de lado. Reduzindo o vão entre colunas e tirando
+o ano do rótulo em painel estreito, os 12 passam a caber sem rolagem. O período continua no topo da
+seção, então o ano não se perde.
+
+No filtro, os campos "De" e "Até" tinham largura do conteúdo, ficavam de tamanhos diferentes e o
+botão Filtrar montava por cima do segundo. Os dois passam a dividir a linha em partes iguais, com
+limite de largura para não esticar no computador.

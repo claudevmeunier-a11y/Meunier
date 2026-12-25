@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Não lançado]
+- Central do Food, "Agendamentos por mês": as barras voltam a ser proporcionais aos valores. A altura em porcentagem era calculada contra a coluna inteira, de altura automática, e saíam quase todas do mesmo tamanho (87 aparecia igual a 108). Agora a barra mede dentro de uma área de altura própria.
+- Central do Food, "Agendamentos por mês": os 12 meses cabem na tela do celular, sem corte nem rolagem lateral. Em painel estreito o rótulo do mês mostra só o número, já que o período está no topo da seção.
+- Central do Food, filtro "De"/"Até": os dois campos ficam do mesmo tamanho e dividem a linha, e o botão Filtrar não monta mais por cima do campo "Até".
 - Central do Food: os dois gráficos de rosca ("Fornecedores por categoria" e "Reservas do mês") passam a trazer os rótulos por fora, ligados à fatia por uma linha, com nome, quantidade e percentual. Sai a legenda ao lado, que espremia os nomes letra a letra no celular. Fatia sem registro aparece numa linha à parte, em vez de sumir.
 - Agenda do morador e cartão "Hoje" do dashboard passam a usar a mesma fonte: visitas de Food Truck do sistema e eventos da associação. O arquivo do Google deixa de aparecer no dashboard. A visita cancelada no sistema não aparece mais como agendada.
 - Agenda do morador mostra a situação de cada visita de Food Truck: Confirmado (verde), Cancelado (vermelho), Faltou (amarelo) e A confirmar (neutro).

@@ -84,8 +84,10 @@ html[data-tema="escuro"] .ig-kpi { background: #17211b; border-color: #2b3a31; b
 .ig-secao-topo h2 { margin: 0; font-size: 1.12rem; color: var(--ig-texto); }
 .ig-secao-topo p { margin: 2px 0 0; font-size: .8rem; color: var(--ig-suave); }
 .ig-periodo { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
-.ig-periodo label { display: grid; gap: 2px; font-size: .74rem; color: var(--ig-suave); }
-.ig-periodo input { min-height: 36px; padding: 4px 8px; border: 1px solid var(--ds-borda); border-radius: 8px; font: inherit; font-size: .85rem; }
+/* Os dois campos de mês ficam do mesmo tamanho e dividem a linha; o botão nunca monta por cima. */
+.ig-periodo label { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; max-width: 230px; font-size: .74rem; color: var(--ig-suave); }
+.ig-periodo input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid var(--ds-borda); border-radius: 8px; font: inherit; font-size: .85rem; }
+.ig-periodo .botao { flex: 0 0 auto; }
 .ig-periodo .botao { min-height: 36px; padding: 6px 14px; }
 .ig-grade-evolucao { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; }
 @media (max-width: 980px) { .ig-grade-evolucao { grid-template-columns: minmax(0, 1fr); } }
@@ -97,10 +99,12 @@ html[data-tema="escuro"] .ig-kpi { background: #17211b; border-color: #2b3a31; b
 .ig-evolucao-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; padding: 0; font-size: .78rem; color: var(--ig-suave); }
 .ig-evolucao-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .ig-evolucao-legenda .ig-falta { background: #fff; border: 2px solid #7a3e8f; border-radius: 50%; }
-.ig-colunas { display: grid; grid-template-columns: repeat(var(--ig-qtd), minmax(28px, 1fr)); gap: 8px; align-items: end; height: 220px; overflow-x: auto; padding-top: 6px; }
-.ig-coluna { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; min-width: 0; }
+.ig-colunas { display: grid; grid-template-columns: repeat(var(--ig-qtd), minmax(20px, 1fr)); gap: 5px; align-items: end; height: 236px; overflow-x: auto; padding-top: 6px; }
+/* A linha do meio (1fr) dá altura certa à área da barra: é contra ela que a altura em porcentagem é calculada. */
+.ig-coluna { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: end; height: 100%; gap: 4px; min-width: 0; }
+.ig-coluna-area { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
 .ig-coluna-total { font-size: .74rem; color: var(--ig-texto); animation: ig-aparecer .4s ease both; animation-delay: calc(.5s + var(--ig-i) * 60ms); }
-.ig-coluna-pilha { width: min(100%, 34px); min-height: 3px; display: flex; flex-direction: column-reverse; border-radius: 7px 7px 3px 3px; overflow: hidden; background: var(--ig-trilho);
+.ig-coluna-pilha { width: min(100%, 34px); min-height: 3px; flex: 0 0 auto; display: flex; flex-direction: column-reverse; border-radius: 7px 7px 3px 3px; overflow: hidden; background: var(--ig-trilho);
   transform-origin: bottom; animation: ig-subir .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--ig-i) * 60ms); }
 .ig-coluna-pilha > span { display: block; flex-basis: 0; }
 @keyframes ig-subir { from { transform: scaleY(0); } }
@@ -115,11 +119,17 @@ html[data-tema="escuro"] .ig-kpi { background: #17211b; border-color: #2b3a31; b
 .ig-tabela summary { cursor: pointer; font-weight: 600; color: var(--ds-verde-escuro); font-size: .88rem; }
 .ig-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .ig-coluna-pilha, .ig-coluna-total { animation: none !important; } }
+/* Painel estreito: o mês perde o ano (o período já está no topo) para os 12 meses caberem sem cortar. */
+@container (max-width: 430px) {
+  .ig-coluna-ano { display: none; }
+  .ig-coluna-total { font-size: .68rem; }
+  .ig-coluna-falta { min-width: 15px; height: 15px; bottom: 22px; right: 0; font-size: .58rem; border-width: 1.5px; }
+}
 html[data-tema="escuro"] .ig-periodo input { background: #17211b; color: #e3efe7; border-color: #2b3a31; }
 html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 .ig-grade-evolucao > .ig-painel { display: flex; flex-direction: column; }
 .ig-evolucao { flex: 1; display: flex; flex-direction: column; }
-.ig-colunas { flex: 1; height: auto; min-height: 220px; align-items: stretch; }
+.ig-colunas { flex: 1; min-height: 236px; align-items: stretch; }
 
 /* Barra dividida: % dentro da cor (à esquerda) e nome da categoria embaixo */
 .ig-dividida { display: flex; gap: 3px; width: 100%; }

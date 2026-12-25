@@ -178,11 +178,15 @@ export function BarrasEvolucao({ meses }: { meses: MesEvolucao[] }) {
             <div key={m.mes} className="ig-coluna" style={{ ['--ig-i' as string]: i }}
               role="img" aria-label={`${m.mes.slice(5)}/${m.mes.slice(0, 4)}: ${m.total} agendamentos, ${m.confirmados} confirmados, ${m.aguardando} aguardando, ${m.cancelados} cancelados, ${m.faltas} faltas`}>
               <strong className="ig-coluna-total">{m.total}</strong>
-              <div className="ig-coluna-pilha" style={{ height: `${(soma / max) * 100}%` }}>
-                {partes.map((p) => m[p.chave] > 0 && <span key={p.chave} style={{ flexGrow: m[p.chave], background: p.cor }} />)}
+              {/* A barra mede dentro da área, que tem altura própria. Antes media contra a coluna
+                  inteira, de altura automática, e as barras saíam quase todas do mesmo tamanho. */}
+              <div className="ig-coluna-area">
+                <div className="ig-coluna-pilha" style={{ height: `${(soma / max) * 100}%` }}>
+                  {partes.map((p) => m[p.chave] > 0 && <span key={p.chave} style={{ flexGrow: m[p.chave], background: p.cor }} />)}
+                </div>
               </div>
               {m.faltas > 0 && <span className="ig-coluna-falta" title={`${m.faltas} faltas`}>{m.faltas}</span>}
-              <small>{m.mes.slice(5)}/{m.mes.slice(2, 4)}</small>
+              <small>{m.mes.slice(5)}<span className="ig-coluna-ano">/{m.mes.slice(2, 4)}</span></small>
             </div>
           );
         })}
