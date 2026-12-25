@@ -90,10 +90,29 @@ describe('Food Truck: pedido de cadastro por e-mail', () => {
     expect(motivoParaIgnorar(msg('x@f.invalid', { autenticacao: { spf: 'pass', dkim: 'fail' } }), 'x@f.invalid', 'associacao.invalid')).toBeNull();
   });
 
-  it('respeita o teto diário de contas novas da organização', async () => {
+  it('respeita o teto diário de contas novas da organização e avisa quem esbarra nele', async () => {
     const outra = await novaOrganizacao();
     expect((await processarPedidoCadastroEmail(app, outra.id, msg(`t1-${curto()}@f.invalid`), envio, { ...OPCOES, limiteDiario: 1 })).resultado).toBe('conta_criada');
-    expect((await processarPedidoCadastroEmail(app, outra.id, msg(`t2-${curto()}@f.invalid`), envio, { ...OPCOES, limiteDiario: 1 })).resultado).toBe('limite');
+    const barrado = `t2-${curto()}@f.invalid`;
+    expect((await processarPedidoCadastroEmail(app, outra.id, msg(barrado), envio, { ...OPCOES, limiteDiario: 1 })).resultado).toBe('limite');
+    // Quem esbarra no teto recebe retorno, para não ficar no escuro nem reenviar.
+    expect(respostas.at(-1)).toMatchObject({ para: barrado });
+    expect(respostas.at(-1)!.texto).toContain('Recebemos seu pedido');
+    expect(avisos.at(-1)!.assunto).toContain('teto diário');
+  });
+
+  it('atende quem já tem cadastro mesmo depois do teto diário, porque ele não cria conta', async () => {
+    const outra = await novaOrganizacao();
+    const email = `ja-${curto()}@f.invalid`;
+    expect((await processarPedidoCadastroEmail(app, outra.id, msg(email), envio, { ...OPCOES, limiteDiario: 1 })).resultado).toBe('conta_criada');
+    // Teto já atingido: o mesmo endereço volta a escrever no dia seguinte.
+    await bancos.dono.query(
+      "UPDATE servicos.pedidos_cadastro_food_truck_email SET recebido_em = now() - interval '25 hours' WHERE organizacao_id = $1 AND remetente_email = $2",
+      [outra.id, email]);
+    await processarPedidoCadastroEmail(app, outra.id, msg(`enche-${curto()}@f.invalid`), envio, { ...OPCOES, limiteDiario: 1 });
+    const r = await processarPedidoCadastroEmail(app, outra.id, msg(email), envio, { ...OPCOES, limiteDiario: 1 });
+    expect(r.resultado).toBe('ja_cadastrado');
+    expect(respostas.at(-1)!.texto).toContain('Esqueci minha senha');
   });
 
   it('lê o corpo do webhook do provedor', () => {
