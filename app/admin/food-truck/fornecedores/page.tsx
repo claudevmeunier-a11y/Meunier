@@ -9,6 +9,7 @@ import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
+import { pedidosAguardandoVinculo } from '@/src/servicos/food_truck_vinculo_cadastro';
 import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +42,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const filtrado = Object.values(filtros).some(Boolean);
   const comFoto = await fornecedoresComFoto(pool, ctx, lista.map((f) => f.usuarioId));
   const emAnalise = filtros.analise ? 0 : (await listarFornecedores(pool, ctx, hoje, { analise: 'em_analise' })).length;
+  // Pedidos por e-mail que podem ser de fornecedores já cadastrados, com e-mail provisório.
+  const aguardandoVinculo = (await pedidosAguardandoVinculo(pool, ctx)).length;
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -52,6 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
 
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok.slice(0, 200)}</p>}
       {emAnalise > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/fornecedores?analise=em_analise">{emAnalise} {emAnalise === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} análise</Link></p>}
+      {aguardandoVinculo > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/vinculos">{aguardandoVinculo} {aguardandoVinculo === 1 ? 'pedido por e-mail pode ser de fornecedor' : 'pedidos por e-mail podem ser de fornecedores'} já cadastrado{aguardandoVinculo === 1 ? '' : 's'}</Link></p>}
 
       <form className="lista-busca ft-filtros" action="/admin/food-truck/fornecedores" role="search">
         <label>Nome fantasia ou responsável<input name="q" type="search" maxLength={100} defaultValue={filtros.busca ?? ''} /></label>
