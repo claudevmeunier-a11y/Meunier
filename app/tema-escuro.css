@@ -3830,6 +3830,9 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .painel-mapa {
     background: radial-gradient(900px 600px at 20% 0%, #17402c 0%, #0e2a1d 55%, #081c13 100%)
 }
+:where(html[data-tema="escuro"]) .painel-mapa-topo {
+    color: var(--pm-texto)
+}
 :where(html[data-tema="escuro"]) .bloco {
     background: rgba(255, 255, 255, .045);
     border: 1px solid rgba(255, 255, 255, .07)
@@ -3846,6 +3849,9 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 }
 :where(html[data-tema="escuro"]) a.bloco-link:hover {
     background: rgba(240, 207, 128, .08)
+}
+:where(html[data-tema="escuro"]) a.bloco-link .bloco-nome::after {
+    color: var(--pm-ouro)
 }
 :where(html[data-tema="escuro"]) a.bloco-link:focus-visible {
     outline: 3px solid var(--pm-ouro-forte)
@@ -3871,9 +3877,6 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .bloco-resumo {
     color: var(--pm-fraco)
 }
-:where(html[data-tema="escuro"]) .bloco-abrir {
-    color: var(--pm-ouro)
-}
 :where(html[data-tema="escuro"]) .bloco-numero strong {
     color: var(--pm-ouro)
 }
@@ -3886,8 +3889,11 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .ag-topo strong {
     color: var(--pm-ouro)
 }
-:where(html[data-tema="escuro"]) .ag-topo span {
+:where(html[data-tema="escuro"]) .ag-topo-texto {
     color: var(--pm-fraco)
+}
+:where(html[data-tema="escuro"]) .ag-topo-texto b {
+    color: var(--pm-texto)
 }
 :where(html[data-tema="escuro"]) .ag-dia {
     color: var(--pm-ouro)

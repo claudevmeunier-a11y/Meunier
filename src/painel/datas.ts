@@ -55,3 +55,14 @@ export function somarMeses(iso: string, meses: number): string {
 export function mesPorExtenso(iso: string): string {
   return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 7)}-01T12:00:00Z`));
 }
+
+/**
+ * "Bom dia", "Boa tarde" ou "Boa noite", pela hora de São Paulo — e não pela hora do servidor,
+ * que roda em UTC e daria boa noite no meio da tarde.
+ */
+export function saudacaoSaoPaulo(agora: Date = new Date()): string {
+  const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digit', hour12: false }).format(agora));
+  if (hora < 12) return 'Bom dia';
+  if (hora < 18) return 'Boa tarde';
+  return 'Boa noite';
+}

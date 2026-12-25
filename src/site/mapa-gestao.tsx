@@ -39,7 +39,6 @@ function BlocoModulo({ modulo }: { modulo: ModuloDoMapa }) {
       {modulo.numeros.length > 0
         ? <Numeros numeros={modulo.numeros} />
         : <span className="bloco-resumo">{modulo.resumo}</span>}
-      {modulo.href && <span className="bloco-abrir">Abrir ›</span>}
     </>
   );
   return (
@@ -54,27 +53,32 @@ function BlocoModulo({ modulo }: { modulo: ModuloDoMapa }) {
 export function MapaGestao({
   modulos,
   agenda,
+  saudacao,
+  nome,
 }: {
   modulos: ModuloDoMapa[];
   agenda: AgendaDoMapa;
+  saudacao: string;
+  nome: string;
 }) {
   // Em operação primeiro: é onde há número para acompanhar. Dentro de cada grupo vale a ordem de
   // importância da lista de módulos, que não muda.
   const ordenados = [...modulos].sort((a, b) => Number(b.estado === 'ativo') - Number(a.estado === 'ativo'));
   return (
     <div className="painel-mapa">
-      {/* Só a logomarca: o nome, a data e a contagem saíam repetidos — a data já está no bloco
-          da agenda, logo abaixo. */}
-      <p className="painel-mapa-topo">
-        <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" />
-      </p>
+      <p className="painel-mapa-topo">Golden Park Ecolazer Residence</p>
 
       <ul className="painel-mapa-grade">
         <li className="bloco bloco-ativo bloco-agenda">
           <span className="bloco-link">
+            {/* O cabeçalho do calendário cumprimenta quem está logado: o espaço ao lado do
+                dia estava vazio, e quem abre a tela quer ser recebido por ela. */}
             <span className="ag-topo">
               <strong>{agenda.dia}</strong>
-              <span>{agenda.diaSemana}<br />{agenda.mes}</span>
+              <span className="ag-topo-texto">
+                <b>{nome ? `${saudacao}, ${nome}!` : `${saudacao}!`}</b>
+                {agenda.diaSemana}, {agenda.dia} de {agenda.mes}
+              </span>
             </span>
             {agenda.proximos.length > 0 ? (
               <ul className="ag-lista">

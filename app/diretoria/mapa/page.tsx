@@ -3,7 +3,8 @@ import { sessaoBase } from '@/src/site/sessao';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
-import { hojeSaoPaulo } from '@/src/painel/datas';
+import { hojeSaoPaulo, saudacaoSaoPaulo } from '@/src/painel/datas';
+import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import { mapaDeGestao } from '@/src/painel/mapa_gestao';
 import { MapaGestao } from '@/src/site/mapa-gestao';
 import { RecarregarPeriodico } from '@/src/site/recarregar-periodico';
@@ -25,6 +26,7 @@ export default async function Pagina() {
   if (!permissoes.has('gestao.mapa')) return <p role="alert">Sua conta não tem acesso ao mapa de gestão.</p>;
 
   const mapa = await mapaDeGestao(pool, sessao.ctx, hojeSaoPaulo(), permissoes);
+  const nome = await nomeDeBoasVindasDaConta(pool, sessao.ctx.usuarioId);
   return (
     <div className="perfis-tela">
       <div className="perfis-titulo">
@@ -33,7 +35,7 @@ export default async function Pagina() {
       </div>
       {/* Os números acompanham o que está acontecendo sem ninguém apertar nada. */}
       <RecarregarPeriodico segundos={30} />
-      <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} />
+      <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} saudacao={saudacaoSaoPaulo()} nome={nome} />
     </div>
   );
 }

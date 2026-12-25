@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { saudacaoSaoPaulo } from '../src/painel/datas.js';
 import { quandoEscrito, estadoDoModulo, estruturaDoMapa, ESTADOS_MODULO, ROTULO_ESTADO } from '../src/painel/mapa_gestao.js';
 import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO } from '../src/painel/departamentos.js';
 
@@ -198,5 +199,50 @@ describe('o painel acompanha o que está acontecendo', () => {
     expect(c).toContain('visibilityState');
     // E limpa o relógio ao sair da tela, para não deixar temporizador solto.
     expect(c).toContain('clearInterval');
+  });
+});
+
+describe('cabeçalho do painel', () => {
+  it('o topo traz só o nome Golden Park', () => {
+    const c = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(c).toContain('<p className="painel-mapa-topo">Golden Park Ecolazer Residence</p>');
+    // Nem logomarca, nem data, nem contagem: a data já está no bloco da agenda, logo abaixo.
+    expect(c).not.toContain('painel-mapa-pilula');
+    expect(c).not.toContain('/marca/');
+  });
+
+  it('o cabeçalho do calendário cumprimenta quem está logado', () => {
+    const c = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(c).toContain('ag-topo-texto');
+    expect(c).toContain('${saudacao}, ${nome}!');
+    // Sem nome cadastrado, cumprimenta assim mesmo, em vez de deixar vírgula solta.
+    expect(c).toContain('${saudacao}!');
+    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
+    expect(pagina).toContain('nomeDeBoasVindasDaConta');
+    expect(pagina).toContain('saudacaoSaoPaulo()');
+  });
+
+  it('a saudação segue a hora de São Paulo, não a do servidor', () => {
+    const d = readFileSync('src/painel/datas.ts', 'utf8');
+    expect(d).toContain('export function saudacaoSaoPaulo');
+    expect(d.slice(d.indexOf('saudacaoSaoPaulo'))).toContain('timeZone: FUSO');
+  });
+});
+
+describe('saudacaoSaoPaulo', () => {
+  // 15:00 UTC é meio-dia em São Paulo (UTC-3): boa tarde, não bom dia.
+  it('vira para boa tarde ao meio-dia de São Paulo', () => {
+    expect(saudacaoSaoPaulo(new Date('2026-12-25T14:59:00Z'))).toBe('Bom dia');
+    expect(saudacaoSaoPaulo(new Date('2026-12-25T15:00:00Z'))).toBe('Boa tarde');
+  });
+
+  it('vira para boa noite às 18h de São Paulo', () => {
+    expect(saudacaoSaoPaulo(new Date('2026-12-25T20:59:00Z'))).toBe('Boa tarde');
+    expect(saudacaoSaoPaulo(new Date('2026-12-25T21:00:00Z'))).toBe('Boa noite');
+  });
+
+  // Meia-noite em São Paulo são 03:00 UTC do mesmo dia: a madrugada é bom dia.
+  it('a madrugada de São Paulo é bom dia', () => {
+    expect(saudacaoSaoPaulo(new Date('2026-12-26T03:00:00Z'))).toBe('Bom dia');
   });
 });
