@@ -15,7 +15,7 @@ import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
-import { definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
+import { anularPunicaoAcao, definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
@@ -265,6 +265,20 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Bloqueios já aplicados</dt><dd>{f.bloqueiosAplicados}</dd></div>
             <div><dt>Bloqueio atual</dt><dd>{f.operacional === 'bloqueado' && f.bloqueadoAte ? `Até ${dataBrFt(f.bloqueadoAte)}` : 'Nenhum'}</dd></div>
           </dl>
+          {(f.bloqueiosAplicados > 0 || (f.operacional === 'bloqueado' && f.bloqueadoAte)) && (
+            <form action={anularPunicaoAcao} className="ft-editar-admin-form">
+              <input type="hidden" name="usuarioId" value={usuarioId} />
+              <p className="ft-param-nota">
+                A falta continua no histórico, porque foi o que aconteceu. O que se anula é a pena: o bloqueio sai e esta
+                falta deixa de contar para a severidade da próxima. Visitas que o bloqueio tenha cancelado não voltam
+                sozinhas, porque a vaga pode já ter sido ocupada. Use para a emergência real; o motivo fica na auditoria.
+              </p>
+              <label>Motivo da anulação<textarea name="motivo" required minLength={10} maxLength={500} rows={3} /></label>
+              <BotaoConfirmar className="botao botao-secundario"
+                mensagem={`Anular a punição de ${f.nome}? O bloqueio será removido e a falta deixará de contar para a próxima. Esta ação fica registrada na auditoria.`}
+              >Anular punição</BotaoConfirmar>
+            </form>
+          )}
         </div>
       </section>
 

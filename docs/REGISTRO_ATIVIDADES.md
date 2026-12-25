@@ -2,6 +2,15 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-25 — Claude Code — Food Truck: anulação da punição de falta pela Administração
+- Atividade: botão "Anular punição" na ficha do fornecedor, com motivo obrigatório. Remove o bloqueio, devolve a contagem de bloqueios aplicados e registra o motivo na auditoria.
+- Motivo: a partir de 1º/2/2027 o sistema aplica punição sozinho, e não havia como desfazer — uma falta aplicada ficava aplicada, com ajuste só por acesso direto ao banco. O proprietário levantou a hipótese de aceitar justificativa com foto; foi descartada em conjunto, porque reabriria a negociação que o prazo de cancelamento fecha, obrigaria a Administração a julgar se a foto é daquele carro e daquele dia, e levaria a mesma desculpa a ser aceita para um e recusada para outro. A saída foi manter a regra dura e dar à Administração uma exceção caso a caso, rastreável.
+- Arquivos modificados: src/servicos/food_truck_punicao.ts; app/admin/food-truck/fornecedores/acoes.ts e [usuarioId]/page.tsx; tests/food_truck_punicao.test.ts; docs.
+- Decisões técnicas: sem migração — usa as colunas existentes. A visita continua com estado `falta`, porque foi o que aconteceu; anular altera só a pena (`bloqueado_ate` e `bloqueios_aplicados`), o que evita gravar no histórico algo que não ocorreu. Decrementa a contagem para que a próxima falta não seja punida como se esta tivesse valido. Visitas canceladas pelo bloqueio não são restauradas, porque a vaga pode já ter sido ocupada por outro fornecedor. Motivo com mínimo de 10 caracteres, porque ele é o que justifica a exceção na auditoria.
+- Testes realizados: 6 testes novos, incluindo autorização e isolamento entre organizações; suíte completa (992 passando) e typecheck ok. As 3 falhas de `tests/backup.test.ts` são anteriores e locais (falta `MEUNIER_CHAVE_BACKUP` no `.env.test`).
+- Resultado da publicação: PR aberto, aguardando autorização.
+- Pendências e próxima etapa: acompanhar o primeiro ciclo de faltas a partir de 1º/2/2027, quando a confirmação de presença entra em vigor.
+
 ### 2026-12-25 — Claude Code — Food Truck: tipo principal, um por dia e vaga Diversos aberta à fila
 - Atividade: tipo principal na ficha (1 a 2), regra de um Food Truck de cada tipo principal por dia e abertura da vaga Diversos à fila de espera a 24 horas da visita, com agendamento automático.
 - Motivo: o proprietário quis limitar a repetição de um mesmo tipo de comida no mesmo dia. Os dados mostraram que a vaga Diversos fica vazia em 65% dos dias (medido sem os fornecedores especiais, que o sistema já exclui das quatro vagas), enquanto o salgado lota em 45%. Abrir a vaga sem a regra de tipo permitiria dois do mesmo tipo na mesma noite, então as duas entraram juntas.
