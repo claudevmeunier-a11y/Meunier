@@ -913,3 +913,7 @@
   poder ser mandado por link; um mês que não existe volta ao período inteiro, em vez de
   dar tela vazia. Com um mês só, os textos mudam — "no período" e "por mês" diriam o
   mesmo número com dois nomes.
+- "De onde vem o dinheiro" não mostrava o aporte: R$ 514.799,60 entraram em 2026 e não
+  apareciam em lugar nenhum do painel, porque o cálculo o tira das receitas
+  extraordinárias e o exercício não o expunha. O exercício passou a expor `aporte`, e um
+  teste confere que as quatro origens somam a receita do demonstrativo.

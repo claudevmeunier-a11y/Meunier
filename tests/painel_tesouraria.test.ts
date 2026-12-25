@@ -208,6 +208,35 @@ describe('diferença por unidade', () => {
   });
 });
 
+describe('origem dos recursos', () => {
+  /** O mês do fixture, mais um aporte de obra aprovado em assembleia. */
+  const comAporte = (): Demonstrativo => {
+    const d = mes('2026-01');
+    return { ...d, receitas: [...d.receitas, { nome: 'Taxa extraordinária', valor: 300 }] };
+  };
+
+  it('o aporte aparece no exercício, em vez de sumir da conta', () => {
+    const p = montarPainel([comAporte()], plano, dePara, 10);
+    expect(p.exercicio.aporte).toBe(300);
+  });
+
+  it('as origens somam tudo o que entrou', () => {
+    // O painel "de onde vem o dinheiro" mostra estas quatro linhas. Se elas não
+    // somam a receita do demonstrativo, há dinheiro que entrou e não aparece em
+    // lugar nenhum — foi o que aconteceu com o aporte.
+    const e = montarPainel([comAporte()], plano, dePara, 10).exercicio;
+    const origens = e.receitaUnificada + e.receitaExtraordinaria + e.fundoDeReserva + e.aporte;
+    // 1000 de taxa, 100 de investimento, 100 de locação, 200 de reserva, 300 de aporte.
+    expect(origens).toBe(1700);
+  });
+
+  it('sem aporte no mês, a linha fica zerada e a conta continua fechando', () => {
+    const e = montarPainel([mes('2026-01')], plano, dePara, 10).exercicio;
+    expect(e.aporte).toBe(0);
+    expect(e.receitaUnificada + e.receitaExtraordinaria + e.fundoDeReserva + e.aporte).toBe(1400);
+  });
+});
+
 describe('recorte do painel', () => {
   const publicados = ['2026-01', '2026-02', '2026-03'];
 

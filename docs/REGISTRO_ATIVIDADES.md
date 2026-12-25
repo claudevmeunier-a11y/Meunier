@@ -513,3 +513,10 @@ dizer o mesmo número com dois nomes, a linha de total repetiria a única linha 
 e melhor e pior mês não diriam nada. O caixa continua sendo do ano inteiro, e o painel
 passa a declarar isso. `escolherRecorte` saiu para o módulo do painel com três testes,
 entre eles o do link guardado de um mês que saiu do ar.
+
+O painel "de onde vem o dinheiro" não mostrava o aporte. O cálculo das receitas
+extraordinárias já o subtrai, por ele pertencer ao projeto que a assembleia aprovou, mas
+o exercício não o expunha e a tela não tinha a linha: R$ 514.799,60 arrecadados em 2026
+não apareciam em lugar nenhum. O exercício passou a expor `aporte`, e o teste que
+protege isso não é sobre a linha, e sim sobre a conta — as quatro origens têm de somar a
+receita do demonstrativo. É o teste que pega o próximo buraco do mesmo tipo.

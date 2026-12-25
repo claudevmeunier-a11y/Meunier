@@ -60,6 +60,12 @@ export type PainelTesouraria = {
     receitaUnificada: number;
     receitaExtraordinaria: number;
     fundoDeReserva: number;
+    /**
+     * Contribuição aprovada em assembleia para uma obra. Fica fora do custeio,
+     * porque pertence ao projeto que a aprovou, mas é dinheiro que entrou: sem
+     * esta linha a origem dos recursos não fecha com o que foi arrecadado.
+     */
+    aporte: number;
     custeio: number;
     investimento: number;
     resultadoOperacional: number;
@@ -170,6 +176,7 @@ export function montarPainel(
       receitaUnificada: reais(unificada),
       receitaExtraordinaria: reais(soma('receitaExtraordinaria')),
       fundoDeReserva: reais(soma('fundoDeReserva')),
+      aporte: reais(soma('aporte')),
       custeio: reais(custeio),
       investimento: reais(soma('investimento')),
       resultadoOperacional: reais(unificada - custeio),

@@ -87,7 +87,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const todoOPeriodo = publicados.length === 1
     ? nomeMes(publicados[0]!)
     : `${curto(publicados[0]!)}–${curto(publicados[publicados.length - 1]!)} de ${publicados[publicados.length - 1]!.slice(0, 4)}`;
-  const arrecadado = exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva;
+  // Tudo o que entrou no recorte. O aporte entra aqui: fica fora do custeio, por
+  // pertencer ao projeto que o aprovou, mas é dinheiro arrecadado — sem ele a
+  // origem dos recursos não fecha com o que entrou na conta.
+  const arrecadado =
+    exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva + exercicio.aporte;
   // Com um mês só, "no período" e "por mês" dizem a mesma coisa: os textos mudam
   // para não repetir o mesmo número com dois nomes.
   const umMes = meses.length === 1;
@@ -98,8 +102,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const origens = [
     { nome: 'Taxa associativa', valor: exercicio.receitaOrdinaria, cor: 'var(--rf-ouro)' },
     { nome: 'Verba de investimento', valor: exercicio.verbaInvestimento, cor: 'var(--rf-verde)' },
-    { nome: 'Receitas extraordinárias', valor: exercicio.receitaExtraordinaria, cor: 'var(--rf-azul)' },
-    { nome: 'Fundo de reserva', valor: exercicio.fundoDeReserva, cor: 'var(--rf-oliva)' },
+    { nome: 'Aporte de obra', valor: exercicio.aporte, cor: 'var(--rf-azul)' },
+    { nome: 'Receitas extraordinárias', valor: exercicio.receitaExtraordinaria, cor: 'var(--rf-oliva)' },
+    { nome: 'Fundo de reserva', valor: exercicio.fundoDeReserva, cor: 'var(--rf-vermelho)' },
   ].filter((o) => o.valor > 0);
 
   const melhorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
@@ -202,7 +207,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             ))}
             <p className="rf-nota">
               {umMes ? nomeMes(ultimo.competencia) : `Total de ${meses.length} meses`}. O fundo de reserva tem
-              destinação do estatuto e fica fora da conta de custeio.
+              destinação do estatuto e o aporte pertence à obra que a assembleia aprovou: os dois entram na
+              conta, mas nenhum deles paga custeio.
             </p>
           </section>
         </div>
