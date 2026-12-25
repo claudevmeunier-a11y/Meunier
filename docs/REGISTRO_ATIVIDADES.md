@@ -2,6 +2,15 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-25 — Claude Code — Food Truck: tipo principal, um por dia e vaga Diversos aberta à fila
+- Atividade: tipo principal na ficha (1 a 2), regra de um Food Truck de cada tipo principal por dia e abertura da vaga Diversos à fila de espera a 24 horas da visita, com agendamento automático.
+- Motivo: o proprietário quis limitar a repetição de um mesmo tipo de comida no mesmo dia. Os dados mostraram que a vaga Diversos fica vazia em 65% dos dias (medido sem os fornecedores especiais, que o sistema já exclui das quatro vagas), enquanto o salgado lota em 45%. Abrir a vaga sem a regra de tipo permitiria dois do mesmo tipo na mesma noite, então as duas entraram juntas.
+- Arquivos modificados: db/migrations/0132_tipo_principal_food_truck.sql; src/servicos/food_truck_ficha.ts, food_truck.ts, food_truck_automacao.ts e food_truck_rotina.ts; app/portal/food-truck/componentes.tsx, tipos-comida-dropdown.tsx, acoes.ts e agendar/page.tsx; tests/food_truck_tipo_principal.test.ts; docs.
+- Decisões técnicas: o tipo principal é separado de `tipos_alimento` porque a lista é livre e sem limite — bloquear por qualquer tipo em comum travaria quem marcou muitos e ensinaria o fornecedor a declarar menos, estragando a classificação. O limite de 2 torna o exagero custoso em datas, já que cada tipo declarado é um grupo a mais com que se colide. A regra olha o dia inteiro, e não a vaga, porque categoria e tipo são coisas diferentes. Entrar na fila não confere o tipo (o conflito pode desaparecer por cancelamento); a conferência fica na convocação e na promoção, por fragmento SQL compartilhado (`tipoPrincipalOcupadoSQL`). A promoção agenda direto em vez de convocar, porque a 24 horas de distância um prazo de 30 minutos se perderia, e respeita o horário limite da fila no próprio dia. Ficha sem tipo principal é neutra, para a regra entrar junto com a classificação das 110 fichas ainda sem tipo.
+- Testes realizados: 7 testes novos; suíte completa (986 passando) e typecheck ok. As 3 falhas de `tests/backup.test.ts` são anteriores e locais (falta `MEUNIER_CHAVE_BACKUP` no `.env.test`).
+- Resultado da publicação: PR aberto, aguardando autorização. Migração 0132 não aplicada em produção.
+- Pendências e próxima etapa: aplicar a migração 0132 em produção (com autorização) e classificar as fichas — 110 das 111 ainda estão sem tipo principal, e a regra só passa a valer conforme forem preenchidas.
+
 ### 2026-12-25 — Claude Code — Food Truck: ordem e resposta do teto diário no cadastro por e-mail
 - Atividade: no pedido de cadastro por e-mail, a checagem de "já tem acesso" passou para antes do teto diário, e o teto passou a responder ao fornecedor e a avisar a Administração.
 - Motivo: os dois defeitos apareceriam juntos no lançamento. Dos 111 fornecedores, 33 não têm e-mail e escreveriam no mesmo dia; com teto de 20, treze criariam conta nenhuma e, pela ordem antiga, os 78 que já têm cadastro também seriam barrados depois do vigésimo. Sem resposta, todos reenviariam e cairiam no limite de um pedido por remetente a cada 24 h.

@@ -35,7 +35,11 @@ it('simplifica a ficha, mantém as respostas alinhadas e oferece seleção múlt
     expect(form).not.toContain(rotulo);
   }
   expect(form).toContain('<TiposComidaDropdown');
-  expect(dropdown).toContain('type="checkbox" name="tiposAlimento"');
+  // O mesmo componente serve aos dois campos: tipo principal (até 2) e tipos de comida (livre).
+  expect(dropdown).toContain("name = 'tiposAlimento'");
+  expect(dropdown).toContain('type="checkbox" name={name}');
+  expect(form).toContain('name="tiposPrincipais"');
+  expect(form).toContain('maximo={2}');
   expect(dropdown).toContain('<details');
   expect(css).toContain('grid-template-columns: var(--ft-ficha-rotulo) minmax(0, 1fr)');
   expect(ler('app/portal/food-truck/campo-arquivo.tsx')).toContain('accept="application/pdf,.pdf"');

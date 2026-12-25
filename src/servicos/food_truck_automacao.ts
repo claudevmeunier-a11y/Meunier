@@ -4,7 +4,7 @@ import { exigirRegulamentoAceito } from './regulamentos';
 import { comOrganizacao } from '../nucleo/db';
 import { ErroValidacao } from '../nucleo/erros';
 import { randomBytes } from 'node:crypto';
-import { EMOJI_CATEGORIA, categoriaValida, conferirJanelaAgendamento, conferirLimitesDaPessoa, type CategoriaFoodTruck } from './food_truck';
+import { EMOJI_CATEGORIA, categoriaValida, conferirJanelaAgendamento, conferirLimitesDaPessoa, tipoPrincipalOcupadoSQL, type CategoriaFoodTruck } from './food_truck';
 import { fornecedorEspecialSQL } from './food_truck_especiais';
 import { ocupacaoFoodTruck, vagasRestantes } from './food_truck_ocupacao';
 import { exigir } from '../autorizacao/permissoes';
@@ -207,7 +207,7 @@ export async function entrarNaFila(pool: pg.Pool, organizacaoId: string, p: { us
     if (jaAgendado) throw new ErroValidacao('Você já tem visita agendada nesta data.');
     const parametros = await lerParametros(c, organizacaoId);
     await conferirJanelaAgendamento(c, organizacaoId, p.usuarioId, p.data, parametros, agoraLocal.data);
-    await conferirLimitesDaPessoa(c, organizacaoId, p.usuarioId, p.data, parametros);
+    await conferirLimitesDaPessoa(c, organizacaoId, p.usuarioId, p.data, parametros, { conferirTipoPrincipal: false });
     const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, p.data, p.data))[p.data];
     if (vagasRestantes(parametros.vagas, ocupadas)[p.categoria] > 0) {
       throw new ErroValidacao('Ainda há vaga disponível nesta categoria. Agende a visita diretamente.');
@@ -259,6 +259,7 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
         AND NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x
                          WHERE x.organizacao_id = f.organizacao_id AND x.usuario_id = f.usuario_id AND x.bloqueado_ate >= $4::date)
         AND (NOT $5::boolean OR NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck x WHERE x.organizacao_id=f.organizacao_id AND x.usuario_id=f.usuario_id AND x.modalidade_agendamento IN ('semanal','quinzenal')))
+        AND NOT ${tipoPrincipalOcupadoSQL('f.organizacao_id', 'f.usuario_id', 'f.data')}
       ORDER BY f.criado_em, f.id LIMIT 1 FOR UPDATE OF f`,
     [organizacaoId, data, categoria, horaLocal(agora).data, regrasAtivas],
   );
@@ -280,6 +281,94 @@ async function convocarProximo(c: pg.PoolClient, organizacaoId: string, data: st
 }
 
 /**
+ * A vaga Diversos fica vazia em dois de cada três dias, enquanto o salgado lota em quase metade.
+ * A 24 horas da visita, se nenhum fornecedor de Diversos a ocupou, ela é oferecida à fila de espera
+ * daquela data: primeiro quem é de Diversos, depois salgado e doce por ordem de chegada.
+ *
+ * O agendamento é direto, não convocação: a 24 horas de distância, um prazo de 30 minutos passaria
+ * em branco e a vaga se perderia. Quem é agendado assim pediu aquela data na fila. O e-mail avisa,
+ * com destaque, que dá para cancelar sem penalidade — só não aparecer é que vira falta.
+ */
+async function promoverFilaParaDiversos(c: pg.PoolClient, organizacaoId: string, agora: Date, envios: Aviso[]): Promise<number> {
+  const config = await lerConfigFila(c, organizacaoId);
+  if (!config.ativa) return 0;
+  const parametros = await lerParametros(c, organizacaoId);
+  const hoje = horaLocal(agora).data;
+  let promovidas = 0;
+  const datas = (await c.query(
+    `SELECT DISTINCT to_char(data, 'YYYY-MM-DD') AS data FROM servicos.fila_espera_food_truck
+      WHERE organizacao_id = $1 AND estado = 'aguardando' AND data >= $2::date AND data <= $2::date + 1
+      ORDER BY 1`,
+    [organizacaoId, hoje],
+  )).rows as { data: string }[];
+
+  for (const { data } of datas) {
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`food_truck:${organizacaoId}:${data}`]);
+    const inicio = new Date(`${data}T${String(parametros.horaInicio).padStart(2, '0')}:00:00-03:00`);
+    const horas = (inicio.getTime() - agora.getTime()) / 3600000;
+    if (horas > 24 || horas <= 0) continue;
+    // No próprio dia, respeita o horário limite da fila: não agenda alguém em cima da hora.
+    if (data === hoje && config.horarioLimite && horaLocal(agora).hora > Number(config.horarioLimite.split(':')[0])) continue;
+    const ocupadas = (await ocupacaoFoodTruck(c, organizacaoId, data, data, null, null, agora))[data];
+    if (vagasRestantes(parametros.vagas, ocupadas).livre <= 0) continue;
+
+    const candidatos = (await c.query(
+      `SELECT f.id, f.usuario_id, f.categoria, u.email, coalesce(x.nome, 'Food Truck') AS nome
+         FROM servicos.fila_espera_food_truck f
+         JOIN identidade.usuarios u ON u.id = f.usuario_id
+         LEFT JOIN servicos.fichas_food_truck x ON x.organizacao_id = f.organizacao_id AND x.usuario_id = f.usuario_id
+        WHERE f.organizacao_id = $1 AND f.data = $2 AND f.estado = 'aguardando'
+          AND NOT ${fornecedorEspecialSQL('f.organizacao_id', 'f.usuario_id')}
+          AND NOT EXISTS (SELECT 1 FROM servicos.fichas_food_truck b
+                           WHERE b.organizacao_id = f.organizacao_id AND b.usuario_id = f.usuario_id AND b.bloqueado_ate >= $3::date)
+          AND NOT ${tipoPrincipalOcupadoSQL('f.organizacao_id', 'f.usuario_id', 'f.data')}
+        ORDER BY (f.categoria = 'livre') DESC, f.criado_em, f.id
+        LIMIT 10 FOR UPDATE OF f`,
+      [organizacaoId, data, hoje],
+    )).rows as { id: string; usuario_id: string; categoria: string; email: string; nome: string }[];
+
+    for (const cand of candidatos) {
+      try {
+        await exigirCadastroAprovado(c, organizacaoId, cand.usuario_id);
+        await exigirRegulamentoAceito(c, organizacaoId, cand.usuario_id);
+        await conferirLimitesDaPessoa(c, organizacaoId, cand.usuario_id, data, parametros);
+      } catch (erro) {
+        if (erro instanceof ErroValidacao) continue;
+        throw erro;
+      }
+      await c.query(
+        `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, estado, hora_inicio, hora_fim)
+         VALUES ($1, $2, 'livre', $3, $4, $5,
+                 (SELECT hora_inicio FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $4),
+                 (SELECT hora_fim FROM servicos.fichas_food_truck WHERE organizacao_id = $1 AND usuario_id = $4))`,
+        [organizacaoId, data, cand.nome, cand.usuario_id, data === hoje ? 'confirmada' : 'agendada'],
+      );
+      await c.query("UPDATE servicos.fila_espera_food_truck SET estado = 'aceita' WHERE organizacao_id = $1 AND id = $2", [organizacaoId, cand.id]);
+      await registrarMovimento(c, organizacaoId, {
+        filaId: cand.id, data, categoria: cand.categoria, tipo: 'aceita', detalhe: 'vaga Diversos aberta a 24 h, agendamento automático',
+      });
+      if (config.canalEmail) {
+        envios.push({
+          para: cand.email,
+          assunto: `Você foi agendado em ${dataBr(data)} · Food Truck Golden Park`,
+          texto: [
+            `Você estava na fila de espera de ${dataBr(data)} e a vaga Diversos ficou livre.`,
+            '',
+            `Seu Food Truck já está agendado para ${dataBr(data)}, das ${textoHorario(parametros)}. Você saiu da fila de espera.`,
+            '',
+            'Se não puder vir, cancele pelo portal até o horário limite do dia. Cancelar não gera falta — só não aparecer é que gera.',
+            linkPortal(),
+          ].join('\n'),
+        });
+      }
+      promovidas++;
+      break;
+    }
+  }
+  return promovidas;
+}
+
+/**
  * Roda as regras de prazo de uma organização. Chamado de hora em hora, das 10h às 18h (ver food_truck_rotina.ts).
  * - A partir das 10h, lembra o Food Truck da visita do dia (uma vez).
  * - Na hora limite (Parametrização), visita do dia sem confirmação vira falta (sem chamar a fila).
@@ -290,10 +379,10 @@ export async function processarPrazos(
   organizacaoId: string,
   agora: Date,
   enviar: Envio,
-): Promise<{ lembretes: number; liberadas: number; expiradas: number; eventosParaRemover: string[] }> {
+): Promise<{ lembretes: number; liberadas: number; expiradas: number; promovidas: number; eventosParaRemover: string[] }> {
   const { data, hora } = horaLocal(agora);
   const envios: Aviso[] = [];
-  const contagem = { lembretes: 0, liberadas: 0, expiradas: 0 };
+  const contagem = { lembretes: 0, liberadas: 0, expiradas: 0, promovidas: 0 };
   // Visitas que viraram falta saem da Agenda Oficial: quem chama remove estes eventos.
   const eventosParaRemover: string[] = [];
 
@@ -354,6 +443,8 @@ export async function processarPrazos(
       await registrarMovimento(c, organizacaoId, { filaId: v.id, data: v.data, categoria: v.categoria, tipo: 'expirada' });
       await convocarProximo(c, organizacaoId, v.data, v.categoria, agora, envios);
     }
+
+    contagem.promovidas += await promoverFilaParaDiversos(c, organizacaoId, agora, envios);
   });
 
   for (const aviso of envios) await enviar(comVisual(aviso));
