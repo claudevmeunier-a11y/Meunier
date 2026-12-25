@@ -29,6 +29,12 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   verdade só será possível depois dessa data.
 
 ## Técnicas
+- [ ] Levar o padrão de painel escuro em blocos (DESIGN_SYSTEM seção 18) às telas do Administrativo,
+  Food Truck e Morador, com cada setor abrindo no painel da própria ferramenta. Aprovado pelo dono
+  em 25/12/2026; é alteração grande, uma fase só para ela.
+- [ ] Decidir se `npm run build` entra na lista de comandos obrigatórios do CLAUDE.md. Em 25/12/2026
+  um import com extensão `.js` passou pelo `npm test` e pelo `npm run typecheck` e quebrou o build
+  da Vercel: só o build pega esse tipo de erro.
 - [ ] Decidir com a diretoria: recapeamento asfáltico, construção/reforma e honorários de engenharia são custeio ou investimento.
 - [ ] Item próprio da Agenda Oficial no menu lateral (hoje fica em Configurações).
 - [ ] Menu lateral destaca "Agenda" ao abrir `/admin/agenda-oficial`.

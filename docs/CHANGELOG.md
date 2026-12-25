@@ -1048,5 +1048,29 @@ números cada, as plaquinhas se atropelavam no celular.
 - O padrão virou a seção 18 do DESIGN_SYSTEM, com as cores em variáveis, para ser levado às demais
   telas nas próximas fases.
 
-Pendente de aprovação do dono: aplicar as migrações 0134 e 0135 em produção, e levar o padrão às
-telas do Administrativo, Food Truck e Morador, onde cada setor abrirá com o painel da ferramenta.
+Pendente de aprovação do dono: levar o padrão às telas do Administrativo, Food Truck e Morador,
+onde cada setor abrirá com o painel da ferramenta.
+
+### Mapa de gestão — cabeçalho, saudação e o build quebrado (25/12/2026)
+
+- No topo do painel, o nome **Golden Park Ecolazer Residence**. A logomarca foi testada ali e
+  descartada pelo dono.
+- O cabeçalho do calendário passou a cumprimentar quem está logado ("Boa tarde, Fulano!"), com a
+  data por extenso abaixo. A saudação segue a hora de São Paulo, não a do servidor, que roda em UTC
+  e daria boa noite no meio da tarde. Como a tela se recarrega sozinha, ela vira de bom dia para
+  boa tarde sem ninguém fazer nada.
+- O rótulo "Abrir" saiu dos cards: o card inteiro já é o link. No lugar, uma seta ao lado do nome,
+  só nos setores que têm para onde levar.
+- **Migrações 0134 e 0135 aplicadas em produção** em 25/12/2026, com autorização do dono, e
+  conferidas: os papéis `diretoria`, `gestor_sistema` e `administrador` têm `gestao.mapa`, e o
+  módulo que hospeda a permissão (`portal_morador`) está habilitado.
+
+**O deploy esteve quebrado e ninguém percebeu.** Desde o primeiro commit do mapa, o build da Vercel
+falhava, então nada do que foi publicado naquele dia chegou ao ar até o conserto. Causa: no
+`mapa_gestao.ts`, o import de `food_truck_central` levava a extensão `.js`, posta para o vitest
+achar o módulo. O typecheck e os testes aceitam; o Turbopack não. O erro só aparecia na Vercel,
+depois do push.
+
+Duas defesas contra a repetição: um teste barra import com `.js` nos arquivos do mapa, e ficou a
+lição de que `npm test` e `npm run typecheck` **não** pegam erro de resolução de módulo do
+Turbopack — só `npm run build` pega.
