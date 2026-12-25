@@ -20,7 +20,7 @@ export type AvisosAdmin = {
 };
 
 /** Layout administrativo compartilhado: menu lateral recolhível, cabeçalho verde e área de conteúdo. */
-export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = null, perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, children }: {
+export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocultarNome = false, inicio = '/admin/painel', topoMenu, rotuloMenu = 'Menu da administração', busca, perfilHref = null, perfilRotulo = 'Meu perfil', semBuscaMenu = false, semTituloMenu = false, fotoUrl = null, menuFornecedor = false, semLateral = false, children }: {
   /** Foto do perfil no círculo da conta (sem foto, as iniciais). */
   fotoUrl?: string | null;
   /** Fornecedor: conta estática no topo e perfil no menu lateral. */
@@ -47,6 +47,12 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
    * abre menu nenhum. Continua aqui para um perfil que precise do contrário.
    */
   perfilHref?: string | null;
+  /**
+   * Sem barra lateral: a navegação é a grade da tela inicial. Usado pelo Gestor
+   * do sistema, que entra para controlar a plataforma e não para percorrer
+   * módulos. "Sair" muda para o cabeçalho, porque é o único lugar que resta.
+   */
+  semLateral?: boolean;
   perfilRotulo?: string;
   children: ReactNode;
 }) {
@@ -99,8 +105,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   const iniciais = nomeUsuario.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
 
   return (
-    <div className={`admin-estrutura${menuFornecedor ? ' admin-fornecedor' : ''}${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
-      <aside className="admin-lateral" id="admin-lateral" aria-label={rotuloMenu}>
+    <div className={`admin-estrutura${menuFornecedor ? ' admin-fornecedor' : ''}${semLateral ? ' admin-sem-lateral' : ''}${recolhido ? ' is-recolhido' : ''}${aberto ? ' is-aberto' : ''}`}>
+      {!semLateral && <aside className="admin-lateral" id="admin-lateral" aria-label={rotuloMenu}>
         <div className="admin-menu-topo">
           {!semTituloMenu && <span className="admin-menu-titulo">Menu</span>}
           <button type="button" className="admin-recolher" onClick={alternar} aria-controls="admin-lateral" aria-expanded={!recolhido} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}>
@@ -144,14 +150,14 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
           </ul>
           {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
-      </aside>
-      {aberto && <button type="button" className="admin-veu" aria-label="Fechar menu" onClick={() => setAberto(false)} />}
+      </aside>}
+      {aberto && !semLateral && <button type="button" className="admin-veu" aria-label="Fechar menu" onClick={() => setAberto(false)} />}
 
       <header className="admin-topo">
-        <button type="button" className="admin-alternar" onClick={alternar} aria-controls="admin-lateral"
+        {!semLateral && <button type="button" className="admin-alternar" onClick={alternar} aria-controls="admin-lateral"
           aria-expanded={!recolhido || aberto} aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-        </button>
+        </button>}
         <Link href={inicio} className="admin-marca" aria-label="Golden Park Ecolazer Residence — início">
           <img src="/marca/golden-park-ecolazer-texto-branco.png" alt="Golden Park Ecolazer Residence" />
         </Link>
@@ -183,6 +189,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
+        {semLateral && <form action={sairAcao} className="admin-saida-topo">
+          <button type="submit" className="admin-saida-botao"><Icone chave="saida" /><span>Sair</span></button>
+        </form>}
         {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : !perfilHref ? <div className="admin-conta admin-conta-fixa">
           <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
           {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}

@@ -16,6 +16,8 @@ import { nomeDeBoasVindasDaConta } from '@/src/identidade/nomes';
 import type { ChaveIcone } from '@/src/site/areas';
 import { AgendaResumo } from './agenda-resumo';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { GradeGestor } from '@/src/site/admin/grade-gestor';
+import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +35,20 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const { ctx } = await exigirAdministracao();
   const hoje = hojeSaoPaulo();
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  // Gestor do sistema: a tela inicial é a grade de módulos. Ele entra para
+  // controlar a plataforma, e a Visão geral (fila, agenda, pendências do Food
+  // Truck) é do trabalho administrativo do dia, que não é o dele.
+  if (permissoes.has('sistema.configurar')) {
+    const modulos = navegacaoPermitida(DEPARTAMENTOS.administracao!, permissoes)
+      .map(({ id, rotulo, href, icone }) => ({ id, rotulo, href, icone }));
+    return (
+      <GradeGestor
+        itens={[...modulos, { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'pessoa' as const }]}
+        descricao="Tudo o que a plataforma oferece, numa tela só."
+      />
+    );
+  }
+
   const verFila = permissoes.has('servicos.decidir');
   const verOcorrencias = permissoes.has('ocorrencias.administrar');
   const busca = await searchParams;

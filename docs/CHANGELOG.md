@@ -959,3 +959,12 @@
 - "Meu perfil" saiu do menu da conta e foi para o menu lateral, em todos os perfis. O avatar
   do cabeçalho deixou de abrir menu: havia dois lugares para a mesma coisa, conforme o perfil.
   Regra 19 do CLAUDE.md atualizada.
+
+## Tela do Gestor do sistema
+- O gestor entra numa grade com todos os módulos, em vez da Visão geral. Ele entra para
+  controlar a plataforma; a fila, a agenda e as pendências do Food Truck são do trabalho
+  administrativo do dia, que não é o dele.
+- A barra lateral sai em todas as telas do gestor: ela repetiria os destinos da grade num
+  espaço mais apertado. "Sair" passa ao cabeçalho, e a logomarca volta para a grade.
+- Regra 17 do CLAUDE.md atualizada, com o gestor como exceção, e o teste que a protege
+  reescrito para cobrir os dois casos em vez de ser afrouxado.

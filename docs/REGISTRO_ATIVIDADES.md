@@ -613,3 +613,13 @@ O consumo ganhou a mesma convenção do resultado: azul abaixo de 100%, vermelho
 neutro em 100 exato. Antes só o estouro tinha cor, então um mês bom ficava visualmente igual
 a um mês sem informação. A função é separada da do resultado de propósito — o consumo se lê
 ao contrário, e juntar as duas numa só esconderia essa inversão atrás de um parâmetro.
+
+O gestor do sistema ganhou tela própria: grade com os dezenove módulos, sem barra lateral,
+"Sair" no cabeçalho e a logomarca voltando para a grade. As duas decisões que mudavam o
+trabalho — substituir a Visão geral e tirar a lateral de todas as telas, não só da inicial —
+foram perguntadas antes, porque refazer sairia caro.
+
+O teste da regra 17 falhou na hora certa: ele exigia exatamente uma ocorrência de `sairAcao`,
+e agora há duas. Em vez de afrouxá-lo, foi reescrito em dois — um que mantém Sair como último
+item do lateral e fora do menu da conta, outro que exige que o segundo só exista dentro do
+bloco sem lateral. A regra no CLAUDE.md passou a registrar a exceção.

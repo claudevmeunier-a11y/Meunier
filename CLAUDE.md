@@ -52,7 +52,7 @@ Hierarquia recomendada (ver [ARQUITETURA.md](docs/ARQUITETURA.md)):
 14. Dependência nova exige justificativa técnica.
 15. Referências visuais aprovadas não são descartadas sem justificativa.
 16. Cada implementação contribui para a evolução sustentável do produto.
-17. O menu lateral de todos os perfis fica em ordem alfabética (a tela inicial do perfil no topo), aplicado em `ordenarMenu`. "Sair" é sempre o último item, em todos os perfis (não fica no menu da conta).
+17. O menu lateral fica em ordem alfabética (a tela inicial do perfil no topo), aplicado em `ordenarMenu`. "Sair" é sempre o último item e nunca fica no menu da conta. O Gestor do sistema é a exceção: não tem menu lateral — navega pela grade de módulos da tela inicial —, e ali "Sair" fica no cabeçalho.
 18. O cabeçalho de todas as telas logadas segue o padrão do Administrativo (`EstruturaAdmin`): logomarca e área à esquerda, conta à direita.
 19. Todo perfil tem uma ficha de cadastro, aberta por "Meu perfil" no menu lateral, em todos os perfis. O avatar do cabeçalho não abre menu. Dentro da ficha fica a foto do perfil (`EditorFotoPerfil`: adicionar, trocar, editar/recortar e remover).
 20. O título de cada tela (cabeçalho da página e aba do navegador) é igual ao nome do botão do menu que a abre.

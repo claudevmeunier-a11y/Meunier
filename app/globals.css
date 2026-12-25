@@ -2806,3 +2806,38 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .unidade-atalhos { margin: 8px 0 20px; }
 .unidade-atalho-breve { position: relative; opacity: .6; cursor: default; }
 .unidade-atalho-selo { position: absolute; top: 8px; right: 8px; font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--ds-dourado); color: var(--ds-verde-escuro); }
+
+/* ===== Gestor do sistema: tela sem barra lateral ===== */
+/* O gestor navega pela grade da tela inicial, não por uma lateral que repetiria
+   os mesmos destinos num espaço mais apertado. Sem a coluna do menu, a estrutura
+   vira uma coluna só. */
+.admin-estrutura.admin-sem-lateral,
+.admin-estrutura.admin-sem-lateral.is-recolhido { grid-template-columns: minmax(0, 1fr); }
+.admin-sem-lateral .admin-topo { grid-column: 1; }
+.admin-sem-lateral .admin-conteudo { grid-column: 1; }
+/* "Sair" sai do menu e vem para o cabeçalho: sem lateral, é o lugar que resta. */
+.admin-saida-topo { display: flex; margin-left: 4px; }
+.admin-saida-botao { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 13px; border: 1px solid var(--ds-borda); border-radius: 999px; background: #fff; color: var(--ds-texto); font: inherit; font-size: .9rem; cursor: pointer; }
+.admin-saida-botao:hover { background: var(--ds-cinza-claro); }
+.admin-saida-botao svg { width: 18px; height: 18px; }
+@media (max-width: 600px) { .admin-saida-botao span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* ===== Grade de módulos do gestor ===== */
+.gestor-grade { max-width: 1100px; margin: 0 auto; padding: 8px 0 24px; }
+.gestor-grade-topo { margin-bottom: 18px; }
+.gestor-grade-topo h1 { margin: 0 0 4px; font-size: 1.5rem; color: var(--ds-verde-escuro); }
+.gestor-grade-topo p { margin: 0; color: var(--ds-texto-suave); }
+.gestor-grade ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.gestor-grade a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 118px; padding: 16px 12px; text-align: center; text-decoration: none;
+  background: #fff; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-grande, 14px);
+  color: var(--ds-texto); transition: border-color .15s ease, transform .15s ease;
+}
+.gestor-grade a:hover { border-color: var(--ds-verde-escuro); transform: translateY(-2px); }
+.gestor-grade a:focus-visible { outline: 2px solid var(--ds-verde-escuro); outline-offset: 2px; }
+.gestor-grade-icone { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px; background: var(--ds-verde-claro, #eef3ef); color: var(--ds-verde-escuro); }
+.gestor-grade-icone svg { width: 24px; height: 24px; }
+.gestor-grade-rotulo { font-size: .95rem; line-height: 1.25; }
+.gestor-grade-vazia { color: var(--ds-texto-suave); }
+@media (prefers-reduced-motion: reduce) { .gestor-grade a { transition: none; } .gestor-grade a:hover { transform: none; } }

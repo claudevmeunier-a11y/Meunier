@@ -3599,6 +3599,38 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: var(--ds-dourado);
     color: var(--ds-verde-escuro)
 }
+:where(html[data-tema="escuro"]) .admin-saida-botao {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-saida-botao:hover {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .gestor-grade-topo h1 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .gestor-grade-topo p {
+    color: var(--ds-texto-suave)
+}
+:where(html[data-tema="escuro"]) .gestor-grade a {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%);
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .gestor-grade a:hover {
+    border-color: hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .gestor-grade a:focus-visible {
+    outline: 2px solid hsl(144 30% 45%)
+}
+:where(html[data-tema="escuro"]) .gestor-grade-icone {
+    background: hsl(132 17% 17%);
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .gestor-grade-vazia {
+    color: var(--ds-texto-suave)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
