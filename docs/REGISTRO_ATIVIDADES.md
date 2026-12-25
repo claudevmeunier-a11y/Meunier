@@ -623,3 +623,12 @@ O teste da regra 17 falhou na hora certa: ele exigia exatamente uma ocorrência 
 e agora há duas. Em vez de afrouxá-lo, foi reescrito em dois — um que mantém Sair como último
 item do lateral e fora do menu da conta, outro que exige que o segundo só exista dentro do
 bloco sem lateral. A regra no CLAUDE.md passou a registrar a exceção.
+
+O usuário encontrou "receita acessória" no balancete. O nome tinha sido trocado nas telas da
+tesouraria em 24/12, mas sobrou na conta sintética 4.1.2 do plano contábil — e era de lá que
+o balancete tirava o rótulo. Renomeada no código e em produção, com migração para as demais
+organizações.
+
+O teste não verifica a conta: varre src e app inteiros atrás de "receita acessória". O nome
+antigo é o do plano padrão da administradora, e ele volta por cópia, não por decisão — um
+teste que olhasse só a conta 4.1.2 não pegaria a próxima tela que o trouxesse de volta.

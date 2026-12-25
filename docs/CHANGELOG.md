@@ -968,3 +968,7 @@
   espaço mais apertado. "Sair" passa ao cabeçalho, e a logomarca volta para a grade.
 - Regra 17 do CLAUDE.md atualizada, com o gestor como exceção, e o teste que a protege
   reescrito para cobrir os dois casos em vez de ser afrouxado.
+- "Receitas acessórias de cobrança" passou a "Receitas extraordinárias de cobrança" no plano
+  contábil, que é onde o nome antigo tinha sobrado — aparecia no balancete. Só o rótulo muda:
+  o código 4.1.2 e os lançamentos continuam os mesmos. Um teste varre src e app e impede o
+  nome antigo de voltar por uma tela nova.

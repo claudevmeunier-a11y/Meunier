@@ -92,7 +92,7 @@ export const PLANO_CONTABIL: ContaContabil[] = [
   { codigo: "4.1.1.01", nome: "Taxa associativa do mês", nivel: 4, natureza: "credora", grupo: "receita", aceitaLancamento: true, observacao: "Pelo valor emitido, não pelo recebido" },
   { codigo: "4.1.1.02", nome: "(-) Desconto de pontualidade", nivel: 4, natureza: "devedora", grupo: "receita", aceitaLancamento: true, observacao: "Redutora da receita, não despesa" },
   { codigo: "4.1.1.03", nome: "Taxas em atraso recebidas", nivel: 4, natureza: "credora", grupo: "receita", aceitaLancamento: true, observacao: "Baixa de crédito; não é receita nova na competência" },
-  { codigo: "4.1.2", nome: "Receitas acessórias de cobrança", nivel: 3, natureza: "credora", grupo: "receita", aceitaLancamento: false, observacao: "" },
+  { codigo: "4.1.2", nome: "Receitas extraordinárias de cobrança", nivel: 3, natureza: "credora", grupo: "receita", aceitaLancamento: false, observacao: "" },
   { codigo: "4.1.2.01", nome: "Juros de cobrança", nivel: 4, natureza: "credora", grupo: "receita", aceitaLancamento: true, observacao: "Estatuto art. 48: destinação ao fundo de reserva" },
   { codigo: "4.1.2.02", nome: "Multas de cobrança", nivel: 4, natureza: "credora", grupo: "receita", aceitaLancamento: true, observacao: "Estatuto art. 48: destinação ao fundo de reserva" },
   { codigo: "4.1.2.03", nome: "Atualização monetária", nivel: 4, natureza: "credora", grupo: "receita", aceitaLancamento: true, observacao: "" },
