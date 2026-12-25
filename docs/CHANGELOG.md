@@ -946,3 +946,11 @@
   exclusão, porque o nome muda com a obra.
 - Os testes do boleto passaram a usar valores inventados, como o projeto exige. Os números
   reais ficam nos documentos e na observação de cada competência, que é onde cabem.
+- A inadimplência ficou em dourado fixo. Ela não é superávit nem déficit: azul quando baixa
+  diria que é coisa boa, e o único valor bom é zero.
+- Corrigida a tabela recortada no celular. O complemento do título ia à direita com `float`,
+  e um elemento com `overflow:auto` encolhe para não se sobrepor a um float: numa tela
+  estreita sobravam vinte pixels para a tabela, que cortava o texto no meio da palavra em vez
+  de rolar. O título passou a usar flex, e o complemento desce quando não cabe.
+- As contas dentro de um grupo também viraram barras, medidas contra a maior do grupo, e
+  abrem para os lançamentos. Conta com um lançamento só, de mesmo nome, não abre.

@@ -589,3 +589,22 @@ A comparação de destinatário é por domínio inteiro, com teste para os casos
 Os testes do boleto foram reescritos com valores inventados. Estavam com os números reais de
 outubro, o que contraria a regra do projeto; os números reais seguem nos documentos e na
 observação de cada competência.
+
+A tabela aparecia recortada no celular, com o texto cortado no meio da palavra. A causa não
+estava na tabela: o complemento do título usava `float: right`, e um elemento com
+`overflow: auto` cria um contexto de formatação, que por definição encolhe para não se
+sobrepor a um float. Numa tela de 390px o complemento ocupava quase a linha inteira e sobravam
+vinte pixels de largura para a rolagem. Medido antes e depois: 20px contra 302px. O título
+passou a usar flex.
+
+Vale guardar o método: em vez de teorizar sobre o CSS, reproduzi a tela na largura do
+aparelho e medi a cadeia de elementos até achar onde a largura sumia. A causa estava dois
+níveis acima do sintoma.
+
+As contas dentro de cada grupo viraram barras também, medidas contra a maior conta do grupo —
+dentro de "Pessoal", o que se compara são as contas entre si, não cada uma com o custeio
+inteiro. Conta com um lançamento só, de mesmo nome, fica sem seta: abrir mostraria a mesma
+linha outra vez.
+
+A inadimplência ficou dourada em qualquer valor, como o usuário pediu e justificou: zero é o
+único valor bom, e com 655 unidades isso não acontece. Azul ali diria que está tudo bem.

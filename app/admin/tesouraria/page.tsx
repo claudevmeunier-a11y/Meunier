@@ -10,7 +10,7 @@ import { listarBoletos } from '@/src/financeiro/boleto-servico';
 import { medirAdesao, somarAdesoes, valoresDoBoleto } from '@/src/financeiro/boleto';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
-import { BarraQueAbre, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
+import { BarraParada, BarraQueAbre, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
 import { SeletorPeriodo } from '@/src/site/seletor-periodo';
 
 export const dynamic = 'force-dynamic';
@@ -203,7 +203,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               de outubro. O percentual vem na frente porque é o que se compara
               entre meses; a contagem de unidades depende do total cadastrado. */}
           {adesaoDoRecorte && (
-            <div className={`rf-kpi ${adesaoDoRecorte.inadimplencia > 10 ? 'rf-atencao' : 'rf-ok'}`}>
+            <div className="rf-kpi rf-aviso">
               <span>{umMes ? 'Inadimplência do mês' : 'Inadimplência no período'}</span>
               <strong>{pct(adesaoDoRecorte.inadimplencia)}</strong>
               <small>
@@ -275,23 +275,34 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 cor={CORES_GRUPO[i % CORES_GRUPO.length]!}
                 formatar={reaisCurto.format}
               >
-                {g.contas.map((c) => (
-                  <div key={c.codigo} className="rf-conta">
-                    <div className="rf-conta-topo">
-                      <span><span className="rf-conta-codigo">{c.codigo}</span>{c.nome}</span>
-                      <b>{reaisCurto.format(c.valor)}</b>
-                    </div>
-                    {/* Os lançamentos como a administradora os escreve. Com um só,
-                        e de mesmo valor, ele repetiria a linha de cima. */}
-                    {(c.lancamentos.length > 1 || c.lancamentos[0]?.nome !== c.nome) &&
-                      c.lancamentos.map((l) => (
+                {g.contas.map((c) => {
+                  // A conta também vira barra, medida contra a maior do grupo:
+                  // dentro de "Pessoal", o que se compara são as contas entre si,
+                  // não cada uma com o custeio inteiro.
+                  const barra = {
+                    nome: c.nome,
+                    codigo: c.codigo,
+                    valor: c.valor,
+                    participacao: g.valor > 0 ? (c.valor / g.valor) * 100 : 0,
+                    maior: Math.max(1, ...g.contas.map((x) => x.valor)),
+                    cor: CORES_GRUPO[i % CORES_GRUPO.length]!,
+                    formatar: reaisCurto.format,
+                  };
+                  // Um lançamento só, com o mesmo nome da conta, não é detalhe:
+                  // abrir mostraria a linha de cima outra vez.
+                  const temDetalhe = c.lancamentos.length > 1 || c.lancamentos[0]?.nome !== c.nome;
+                  if (!temDetalhe) return <BarraParada key={c.codigo} nivel={2} {...barra} />;
+                  return (
+                    <BarraQueAbre key={c.codigo} nivel={2} {...barra}>
+                      {c.lancamentos.map((l) => (
                         <div key={l.nome} className="rf-lanc">
                           <span>{l.nome}</span>
                           <b>{reaisCurto.format(l.valor)}</b>
                         </div>
                       ))}
-                  </div>
-                ))}
+                    </BarraQueAbre>
+                  );
+                })}
               </BarraQueAbre>
             ))}
             <p className="rf-nota">

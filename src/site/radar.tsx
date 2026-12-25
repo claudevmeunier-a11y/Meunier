@@ -151,43 +151,69 @@ export function LinhaDoTempo({
   );
 }
 
+/** O miolo visual de uma barra: nome, valor, trilho e percentual. */
+function CorpoDaBarra({
+  nome, valor, participacao, maior, cor, formatar, codigo, comSeta,
+}: DadosDaBarra & { comSeta: boolean }) {
+  const largura = maior > 0 ? (valor / maior) * 100 : 0;
+  return (
+    <>
+      <div className="rf-lin-topo">
+        <span>
+          {comSeta && <i className="rf-seta" aria-hidden="true" />}
+          {codigo && <span className="rf-conta-codigo">{codigo}</span>}
+          {nome}
+        </span>
+        <b>{formatar(valor)}</b>
+      </div>
+      <div className="rf-trilho" style={{ ['--rf-cor' as string]: cor }}>
+        <span><i style={{ width: `${Math.max(0, Math.min(100, largura))}%` }} /></span>
+        <em>{participacao.toFixed(1).replace('.', ',')}%</em>
+      </div>
+    </>
+  );
+}
+
+export type DadosDaBarra = {
+  nome: string;
+  valor: number;
+  /** De 0 a 100, escrito ao lado da barra. */
+  participacao: number;
+  /** Maior valor do conjunto: é dele que sai a largura. */
+  maior: number;
+  cor: string;
+  formatar: (v: number) => string;
+  /** Código da conta, quando houver. */
+  codigo?: string;
+};
+
 /**
  * Barra que abre e mostra o que há dentro dela. Usa `details`, do próprio
  * navegador: abre sem JavaScript, funciona pelo teclado e o leitor de tela já
  * sabe anunciar o estado. Um botão com estado no cliente daria o mesmo e
  * quebraria com o script desligado.
  */
-export function BarraQueAbre({
-  nome,
-  valor,
-  participacao,
-  maior,
-  cor,
-  formatar,
-  children,
-}: {
-  nome: string;
-  valor: number;
-  participacao: number;
-  maior: number;
-  cor: string;
-  formatar: (v: number) => string;
+export function BarraQueAbre({ children, nivel = 1, ...barra }: DadosDaBarra & {
   children: React.ReactNode;
+  /** 2 para as barras de dentro de um grupo, que são menores. */
+  nivel?: 1 | 2;
 }) {
-  const largura = maior > 0 ? (valor / maior) * 100 : 0;
   return (
-    <details className="rf-abre">
-      <summary>
-        <div className="rf-lin-topo">
-          <span><i className="rf-seta" aria-hidden="true" />{nome}</span>
-          <b>{formatar(valor)}</b>
-        </div>
-        <div className="rf-trilho" style={{ ['--rf-cor' as string]: cor }}>
-          <span><i style={{ width: `${Math.max(0, Math.min(100, largura))}%` }} /></span>
-          <em>{participacao.toFixed(1).replace('.', ',')}%</em>
-        </div>
-      </summary>
+    <details className={`rf-abre${nivel === 2 ? ' rf-abre-dentro' : ''}`}>
+      <summary><CorpoDaBarra {...barra} comSeta /></summary>
       <div className="rf-dentro">{children}</div>
     </details>
+  );
+}
+
+/**
+ * A mesma barra, sem abrir. Para quando não há detalhe por baixo: uma seta que
+ * revela uma linha igual à de cima promete mais do que entrega.
+ */
+export function BarraParada({ nivel = 1, ...barra }: DadosDaBarra & { nivel?: 1 | 2 }) {
+  return (
+    <div className={`rf-lin${nivel === 2 ? ' rf-lin-dentro' : ''}`}>
+      <CorpoDaBarra {...barra} comSeta={false} />
+    </div>
   );
 }

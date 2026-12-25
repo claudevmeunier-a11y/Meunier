@@ -88,14 +88,28 @@
 .rf-ok { --rf-cor: var(--rf-azul); --rf-cor-num: var(--rf-azul-claro); }
 .rf-atencao { --rf-cor: var(--rf-vermelho); --rf-cor-num: var(--rf-vermelho-claro); }
 .rf-neutro { --rf-cor: var(--rf-azul); }
+/* Dourado fixo, qualquer que seja o valor. A inadimplência não é superávit nem
+   déficit: pintá-la de azul quando está baixa diria que é uma coisa boa, e ela
+   é sempre dinheiro que a associação já deveria ter recebido. */
+.rf-aviso { --rf-cor: var(--rf-ouro); --rf-cor-num: var(--rf-ouro); }
 
 /* ---- painéis ---- */
 .rf-grade { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 12px; }
 .rf-grade-tres { grid-template-columns: 1fr 1fr 1fr; }
 .rf-largo { grid-column: span 2; }
 .rf-painel { background: var(--rf-cartao); border: 1px solid var(--rf-borda); border-radius: 12px; padding: 13px 15px; min-width: 0; }
-.rf-painel h2 { margin: 0 0 11px; font-size: .82rem; text-transform: uppercase; letter-spacing: .6px; color: var(--rf-texto); }
-.rf-painel h2 small { float: right; text-transform: none; letter-spacing: 0; color: var(--rf-suave); font-weight: 400; }
+/* O complemento do título ia à direita com `float`, e isso recortava a tabela:
+   um elemento com overflow:auto cria um contexto de formatação, e um contexto
+   de formatação encolhe para não se sobrepor a um float. Numa tela estreita o
+   complemento ocupava quase a linha toda e sobravam vinte pixels para a tabela
+   rolar — texto cortado no meio da palavra, em vez de barra de rolagem. Com
+   flex, o complemento desce para a linha de baixo quando não cabe, e nada
+   abaixo dele é afetado. */
+.rf-painel h2 {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px;
+  margin: 0 0 11px; font-size: .82rem; text-transform: uppercase; letter-spacing: .6px; color: var(--rf-texto);
+}
+.rf-painel h2 small { text-transform: none; letter-spacing: 0; color: var(--rf-suave); font-weight: 400; }
 .rf-nota { margin: 10px 0 0; font-size: .73rem; color: var(--rf-suave); line-height: 1.45; }
 
 /* ---- barras com o percentual ao lado ---- */
@@ -191,3 +205,12 @@
 .rf-lanc { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 2px 12px; font-size: .74rem; color: var(--rf-suave); }
 .rf-lanc b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .rf-seta { transition: none; } }
+
+/* Barras de segundo nível: as contas dentro de um grupo. Menores, para a
+   hierarquia se ver sem precisar de recuo extra. */
+.rf-abre-dentro, .rf-lin-dentro { margin-bottom: 6px; }
+.rf-abre-dentro .rf-lin-topo, .rf-lin-dentro .rf-lin-topo { font-size: .78rem; }
+.rf-abre-dentro .rf-trilho > span, .rf-lin-dentro .rf-trilho > span { height: 11px; }
+.rf-abre-dentro .rf-dentro { margin: 5px 0 9px 14px; padding-left: 9px; }
+.rf-abre-dentro .rf-seta { border-left-width: 4px; border-top-width: 3px; border-bottom-width: 3px; margin-right: 5px; }
+.rf-lin-dentro { padding-left: 13px; }
