@@ -28,6 +28,11 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   lembrete registrado é de 20/12/2026 e isso é o esperado, não uma falha. Conferir a rotina de
   verdade só será possível depois dessa data.
 
+## Decisões já tomadas (não reabrir sem motivo)
+- **As Regras de uso são o regulamento do Food Truck** (decisão do dono em 25/12/2026). Não há PDF
+  a receber: o texto vive no sistema, é editável pela administração em Food Truck → Regras de uso,
+  e o fornecedor dá ciência no agendamento.
+
 ## Técnicas
 - [ ] Levar o padrão de painel escuro em blocos (DESIGN_SYSTEM seção 18) às telas do Administrativo,
   Food Truck e Morador, com cada setor abrindo no painel da própria ferramenta. Aprovado pelo dono
@@ -38,4 +43,6 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Decidir com a diretoria: recapeamento asfáltico, construção/reforma e honorários de engenharia são custeio ou investimento.
 - [ ] Item próprio da Agenda Oficial no menu lateral (hoje fica em Configurações).
 - [ ] Menu lateral destaca "Agenda" ao abrir `/admin/agenda-oficial`.
-- [ ] Versionar a ciência do regulamento pelo fornecedor.
+- [ ] Versionar a ciência das Regras de uso pelo fornecedor: guardar qual versão do texto ele
+  aceitou, e não só a data. Hoje fica `regulamento_aceito_em` na ficha e o aceite no agendamento;
+  se o texto mudar, não há como saber qual versão cada um viu.
