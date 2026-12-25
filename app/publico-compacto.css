@@ -114,3 +114,24 @@
 @media (max-height: 690px) and (min-width: 900px) {
   .hero-carrossel .hero-titulo { font-size: clamp(2.1rem, 4.2vw, 3.5rem); }
 }
+
+/* Login no celular: tudo numa tela, centralizado e com fontes menores (só na página Entrar). */
+@media (max-width:899px) {
+  body:has(.pub-login) { min-height:100dvh; display:flex; flex-direction:column; }
+  body:has(.pub-login) > .cabecalho .cab-linha { padding:6px 12px 4px; justify-content:center; }
+  body:has(.pub-login) > .cabecalho .cab-linha .marca img { width:auto; max-width:60vw; height:clamp(64px,13dvh,104px); object-fit:contain; }
+  body:has(.pub-login) > .cabecalho .menu a { padding:7px 10px; font-size:.86rem; }
+  body:has(.pub-login) > .cabecalho .menu .menu-acesso .login-botao { margin:3px 6px; padding:4px 12px; }
+  body:has(.pub-login) > main#conteudo { flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; padding:12px 16px; }
+  body:has(.pub-login) > .rodape { padding:6px 12px; font-size:.72rem; line-height:1.3; }
+  body:has(.pub-login) > .rodape p { margin:0; font-size:inherit; }
+  .pub-login { text-align:center; }
+  .pub-login > h1 { font-size:1.4rem; line-height:1.2; margin:0 0 6px; padding-bottom:6px; }
+  .pub-login > p { font-size:.86rem; margin:4px 0 10px; }
+  .pub-login > .cartao { padding:12px 14px; text-align:left; }
+  .pub-login .campo { font-size:.86rem; line-height:1.3; }
+  .pub-login .campo input:not([type="checkbox"]) { margin-top:3px; min-height:42px; padding:7px 10px; font-size:16px; }
+  .pub-login > .cartao > p { margin:0 0 9px; }
+  .pub-login .entrar-botao { min-height:42px; font-size:.95rem; }
+  .pub-login > p:last-child { margin-top:10px; font-size:.86rem; }
+}

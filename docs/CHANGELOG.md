@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Login no celular: página Entrar cabe inteira numa tela, centralizada, com logomarca e fontes menores (só nessa página).
 - Tesouraria: o painel passa a contar a taxa associativa e a verba de investimento como uma arrecadação só, que é o que o morador paga para a associação operar. O fundo de reserva fica fora, por ter destinação do estatuto, e a taxa extraordinária também, por pertencer ao projeto que a aprovou. A cobertura de 2026 sai de 92,8% para 102,9%: a verba de investimento já vinha pagando operação. A tela diz que é a leitura de gestão do Golden Park, e que a prestação de contas oficial continua sendo a da administradora, no plano de contas padrão dela.
 - Tesouraria: tela nova de decisão para o diretor tesoureiro e o adjunto, no padrão animado do painel do Food Truck. Responde se a taxa associativa paga o custeio, quanto custa cada unidade por mês contra o que ela paga, quanto falta por mês, e qual reajuste equilibraria a conta. Mostra em que o dinheiro é gasto, de onde ele vem, a taxa contra o custeio mês a mês e a cobertura ao longo do ano. Quando a taxa não cobre o custeio, a tela diz de onde está saindo a diferença — o que importa para a decisão sobre o fundo de investimento. Acesso restrito a quem tem `contabilidade.ver`.
 - Infográficos: os gráficos animados do Food Truck passaram a ser compartilhados (`src/site/infograficos`), com colunas comparadas, medidor de cobertura, legenda de rosca com valor formatado e linha de tendência com escala ajustada, que dá relevo a séries de variação pequena.

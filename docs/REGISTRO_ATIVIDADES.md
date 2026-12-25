@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+### 2026-12-24 — Claude Code — Login compacto no celular
+- Atividade: página Entrar cabe numa tela no celular, centralizada e com fontes menores.
+- Arquivos modificados: app/publico-compacto.css (regras limitadas à página Entrar, abaixo de 900 px), app/tema-escuro.css (regenerado), docs.
+- Testes realizados: telas de 390×844 e 375×667 sem rolagem; suíte e typecheck.
+- Resultado da publicação: PR aberto.
+
 ### 2026-12-24 — Claude Code — Food Truck: pedido de cadastro por e-mail
 - Atividade: recebimento automático de pedidos de cadastro enviados a foodtruck@goldenpark.eco.br, com criação da conta pendente, resposta com passo a passo e link de primeiro acesso, e aviso à Administração. Aprovação continua manual.
 - Arquivos modificados: db/migrations/0126_food_truck_pedidos_email.sql; src/servicos/food_truck_cadastro_email.ts e food_truck_cadastro_email_entrada.ts; app/api/food-truck/pedido-cadastro/route.ts; tests/food_truck_cadastro_email.test.ts; .env.example; docs.
