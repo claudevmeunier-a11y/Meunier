@@ -6,7 +6,7 @@ import { carregarReferencia, listarDemonstrativosPublicados } from '@/src/financ
 import { montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
-import { BarrasRotuladas, ColunasComparadas, IconeKpi, Medidor, Rosca, Tendencia } from '@/src/site/infograficos';
+import { BarrasRotuladas, ColunasComparadas, ColunasDeValor, IconeKpi, Medidor, Tendencia } from '@/src/site/infograficos';
 import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
 
 export const dynamic = 'force-dynamic';
@@ -19,10 +19,6 @@ const CORES = ['#1d392b', '#3f8a5c', '#c9a040', '#3b7bb5', '#8a6fb0', '#c0504d',
 /** Valor curto para caber no centro de uma rosca: "R$ 491 mil", "R$ 1,2 mi". */
 /** Resultado negativo em vermelho, positivo em azul. Zero fica neutro. */
 const corDoResultado = (v: number) => (v < 0 ? 'ctb-negativo' : v > 0 ? 'ctb-positivo' : undefined);
-const curto = (v: number) =>
-  v >= 1_000_000 ? `R$ ${(v / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
-  : v >= 1000 ? `R$ ${Math.round(v / 1000).toLocaleString('pt-BR')} mil`
-  : reaisCurto.format(v);
 
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
@@ -93,16 +89,25 @@ export default async function Pagina() {
           <Medidor pct={consumo} rotulo="Parte da arrecadação consumida pelo custeio" />
         </div>
 
-        <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#1d392b', ['--ig-i' as string]: 1 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Custo de cada unidade</span><IconeKpi chave="casa" /></span>
-          <strong className="ig-num"><ValorAnimado valor={exercicio.custeioPorUnidade ?? 0} /></strong>
-          <small>Por mês, entre {unidades} unidades</small>
-        </div>
-
-        <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#3b7bb5', ['--ig-i' as string]: 2 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">O que cada unidade paga</span><IconeKpi chave="moeda" /></span>
-          <strong className="ig-num"><ValorAnimado valor={exercicio.taxaPorUnidade ?? 0} /></strong>
-          <small>Taxa e investimento juntos, líquidos do desconto</small>
+        {/* Custo, pagamento e diferença são a mesma conta repartida em três:
+            750 mais 21 dá 771. Juntos num gráfico, a relação entre eles se vê
+            de uma vez, em vez de o leitor ter de fazer a subtração. */}
+        <div className="ig-kpi ig-kpi-largo" style={{ ['--ig-cor' as string]: '#3b7bb5', ['--ig-i' as string]: 1 }}>
+          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Cada unidade, por mês</span><IconeKpi chave="casa" /></span>
+          <ColunasDeValor
+            titulo="O que a unidade custa e o que ela paga"
+            formatar={reaisCurto.format}
+            colunas={[
+              { rotulo: 'Custa', valor: Math.round(exercicio.custeioPorUnidade ?? 0), cor: '#1d392b' },
+              { rotulo: 'Paga', valor: Math.round(exercicio.taxaPorUnidade ?? 0), cor: '#3b7bb5' },
+            ]}
+            diferenca={{
+              rotulo: diferenca >= 0 ? 'Sobram' : 'Faltam',
+              valor: diferenca,
+              positiva: diferenca >= 0,
+            }}
+          />
+          <small>Entre {unidades} unidades · taxa e investimento, líquidos do desconto</small>
         </div>
 
         <div className="ig-kpi" style={{ ['--ig-cor' as string]: deficit >= 0 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 3 }}>
@@ -124,11 +129,9 @@ export default async function Pagina() {
           </div>
         ) : (
           <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#3f8a5c', ['--ig-i' as string]: 4 }}>
-            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Sobra na taxa de cada unidade</span><IconeKpi chave="balanca" /></span>
-            <strong className="ig-num"><ValorAnimado valor={diferenca} /></strong>
-            <small>
-              Por mês, acima do que a unidade custa · {folga.toFixed(1).replace('.', ',')}% de folga
-            </small>
+            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Folga antes de faltar</span><IconeKpi chave="balanca" /></span>
+            <strong className="ig-num"><PercentualAnimado valor={folga} /></strong>
+            <small>O custeio pode subir isso sem reajustar a taxa</small>
           </div>
         )}
       </section>
@@ -219,10 +222,8 @@ export default async function Pagina() {
 
         <section className="ig-painel" aria-labelledby="tes-origem">
           <h3 id="tes-origem">De onde vem o dinheiro</h3>
-          <Rosca
+          <BarrasRotuladas
             titulo="Origem dos recursos no período"
-            centro={curto((exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva) / meses.length)}
-            legendaCentro="média/mês"
             formatar={reaisCurto.format}
             fatias={[
               { rotulo: 'Taxa associativa', valor: Math.round(exercicio.receitaOrdinaria), cor: '#3b7bb5' },
@@ -232,7 +233,13 @@ export default async function Pagina() {
             ].filter((f) => f.valor > 0)}
           />
           <div className="ig-painel-rodape">
-            <span>O fundo de reserva tem destinação do estatuto e fica fora da conta de custeio</span>
+            <span>
+              Total de {meses.length} meses,{' '}
+              {reaisCurto.format(
+                Math.round(exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva),
+              )}
+              {' '}· o fundo de reserva tem destinação do estatuto e fica fora da conta de custeio
+            </span>
           </div>
         </section>
       </div>

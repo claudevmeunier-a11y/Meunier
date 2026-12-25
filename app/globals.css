@@ -2729,10 +2729,13 @@ html[data-tema="escuro"] .input-senha-olho { color: #d9e9df; }
 .ctb-meses a { padding: 6px 12px; border: 1px solid var(--ds-borda); border-radius: 999px; text-decoration: none; color: var(--ds-texto); font-size: 0.92rem; }
 .ctb-meses a[aria-current='page'] { background: var(--ds-verde); color: #fff; border-color: var(--ds-verde); }
 .ctb-linhas { margin: 0; }
-.ctb-linhas > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--ds-borda); }
+/* Rótulo e valor ficam na mesma linha sempre que couberem. Quando o valor é
+   comprido, ele ocupa o espaço restante e quebra entre palavras, em vez de
+   descer inteiro deixando a linha pela metade. */
+.ctb-linhas > div { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--ds-borda); }
 .ctb-linhas dt { margin: 0; color: var(--gp-texto-secundario); }
-/* Valor estreito demais desce inteiro para a linha de baixo, em vez de se partir. */
-.ctb-linhas dd { margin: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.ctb-linhas dt { flex: 0 1 auto; min-width: 0; }
+.ctb-linhas dd { margin: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: break-word; flex: 0 1 auto; min-width: 0; }
 .ctb-destaque dt, .ctb-destaque dd { font-weight: 600; color: var(--ds-texto); }
 .ctb-tabela { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
 /* Valor não se parte: em tela estreita a tabela rola, que é mais legível. */

@@ -878,3 +878,16 @@
   valor à direita. Mostra todos os grupos, não só os oito maiores, e o rodapé diz que os
   valores são a soma do período — antes o centro da rosca trazia a média mensal ao lado
   de valores acumulados.
+
+## Radar financeiro: gráficos e alinhamento
+- A linha de tendência era desenhada com stroke-dasharray sobre pathLength. No Safari,
+  com o SVG esticado na horizontal e traço de espessura fixa, trechos da linha sumiam.
+  A linha agora entra inteira, com um fade; o movimento fica no ponto do fim.
+- "De onde vem o dinheiro" virou barras, como "Em que o dinheiro é gasto". As duas
+  roscas traziam a média mensal no centro ao lado de valores acumulados nas linhas.
+- Os cartões "Custo de cada unidade", "O que cada unidade paga" e a diferença entre eles
+  eram a mesma conta repartida em três. Viraram um gráfico de duas colunas com a
+  diferença embaixo. As colunas saem do zero: quando os valores são próximos elas ficam
+  parecidas mesmo, e um eixo truncado faria 2,8% parecer um abismo.
+- Nas linhas de destaque, rótulo e valor voltam a ficar lado a lado sempre que cabem; só
+  o que não couber quebra.

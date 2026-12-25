@@ -89,7 +89,7 @@ export function Tendencia({ pontos, rotulos, cor = '#2f6b49', base = 'zero' }: {
     <svg className="ig-tendencia" viewBox={`-3 0 ${L + 6} ${A}`} preserveAspectRatio="none" role="img"
       aria-label={`Tendência: ${pontos.map((v, i) => `${rotulos[i]} ${v}`).join(', ')}`}>
       <path className="ig-area" d={`${linha} L${L} ${A} L0 ${A} Z`} fill={cor} opacity=".14" />
-      <path className="ig-linha" pathLength={1} d={linha} fill="none" stroke={cor} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path className="ig-linha" d={linha} fill="none" stroke={cor} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <circle className="ig-ponto" cx={ux} cy={uy} r="2.8" fill={cor} />
     </svg>
   );
@@ -274,5 +274,48 @@ export function BarrasRotuladas({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Duas colunas lado a lado para o mesmo fato: o que a unidade custa e o que
+ * ela paga. As barras saem do zero, sem cortar o eixo: quando os dois valores
+ * são próximos, as colunas ficam parecidas mesmo — e é isso que está
+ * acontecendo. Um eixo truncado faria 2,8% de diferença parecer um abismo.
+ */
+export function ColunasDeValor({
+  colunas,
+  diferenca,
+  formatar,
+  titulo,
+}: {
+  colunas: { rotulo: string; valor: number; cor: string }[];
+  /** Texto da diferença entre as duas, mostrado abaixo. */
+  diferenca?: { rotulo: string; valor: number; positiva: boolean };
+  formatar: (v: number) => string;
+  titulo: string;
+}) {
+  const max = Math.max(1, ...colunas.map((c) => c.valor));
+  return (
+    <div className="ig-colunas-valor">
+      <div className="ig-colunas-valor-grade" role="img"
+        aria-label={`${titulo}: ${colunas.map((c) => `${c.rotulo} ${formatar(c.valor)}`).join(', ')}`}>
+        {colunas.map((c, i) => (
+          <div key={c.rotulo} className="ig-coluna-valor" style={{ ['--ig-i' as string]: i }}>
+            <strong className="ig-coluna-valor-num">{formatar(c.valor)}</strong>
+            <div className="ig-coluna-valor-trilho">
+              <span className="ig-coluna-valor-barra ig-barra-sobe"
+                style={{ height: `${(c.valor / max) * 100}%`, background: c.cor }} />
+            </div>
+            <small className="ig-coluna-valor-rotulo">{c.rotulo}</small>
+          </div>
+        ))}
+      </div>
+      {diferenca ? (
+        <p className={`ig-colunas-valor-dif ${diferenca.positiva ? 'ig-dif-sobra' : 'ig-dif-falta'}`}>
+          {diferenca.rotulo} <strong>{formatar(Math.abs(diferenca.valor))}</strong>
+        </p>
+      ) : null}
+    </div>
   );
 }

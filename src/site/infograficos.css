@@ -57,8 +57,11 @@ html[data-tema="escuro"] .ig-barra-trilho { background: rgba(0,0,0,.25); }
 @keyframes ig-desenhar { from { stroke-dasharray: 0 var(--ig-c); } }
 .ig-barra-cheia { transform-origin: left; animation: ig-crescer .9s cubic-bezier(.2,.7,.2,1) .2s both; }
 @keyframes ig-crescer { from { transform: scaleX(0); } }
-.ig-linha { stroke-dasharray: 1; animation: ig-tracar 1.4s ease .15s both; }
-@keyframes ig-tracar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* A linha aparecia sendo traçada, com stroke-dasharray sobre pathLength. No
+   Safari, com o SVG esticado na horizontal e traço de espessura fixa, trechos
+   da linha somiam. Uma linha que some é pior que uma linha sem efeito: aqui ela
+   entra inteira, com um fade, e o movimento fica por conta do ponto do fim. */
+.ig-linha { animation: ig-aparecer .8s ease .15s both; }
 .ig-area { animation: ig-aparecer 1s ease .6s both; }
 .ig-ponto { animation: ig-pulsar 2s ease-in-out 1.5s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes ig-aparecer { from { opacity: 0; } }
@@ -210,3 +213,21 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
   .ig-barra-texto { flex-direction: column; align-items: flex-start; gap: 0; }
   .ig-barra-linha { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
 }
+
+/* Duas colunas para o mesmo fato: custo e pagamento da unidade. */
+.ig-colunas-valor-grade { display: flex; align-items: flex-end; gap: 22px; justify-content: center; }
+.ig-coluna-valor { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 84px; }
+.ig-coluna-valor-num { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ig-coluna-valor-trilho { display: flex; align-items: flex-end; height: 110px; width: 52px; background: var(--ig-trilho, #eef2ef); border-radius: 7px; overflow: hidden; }
+.ig-coluna-valor-barra { display: block; width: 100%; border-radius: 7px 7px 0 0; }
+.ig-barra-sobe { animation: ig-subir .8s cubic-bezier(.22,.8,.3,1) both; animation-delay: calc(.1s + var(--ig-i, 0) * .12s); transform-origin: bottom; }
+@keyframes ig-subir { from { transform: scaleY(0); } }
+.ig-coluna-valor-rotulo { color: var(--ig-suave); text-align: center; line-height: 1.25; max-width: 110px; }
+.ig-colunas-valor-dif { margin: 12px 0 0; text-align: center; font-size: .9rem; color: var(--ig-suave); }
+.ig-dif-sobra strong { color: #2f6b49; }
+.ig-dif-falta strong { color: #a3302c; }
+@media (prefers-reduced-motion: reduce) { .ig-barra-sobe { animation: none !important; } }
+
+/* O cartão das duas colunas precisa de mais largura que um indicador simples. */
+.ig-kpi-largo { grid-column: span 2; }
+@container (max-width: 420px) { .ig-kpi-largo { grid-column: span 1; } }
