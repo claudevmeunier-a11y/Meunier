@@ -6,6 +6,7 @@ import { cadastrarFornecedorAdmin, excluirFornecedorAdmin } from '@/src/servicos
 import { editarFichaAdmin, montarEndereco, validarComercial } from '@/src/servicos/food_truck_ficha';
 import { definirFotoFornecedorAdmin } from '@/src/servicos/food_truck_central';
 import { definirModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
+import { anularPunicaoFoodTruck } from '@/src/servicos/food_truck_punicao';
 import { tentarNotificacoesFoodTruck } from '@/src/servicos/food_truck_notificacoes';
 import { enviarEmail } from '@/src/seguranca/email';
 import { obterPool } from '@/src/nucleo/pool';
@@ -154,4 +155,24 @@ export async function definirModalidadeAcao(fd: FormData): Promise<void> {
   revalidatePath(caminho);
   revalidatePath('/admin/food-truck/vagas-fixas');
   redirect(`${caminho}?ok=${encodeURIComponent('Modalidade atualizada. Nenhuma visita foi criada ou cancelada.')}#modalidade`);
+}
+
+/**
+ * Anula a punição de falta de um fornecedor. A regra continua automática para todos;
+ * esta é a exceção caso a caso, com motivo registrado em auditoria.
+ */
+export async function anularPunicaoAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const caminho = UUID.test(usuarioId) ? `/admin/food-truck/fornecedores/${usuarioId}` : '/admin/food-truck/fornecedores';
+  let nome: string;
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    ({ nome } = await anularPunicaoFoodTruck(obterPool(), ctx, { usuarioId, motivo: String(fd.get('motivo') ?? '') }));
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?erro=${encodeURIComponent(erro.message)}#ficha-restricoes`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  redirect(`${caminho}?ok=${encodeURIComponent(`Punição anulada para ${nome}. O bloqueio foi removido e a falta deixa de contar para a próxima.`)}#ficha-restricoes`);
 }
