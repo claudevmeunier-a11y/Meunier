@@ -159,3 +159,33 @@ export function receitasParaBoleto(receitas: { nome: string; valor: number }[]):
     desconto: Math.abs(soma(['Desconto de pontualidade'])),
   };
 }
+
+/** A adesão de um recorte inteiro, somando as competências que ele cobre. */
+export type AdesaoDoPeriodo = {
+  /** Boletos que ficaram em aberto, somados mês a mês. */
+  inadimplentes: number;
+  /** Unidades pagantes por mês, em média. */
+  pagantes: number;
+  /** Inadimplentes sobre os boletos emitidos no período, em percentual. */
+  inadimplencia: number;
+};
+
+/**
+ * Soma as adesões do recorte.
+ *
+ * A taxa é sobre o total de boletos emitidos no período — inadimplentes somados
+ * dividido por unidades vezes meses —, e não a média das taxas mensais. As duas
+ * dão o mesmo número enquanto o número de unidades não muda, mas só esta
+ * continua certa quando ele mudar, e é a que o leitor refaz: tantos boletos em
+ * aberto, de tantos emitidos.
+ */
+export function somarAdesoes(adesoes: Adesao[], unidadesCadastradas: number): AdesaoDoPeriodo | null {
+  if (adesoes.length === 0) return null;
+  const inadimplentes = adesoes.reduce((s, a) => s + a.inadimplentes, 0);
+  const emitidos = unidadesCadastradas * adesoes.length;
+  return {
+    inadimplentes,
+    pagantes: Math.round(adesoes.reduce((s, a) => s + a.pagantes, 0) / adesoes.length),
+    inadimplencia: emitidos > 0 ? arredondar((inadimplentes / emitidos) * 100) : 0,
+  };
+}

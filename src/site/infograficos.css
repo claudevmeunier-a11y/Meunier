@@ -230,10 +230,14 @@ html[data-tema="escuro"] .ig-coluna-falta { background: #17211b; }
 /* Um traço no vão separa as duas colunas e ancora a diferença, que de outro modo
    flutuaria entre elas sem dizer a que se refere. A diferença aqui é pequena
    demais para se ver na altura das barras: quem a diz é o número. */
-.ig-colunas-valor-dif::after { content: ""; display: block; width: 1px; height: 30px; margin-top: 5px; background: var(--ig-suave); opacity: .4; }
+/* Traço horizontal: ele liga as duas colunas, que é a relação que a diferença
+   mede. Na vertical, apontava para o chão e não ligava coisa nenhuma. */
+.ig-colunas-valor-dif::after { content: ""; display: block; width: 100%; min-width: 34px; height: 1px; margin-top: 7px; background: var(--ig-suave); opacity: .45; }
 .ig-colunas-valor-dif strong { font-size: .95rem; }
-.ig-dif-sobra strong { color: #2f6b49; }
-.ig-dif-falta strong { color: #a3302c; }
+/* Azul quando sobra, vermelho quando falta: a mesma convenção do resultado nas
+   tabelas, para o leitor não ter de aprender duas. */
+.ig-dif-sobra strong { color: var(--ig-positivo, #1f5c99); }
+.ig-dif-falta strong { color: var(--ig-negativo, #a3302c); }
 @media (prefers-reduced-motion: reduce) { .ig-barra-sobe { animation: none !important; } }
 
 /* O cartão das duas colunas precisa de mais largura que um indicador simples. */

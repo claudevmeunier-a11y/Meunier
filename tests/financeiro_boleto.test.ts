@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { medirAdesao, receitasParaBoleto, valoresDoBoleto, type BoletoCompetencia, type ReceitasDaCompetencia } from '../src/financeiro/boleto.js';
+import { medirAdesao, receitasParaBoleto, somarAdesoes, valoresDoBoleto, type Adesao, type BoletoCompetencia, type ReceitasDaCompetencia } from '../src/financeiro/boleto.js';
 
 /**
  * Adesão derivada do boleto, com valores inventados que reproduzem a forma do
@@ -128,5 +128,47 @@ describe('verbas lidas do demonstrativo', () => {
       { nome: 'Desconto de pontualidade', valor: -57.5 * 581 },
     ]);
     expect(medirAdesao(outubro, r, 655)!.pagantes).toBe(613);
+  });
+});
+
+describe('adesão do período', () => {
+  /** Um mês com `inadimplentes` boletos em aberto, de 655. */
+  const mes = (competencia: string, inadimplentes: number): Adesao => ({
+    competencia,
+    pagantes: 655 - inadimplentes,
+    pontuais: null,
+    inadimplentes,
+    inadimplencia: (inadimplentes / 655) * 100,
+    pontualidade: null,
+    divergencia: 0,
+    verbasUsadas: 4,
+  });
+
+  it('soma os boletos em aberto e divide pelos emitidos no período', () => {
+    // 40 + 60 em aberto, de 655 × 2 emitidos: 100 ÷ 1310 é 7,6%.
+    const r = somarAdesoes([mes('2026-01', 40), mes('2026-02', 60)], 655)!;
+    expect(r.inadimplentes).toBe(100);
+    expect(r.inadimplencia).toBeCloseTo(7.6, 1);
+  });
+
+  it('os pagantes do período são a média mensal, não a soma', () => {
+    // Somar daria 1210 pagantes de 655 unidades, que não quer dizer nada.
+    const r = somarAdesoes([mes('2026-01', 40), mes('2026-02', 60)], 655)!;
+    expect(r.pagantes).toBe(605);
+  });
+
+  it('com um mês só, devolve o próprio mês', () => {
+    const r = somarAdesoes([mes('2026-01', 42)], 655)!;
+    expect(r.inadimplentes).toBe(42);
+    expect(r.inadimplencia).toBeCloseTo(6.4, 1);
+  });
+
+  it('sem competência nenhuma, não inventa um zero', () => {
+    // Zero de inadimplência seria lido como "ninguém deve".
+    expect(somarAdesoes([], 655)).toBeNull();
+  });
+
+  it('não divide por zero quando não há unidades cadastradas', () => {
+    expect(somarAdesoes([mes('2026-01', 0)], 0)!.inadimplencia).toBe(0);
   });
 });

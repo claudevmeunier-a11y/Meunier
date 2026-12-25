@@ -7,7 +7,7 @@ import { escolherRecorte, montarPainel } from '@/src/financeiro/painel-tesourari
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
 import { listarBoletos } from '@/src/financeiro/boleto-servico';
-import { medirAdesao, valoresDoBoleto } from '@/src/financeiro/boleto';
+import { medirAdesao, somarAdesoes, valoresDoBoleto } from '@/src/financeiro/boleto';
 import { pct } from '@/src/financeiro/formato';
 import { ColunasDeValor } from '@/src/site/infograficos';
 import { BarraQueAbre, BarraValor, ColunasDoMes, LinhaDoTempo } from '@/src/site/radar';
@@ -124,10 +124,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   // O boleto do mês mais recente do recorte que esteja cadastrado.
   const boletoAtual = [...meses].reverse().map((m) => porCompetencia.get(m.competencia)).find((b) => b);
   const valores = boletoAtual ? valoresDoBoleto(boletoAtual) : null;
-  const ultimaAdesao = adesoes[adesoes.length - 1];
   const inadimplenciaMedia = adesoes.length
     ? adesoes.reduce((s, a) => s + a.inadimplencia, 0) / adesoes.length
     : 0;
+  // A adesão do recorte inteiro, para o cartão acompanhar o seletor do cabeçalho.
+  const adesaoDoRecorte = somarAdesoes(adesoes, unidades);
 
   // Medidos pelo consumo, como o resto da tela: o melhor mês é o que menos comeu.
   const consumoDe = (m: { consumoDaReceita: number | null }) => m.consumoDaReceita ?? 0;
@@ -197,12 +198,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </div>
           )}
 
-          {ultimaAdesao && (
-            <div className={`rf-kpi ${ultimaAdesao.inadimplencia > 10 ? 'rf-atencao' : 'rf-ok'}`}>
-              <span>Unidades que pagaram</span>
-              <strong>{ultimaAdesao.pagantes}</strong>
+          {/* O cartão acompanha o recorte do cabeçalho. Mostrando só o último mês
+              ele contradizia o seletor: com o ano inteiro escolhido, dava a taxa
+              de outubro. O percentual vem na frente porque é o que se compara
+              entre meses; a contagem de unidades depende do total cadastrado. */}
+          {adesaoDoRecorte && (
+            <div className={`rf-kpi ${adesaoDoRecorte.inadimplencia > 10 ? 'rf-atencao' : 'rf-ok'}`}>
+              <span>{umMes ? 'Inadimplência do mês' : 'Inadimplência no período'}</span>
+              <strong>{pct(adesaoDoRecorte.inadimplencia)}</strong>
               <small>
-                de {unidades} · {ultimaAdesao.inadimplentes} não pagaram ({pct(ultimaAdesao.inadimplencia)})
+                {umMes
+                  ? `${adesaoDoRecorte.inadimplentes} de ${unidades} não pagaram`
+                  : `${adesaoDoRecorte.inadimplentes} boletos em aberto · ${adesaoDoRecorte.pagantes} pagos por mês, de ${unidades}`}
               </small>
             </div>
           )}
