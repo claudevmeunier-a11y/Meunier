@@ -122,6 +122,10 @@ export async function mapaDeGestao(
   if (ft && ft.estado === 'ativo' && permissoes.has('food_truck.gerenciar')) {
     ft.numeros = await numerosDoFoodTruck(pool, ctx, hoje);
   }
+  const ag = modulos.find((m) => m.id === 'agenda');
+  if (ag && ag.estado === 'ativo' && permissoes.has('agenda.ver')) {
+    ag.numeros = await numerosDaAgenda(pool, ctx, hoje);
+  }
   return {
     modulos,
     agenda: await agendaDoCentro(pool, ctx, hoje, permissoes),
@@ -244,4 +248,31 @@ export async function agendaDoCentro(
       return { data, quando: quandoEscrito(data, hoje), titulo: l.titulo };
     }),
   };
+}
+
+
+/**
+ * Números da Agenda. Só o que dá para contar de verdade: eventos marcados no mês e nos próximos
+ * sete dias. Módulo sem fonte de número fica com o estado escrito e nenhum número — um zero ali
+ * pareceria indicador, e seria mentira.
+ */
+async function numerosDaAgenda(pool: pg.Pool, ctx: Contexto, hoje: string): Promise<NumeroDoModulo[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'agenda.ver');
+    const r = await c.query(
+      `SELECT
+         (SELECT count(*) FROM servicos.eventos_associacao
+           WHERE cancelado_em IS NULL
+             AND data >= date_trunc('month', $1::date)
+             AND data < date_trunc('month', $1::date) + interval '1 month') AS no_mes,
+         (SELECT count(*) FROM servicos.eventos_associacao
+           WHERE cancelado_em IS NULL AND data >= $1::date AND data < $1::date + 7) AS na_semana`,
+      [hoje],
+    );
+    const l = r.rows[0];
+    return [
+      { rotulo: 'Eventos no mês', valor: Number(l.no_mes) },
+      { rotulo: 'Nos 7 dias', valor: Number(l.na_semana) },
+    ];
+  });
 }

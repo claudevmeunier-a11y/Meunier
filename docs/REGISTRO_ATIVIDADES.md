@@ -896,3 +896,28 @@ Medido com Playwright a 360/390/430/1100 px: 0 colisões entre os 11 rótulos, n
 quadro (o viewBox foi de 520 para 620 de largura porque "Administrativo" era cortado na direita), e
 a logomarca centrada e dentro do círculo.
 
+### Mapa de gestão — painel em blocos (25/12/2026)
+
+O mapa deixou de ser a constelação e virou um **painel em blocos**, por escolha do dono depois de
+comparar duas artes. O que decidiu: a diretoria precisa ver os números de todos os setores **ao
+mesmo tempo**, e a constelação não tinha para onde crescer — com onze setores e dois ou três
+números cada, as plaquinhas se atropelavam no celular.
+
+- Bloco maior: a agenda (hoje e os próximos compromissos, eventos da associação e visitas de Food
+  Truck na mesma lista).
+- Um bloco por setor, com os seus números. O bloco inteiro leva à tela do setor.
+- Setor sem fonte de número mostra o resumo, **nunca um zero**: zero parece indicador e seria
+  falso (regra 11).
+- O estado vai escrito, não só na cor, para a tela ser lida por quem não distingue dourado de
+  cinza.
+- A Agenda ganhou números reais (eventos no mês e nos próximos sete dias), somando-se aos do Food
+  Truck. Os demais setores não têm de onde tirar número ainda.
+- A tela se atualiza sozinha a cada 30 segundos, com `router.refresh()`: rebusca só os dados do
+  servidor, então a rolagem não se perde. Fica parada enquanto a aba está escondida.
+- Mesma tela para a Diretoria e para o Administrativo (migração 0135): os dois precisam olhar para
+  os mesmos números para falarem da mesma coisa.
+- O padrão virou a seção 18 do DESIGN_SYSTEM, com as cores em variáveis, para ser levado às demais
+  telas nas próximas fases.
+
+Pendente de aprovação do dono: aplicar as migrações 0134 e 0135 em produção, e levar o padrão às
+telas do Administrativo, Food Truck e Morador, onde cada setor abrirá com o painel da ferramenta.

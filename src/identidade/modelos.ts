@@ -12,7 +12,7 @@ export const MODELOS_PAPEL = [
       'cadastro.gerenciar', 'servicos.decidir', 'posse.verificar',
       'biblioteca.ver', 'biblioteca.enviar', 'biblioteca.publicar',
       'documentos_unidade.administrativo', 'documentos_unidade.obras', 'documentos_unidade.juridico',
-      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar', 'food_truck.avaliar',
+      'contratos.ver', 'contratos.gerenciar', 'projetos.ver', 'ocorrencias.administrar', 'food_truck.gerenciar', 'gestao.mapa', 'food_truck.avaliar',
       'agenda.criar', 'agenda.ver', 'regulamentos.gerenciar',
       'veiculos.ver', 'veiculos.gerenciar', 'estoque.ver', 'reservas.ver', 'reservas.gerenciar',
       'fiscal.ver', 'fiscal.registrar', 'caixa.ver', 'caixa.importar',

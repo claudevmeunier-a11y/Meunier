@@ -113,3 +113,35 @@ A referência visual aprovada pelo proprietário é o **Painel administrativo** 
 - Os estilos ficam em `src/site/radar.css`, todos atrás de tokens `--rf-*`, nunca cores soltas por página. As peças próprias ficam em `src/site/radar.tsx`.
 - Os infográficos compartilhados leem `--ig-trilho`, `--ig-texto` e `--ig-suave`; dentro de `.rf` eles recebem a versão escura. Por isso os componentes de `src/site/infograficos.tsx` funcionam nas duas superfícies sem alteração.
 - Como a tela já é escura, ela não muda com o tema do sistema. `npm run tema-escuro` não gera versão para `radar.css`.
+
+## 18. Painel escuro em blocos (padrão aprovado em 25/12/2026)
+
+Aprovado pelo dono para o Mapa de gestão e, nas fases seguintes, para as demais telas do sistema
+(Administrativo, Food Truck, Morador e os próximos módulos). A primeira tela de cada setor passa a
+abrir com o painel do setor, mostrando os números daquela ferramenta.
+
+**A ideia.** Tudo o que importa fica à vista ao mesmo tempo. O usuário não precisa abrir um item
+por vez para saber como as coisas estão: cada assunto é um bloco com os seus números, e o bloco
+inteiro é o caminho para a tela do assunto.
+
+**Como é feito.** Classes em `app/globals.css`, nunca estilo solto por página. As cores do padrão
+são variáveis declaradas no contêiner (`--pm-ouro`, `--pm-ouro-forte`, `--pm-texto`, `--pm-fraco`),
+para o padrão ser levado a outra tela sem copiar valor de cor.
+
+| Papel | Classe |
+| --- | --- |
+| Contêiner escuro | `.painel-mapa` |
+| Cabeçalho com nome e pílula de resumo | `.painel-mapa-topo`, `.painel-mapa-marca`, `.painel-mapa-pilula` |
+| Grade que se ajusta sozinha | `.painel-mapa-grade` (`auto-fill`, mínimo 220px) |
+| Bloco e o seu link | `.bloco`, `.bloco-link`, variantes `.bloco-ativo` / `.bloco-planejado` |
+| Números do bloco | `.bloco-numeros`, `.bloco-numero` |
+
+**Regras que acompanham o padrão.**
+
+1. O estado vai **escrito** (`.bloco-estado`), nunca só pela cor: a tela precisa ser lida por quem
+   não distingue dourado de cinza.
+2. Bloco sem fonte de número mostra o resumo, **não um zero**. Zero parece indicador e seria falso
+   (regra 11).
+3. Bloco de assunto que ainda não tem tela **não vira link** para lugar nenhum.
+4. Nada de valor de cor solto na página: use as variáveis do contêiner.
+5. Depois de mexer em cores, rodar `npm run tema-escuro` e versionar o resultado.

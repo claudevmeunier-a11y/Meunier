@@ -6,6 +6,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { hojeSaoPaulo } from '@/src/painel/datas';
 import { mapaDeGestao } from '@/src/painel/mapa_gestao';
 import { MapaGestao } from '@/src/site/mapa-gestao';
+import { RecarregarPeriodico } from '@/src/site/recarregar-periodico';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mapa de gestão · Golden Park Ecolazer Residence' };
@@ -15,8 +16,7 @@ export const metadata = { title: 'Mapa de gestão · Golden Park Ecolazer Reside
  * O estado de cada módulo é derivado da configuração de navegação, então o mapa não pode anunciar
  * como operacional um módulo que ninguém consegue abrir.
  */
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ setor?: string }> }) {
-  const { setor } = await searchParams;
+export default async function Pagina() {
   const sessao = await sessaoBase();
   if (!sessao) redirect('/entrar?destino=/diretoria/mapa');
   const pool = obterPool();
@@ -31,11 +31,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h1>Mapa de gestão</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
-      <p className="painel-data">
-        A associação inteira em uma tela: {mapa.total} módulos, {mapa.emOperacao} em operação.
-        Toque num módulo para abrir o setor.
-      </p>
-      <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} emOperacao={mapa.emOperacao} total={mapa.total} setor={setor ?? null} />
+      {/* Os números acompanham o que está acontecendo sem ninguém apertar nada. */}
+      <RecarregarPeriodico segundos={30} />
+      <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} />
     </div>
   );
 }

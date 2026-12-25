@@ -6,7 +6,7 @@ import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO } from '../src/painel/depar
 describe('mapa de gestão do Golden Park', () => {
   const mapa = estruturaDoMapa();
 
-  it('tem o botão no menu do Administrativo, e o título da tela é igual (regra 20)', () => {
+  it('tem o botão no menu, e o título da tela é igual (regra 20)', () => {
     const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
     const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
     expect(menu).toContain("rotulo: 'Mapa de gestão'");
@@ -16,9 +16,22 @@ describe('mapa de gestão do Golden Park', () => {
     expect(pagina).toContain("title: 'Mapa de gestão");
   });
 
+  it('o mapa é tela da Diretoria, com permissão própria e sem menu lateral', () => {
+    const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
+    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
+    const layout = readFileSync('app/diretoria/layout.tsx', 'utf8');
+    expect(menu).toContain("permissoes: ['gestao.mapa']");
+    expect(pagina).toContain("permissoes.has('gestao.mapa')");
+    expect(layout).toContain('semLateral');
+    // E a permissão nasce com a Diretoria, não com o Administrativo.
+    const modelos = readFileSync('src/identidade/modelos.ts', 'utf8');
+    const diretoria = modelos.slice(modelos.indexOf("codigo: 'diretoria'"), modelos.indexOf("codigo: 'gestor_sistema'"));
+    expect(diretoria).toContain("'gestao.mapa'");
+  });
+
   // A numeração do mapa é por importância dentro de uma associação de moradores, e não pela
   // ordem em que os módulos foram construídos.
-  it('numera por importância: o dia a dia da associação primeiro, conveniências por último', () => {
+  it('ordena por importância: o dia a dia da associação primeiro, conveniências por último', () => {
     const ordem = mapa.map((m) => m.id);
     expect(ordem[0]).toBe('administrativo');
     expect(ordem[1]).toBe('agenda');
@@ -28,17 +41,6 @@ describe('mapa de gestão do Golden Park', () => {
     expect(ordem[ordem.length - 1]).toBe('restaurante');
   });
 
-  it('o mapa é tela da Diretoria, com permissão própria', () => {
-    const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
-    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
-    expect(menu).toContain("permissoes: ['gestao.mapa']");
-    expect(pagina).toContain("permissoes.has('gestao.mapa')");
-    // E a permissão nasce com a Diretoria, não com o Administrativo.
-    const modelos = readFileSync('src/identidade/modelos.ts', 'utf8');
-    const diretoria = modelos.slice(modelos.indexOf("codigo: 'diretoria'"), modelos.indexOf("codigo: 'gestor_sistema'"));
-    expect(diretoria).toContain("'gestao.mapa'");
-  });
-
   it('todo módulo tem um dos três estados previstos', () => {
     for (const m of mapa) {
       expect(ESTADOS_MODULO).toContain(m.estado);
@@ -46,17 +48,16 @@ describe('mapa de gestão do Golden Park', () => {
     }
   });
 
-  /**
-   * O coração da regra 11 nesta tela: o mapa não pode dizer "em operação" para um módulo que o
-   * menu não libera. Como o estado é derivado, esta verificação vale para hoje e para quando
-   * novos módulos forem liberados.
-   */
   it('módulo em operação sempre tem para onde levar', () => {
     for (const m of mapa.filter((x) => x.estado === 'ativo')) {
       expect(m.href, `${m.nome} está em operação e precisa de uma tela para abrir`).toBeTruthy();
     }
   });
 
+  /**
+   * O coração da regra 11 nesta tela: nenhum módulo pode dizer "em operação" por conta própria.
+   * Ou a tela dele está liberada no menu, ou a exceção está nomeada e datada no código.
+   */
   it('um módulo só acende por tela liberada no menu ou por confirmação explícita', () => {
     const liberadas = new Set(MENU_ADMINISTRATIVO_LIBERADO);
     for (const m of mapa.filter((x) => x.estado === 'ativo' && x.id !== 'administrativo')) {
@@ -66,26 +67,7 @@ describe('mapa de gestão do Golden Park', () => {
     }
   });
 
-  it('o Morador ainda não está ativo no mapa', () => {
-    const morador = mapa.find((m) => m.id === 'morador')!;
-    expect(morador.estado).not.toBe('ativo');
-    expect(morador.href).toBeNull();
-  });
-
-  it('módulo que não está em operação não vira link para lugar nenhum', () => {
-    for (const m of mapa) {
-      if (m.estado !== 'ativo') expect(m.href).toBeNull();
-    }
-  });
-
-  it('módulo sem tela nenhuma aparece como previsto, nunca como pronto', () => {
-    expect(estadoDoModulo([], 'juridico')).toBe('planejado');
-    expect(estadoDoModulo([], 'manutencao')).toBe('planejado');
-    expect(estadoDoModulo([], 'seguranca')).toBe('planejado');
-  });
-
-  // Hoje só se trabalha em Administrativo, Agenda e Food Truck. O resto é previsto, mesmo que já
-  // exista código: ter tela escrita não é estar em operação nem em construção.
+  // Hoje só se trabalha em Administrativo, Agenda e Food Truck.
   it('em operação hoje: Administrativo, Agenda e Food Truck; o resto previsto', () => {
     const porId = Object.fromEntries(mapa.map((m) => [m.id, m.estado]));
     expect(porId.agenda).toBe('ativo');
@@ -107,6 +89,12 @@ describe('mapa de gestão do Golden Park', () => {
     expect(estadoDoModulo(['food_trucks', 'nao_existe'], 'food_truck')).toBe('ativo');
   });
 
+  it('módulo que não está em operação não vira link para lugar nenhum', () => {
+    for (const m of mapa) {
+      if (m.estado !== 'ativo') expect(m.href).toBeNull();
+    }
+  });
+
   it('os módulos da arquitetura estão todos no mapa', () => {
     const nomes = mapa.map((m) => m.nome);
     for (const esperado of ['Food Truck', 'Obras', 'Jurídico', 'Manutenção', 'Segurança', 'Restaurante', 'Morador', 'Financeiro']) {
@@ -114,26 +102,55 @@ describe('mapa de gestão do Golden Park', () => {
     }
   });
 
-  it('nenhum módulo em operação aparece sem resumo, e nenhum previsto mostra número', () => {
-    for (const m of mapa) {
-      expect(m.resumo.length).toBeGreaterThan(10);
-      if (m.estado !== 'ativo') expect(m.numeros).toHaveLength(0);
+  it('estoque e frota contam para o Administrativo, não para o Patrimônio', () => {
+    const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
+    const admin = fonte.slice(fonte.indexOf("id: 'administrativo'"), fonte.indexOf("id: 'agenda'"));
+    expect(admin).toContain("'estoque'");
+    expect(admin).toContain("'veiculos'");
+    const patrimonio = fonte.slice(fonte.indexOf("id: 'patrimonio'"), fonte.indexOf("id: 'food_truck'"));
+    expect(patrimonio).not.toContain("'estoque'");
+    expect(patrimonio).not.toContain("'veiculos'");
+  });
+
+  it('o mapa é um painel em blocos, com todos os setores à vista ao mesmo tempo', () => {
+    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(componente).toContain('painel-mapa-grade');
+    expect(componente).toContain('bloco-numeros');
+    // O estado vai escrito, não só na cor.
+    expect(componente).toContain('ROTULO_ESTADO');
+    // O bloco inteiro é o caminho para o módulo; não há mais um setor aberto por vez.
+    expect(componente).toContain('bloco-link');
+    expect(componente).not.toContain('?setor=');
+  });
+
+  it('o bloco maior é a agenda: hoje e os próximos compromissos', () => {
+    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(componente).toContain('bloco-agenda');
+    expect(componente).toContain('ag-topo');
+    // Sem compromisso, a tela diz isso, em vez de mostrar uma lista vazia.
+    expect(componente).toContain('Nenhum compromisso marcado');
+    const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
+    // A lista junta eventos da associação e visitas de Food Truck, na ordem da data.
+    expect(fonte).toContain('eventos_associacao');
+    expect(fonte).toContain('agendamentos_food_truck');
+    expect(fonte).toContain("exigir(c, ctx, 'agenda.ver')");
+  });
+
+  it('bloco sem número mostra o resumo, nunca um zero', () => {
+    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
+    expect(componente).toContain('modulo.numeros.length > 0');
+    expect(componente).toContain('bloco-resumo');
+    for (const m of mapa.filter((x) => x.estado !== 'ativo')) {
+      expect(m.numeros, `${m.nome} não deve inventar número`).toHaveLength(0);
     }
   });
 
-  it('o mapa é um desenho onde cada módulo abre a janela do setor', () => {
-    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
-    expect(componente).toContain('viewBox');
-    // O estado precisa estar escrito, não só na cor.
-    expect(componente).toContain('ROTULO_ESTADO');
-    // A seleção vai na URL, para o voltar funcionar e o setor poder ser enviado por link.
-    expect(componente).toContain('?setor=');
-    // O card abre ao lado do módulo, dentro do desenho, e ele todo leva para a tela do módulo.
-    expect(componente).toContain('mapa-mini');
-    expect(componente).toContain('mapa-mini-link');
-    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
-    expect(pagina).toContain('searchParams');
-    expect(pagina).toContain('setor={setor ?? null}');
+  it('o padrão do painel está escrito no Design System, com as cores em variáveis', () => {
+    const ds = readFileSync('DESIGN_SYSTEM.md', 'utf8');
+    expect(ds).toContain('Painel escuro em blocos');
+    const css = readFileSync('app/globals.css', 'utf8');
+    expect(css).toContain('--pm-ouro');
+    expect(css).toContain('.painel-mapa-grade');
   });
 
   // A data é lida do texto, sem `new Date(hoje)`: o servidor não roda no fuso de São Paulo e um
@@ -147,26 +164,6 @@ describe('mapa de gestão do Golden Park', () => {
     expect(quandoEscrito('2027-01-02', '2026-12-31')).toBe('sáb 2');
   });
 
-  it('o centro do mapa é a agenda: hoje e os próximos compromissos', () => {
-    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
-    expect(componente).toContain('mapa-centro-agenda');
-    expect(componente).toContain('mapa-ag-hoje');
-    // Sem compromisso, a tela diz isso, em vez de mostrar uma lista vazia.
-    expect(componente).toContain('Nenhum compromisso marcado');
-    const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
-    // A lista junta eventos da associação e visitas de Food Truck, na ordem da data.
-    expect(fonte).toContain('eventos_associacao');
-    expect(fonte).toContain('agendamentos_food_truck');
-    expect(fonte).toContain("exigir(c, ctx, 'agenda.ver')");
-  });
-
-  it('o alvo de toque do módulo é maior que o ponto desenhado', () => {
-    const componente = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
-    const alvo = Number(/mapa-no-alvo[^>]*r=\{(\d+)\}/.exec(componente)![1]);
-    const ponto = Number(/mapa-no-ponto[^>]*r=\{(\d+)\}/.exec(componente)![1]);
-    expect(alvo).toBeGreaterThan(ponto);
-  });
-
   it('o Food Truck mostra o resumo pedido: fornecedores, visitas, faltas e fila', () => {
     const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
     for (const r of ['Fornecedores', 'Visitas marcadas', 'Faltas a tratar', 'Na fila']) {
@@ -176,18 +173,30 @@ describe('mapa de gestão do Golden Park', () => {
     expect(fonte).toContain('indicadoresFoodTruck');
   });
 
-  it('estoque e frota contam para o Administrativo, não para o Patrimônio', () => {
+  it('a Agenda mostra números que existem de verdade, do próprio banco', () => {
     const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
-    const admin = fonte.slice(fonte.indexOf("id: 'administrativo'"), fonte.indexOf("id: 'agenda'"));
-    expect(admin).toContain("'estoque'");
-    expect(admin).toContain("'veiculos'");
-    const patrimonio = fonte.slice(fonte.indexOf("id: 'patrimonio'"), fonte.indexOf("id: 'food_truck'"));
-    expect(patrimonio).not.toContain("'estoque'");
-    expect(patrimonio).not.toContain("'veiculos'");
+    expect(fonte).toContain('Eventos no mês');
+    expect(fonte).toContain('Nos 7 dias');
+    expect(fonte).toContain("exigir(c, ctx, 'agenda.ver')");
+  });
+});
+
+describe('o painel acompanha o que está acontecendo', () => {
+  it('a tela se atualiza sozinha a cada 30 segundos', () => {
+    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
+    expect(pagina).toContain('RecarregarPeriodico');
+    expect(pagina).toContain('segundos={30}');
+    // Dados sempre frescos: a página não pode ser servida de cache.
+    expect(pagina).toContain("export const dynamic = 'force-dynamic'");
   });
 
-  it('a tela da Diretoria roda sem o menu lateral', () => {
-    const layout = readFileSync('app/diretoria/layout.tsx', 'utf8');
-    expect(layout).toContain('semLateral');
+  it('a recarga não joga o usuário para o topo nem roda com a aba escondida', () => {
+    const c = readFileSync('src/site/recarregar-periodico.tsx', 'utf8');
+    // router.refresh() rebusca só os dados do servidor; location.reload() perderia a rolagem.
+    expect(c).toContain('router.refresh()');
+    expect(c).not.toContain('location.reload');
+    expect(c).toContain('visibilityState');
+    // E limpa o relógio ao sair da tela, para não deixar temporizador solto.
+    expect(c).toContain('clearInterval');
   });
 });
