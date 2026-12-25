@@ -954,3 +954,5 @@
   de rolar. O título passou a usar flex, e o complemento desce quando não cabe.
 - As contas dentro de um grupo também viraram barras, medidas contra a maior do grupo, e
   abrem para os lançamentos. Conta com um lançamento só, de mesmo nome, não abre.
+- O consumo abaixo de 100% passou a sair em azul, como o resultado positivo ao lado. Antes só
+  o estouro tinha cor, e o mês bom ficava igual a um mês sem informação.

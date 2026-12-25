@@ -28,8 +28,14 @@ const CORES_GRUPO = [
   'var(--rf-ouro)', 'var(--rf-verde)', 'var(--rf-azul)', 'var(--rf-oliva)',
   'var(--rf-ouro)', 'var(--rf-verde)', 'var(--rf-azul)', 'var(--rf-oliva)', 'var(--rf-ouro)',
 ];
-/** Resultado negativo em vermelho, positivo em verde. Zero fica neutro. */
+/** Resultado negativo em vermelho, positivo em azul. Zero fica neutro. */
 const corDoResultado = (v: number) => (v < 0 ? 'rf-menos' : v > 0 ? 'rf-mais' : undefined);
+/**
+ * O consumo se lê ao contrário do resultado: abaixo de 100 sobrou dinheiro, e é
+ * essa leitura que ganha o azul. Exatamente 100 não é nem uma coisa nem outra.
+ */
+const corDoConsumo = (v: number | null) =>
+  v === null || v === 100 ? undefined : v < 100 ? 'rf-mais' : 'rf-menos';
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const { ctx } = await exigirAdministracao();
@@ -493,16 +499,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <dd>{precisaReajuste ? reais.format(Math.abs(diferenca)) : pct(folga)}</dd>
               </div>
               {umMes ? (
-                <div><dt>Consumo do mês</dt><dd>{pct(consumo)}</dd></div>
+                <div><dt>Consumo do mês</dt><dd className={corDoConsumo(consumo)}>{pct(consumo)}</dd></div>
               ) : (
                 <>
                   <div>
                     <dt>Mês que menos consumiu</dt>
-                    <dd>{pct(melhorMes.consumoDaReceita, 0)} · {curto(melhorMes.competencia)}</dd>
+                    <dd className={corDoConsumo(melhorMes.consumoDaReceita)}>
+                      {pct(melhorMes.consumoDaReceita, 0)} · {curto(melhorMes.competencia)}
+                    </dd>
                   </div>
                   <div>
                     <dt>Mês que mais consumiu</dt>
-                    <dd className={consumoDe(piorMes) > 100 ? 'rf-menos' : undefined}>
+                    <dd className={corDoConsumo(piorMes.consumoDaReceita)}>
                       {pct(piorMes.consumoDaReceita, 0)} · {curto(piorMes.competencia)}
                     </dd>
                   </div>
@@ -511,7 +519,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               {!umMes && (
                 <div>
                   <dt>Último apurado</dt>
-                  <dd className={consumoDe(ultimo) > 100 ? 'rf-menos' : undefined}>
+                  <dd className={corDoConsumo(ultimo.consumoDaReceita)}>
                     {pct(ultimo.consumoDaReceita, 0)} · {nomeMes(ultimo.competencia)}
                   </dd>
                 </div>
@@ -597,7 +605,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                       <th scope="row">{nomeMes(m.competencia)}</th>
                       <td>{reaisCurto.format(m.receitaUnificada)}</td>
                       <td>{reaisCurto.format(m.custeio)}</td>
-                      <td className={consumoDe(m) > 100 ? 'rf-menos' : undefined}>{pct(m.consumoDaReceita)}</td>
+                      <td className={corDoConsumo(m.consumoDaReceita)}>{pct(m.consumoDaReceita)}</td>
                       <td className={corDoResultado(m.sobraUnificada)}>{reaisCurto.format(m.sobraUnificada)}</td>
                       <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                     </tr>
@@ -607,7 +615,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <th scope="row">Período</th>
                     <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
                     <td>{reaisCurto.format(exercicio.custeio)}</td>
-                    <td className={consumo > 100 ? 'rf-menos' : undefined}>{pct(consumo)}</td>
+                    <td className={corDoConsumo(consumo)}>{pct(consumo)}</td>
                     <td className={corDoResultado(exercicio.resultadoOperacional)}>
                       {reaisCurto.format(exercicio.resultadoOperacional)}
                     </td>

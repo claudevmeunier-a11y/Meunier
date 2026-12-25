@@ -608,3 +608,8 @@ linha outra vez.
 
 A inadimplência ficou dourada em qualquer valor, como o usuário pediu e justificou: zero é o
 único valor bom, e com 655 unidades isso não acontece. Azul ali diria que está tudo bem.
+
+O consumo ganhou a mesma convenção do resultado: azul abaixo de 100%, vermelho acima,
+neutro em 100 exato. Antes só o estouro tinha cor, então um mês bom ficava visualmente igual
+a um mês sem informação. A função é separada da do resultado de propósito — o consumo se lê
+ao contrário, e juntar as duas numa só esconderia essa inversão atrás de um parâmetro.
