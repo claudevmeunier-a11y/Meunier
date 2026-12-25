@@ -13,6 +13,8 @@ import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { CATEGORIAS_FT } from '@/src/site/barra_vagas_food_truck';
 import { FotoFornecedor } from '@/src/site/admin/foto_fornecedor';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
+import { AgenteFoodTruck } from '@/src/site/admin/agente-food-truck';
+import { briefingFoodTruck, type BriefingFoodTruck } from '@/src/servicos/agente_food_truck';
 import { CalendarioVagas } from '@/app/portal/food-truck/calendario-vagas';
 import { cancelarVisitaAdminAcao, marcarFaltaAdminAcao } from './acoes';
 
@@ -53,6 +55,10 @@ export default async function Pagina({ searchParams }: {
     try { periodoEvolucao = periodoHistoricoFoodTruck(anoAtual, mesAtual, sp.evolucaoDe, sp.evolucaoAte); }
     catch (e) { erroEvolucao = e instanceof Error ? e.message : 'Período inválido.'; }
   }
+  // O agente lê o setor e diz o que precisa de atenção. Se a leitura falhar, a tela continua:
+  // o dashboard não depende dele.
+  let briefing: BriefingFoodTruck | null = null;
+  if (!modoAgenda) { try { briefing = await briefingFoodTruck(obterPool(), ctx, hoje); } catch { briefing = null; } }
   const periodoPersonalizado = periodoEvolucao.inicio !== periodoPadrao.inicio || periodoEvolucao.fim !== periodoPadrao.fim;
   const mesBr = (v: string) => `${v.slice(5)}/${v.slice(0, 4)}`;
   const mesPedido = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes ?? '') ? sp.mes!.split('-').map(Number) : null;
@@ -217,6 +223,7 @@ export default async function Pagina({ searchParams }: {
       {sp.ok && <p role="status" className="perfis-aviso">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{sp.erro}</p>}
 
+      {briefing && <AgenteFoodTruck briefing={briefing} />}
       {!modoAgenda && <section className="ig-kpis" aria-label="Indicadores mensais do Food Truck">
         <a className="ig-kpi" style={{ ['--ig-cor' as string]: '#1d392b', ['--ig-i' as string]: 0 }} href={historicoMes}>
           <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Agendamentos no mês</span><IconeKpi chave="calendario" /></span>

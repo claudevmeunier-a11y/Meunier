@@ -3061,3 +3061,22 @@ a.bloco-link:focus-visible { outline: 3px solid var(--pm-ouro-forte); outline-of
   .painel-mapa { padding: 14px; border-radius: 18px; }
   .painel-mapa-grade { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Agente de setor ---- */
+/* Cores vêm dos tokens do tema; nada solto por página. */
+.agente-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.agente-linha { border-radius: 12px; border: 1px solid var(--borda); background: var(--fundo-suave); }
+.agente-link { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 11px 13px; color: inherit; text-decoration: none; border-radius: 12px; }
+.agente-link:hover { background: var(--fundo-realce); }
+.agente-link:focus-visible { outline: 3px solid var(--ouro); outline-offset: -3px; }
+.agente-selo { grid-row: span 2; align-self: center; font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+/* A gravidade vai escrita no selo, não só na cor. */
+.agente-urgente .agente-selo { background: #fdecec; color: #8c1d1d; }
+.agente-atencao .agente-selo { background: #fdf4e3; color: #7a5312; }
+.agente-informe .agente-selo { background: var(--fundo-realce); color: var(--texto-suave); }
+.agente-frase { font-size: .92rem; font-weight: 650; }
+.agente-acao { font-size: .8rem; color: var(--texto-suave); }
+.agente-ok { margin: 0 0 10px; font-size: .88rem; color: var(--texto-suave); }
+.agente-dias { margin: 10px 0 0; font-size: .8rem; color: var(--texto-suave); }
+
+@media (prefers-reduced-motion: no-preference) { .agente-link { transition: background .15s ease; } }
