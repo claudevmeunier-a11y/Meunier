@@ -61,10 +61,10 @@ export function BarraRelativa({
   );
 }
 
-export type MesConfronto = { rotulo: string; receita: number; custeio: number; cobertura: number | null };
+export type MesConfronto = { rotulo: string; receita: number; custeio: number; consumo: number | null };
 
 /**
- * Receita e custeio lado a lado, um par por mês, com a cobertura escrita acima.
+ * Receita e custeio lado a lado, um par por mês, com o consumo escrito acima.
  * O custeio muda de cor quando passa da receita: é a leitura que importa, e ela
  * não depende de comparar duas alturas parecidas.
  */
@@ -98,9 +98,9 @@ export function ColunasDoMes({ meses, titulo }: { meses: MesConfronto[]; titulo:
               rx={2}
               fill={falta ? 'var(--rf-vermelho)' : 'var(--rf-ouro)'}
             />
-            {m.cobertura !== null && (
+            {m.consumo !== null && (
               <text className="rf-cob" x={x + barra + 1} y={altura - Math.max(hr, hc) - 6}>
-                {Math.round(m.cobertura)}%
+                {Math.round(m.consumo)}%
               </text>
             )}
             <text className="rf-eixo" x={x + barra + 1} y={altura + 14}>{m.rotulo}</text>

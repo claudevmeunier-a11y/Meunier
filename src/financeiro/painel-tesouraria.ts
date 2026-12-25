@@ -28,8 +28,15 @@ export type MesPainel = IndicadoresMes & {
   verbaInvestimento: number;
   /** Taxa associativa mais verba de investimento: o que o morador paga para a operação. */
   receitaUnificada: number;
-  /** Receita unificada sobre o custeio, em percentual. É o indicador principal. */
+  /** Receita unificada sobre o custeio, em percentual. */
   cobertura: number | null;
+  /**
+   * Custeio sobre a receita unificada: quanto do que entrou a operação comeu.
+   * É o inverso da cobertura, e é a medida que a tela usa — 114% se lê como
+   * "gastou 14% a mais do que entrou", enquanto a cobertura de 88% do mesmo mês
+   * se lê ao contrário e confunde quem passa os olhos.
+   */
+  consumoDaReceita: number | null;
   /** Captação destinada ao fundo de reserva, fora da conta de custeio. */
   fundoDeReserva: number;
   /** Receita que não é da taxa nem captação com restrição: locação, rendimento, ressarcimento. */
@@ -145,6 +152,7 @@ export function montarPainel(
         receitaUnificada: reais(unificadaC),
         fundoDeReserva: reais(reservaC),
         cobertura: custeioC > 0 ? (unificadaC / custeioC) * 100 : null,
+        consumoDaReceita: unificadaC > 0 ? (custeioC / unificadaC) * 100 : null,
         sobraUnificada: reais(unificadaC - custeioC),
         verbas: receitasParaBoleto(d.receitas),
         receitaExtraordinaria: reais(extraordinaria),

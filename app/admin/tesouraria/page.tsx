@@ -80,8 +80,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const painel = montarPainel(recorte, referencia.plano, referencia.dePara, unidades);
   const { exercicio, meses, composicao } = painel;
   const ultimo = meses[meses.length - 1]!;
-  const cobertura = exercicio.cobertura ?? 0;
-  // O espelho da cobertura: quanto da arrecadação a operação come.
+  // Quanto da arrecadação a operação come. A tela inteira fala nesta medida, e
+  // não na cobertura, que é a inversa: 88% de cobertura e 114% de consumo são o
+  // mesmo mês, e ler os dois lado a lado confunde mais do que informa.
   const consumo = exercicio.consumoDaReceita ?? 0;
   const precisaReajuste = (exercicio.reajusteParaEquilibrio ?? 0) > 0;
   // Quanto o custeio ainda pode crescer antes de passar da arrecadação.
@@ -125,8 +126,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const valores = boletoAtual ? valoresDoBoleto(boletoAtual) : null;
   const ultimaAdesao = adesoes[adesoes.length - 1];
 
-  const melhorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
-  const piorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
+  // Medidos pelo consumo, como o resto da tela: o melhor mês é o que menos comeu.
+  const consumoDe = (m: { consumoDaReceita: number | null }) => m.consumoDaReceita ?? 0;
+  const melhorMes = meses.reduce((a, b) => (consumoDe(b) < consumoDe(a) ? b : a));
+  const piorMes = meses.reduce((a, b) => (consumoDe(b) > consumoDe(a) ? b : a));
   const maiorCusteio = Math.max(1, ...composicao.map((g) => g.valor));
 
   return (
@@ -206,15 +209,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <section className="rf-painel" aria-labelledby="rf-confronto">
             <h2 id="rf-confronto">
               {umMes ? 'Receita e custeio do mês' : 'Receita e custeio, mês a mês'}{' '}
-              <small>o número acima é a cobertura</small>
+              <small>o número acima é quanto da receita o mês consumiu</small>
             </h2>
             <ColunasDoMes
-              titulo="Receita e custeio de cada competência, com a cobertura"
+              titulo="Receita e custeio de cada competência, com o consumo da receita"
               meses={meses.map((m) => ({
                 rotulo: curto(m.competencia),
                 receita: m.receitaUnificada,
                 custeio: m.custeio,
-                cobertura: m.cobertura,
+                consumo: m.consumoDaReceita,
               }))}
             />
             <div className="rf-legenda">
@@ -223,8 +226,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <span><i style={{ background: 'var(--rf-vermelho)' }} />Custeio acima da receita</span>
             </div>
             <p className="rf-nota">
-              A cobertura é do realizado: um gasto grande que não se repete derruba o mês em que caiu,
-              sem dizer nada sobre o ano seguinte. Para dimensionar a taxa, o orçamento tira esses itens da base.
+              O consumo é do realizado: um gasto grande que não se repete estoura o mês em que caiu, sem
+              dizer nada sobre o ano seguinte. Para dimensionar a taxa, o orçamento tira esses itens da base.
             </p>
           </section>
 
@@ -418,7 +421,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               <h2 id="rf-caixa-vazio">Quando o dinheiro anda</h2>
               <p className="rf-nota">
                 O caixa do exercício ainda não foi carregado. Com ele, este painel mostra se o dinheiro
-                está na conta quando a despesa vence — que é outra pergunta, diferente da cobertura acima.
+                está na conta quando a despesa vence — que é outra pergunta, diferente do consumo acima.
               </p>
             </section>
           )}
@@ -431,15 +434,28 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <dd>{precisaReajuste ? reais.format(Math.abs(diferenca)) : pct(folga)}</dd>
               </div>
               {umMes ? (
-                <div><dt>Cobertura do mês</dt><dd>{pct(cobertura)}</dd></div>
+                <div><dt>Consumo do mês</dt><dd>{pct(consumo)}</dd></div>
               ) : (
                 <>
-                  <div><dt>Melhor mês de cobertura</dt><dd>{pct(melhorMes.cobertura, 0)} · {curto(melhorMes.competencia)}</dd></div>
-                  <div><dt>Pior mês de cobertura</dt><dd>{pct(piorMes.cobertura, 0)} · {curto(piorMes.competencia)}</dd></div>
+                  <div>
+                    <dt>Mês que menos consumiu</dt>
+                    <dd>{pct(melhorMes.consumoDaReceita, 0)} · {curto(melhorMes.competencia)}</dd>
+                  </div>
+                  <div>
+                    <dt>Mês que mais consumiu</dt>
+                    <dd className={consumoDe(piorMes) > 100 ? 'rf-menos' : undefined}>
+                      {pct(piorMes.consumoDaReceita, 0)} · {curto(piorMes.competencia)}
+                    </dd>
+                  </div>
                 </>
               )}
               {!umMes && (
-                <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura, 0)} · {nomeMes(ultimo.competencia)}</dd></div>
+                <div>
+                  <dt>Último apurado</dt>
+                  <dd className={consumoDe(ultimo) > 100 ? 'rf-menos' : undefined}>
+                    {pct(ultimo.consumoDaReceita, 0)} · {nomeMes(ultimo.competencia)}
+                  </dd>
+                </div>
               )}
               {maiorGrupo && (
                 <div><dt>Maior grupo de despesa</dt><dd>{maiorGrupo.nome} · {pct(maiorGrupo.participacao, 0)}</dd></div>
@@ -448,7 +464,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             </dl>
             {precisaReajuste ? (
               <p className="rf-nota">
-                A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio. O restante,
+                A operação consome {pct(consumo)} do que a taxa associativa e a verba de investimento
+                trazem: gasta {pct(consumo - 100)} a mais do que entra. A diferença,{' '}
                 {umMes ? '' : 'cerca de '}{reaisCurto.format(Math.abs(deficit))}{umMes ? ' no mês' : ' por mês'}, vem de receitas que não estão
                 previstas: juros, taxa de uso do Golden Gourmet, rendimento de aplicação, ressarcimento.
                 Receita extraordinária paga conta no mês em que aparece, mas não se pode contar com ela
@@ -456,10 +473,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               </p>
             ) : (
               <p className="rf-nota">
-                A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio, com sobra de
-                {umMes ? '' : 'cerca de '}{reaisCurto.format(Math.abs(deficit))}{umMes ? ' no mês' : ' por mês'} — mas {pct(folga)} de folga é menos de
-                um mês de respiro. Os dois maiores grupos de despesa pesam {pct(pessoalEEncargos, 0)} do
-                custeio, e é neles que um reajuste de convenção bate primeiro.
+                A operação consome {pct(consumo)} do que a taxa associativa e a verba de investimento
+                trazem, e sobram {umMes ? '' : 'cerca de '}
+                {reaisCurto.format(Math.abs(deficit))}{umMes ? ' no mês' : ' por mês'} — mas {pct(folga)} de
+                folga é menos de um mês de respiro. Os dois maiores grupos de despesa pesam{' '}
+                {pct(pessoalEEncargos, 0)} do custeio, e é neles que um reajuste de convenção bate primeiro.
               </p>
             )}
           </section>
@@ -503,13 +521,13 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <h2 id="rf-tabela">Mês a mês</h2>
             <div className="rf-rolavel">
               <table className="rf-tabela">
-                <caption>Taxa, custeio, cobertura e resultado de cada competência</caption>
+                <caption>Taxa, custeio, consumo e resultado de cada competência</caption>
                 <thead>
                   <tr>
                     <th scope="col">Competência</th>
                     <th scope="col">Taxa + invest.</th>
                     <th scope="col">Custeio</th>
-                    <th scope="col">Cobertura</th>
+                    <th scope="col">Consumo</th>
                     <th scope="col">Resultado</th>
                     <th scope="col">Investimento</th>
                   </tr>
@@ -520,7 +538,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                       <th scope="row">{nomeMes(m.competencia)}</th>
                       <td>{reaisCurto.format(m.receitaUnificada)}</td>
                       <td>{reaisCurto.format(m.custeio)}</td>
-                      <td>{pct(m.cobertura)}</td>
+                      <td className={consumoDe(m) > 100 ? 'rf-menos' : undefined}>{pct(m.consumoDaReceita)}</td>
                       <td className={corDoResultado(m.sobraUnificada)}>{reaisCurto.format(m.sobraUnificada)}</td>
                       <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                     </tr>
@@ -530,7 +548,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <th scope="row">Período</th>
                     <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
                     <td>{reaisCurto.format(exercicio.custeio)}</td>
-                    <td>{pct(cobertura)}</td>
+                    <td className={consumo > 100 ? 'rf-menos' : undefined}>{pct(consumo)}</td>
                     <td className={corDoResultado(exercicio.resultadoOperacional)}>
                       {reaisCurto.format(exercicio.resultadoOperacional)}
                     </td>

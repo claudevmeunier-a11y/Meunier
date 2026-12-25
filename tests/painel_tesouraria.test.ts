@@ -208,6 +208,30 @@ describe('diferença por unidade', () => {
   });
 });
 
+describe('consumo da receita', () => {
+  it('é o inverso da cobertura, e é o que a tela mostra', () => {
+    // 1100 de receita contra 1200 de custeio: a receita cobre 91,7% do custeio,
+    // e o custeio come 109,1% da receita. São o mesmo mês dito ao contrário, e a
+    // tela fala só na segunda medida.
+    const m = montarPainel([mes('2026-01')], plano, dePara, 10).meses[0]!;
+    expect(m.cobertura).toBeCloseTo(91.67, 1);
+    expect(m.consumoDaReceita).toBeCloseTo(109.09, 1);
+  });
+
+  it('um mês que sobra consome menos de 100', () => {
+    // Custeio de 900 (600 vira 300 de pessoal) contra 1100 de receita.
+    const m = montarPainel([mes('2026-01', 1000, 300)], plano, dePara, 10).meses[0]!;
+    expect(m.custeio).toBe(900);
+    expect(m.consumoDaReceita).toBeCloseTo(81.82, 1);
+    expect(m.sobraUnificada).toBe(200);
+  });
+
+  it('sem receita não há consumo a medir', () => {
+    const semReceita = { ...mes('2026-01'), receitas: [] };
+    expect(montarPainel([semReceita], plano, dePara, 10).meses[0]!.consumoDaReceita).toBeNull();
+  });
+});
+
 describe('origem dos recursos', () => {
   /** O mês do fixture, mais um aporte de obra aprovado em assembleia. */
   const comAporte = (): Demonstrativo => {
