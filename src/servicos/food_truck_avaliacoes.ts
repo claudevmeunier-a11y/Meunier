@@ -52,9 +52,20 @@ export type ComentarioRecebido = {
 
 const VAZIO: ResumoAvaliacoes = { media: null, total: 0, distribuicao: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
 
+/**
+ * Em produção as migrações são um passo manual, então o código pode chegar ao ar antes da tabela.
+ * Nesse intervalo a tela mostra "nenhuma avaliação ainda" em vez de quebrar — que é a verdade,
+ * já que ninguém avaliou nada. Só o erro de relação inexistente (42P01) é tratado assim; qualquer
+ * outra falha continua subindo, para não esconder problema de verdade atrás de uma tela vazia.
+ */
+function tabelaAindaNaoExiste(erro: unknown): boolean {
+  return typeof erro === 'object' && erro !== null && (erro as { code?: string }).code === '42P01';
+}
+
 /** Média e distribuição das notas de um fornecedor. Comentário oculto não tira a nota da média. */
 export async function resumoDoFornecedor(pool: pg.Pool, ctx: Contexto, fornecedorId: string): Promise<ResumoAvaliacoes> {
-  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+  try {
+    return await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     const r = await c.query(
       `SELECT nota, count(*)::int AS quantas
          FROM servicos.avaliacoes_food_truck
@@ -73,8 +84,12 @@ export async function resumoDoFornecedor(pool: pg.Pool, ctx: Contexto, fornecedo
       soma += nota * quantas;
       total += quantas;
     }
-    return { media: soma / total, total, distribuicao };
-  });
+      return { media: soma / total, total, distribuicao };
+    });
+  } catch (erro) {
+    if (tabelaAindaNaoExiste(erro)) return VAZIO;
+    throw erro;
+  }
 }
 
 /**
@@ -88,7 +103,8 @@ export async function comentariosDoFornecedor(
   fornecedorId: string,
   limite = 50,
 ): Promise<ComentarioRecebido[]> {
-  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+  try {
+    return await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     const r = await c.query(
       `SELECT av.visita_id, to_char(a.data, 'YYYY-MM-DD') AS data, u.nome AS autor, av.nota, av.comentario,
               to_char(av.criado_em, 'YYYY-MM-DD') AS criado_em
@@ -107,9 +123,13 @@ export async function comentariosDoFornecedor(
       autor: primeiroNome(l.autor as string),
       nota: Number(l.nota),
       comentario: l.comentario as string | null,
-      criadoEm: l.criado_em as string,
-    }));
-  });
+        criadoEm: l.criado_em as string,
+      }));
+    });
+  } catch (erro) {
+    if (tabelaAindaNaoExiste(erro)) return [];
+    throw erro;
+  }
 }
 
 /** Só o primeiro nome do morador: identifica sem expor o nome completo na tela do fornecedor. */
