@@ -106,3 +106,10 @@ A referência visual aprovada pelo proprietário é o **Painel administrativo** 
 ## 16. Modo claro e escuro
 - O tema escuro é gerado a partir de `app/globals.css`. Depois de mudar cores ou criar estilos, rodar `npm run tema-escuro` e versionar o resultado.
 - Não usar cores em `style` nas páginas (exceto cores vindas do banco): elas não têm versão escura.
+
+## 17. Superfície escura do Radar financeiro (variante autorizada)
+- O Radar financeiro (`app/admin/tesouraria`) é a única tela com fundo escuro, e isso é proposital: ela se lê de uma vez, como painel de instrumentos, e não se preenche nem se edita. No branco das telas de trabalho, vinte números do mesmo peso competem entre si.
+- A variante vale só ali. Nenhuma outra tela a herda, e nenhum módulo pode criar a sua sem nova autorização.
+- Os estilos ficam em `src/site/radar.css`, todos atrás de tokens `--rf-*`, nunca cores soltas por página. As peças próprias ficam em `src/site/radar.tsx`.
+- Os infográficos compartilhados leem `--ig-trilho`, `--ig-texto` e `--ig-suave`; dentro de `.rf` eles recebem a versão escura. Por isso os componentes de `src/site/infograficos.tsx` funcionam nas duas superfícies sem alteração.
+- Como a tela já é escura, ela não muda com o tema do sistema. `npm run tema-escuro` não gera versão para `radar.css`.

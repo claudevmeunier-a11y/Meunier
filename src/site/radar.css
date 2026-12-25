@@ -1,0 +1,136 @@
+/*
+ * Superfície do Radar financeiro.
+ *
+ * É a única tela da plataforma com fundo escuro, e isso é proposital: ela se lê
+ * de uma vez, como um painel de instrumentos, e não se preenche nem se edita.
+ * O escuro faz o número acender; no branco das telas de trabalho, vinte números
+ * do mesmo peso competem entre si. A variante está registrada no DESIGN_SYSTEM,
+ * seção 17, e vale só aqui: nenhuma outra tela a herda.
+ *
+ * Nada de cor solta. Tudo sai dos tokens abaixo, inclusive as cores que os
+ * infográficos leem (--ig-*), que aqui recebem a versão escura.
+ */
+.rf {
+  --rf-fundo: #14271d;
+  --rf-cartao: #1b3328;
+  --rf-faixa: #1d392b;
+  --rf-borda: #2c4a3a;
+  --rf-linha: #24402f;
+  --rf-poco: #13241b;
+  --rf-texto: #eef3ef;
+  --rf-suave: #9db3a6;
+  --rf-ouro: #c9a040;
+  --rf-verde: #4e9b6f;
+  --rf-verde-claro: #8fd4a8;
+  --rf-azul: #5a9fd4;
+  --rf-vermelho: #d4635f;
+  --rf-vermelho-claro: #f09a96;
+  --rf-alerta-fundo: #2a1f1e;
+  --rf-alerta-borda: #5a3330;
+  --rf-oliva: #8a9a6b;
+
+  /* Os infográficos são compartilhados: aqui eles leem a paleta escura. */
+  --ig-trilho: var(--rf-poco);
+  --ig-texto: var(--rf-texto);
+  --ig-suave: var(--rf-suave);
+
+  background: var(--rf-fundo);
+  color: var(--rf-texto);
+  padding: 16px;
+  border-radius: 14px;
+}
+
+/* ---- cabeçalho ---- */
+.rf-topo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  background: var(--rf-faixa); border: 1px solid var(--rf-borda);
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
+}
+.rf-marca { display: flex; align-items: center; gap: 10px; }
+.rf-marca i { display: block; width: 26px; height: 26px; border-radius: 7px; background: var(--rf-ouro); }
+.rf-marca h1 { margin: 0; font-size: 1.05rem; letter-spacing: .2px; color: var(--rf-texto); }
+.rf-marca small { display: block; color: var(--rf-suave); font-size: .72rem; letter-spacing: .4px; text-transform: uppercase; }
+.rf-etiquetas { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-etiqueta { border: 1px solid var(--rf-borda); border-radius: 999px; padding: 4px 11px; font-size: .75rem; color: var(--rf-suave); }
+.rf-etiqueta b { color: var(--rf-texto); font-weight: 600; }
+
+/* ---- indicadores ---- */
+.rf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.rf-kpi {
+  background: var(--rf-cartao); border: 1px solid var(--rf-borda); border-radius: 12px;
+  padding: 11px 13px; border-top: 2px solid var(--rf-cor, var(--rf-ouro));
+}
+.rf-kpi > span { display: block; color: var(--rf-suave); font-size: .72rem; text-transform: uppercase; letter-spacing: .5px; }
+.rf-kpi strong { display: block; font-size: 1.5rem; font-weight: 700; margin-top: 3px; letter-spacing: -.5px; color: var(--rf-cor-num, var(--rf-texto)); }
+.rf-kpi small { display: block; font-size: .74rem; color: var(--rf-suave); margin-top: 2px; }
+.rf-ok { --rf-cor: var(--rf-verde); --rf-cor-num: var(--rf-verde-claro); }
+.rf-atencao { --rf-cor: var(--rf-vermelho); --rf-cor-num: var(--rf-vermelho-claro); }
+.rf-neutro { --rf-cor: var(--rf-azul); }
+
+/* ---- painéis ---- */
+.rf-grade { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 12px; }
+.rf-grade-tres { grid-template-columns: 1fr 1fr 1fr; }
+.rf-largo { grid-column: span 2; }
+.rf-painel { background: var(--rf-cartao); border: 1px solid var(--rf-borda); border-radius: 12px; padding: 13px 15px; min-width: 0; }
+.rf-painel h2 { margin: 0 0 11px; font-size: .82rem; text-transform: uppercase; letter-spacing: .6px; color: var(--rf-texto); }
+.rf-painel h2 small { float: right; text-transform: none; letter-spacing: 0; color: var(--rf-suave); font-weight: 400; }
+.rf-nota { margin: 10px 0 0; font-size: .73rem; color: var(--rf-suave); line-height: 1.45; }
+
+/* ---- barras com o percentual ao lado ---- */
+/* O percentual fica fora da barra: dentro, sobre o dourado cheio da maior
+   categoria, ele desaparecia. */
+.rf-lin { margin-bottom: 8px; }
+.rf-lin-topo { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; margin-bottom: 3px; }
+.rf-lin-topo b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-trilho { display: grid; grid-template-columns: 1fr 42px; align-items: center; gap: 8px; }
+.rf-trilho > span { height: 15px; background: var(--rf-poco); border-radius: 5px; overflow: hidden; }
+.rf-trilho i { display: block; height: 100%; border-radius: 5px; background: var(--rf-cor, var(--rf-ouro)); }
+.rf-trilho em { font-style: normal; font-size: .7rem; color: var(--rf-suave); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- colunas de receita contra custeio ---- */
+.rf-mes { width: 100%; height: auto; }
+.rf-mes .rf-malha { stroke: var(--rf-linha); stroke-width: 1; }
+.rf-mes .rf-base { stroke: #3b5c48; stroke-width: 1; }
+.rf-mes .rf-eixo { fill: var(--rf-suave); font-size: 10px; text-anchor: middle; }
+.rf-mes .rf-cob { fill: var(--rf-ouro); font-size: 9.5px; text-anchor: middle; font-weight: 600; }
+.rf-legenda { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .74rem; color: var(--rf-suave); }
+.rf-legenda i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+
+/* ---- listas de valores ---- */
+.rf-lista { margin: 0; }
+.rf-lista > div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--rf-linha); font-size: .82rem; }
+.rf-lista > div:last-child { border-bottom: 0; }
+.rf-lista dt { margin: 0; color: var(--rf-suave); }
+.rf-lista dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.rf-mais { color: var(--rf-verde-claro); }
+.rf-menos { color: var(--rf-vermelho-claro); }
+.rf-destaque {
+  margin-top: 9px; padding: 9px 11px; border-radius: 9px;
+  background: var(--rf-alerta-fundo); border: 1px solid var(--rf-alerta-borda);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.rf-destaque span { font-size: .78rem; color: #e3b4b1; }
+.rf-destaque b { font-size: 1.1rem; color: var(--rf-vermelho-claro); font-variant-numeric: tabular-nums; }
+
+/* ---- tabelas ---- */
+.rf-rolavel { overflow-x: auto; }
+.rf-tabela { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.rf-tabela caption { text-align: left; color: var(--rf-suave); font-size: .73rem; padding-bottom: 7px; }
+.rf-tabela th, .rf-tabela td { padding: 6px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rf-linha); }
+.rf-tabela thead th { color: var(--rf-suave); font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; }
+.rf-tabela tbody th[scope="row"] { text-align: left; font-weight: 400; color: var(--rf-texto); }
+.rf-tabela td { font-variant-numeric: tabular-nums; }
+.rf-tabela .rf-total th, .rf-tabela .rf-total td { border-top: 1px solid var(--rf-borda); border-bottom: 0; font-weight: 600; }
+
+/* ---- rodapé ---- */
+.rf-rodape {
+  padding: 12px 15px; background: var(--rf-faixa); border: 1px solid var(--rf-borda);
+  border-radius: 12px; font-size: .74rem; color: var(--rf-suave); line-height: 1.5;
+}
+.rf-rodape p { margin: 0 0 8px; }
+.rf-rodape p:last-child { margin-bottom: 0; }
+
+@media (max-width: 880px) {
+  .rf-grade, .rf-grade-tres { grid-template-columns: 1fr; }
+  .rf-largo { grid-column: auto; }
+}

@@ -7,19 +7,26 @@ import { montarPainel } from '@/src/financeiro/painel-tesouraria';
 import { contarUnidades } from '@/src/cadastro/servico';
 import { carregarCaixa } from '@/src/financeiro/caixa-servico';
 import { pct } from '@/src/financeiro/formato';
-import { BarrasRotuladas, ColunasComparadas, ColunasDeValor, IconeKpi, Medidor, Tendencia } from '@/src/site/infograficos';
-import { PercentualAnimado, ValorAnimado } from '@/src/site/valor-animado';
+import { ColunasDeValor } from '@/src/site/infograficos';
+import { BarraRelativa, BarraValor, ColunasDoMes } from '@/src/site/radar';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Radar financeiro · Administração' };
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const nomeMes = (c: string) => `${MESES[Number(c.slice(5, 7)) - 1]} de ${c.slice(0, 4)}`;
+const curto = (c: string) => CURTOS[Number(c.slice(5, 7)) - 1]!;
 const reaisCurto = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-const CORES = ['#1d392b', '#3f8a5c', '#c9a040', '#3b7bb5', '#8a6fb0', '#c0504d', '#5b8c7d', '#a8763e'];
-/** Valor curto para caber no centro de uma rosca: "R$ 491 mil", "R$ 1,2 mi". */
-/** Resultado negativo em vermelho, positivo em azul. Zero fica neutro. */
-const corDoResultado = (v: number) => (v < 0 ? 'ctb-negativo' : v > 0 ? 'ctb-positivo' : undefined);
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Cores dos grupos de despesa, na ordem em que eles aparecem. */
+const CORES_GRUPO = [
+  'var(--rf-ouro)', 'var(--rf-verde)', 'var(--rf-azul)', 'var(--rf-oliva)',
+  'var(--rf-ouro)', 'var(--rf-verde)', 'var(--rf-azul)', 'var(--rf-oliva)', 'var(--rf-ouro)',
+];
+/** Resultado negativo em vermelho, positivo em verde. Zero fica neutro. */
+const corDoResultado = (v: number) => (v < 0 ? 'rf-menos' : v > 0 ? 'rf-mais' : undefined);
 
 export default async function Pagina() {
   const { ctx } = await exigirAdministracao();
@@ -61,7 +68,7 @@ export default async function Pagina() {
   const { exercicio, meses, composicao } = painel;
   const ultimo = meses[meses.length - 1]!;
   const cobertura = exercicio.cobertura ?? 0;
-  // O espelho da cobertura: o que cabe numa barra que vai de zero a toda a receita.
+  // O espelho da cobertura: quanto da arrecadação a operação come.
   const consumo = exercicio.consumoDaReceita ?? 0;
   const precisaReajuste = (exercicio.reajusteParaEquilibrio ?? 0) > 0;
   // Quanto o custeio ainda pode crescer antes de passar da arrecadação.
@@ -69,334 +76,339 @@ export default async function Pagina() {
   // A mesma conta em reais: o que a unidade paga menos o que ela custa.
   const diferenca = exercicio.diferencaPorUnidade ?? 0;
   const deficit = exercicio.deficitMensalMedio;
-  const periodo = `${nomeMes(meses[0]!.competencia)} a ${nomeMes(ultimo.competencia)}`;
+  const periodo = `${curto(meses[0]!.competencia)}–${curto(ultimo.competencia)} de ${ultimo.competencia.slice(0, 4)}`;
+  const arrecadado = exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva;
+  const maiorGrupo = composicao[0];
+  const pessoalEEncargos = composicao.slice(0, 2).reduce((t, g) => t + g.participacao, 0);
+
+  const origens = [
+    { nome: 'Taxa associativa', valor: exercicio.receitaOrdinaria, cor: 'var(--rf-ouro)' },
+    { nome: 'Verba de investimento', valor: exercicio.verbaInvestimento, cor: 'var(--rf-verde)' },
+    { nome: 'Receitas extraordinárias', valor: exercicio.receitaExtraordinaria, cor: 'var(--rf-azul)' },
+    { nome: 'Fundo de reserva', valor: exercicio.fundoDeReserva, cor: 'var(--rf-oliva)' },
+  ].filter((o) => o.valor > 0);
+
+  const melhorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
+  const piorMes = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
+  const maiorCusteio = Math.max(1, ...composicao.map((g) => g.valor));
 
   return (
     <div className="perfis-tela">
-      <div className="perfis-titulo">
-        <h1>Radar financeiro</h1>
-        <p>Leitura de gestão da associação · {periodo} · {meses.length} {meses.length === 1 ? 'competência' : 'competências'}</p>
-      </div>
+      <div className="rf">
+        <header className="rf-topo">
+          <div className="rf-marca">
+            <i aria-hidden="true" />
+            <div>
+              <small>Associação Golden Park</small>
+              <h1>Radar financeiro</h1>
+            </div>
+          </div>
+          <div className="rf-etiquetas">
+            <span className="rf-etiqueta">Período · <b>{periodo}</b></span>
+            <span className="rf-etiqueta">Unidades · <b>{unidades}</b></span>
+            <span className="rf-etiqueta">Regime · <b>competência</b></span>
+          </div>
+        </header>
 
-      <section className="ig-kpis" aria-label="Indicadores da tesouraria">
-        <div className="ig-kpi" style={{ ['--ig-cor' as string]: cobertura >= 100 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 0 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Quanto da arrecadação a operação consome</span><IconeKpi chave="cobertura" /></span>
-          <strong className="ig-num"><PercentualAnimado valor={consumo} /></strong>
-          <small>
-            {consumo <= 100
-              ? `Sobram ${(100 - consumo).toFixed(1).replace('.', ',')}% do que entra`
-              : `Falta ${(consumo - 100).toFixed(1).replace('.', ',')}% para fechar`} · realizado
-          </small>
-          <Medidor pct={consumo} rotulo="Parte da arrecadação consumida pelo custeio" />
-        </div>
-
-        {/* Custo, pagamento e diferença são a mesma conta repartida em três:
-            750 mais 21 dá 771. Juntos num gráfico, a relação entre eles se vê
-            de uma vez, em vez de o leitor ter de fazer a subtração. */}
-        <div className="ig-kpi ig-kpi-largo" style={{ ['--ig-cor' as string]: '#3b7bb5', ['--ig-i' as string]: 1 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Cada unidade, por mês</span><IconeKpi chave="casa" /></span>
-          <ColunasDeValor
-            titulo="O que a unidade custa e o que ela paga"
-            formatar={reaisCurto.format}
-            colunas={[
-              { rotulo: 'Custa', valor: Math.round(exercicio.custeioPorUnidade ?? 0), cor: '#1d392b' },
-              { rotulo: 'Paga', valor: Math.round(exercicio.taxaPorUnidade ?? 0), cor: '#3b7bb5' },
-            ]}
-            diferenca={{
-              rotulo: diferenca >= 0 ? 'Sobram' : 'Faltam',
-              valor: diferenca,
-              positiva: diferenca >= 0,
-            }}
-          />
-          <small>Entre {unidades} unidades · taxa e investimento, líquidos do desconto</small>
-        </div>
-
-        <div className="ig-kpi" style={{ ['--ig-cor' as string]: deficit >= 0 ? '#3f8a5c' : '#c0504d', ['--ig-i' as string]: 3 }}>
-          <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">{deficit >= 0 ? 'Sobra por mês' : 'Falta por mês'}</span><IconeKpi chave="balanca" /></span>
-          <strong className="ig-num"><ValorAnimado valor={Math.abs(deficit)} /></strong>
-          <small>Média do período · {reaisCurto.format(Math.abs(deficit * meses.length))} acumulados</small>
-        </div>
-
-        {/* Quando falta, o cartão diz quanto reajustar. Quando sobra, a pergunta
-            vira outra: quanto o custeio pode subir antes de faltar. Um traço no
-            lugar do número não respondia nenhuma das duas. */}
-        {precisaReajuste ? (
-          <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#c9a040', ['--ig-i' as string]: 4 }}>
-            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Falta na taxa de cada unidade</span><IconeKpi chave="alerta" /></span>
-            <strong className="ig-num"><ValorAnimado valor={Math.abs(diferenca)} /></strong>
+        <section className="rf-kpis" aria-label="Indicadores da tesouraria">
+          <div className="rf-kpi">
+            <span>Receita do período</span>
+            <strong>{reaisCurto.format(exercicio.receitaUnificada)}</strong>
+            <small>taxa + verba de investimento</small>
+          </div>
+          <div className="rf-kpi">
+            <span>Custeio</span>
+            <strong>{reaisCurto.format(exercicio.custeio)}</strong>
+            <small>{reaisCurto.format(exercicio.custeio / meses.length)} por mês</small>
+          </div>
+          <div className={`rf-kpi ${consumo > 100 ? 'rf-atencao' : 'rf-ok'}`}>
+            <span>Consumo da receita</span>
+            <strong>{pct(consumo)}</strong>
             <small>
-              Por mês, para cobrir a operação · {(exercicio.reajusteParaEquilibrio ?? 0).toFixed(1).replace('.', ',')}% de reajuste
+              {consumo <= 100 ? `sobram ${pct(100 - consumo)} do que entra` : `falta ${pct(consumo - 100)} para fechar`}
             </small>
           </div>
-        ) : (
-          <div className="ig-kpi" style={{ ['--ig-cor' as string]: '#3f8a5c', ['--ig-i' as string]: 4 }}>
-            <span className="ig-kpi-topo"><span className="ig-kpi-rotulo">Folga antes de faltar</span><IconeKpi chave="balanca" /></span>
-            <strong className="ig-num"><PercentualAnimado valor={folga} /></strong>
-            <small>O custeio pode subir isso sem reajustar a taxa</small>
+          <div className={`rf-kpi ${deficit >= 0 ? 'rf-ok' : 'rf-atencao'}`}>
+            <span>{deficit >= 0 ? 'Sobra no período' : 'Falta no período'}</span>
+            <strong>{reaisCurto.format(Math.abs(deficit * meses.length))}</strong>
+            <small>{reaisCurto.format(Math.abs(deficit))} por mês</small>
           </div>
-        )}
-      </section>
+          <div className="rf-kpi rf-neutro">
+            <span>Por unidade</span>
+            <strong>{reais.format(Math.abs(diferenca))}</strong>
+            <small>
+              {diferenca >= 0 ? 'sobram' : 'faltam'} · paga {reais.format(exercicio.taxaPorUnidade ?? 0)} ·
+              custa {reais.format(exercicio.custeioPorUnidade ?? 0)}
+            </small>
+          </div>
+        </section>
 
-      {cobertura >= 100 && (
-        <section className="perfis-bloco" aria-labelledby="tes-folga">
-          <header className="perfis-faixa"><IconeKpi chave="balanca" /><h2 id="tes-folga">Como a conta fecha</h2></header>
-          <div className="perfis-conteudo">
-            <p>
-              A taxa associativa e a verba de investimento, somadas, pagam <strong>{pct(cobertura)}</strong> do
-              custeio, com sobra de cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>.
-              As receitas extraordinárias e o fundo de reserva ficam por cima disso.
-            </p>
-            <p className="fin-nota">
+        <div className="rf-grade">
+          <section className="rf-painel" aria-labelledby="rf-confronto">
+            <h2 id="rf-confronto">Receita e custeio, mês a mês <small>o número acima é a cobertura</small></h2>
+            <ColunasDoMes
+              titulo="Receita e custeio de cada competência, com a cobertura"
+              meses={meses.map((m) => ({
+                rotulo: curto(m.competencia),
+                receita: m.receitaUnificada,
+                custeio: m.custeio,
+                cobertura: m.cobertura,
+              }))}
+            />
+            <div className="rf-legenda">
+              <span><i style={{ background: 'var(--rf-verde)' }} />Receita (taxa + investimento)</span>
+              <span><i style={{ background: 'var(--rf-ouro)' }} />Custeio coberto</span>
+              <span><i style={{ background: 'var(--rf-vermelho)' }} />Custeio acima da receita</span>
+            </div>
+            <p className="rf-nota">
               A cobertura é do realizado: um gasto grande que não se repete derruba o mês em que caiu,
-              sem dizer nada sobre o ano seguinte. Para dimensionar a taxa, o orçamento tira esses itens
-              da base.
+              sem dizer nada sobre o ano seguinte. Para dimensionar a taxa, o orçamento tira esses itens da base.
             </p>
-          </div>
-        </section>
-      )}
+          </section>
 
-      {cobertura < 100 && (
-        <section className="perfis-bloco" aria-labelledby="tes-alerta">
-          <header className="perfis-faixa"><IconeKpi chave="alerta" /><h2 id="tes-alerta">De onde vem a diferença</h2></header>
-          <div className="perfis-conteudo">
-            <p>
-              A taxa associativa e a verba de investimento, somadas, pagam <strong>{pct(cobertura)}</strong> do
-              custeio. O restante, cerca de <strong>{reaisCurto.format(Math.abs(deficit))} por mês</strong>, vem
-              de receitas que não estão previstas: juros, taxa de uso do Golden Gourmet, rendimento de
-              aplicação, ressarcimento.
+          <section className="rf-painel" aria-labelledby="rf-origem">
+            <h2 id="rf-origem">De onde vem o dinheiro <small>{reaisCurto.format(arrecadado)}</small></h2>
+            {origens.map((o) => (
+              <BarraValor
+                key={o.nome}
+                nome={o.nome}
+                valor={o.valor}
+                participacao={(o.valor / arrecadado) * 100}
+                casas={0}
+                cor={o.cor}
+                formatar={reaisCurto.format}
+              />
+            ))}
+            <p className="rf-nota">
+              Total de {meses.length} {meses.length === 1 ? 'mês' : 'meses'}. O fundo de reserva tem destinação
+              do estatuto e fica fora da conta de custeio.
             </p>
-            <p className="fin-nota">
-              Receita extraordinária paga conta no mês em que aparece, mas não se pode contar com ela
-              para dimensionar a operação do ano. É isso que o reajuste ao lado corrige.
+          </section>
+        </div>
+
+        <div className="rf-grade rf-grade-tres">
+          <section className="rf-painel rf-largo" aria-labelledby="rf-composicao">
+            <h2 id="rf-composicao">Em que o dinheiro é gasto <small>soma do período</small></h2>
+            {composicao.map((g, i) => (
+              <BarraRelativa
+                key={g.nome}
+                nome={g.nome}
+                valor={g.valor}
+                participacao={g.participacao}
+                maior={maiorCusteio}
+                cor={CORES_GRUPO[i % CORES_GRUPO.length]!}
+                formatar={reaisCurto.format}
+              />
+            ))}
+            <p className="rf-nota">
+              {composicao.length} grupos · {reaisCurto.format(exercicio.custeio)} em {meses.length}{' '}
+              {meses.length === 1 ? 'mês' : 'meses'}. São somas do período, não médias mensais.
             </p>
-          </div>
-        </section>
-      )}
+          </section>
 
-      <div className="ig-paineis ig-paineis-tesouraria">
-        <section className="ig-painel" aria-labelledby="tes-composicao">
-          <h3 id="tes-composicao">Em que o dinheiro é gasto</h3>
-          <BarrasRotuladas
-            titulo="Composição do custeio no período"
-            formatar={reaisCurto.format}
-            fatias={composicao.map((c, i) => ({
-              rotulo: c.nome,
-              valor: Math.round(c.valor),
-              cor: CORES[i % CORES.length]!,
-            }))}
-          />
-          <div className="ig-painel-rodape">
-            {/* Os valores são a soma do período, não a média: dizer qual é evita
-                que alguém os compare com o custo mensal por unidade. */}
-            <span>
-              {composicao.length} grupos · total de {meses.length} meses, {reaisCurto.format(Math.round(exercicio.custeio))}
-            </span>
-          </div>
-        </section>
-
-        <section className="ig-painel" aria-labelledby="tes-confronto">
-          <h3 id="tes-confronto">Taxa contra custeio, mês a mês</h3>
-          <ColunasComparadas
-            meses={meses.map((m) => ({ mes: m.competencia, valores: [m.receitaUnificada, m.custeio] }))}
-            series={[{ rotulo: 'Taxa + investimento', cor: '#3b7bb5' }, { rotulo: 'Custeio', cor: '#c0504d' }]}
-            formatar={(v) => reaisCurto.format(v)}
-          />
-          <div className="ig-painel-rodape">
-            <span>Quando a coluna vermelha passa da azul, o mês fechou no vermelho</span>
-          </div>
-        </section>
-
-        <section className="ig-painel" aria-labelledby="tes-cobertura-mes">
-          <h3 id="tes-cobertura-mes">Cobertura ao longo do ano</h3>
-          <Tendencia
-            pontos={meses.map((m) => Math.round(m.cobertura ?? 0))}
-            rotulos={meses.map((m) => `${m.competencia.slice(5)}/${m.competencia.slice(2, 4)}`)}
-            cor={cobertura >= 100 ? '#3f8a5c' : '#c0504d'}
-            base="ajustada"
-          />
-          <dl className="ctb-linhas">
-            <div><dt>Melhor mês</dt><dd>{melhor(meses)}</dd></div>
-            <div><dt>Pior mês</dt><dd>{pior(meses)}</dd></div>
-            <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura)} · {nomeMes(ultimo.competencia)}</dd></div>
-          </dl>
-        </section>
-
-        <section className="ig-painel" aria-labelledby="tes-origem">
-          <h3 id="tes-origem">De onde vem o dinheiro</h3>
-          <BarrasRotuladas
-            titulo="Origem dos recursos no período"
-            formatar={reaisCurto.format}
-            fatias={[
-              { rotulo: 'Taxa associativa', valor: Math.round(exercicio.receitaOrdinaria), cor: '#3b7bb5' },
-              { rotulo: 'Verba de investimento', valor: Math.round(exercicio.verbaInvestimento), cor: '#3f8a5c' },
-              { rotulo: 'Receitas extraordinárias', valor: Math.round(exercicio.receitaExtraordinaria), cor: '#5b8c7d' },
-              { rotulo: 'Fundo de reserva', valor: Math.round(exercicio.fundoDeReserva), cor: '#c9a040' },
-            ].filter((f) => f.valor > 0)}
-          />
-          <div className="ig-painel-rodape">
-            <span>
-              Total de {meses.length} meses,{' '}
-              {reaisCurto.format(
-                Math.round(exercicio.receitaUnificada + exercicio.receitaExtraordinaria + exercicio.fundoDeReserva),
-              )}
-              {' '}· o fundo de reserva tem destinação do estatuto e fica fora da conta de custeio
-            </span>
-          </div>
-        </section>
-      </div>
-
-      {caixa && (
-        <section className="perfis-bloco" aria-labelledby="tes-caixa">
-          <header className="perfis-faixa">
-            <IconeKpi chave="moeda" />
-            <h2 id="tes-caixa">Quando o dinheiro anda</h2>
-          </header>
-          <div className="perfis-conteudo">
-            <p className="ctb-nota-bloco">
-              Os números acima são de competência: dizem se a taxa cobre o custeio. Os de
-              baixo são de caixa: dizem se o dinheiro está na conta quando a despesa vence.
-              Uma compra parcelada entra inteira na competência e sai do caixa aos poucos.
+          {/* Custo, pagamento e diferença são a mesma conta repartida em três:
+              750 mais 21 dá 771. Juntos num gráfico, a relação entre eles se vê
+              de uma vez, em vez de o leitor ter de fazer a subtração. */}
+          <section className="rf-painel" aria-labelledby="rf-unidade">
+            <h2 id="rf-unidade">Cada unidade, por mês</h2>
+            <ColunasDeValor
+              titulo="O que a unidade custa e o que ela paga"
+              formatar={reaisCurto.format}
+              colunas={[
+                { rotulo: 'Custa', valor: Math.round(exercicio.custeioPorUnidade ?? 0), cor: 'var(--rf-ouro)' },
+                { rotulo: 'Paga', valor: Math.round(exercicio.taxaPorUnidade ?? 0), cor: 'var(--rf-verde)' },
+              ]}
+              diferenca={{ rotulo: diferenca >= 0 ? 'Sobram' : 'Faltam', valor: diferenca, positiva: diferenca >= 0 }}
+            />
+            <p className="rf-nota">
+              Taxa e verba de investimento, líquidas do desconto de pontualidade, divididas pelas{' '}
+              {unidades} unidades cadastradas.
             </p>
-            <dl className="ctb-linhas">
-              <div>
-                <dt>Saldo em conta</dt>
-                <dd className={caixa.saldoAtual < 0 ? 'ctb-alerta' : undefined}>
-                  {reaisCurto.format(caixa.saldoAtual)}
-                </dd>
-              </div>
-              <div>
-                <dt>Já comprometido</dt>
-                <dd>{caixa.aPagar === 0 ? 'nada em aberto' : reaisCurto.format(caixa.aPagar)}</dd>
-              </div>
-              <div>
-                <dt>Sobra livre</dt>
-                <dd className={caixa.saldoLivre < 0 ? 'ctb-alerta' : undefined}>
-                  {reaisCurto.format(caixa.saldoLivre)}
-                </dd>
-              </div>
-              <div>
-                <dt>Saída média por mês</dt>
-                <dd>{reaisCurto.format(caixa.saidaMensalMedia)}</dd>
-              </div>
-              {caixa.mesesDeFolga !== null && (
+          </section>
+        </div>
+
+        <div className="rf-grade">
+          {caixa ? (
+            <section className="rf-painel" aria-labelledby="rf-caixa">
+              <h2 id="rf-caixa">Quando o dinheiro anda <small>regime de caixa</small></h2>
+              <dl className="rf-lista">
                 <div>
-                  <dt>Folga no ritmo atual</dt>
-                  <dd className={caixa.mesesDeFolga < 1 ? 'ctb-alerta' : undefined}>
-                    {caixa.mesesDeFolga < 0.05
-                      ? 'nenhuma'
-                      : `${caixa.mesesDeFolga.toFixed(1).replace('.', ',')} ${caixa.mesesDeFolga < 2 ? 'mês' : 'meses'}`}
-                  </dd>
+                  <dt>Saldo em conta</dt>
+                  <dd className={caixa.saldoAtual < 0 ? 'rf-menos' : undefined}>{reaisCurto.format(caixa.saldoAtual)}</dd>
+                </div>
+                <div>
+                  <dt>Já comprometido</dt>
+                  <dd>{caixa.aPagar === 0 ? 'nada em aberto' : reaisCurto.format(caixa.aPagar)}</dd>
+                </div>
+                <div>
+                  <dt>Sobra livre</dt>
+                  <dd className={caixa.saldoLivre < 0 ? 'rf-menos' : undefined}>{reaisCurto.format(caixa.saldoLivre)}</dd>
+                </div>
+                <div><dt>Saída média por mês</dt><dd>{reaisCurto.format(caixa.saidaMensalMedia)}</dd></div>
+                {caixa.mesesDeFolga !== null && (
+                  <div>
+                    <dt>Folga no ritmo atual</dt>
+                    <dd className={caixa.mesesDeFolga < 1 ? 'rf-menos' : undefined}>
+                      {caixa.mesesDeFolga < 0.05
+                        ? 'nenhuma'
+                        : `${caixa.mesesDeFolga.toFixed(1).replace('.', ',')} ${caixa.mesesDeFolga < 2 ? 'mês' : 'meses'}`}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {caixa.saldoLivre < 0 && (
+                <div className="rf-destaque">
+                  <span>Comprometido além do que há em conta</span>
+                  <b>{reaisCurto.format(caixa.saldoLivre)}</b>
                 </div>
               )}
-            </dl>
+              {caixa.piorTrimestre && caixa.piorTrimestre.resultado < 0 && (
+                <p className="rf-nota">
+                  O trimestre que mais consumiu caixa foi {nomeMes(caixa.piorTrimestre.de)} a{' '}
+                  {nomeMes(caixa.piorTrimestre.ate)}, com {reaisCurto.format(Math.abs(caixa.piorTrimestre.resultado))} a
+                  menos. Vale olhar o que se concentrou aí antes de repetir o calendário no ano seguinte.
+                </p>
+              )}
+              <p className="rf-nota">
+                Os números acima são de competência: dizem se a taxa cobre o custeio. Estes são de caixa:
+                dizem se o dinheiro está na conta quando a despesa vence. Uma compra parcelada entra
+                inteira na competência e sai do caixa aos poucos.
+              </p>
+            </section>
+          ) : (
+            <section className="rf-painel" aria-labelledby="rf-caixa-vazio">
+              <h2 id="rf-caixa-vazio">Quando o dinheiro anda</h2>
+              <p className="rf-nota">
+                O caixa do exercício ainda não foi carregado. Com ele, este painel mostra se o dinheiro
+                está na conta quando a despesa vence — que é outra pergunta, diferente da cobertura acima.
+              </p>
+            </section>
+          )}
 
-            {caixa.piorTrimestre && caixa.piorTrimestre.resultado < 0 && (
-              <p className="ctb-nota-bloco">
-                O trimestre que mais consumiu caixa foi {nomeMes(caixa.piorTrimestre.de)} a{' '}
-                {nomeMes(caixa.piorTrimestre.ate)}, com {reaisCurto.format(Math.abs(caixa.piorTrimestre.resultado))}{' '}
-                a menos. Vale olhar o que se concentrou aí antes de repetir o calendário no ano seguinte.
+          <section className="rf-painel" aria-labelledby="rf-leitura">
+            <h2 id="rf-leitura">O que isso quer dizer</h2>
+            <dl className="rf-lista">
+              <div>
+                <dt>{precisaReajuste ? 'Falta na taxa de cada unidade' : 'Folga antes de faltar'}</dt>
+                <dd>{precisaReajuste ? reais.format(Math.abs(diferenca)) : pct(folga)}</dd>
+              </div>
+              <div><dt>Melhor mês de cobertura</dt><dd>{pct(melhorMes.cobertura, 0)} · {curto(melhorMes.competencia)}</dd></div>
+              <div><dt>Pior mês de cobertura</dt><dd>{pct(piorMes.cobertura, 0)} · {curto(piorMes.competencia)}</dd></div>
+              <div><dt>Último apurado</dt><dd>{pct(ultimo.cobertura, 0)} · {nomeMes(ultimo.competencia)}</dd></div>
+              {maiorGrupo && (
+                <div><dt>Maior grupo de despesa</dt><dd>{maiorGrupo.nome} · {pct(maiorGrupo.participacao, 0)}</dd></div>
+              )}
+              <div><dt>Os dois maiores, somados</dt><dd>{pct(pessoalEEncargos, 0)} do custeio</dd></div>
+            </dl>
+            {precisaReajuste ? (
+              <p className="rf-nota">
+                A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio. O restante,
+                cerca de {reaisCurto.format(Math.abs(deficit))} por mês, vem de receitas que não estão
+                previstas: juros, taxa de uso do Golden Gourmet, rendimento de aplicação, ressarcimento.
+                Receita extraordinária paga conta no mês em que aparece, mas não se pode contar com ela
+                para dimensionar a operação do ano.
+              </p>
+            ) : (
+              <p className="rf-nota">
+                A taxa associativa e a verba de investimento pagam {pct(cobertura)} do custeio, com sobra de
+                cerca de {reaisCurto.format(Math.abs(deficit))} por mês — mas {pct(folga)} de folga é menos de
+                um mês de respiro. Os dois maiores grupos de despesa pesam {pct(pessoalEEncargos, 0)} do
+                custeio, e é neles que um reajuste de convenção bate primeiro.
               </p>
             )}
+          </section>
+        </div>
 
-            <div className="ig-tabela-rolavel">
-              <table className="ctb-tabela">
-                <caption className="ctb-legenda">Entradas e saídas da conta corrente, mês a mês</caption>
+        {caixa && caixa.meses.length > 0 && (
+          <div className="rf-grade" style={{ gridTemplateColumns: '1fr' }}>
+            <section className="rf-painel" aria-labelledby="rf-caixa-tabela">
+              <h2 id="rf-caixa-tabela">Entradas e saídas da conta corrente</h2>
+              <div className="rf-rolavel">
+                <table className="rf-tabela">
+                  <caption>Mês a mês, pelo que entrou e saiu da conta</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mês</th>
+                      <th scope="col">Entrou</th>
+                      <th scope="col">Saiu</th>
+                      <th scope="col">Resultado</th>
+                      <th scope="col">Saldo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {caixa.meses.map((m) => (
+                      <tr key={m.competencia}>
+                        <th scope="row">{nomeMes(m.competencia)}</th>
+                        <td>{reaisCurto.format(m.entradas)}</td>
+                        <td>{reaisCurto.format(m.saidas)}</td>
+                        <td className={corDoResultado(m.resultado)}>{reaisCurto.format(m.resultado)}</td>
+                        <td className={m.saldo < 0 ? 'rf-menos' : undefined}>{reaisCurto.format(m.saldo)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        )}
+
+        <div className="rf-grade" style={{ gridTemplateColumns: '1fr' }}>
+          <section className="rf-painel" aria-labelledby="rf-tabela">
+            <h2 id="rf-tabela">Mês a mês</h2>
+            <div className="rf-rolavel">
+              <table className="rf-tabela">
+                <caption>Taxa, custeio, cobertura e resultado de cada competência</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Mês</th>
-                    <th scope="col">Entrou</th>
-                    <th scope="col">Saiu</th>
+                    <th scope="col">Competência</th>
+                    <th scope="col">Taxa + invest.</th>
+                    <th scope="col">Custeio</th>
+                    <th scope="col">Cobertura</th>
                     <th scope="col">Resultado</th>
-                    <th scope="col">Saldo</th>
+                    <th scope="col">Investimento</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {caixa.meses.map((m) => (
+                  {meses.map((m) => (
                     <tr key={m.competencia}>
                       <th scope="row">{nomeMes(m.competencia)}</th>
-                      <td>{reaisCurto.format(m.entradas)}</td>
-                      <td>{reaisCurto.format(m.saidas)}</td>
-                      <td className={corDoResultado(m.resultado)}>
-                        {reaisCurto.format(m.resultado)}
-                      </td>
-                      <td className={m.saldo < 0 ? 'ctb-alerta' : undefined}>
-                        {reaisCurto.format(m.saldo)}
-                      </td>
+                      <td>{reaisCurto.format(m.receitaUnificada)}</td>
+                      <td>{reaisCurto.format(m.custeio)}</td>
+                      <td>{pct(m.cobertura)}</td>
+                      <td className={corDoResultado(m.sobraUnificada)}>{reaisCurto.format(m.sobraUnificada)}</td>
+                      <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
                     </tr>
                   ))}
+                  <tr className="rf-total">
+                    <th scope="row">Período</th>
+                    <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
+                    <td>{reaisCurto.format(exercicio.custeio)}</td>
+                    <td>{pct(cobertura)}</td>
+                    <td className={corDoResultado(exercicio.resultadoOperacional)}>
+                      {reaisCurto.format(exercicio.resultadoOperacional)}
+                    </td>
+                    <td>{reaisCurto.format(exercicio.investimento)}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        </div>
 
-      <section className="perfis-bloco" aria-labelledby="tes-tabela">
-        <header className="perfis-faixa"><IconeKpi chave="fundo" /><h2 id="tes-tabela">Mês a mês</h2></header>
-        <div className="perfis-conteudo">
-          <div className="ig-tabela-rolavel">
-          <table className="ctb-tabela">
-            <caption className="sr-only">Taxa, custeio, cobertura e resultado de cada competência</caption>
-            <thead>
-              <tr>
-                <th scope="col">Competência</th>
-                <th scope="col">Taxa + invest.</th>
-                <th scope="col">Custeio</th>
-                <th scope="col">Cobertura</th>
-                <th scope="col">Resultado</th>
-                <th scope="col">Investimento</th>
-              </tr>
-            </thead>
-            <tbody>
-              {meses.map((m) => (
-                <tr key={m.competencia}>
-                  <th scope="row">{nomeMes(m.competencia)}</th>
-                  <td>{reaisCurto.format(m.receitaUnificada)}</td>
-                  <td>{reaisCurto.format(m.custeio)}</td>
-                  <td>{pct(m.cobertura)}</td>
-                  <td className={corDoResultado(m.resultadoOperacional)}>
-                    {reaisCurto.format(m.resultadoOperacional)}
-                  </td>
-                  <td>{m.investimento ? reaisCurto.format(m.investimento) : '—'}</td>
-                </tr>
-              ))}
-              <tr className="ctb-grupo">
-                <th scope="row">Período</th>
-                <td>{reaisCurto.format(exercicio.receitaUnificada)}</td>
-                <td>{reaisCurto.format(exercicio.custeio)}</td>
-                <td>{pct(cobertura)}</td>
-                <td className={corDoResultado(exercicio.resultadoOperacional)}>
-                  {reaisCurto.format(exercicio.resultadoOperacional)}
-                </td>
-                <td>{reaisCurto.format(exercicio.investimento)}</td>
-              </tr>
-            </tbody>
-          </table>
-          </div>
-          <p className="fin-nota">
+        <footer className="rf-rodape">
+          <p>
             Este painel é a leitura de gestão da associação, feita sob medida para o Golden Park. A
             prestação de contas oficial continua sendo a que a administradora emite, no plano de contas
             padrão que ela usa para os condomínios que atende. Os dois partem dos mesmos lançamentos.
           </p>
-          <p className="fin-nota">
-            A arrecadação soma a taxa associativa e a verba de investimento: é o que o morador paga
-            para a associação operar. O fundo de reserva fica fora, porque o estatuto lhe dá destinação
-            própria, e a taxa extraordinária também, porque pertence ao projeto que a aprovou.
-            Custeio é o que mantém a associação funcionando; compra de patrimônio e financiamento ficam
-            fora dele. O custo por unidade considera as {unidades} unidades cadastradas.
+          <p>
+            A arrecadação soma a taxa associativa e a verba de investimento: é o que o morador paga para a
+            associação operar. O fundo de reserva fica fora, porque o estatuto lhe dá destinação própria, e
+            o aporte também, porque pertence ao projeto que o aprovou. Custeio é o que mantém a associação
+            funcionando; compra de patrimônio e financiamento ficam fora dele.
           </p>
-        </div>
-      </section>
+        </footer>
+      </div>
     </div>
   );
 }
-
-const melhor = (meses: { competencia: string; cobertura: number | null }[]) => {
-  const m = meses.reduce((a, b) => ((b.cobertura ?? 0) > (a.cobertura ?? 0) ? b : a));
-  return `${pct(m.cobertura)} · ${nomeMes(m.competencia)}`;
-};
-
-const pior = (meses: { competencia: string; cobertura: number | null }[]) => {
-  const m = meses.reduce((a, b) => ((b.cobertura ?? 0) < (a.cobertura ?? 0) ? b : a));
-  return `${pct(m.cobertura)} · ${nomeMes(m.competencia)}`;
-};

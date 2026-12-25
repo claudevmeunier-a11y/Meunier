@@ -898,3 +898,11 @@
   é o vão que ela mede; as colunas se aproximaram.
 - Percentuais com vírgula decimal. toFixed sempre escreve ponto, e "102.8%" em
   português se lê como separador de milhar: pareciam cento e dois mil por cento.
+
+## Radar financeiro no layout de painel
+- A tela da tesouraria passou ao layout de painel aprovado, com a superfície escura
+  registrada no DESIGN_SYSTEM (seção 17) como variante desta tela só. Estilos em
+  `src/site/radar.css`, atrás de tokens; peças próprias em `src/site/radar.tsx`.
+- A coluna "Resultado" do mês mostrava dez meses negativos sob um total positivo: o mês
+  comparava só a taxa com o custeio e o período comparava taxa mais investimento. O painel
+  passou a expor `sobraUnificada`, na mesma base da cobertura que está ao lado.

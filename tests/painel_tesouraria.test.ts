@@ -55,6 +55,24 @@ describe('painel da tesouraria', () => {
     expect(m.cobertura).toBeCloseTo(91.67, 1);
   });
 
+  it('a sobra do mês fecha com a cobertura do próprio mês', () => {
+    // A cobertura compara a receita unificada com o custeio; o resultado tinha de
+    // comparar os mesmos dois números. Com 1100 contra 1200, cobertura abaixo de
+    // 100 e sobra negativa dizem a mesma coisa.
+    const m = montarPainel([mes('2026-01')], plano, dePara, 10).meses[0]!;
+    expect(m.sobraUnificada).toBe(-100);
+    expect(m.cobertura! < 100).toBe(true);
+    expect(m.sobraUnificada < 0).toBe(true);
+  });
+
+  it('as sobras dos meses somam a sobra do período', () => {
+    // Os dez meses da tela somavam negativo sob um total positivo, porque o mês
+    // contava só a taxa e o período contava taxa mais investimento.
+    const p = montarPainel([mes('2026-01'), mes('2026-02', 1300)], plano, dePara, 10);
+    const somaDosMeses = p.meses.reduce((t, m) => t + m.sobraUnificada, 0);
+    expect(somaDosMeses).toBeCloseTo(p.exercicio.resultadoOperacional, 2);
+  });
+
   it('o fundo de reserva fica fora da arrecadação que paga a operação', () => {
     const p = montarPainel([mes('2026-01')], plano, dePara, 10);
     const m = p.meses[0]!;

@@ -41,6 +41,13 @@ export type MesPainel = IndicadoresMes & {
   taxaPorUnidade: number | null;
   /** Composição do custeio por bloco do plano gerencial. */
   porAgrupamento: { nome: string; valor: number }[];
+  /**
+   * Receita unificada menos custeio. Difere de resultadoOperacional, que vem dos
+   * indicadores e conta só a taxa: aqui a verba de investimento entra, na mesma
+   * base da cobertura acima. Sem isso a linha se contradiz — cobertura de 101%
+   * ao lado de um resultado negativo — e os meses não somam o total do período.
+   */
+  sobraUnificada: number;
 };
 
 export type PainelTesouraria = {
@@ -129,6 +136,7 @@ export function montarPainel(
         receitaUnificada: reais(unificadaC),
         fundoDeReserva: reais(reservaC),
         cobertura: custeioC > 0 ? (unificadaC / custeioC) * 100 : null,
+        sobraUnificada: reais(unificadaC - custeioC),
         receitaExtraordinaria: reais(extraordinaria),
         coberturaTotal: custeioC > 0 ? ((unificadaC + extraordinaria) / custeioC) * 100 : null,
         dependenciaExtraordinaria: custeioC > 0 ? (Math.max(0, custeioC - unificadaC) / custeioC) * 100 : null,

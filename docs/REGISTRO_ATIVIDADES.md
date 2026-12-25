@@ -475,3 +475,27 @@ validada comparando os campos extraídos dos cinco PDFs da amostra com a leitura
 referência: os cinco batem. Duas diferenças apareceram no caminho e foram corrigidas na
 leitura, não na remontagem — a limpeza da chave da NF-e levava junto o CNPJ seguinte, e o
 CNPJ colado ao texto vizinho deixava de ser reconhecido.
+
+## 24/12/2026 — Radar financeiro no layout de painel
+
+A tela da tesouraria passou a usar o layout de painel aprovado: cabeçalho com período e
+unidades, faixa de indicadores, painéis em grade e as tabelas ao pé. O desenho foi
+aprovado a partir de um protótipo montado com os dados reais de produção — os dez
+demonstrativos de 2026 rodados pelo próprio `montarPainel`, cujos números conferem com a
+tela ao centavo.
+
+A superfície escura está registrada no DESIGN_SYSTEM, seção 17, como variante autorizada
+desta tela só. Os estilos ficam em `src/site/radar.css`, atrás de tokens `--rf-*`; os
+infográficos compartilhados continuam os mesmos, porque leem `--ig-*`, que dentro de `.rf`
+recebem a versão escura.
+
+Um defeito apareceu ao conferir a tela montada: a coluna "Resultado" mostrava dez meses
+negativos sob um total positivo. O mês vinha de `calcularIndicadores`, que compara só a
+taxa com o custeio, enquanto o período compara taxa mais investimento — duas definições
+com o mesmo nome. A cobertura do mês, ao lado, já usava a base ampla, então a linha se
+contradizia: 101,4% de cobertura com resultado negativo. O painel passou a expor
+`sobraUnificada` por mês, na mesma base da cobertura, com dois testes: um de que a sobra
+do mês fecha com a cobertura dele, outro de que os meses somam o período.
+
+Nada foi perdido da tela anterior: as duas tabelas, as notas de rodapé e o aviso de
+permissão continuam, no visual novo.
