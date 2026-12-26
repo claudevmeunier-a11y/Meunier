@@ -2,6 +2,7 @@ import { CabecalhoPagina } from '@/src/site/cabecalho_pagina';
 import { lerTokenAcao, visitaDoLink } from '@/src/servicos/food_truck_link_email';
 import { obterPool } from '@/src/nucleo/pool';
 import { executarAcaoLinkAcao } from './acoes';
+import { CienteRegras } from '@/app/portal/food-truck/ciente-regras';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Visita do Food Truck · Golden Park Ecolazer Residence', robots: { index: false, follow: false } };
@@ -64,6 +65,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <p>{confirmar
               ? `Toque no botão para confirmar que o ${v.nome} virá hoje.`
               : `Toque no botão para cancelar a visita. Cancelando até as ${v.horaLimite}h, não há falta.`}</p>
+            {confirmar && <CienteRegras />}
             <button className={confirmar ? 'botao' : 'botao botao-perigo'} type="submit">{confirmar ? 'Confirmar presença' : 'Cancelar a visita'}</button>
           </form>
         )}

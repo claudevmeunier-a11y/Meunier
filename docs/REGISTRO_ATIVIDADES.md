@@ -1099,3 +1099,9 @@ Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez po
 
 ## 26/12/2026 — Logo centralizada nos e-mails (Claude Code)
 Pedido do dono. Ajuste no cabeçalho de `htmlDoAviso` (`src/servicos/email_visual.ts`).
+
+## 26/12/2026 — Concordância obrigatória e teste de ponta a ponta do Food Truck (Claude Code)
+Pedido do dono. Percurso testado no navegador com dados sintéticos: ficha, bloqueio antes da
+aprovação, aprovação, agendamento, visão da administração, cancelamento e as telas dos dois acessos.
+O Google Agenda foi simulado (não há credencial no teste). Sem o Google, o agendamento falha por
+inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e envio de e-mails.

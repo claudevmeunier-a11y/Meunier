@@ -1,5 +1,10 @@
 # Changelog
 
+## 26/12/2026 — Concordância com as Regras de uso em toda confirmação
+- Agendar, confirmar vaga liberada pela fila e confirmar presença pelo link do e-mail passam a exigir
+  "Li e concordo com as Regras de uso", com conferência no servidor.
+- O link do agendamento abre a tela de Regras de uso (antes apontava para o PDF, que não existe).
+
 ## 26/12/2026 — Logo centralizada nos e-mails
 - A logo fica ao centro do cabeçalho em todos os e-mails visuais do Food Truck. O lembrete de
   confirmação já era assim.

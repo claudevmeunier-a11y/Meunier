@@ -11,6 +11,7 @@ import { lerFicha } from '@/src/servicos/food_truck_ficha';
 import { situacaoFila } from '@/src/servicos/food_truck_fila';
 import { agendarAcao, cancelarVisitaAcao, confirmarVagaAcao, entrarFilaAcao, recusarVagaAcao, sairDaFilaAcao } from '../acoes';
 import { AcaoConfirmada } from '../acao-confirmada';
+import { CienteRegras } from '../ciente-regras';
 import { bloqueioPorCadastro } from '@/src/servicos/food_truck_aprovacao';
 import { capacidadeDiaria, parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
 import { CalendarioVagas } from '../calendario-vagas';
@@ -251,6 +252,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <form action={confirmarVagaAcao}>
                     <input type="hidden" name="data" value={dataSelecionada} />
                     <input type="hidden" name="fila" value={situacaoDaFila.minha.id} />
+                    <CienteRegras />
                     <button className="ft-agendar-minha" type="submit">Confirmar vaga liberada</button>
                   </form>
                   <form action={recusarVagaAcao}>
@@ -263,10 +265,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 <div className="ft-acao-dia ft-acao-par">
                   <form action={agendarAcao} id="form-agendar" className="ft-ciente-form">
                     <input type="hidden" name="data" value={dataSelecionada} />
-                    <label className="ft-ciente">
-                      <input type="checkbox" name="cienteRegras" required />
-                      <span>Li o <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">Regras de uso do Food Truck</a> e estou ciente das regras de agendamento.</span>
-                    </label>
+                    <CienteRegras />
                   </form>
                   <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Agendar visita</button>
                   <a className="ft-btn-par ft-btn-cancelar" href={`/portal/food-truck/agendar?mes=${ano}-${String(mes).padStart(2, '0')}&data=`}>Cancelar</a>
