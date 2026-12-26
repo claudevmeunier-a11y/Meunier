@@ -1131,4 +1131,7 @@ alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testad
 Pedido do dono. `/admin/projetos` passa a ter o formato do Administrativo (calendário com as vistorias e um
 bloco por tela permitida, inclusive Aviso de saída). A lista de projetos foi para `/admin/projetos/cadastro`.
 Publicada antes, no mesmo dia: a Agenda de vistorias (PR #213, migração 0138), com 63 casas e os itens OB.
-O painel ainda não foi publicado.
+Painel publicado em seguida, com autorização do dono.
+
+## 26/12/2026 — Requisitos de Documentos registrados (Claude Code)
+Só documentação, em PENDENCIAS. Nada implementado.

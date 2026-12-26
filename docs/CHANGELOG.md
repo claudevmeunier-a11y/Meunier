@@ -1,7 +1,10 @@
 # Changelog
 
-## Painel do Setor de Obras (26/12/2026) — ainda não publicado
+## Painel do Setor de Obras (26/12/2026) — publicado
 - Tela inicial do setor com calendário de vistorias e botões conforme a permissão da conta.
+
+## 26/12/2026 — Requisitos de Documentos
+- Registrados em PENDENCIAS para planejamento. Sem mudança no sistema.
 
 ## 26/12/2026 — Agendamento não depende do Google; fornecedores sem e-mail
 - Se o Google Agenda falhar, a visita é reservada assim mesmo e a rotina do Food Truck publica o
