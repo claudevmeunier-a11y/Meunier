@@ -1126,3 +1126,6 @@ Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jur
 Proposto pelo agente do Food Truck e aprovado pelo dono. A nova tentativa roda na rotina de hora em
 hora e **depende do `CRON_SECRET` em Production**; sem ele, a visita fica reservada e aparece no
 alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testado contra o Google real.
+
+## 26/12/2026 — Requisitos de Documentos registrados (Claude Code)
+Só documentação, em PENDENCIAS. Nada implementado.

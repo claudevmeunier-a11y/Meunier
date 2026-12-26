@@ -1,5 +1,8 @@
 # Changelog
 
+## 26/12/2026 — Requisitos de Documentos
+- Registrados em PENDENCIAS para planejamento. Sem mudança no sistema.
+
 ## 26/12/2026 — Agendamento não depende do Google; fornecedores sem e-mail
 - Se o Google Agenda falhar, a visita é reservada assim mesmo e a rotina do Food Truck publica o
   evento depois, sem duplicar. O fornecedor é avisado de que a agenda será atualizada mais tarde.
