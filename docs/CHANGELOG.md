@@ -1,5 +1,18 @@
 # Changelog
 
+## 26/12/2026
+- A tela principal da Diretoria passa a ser a **constelação dos setores**: o Golden Park no centro,
+  os onze setores em volta e as ligações que existem de verdade entre eles. Os setores em operação
+  são clicáveis e abrem o próprio módulo; apontar um setor acende as linhas dele.
+- O Administrativo segue com o painel em blocos no Início. São telas diferentes para trabalhos
+  diferentes: a Diretoria vê o conjunto, o Administrativo opera o dia a dia.
+- Quem entra com perfil de Diretoria cai direto na constelação.
+- O arranjo do desenho muda no celular (duas colunas), porque onze nomes não cabem em volta de um
+  círculo numa tela de 360 px.
+- O teste que proíbe `import` com extensão `.js` passa a varrer `src/` e `app/` inteiros. Antes
+  olhava só três arquivos escolhidos a dedo, e por isso deixou o erro voltar.
+- DESIGN_SYSTEM seção 19.
+
 
 ## Mapa de gestão do Golden Park (Diretoria)
 

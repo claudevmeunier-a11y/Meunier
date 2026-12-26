@@ -945,3 +945,32 @@ depois do push.
 Duas defesas contra a repetição: um teste barra import com `.js` nos arquivos do mapa, e ficou a
 lição de que `npm test` e `npm run typecheck` **não** pegam erro de resolução de módulo do
 Turbopack — só `npm run build` pega.
+
+## 26/12/2026 — Constelação dos setores (Claude Code)
+Pedido do dono: montar o layout em constelação visto num vídeo, com os setores da associação em
+volta do centro, e torná-lo a tela principal do login da Diretoria.
+
+Feito: `src/painel/constelacao.ts` (posições, ligações e motivos), `src/site/constelacao.tsx`
+(desenho, links e realce só em CSS), bloco `.cst-*` em `app/globals.css`, `/diretoria/mapa`
+trocada para a constelação, e a Diretoria passa a cair nela ao entrar.
+
+Decisões:
+- As posições são fixas, não calculadas. Um arranjo automático muda a cada mudança de dados, e
+  quem usa a tela todo dia precisa reencontrar cada setor no mesmo lugar.
+- Só três ligações são desenhadas como vivas (Food Truck–Administrativo, Food Truck–Agenda,
+  Administrativo–Agenda), porque só essas dá para apontar no código.
+- Nada de JavaScript: o realce ao apontar é `:has` no CSS.
+
+Erros cometidos e corrigidos no caminho, para não se repetirem:
+- Importei `./mapa_gestao.js` com extensão, exatamente o erro que tinha quebrado o build na véspera.
+  O teste que o pegaria só olhava três arquivos; agora varre `src/` e `app/`.
+- O nome do setor não clicava, só o pontinho. Pego ao dirigir a tela de verdade, não nos testes.
+- A linha prevista acendia em dourado ao apontar, igual às que já existem.
+- O banco de teste é recriado a cada `vitest`: semear a conta antes de rodar testes apaga a conta.
+
+Conferido no app rodando, com conta só de Diretoria: entra em `/diretoria/mapa`, 11 pontos,
+3 clicáveis, clicar no nome do Food Truck abre `/admin/food-truck`, o realce muda a linha de 1,6
+para 2 px, e de 360 a 1000 px nenhum nome sai do quadro nem encosta em outro.
+
+`npm test` 1087 passando, `npm run typecheck` limpo, `npm run build` completo.
+

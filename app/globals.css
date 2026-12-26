@@ -3061,3 +3061,109 @@ a.bloco-link:focus-visible { outline: 3px solid var(--pm-ouro-forte); outline-of
   .painel-mapa { padding: 14px; border-radius: 18px; }
   .painel-mapa-grade { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Constelação dos setores ---- */
+.cst {
+  --cst-ouro: #e3c27e;
+  --cst-ouro-forte: #f0cf80;
+  --cst-texto: #eceade;
+  --cst-fraco: #8da294;
+  position: relative;
+  border-radius: 24px;
+  padding: 6px 6px 44px;
+  background: radial-gradient(720px 500px at 50% 50%, #17402c 0%, #0e2a1d 54%, #06160f 100%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .18);
+  overflow: hidden;
+}
+.cst-topo { margin: 14px 0 0 16px; font-size: .95rem; font-weight: 700; color: var(--cst-texto); }
+.cst-desenho { display: block; width: 100%; height: auto; }
+
+.cst-raio { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
+.cst-raio-vivo { fill: none; stroke: rgba(240, 207, 128, .28); stroke-width: 1.3; }
+.cst-elo { fill: none; stroke: rgba(255, 255, 255, .05); stroke-width: 1; }
+.cst-elo-vivo { fill: none; stroke: rgba(159, 216, 173, .5); stroke-width: 1.6; stroke-dasharray: 5 6; }
+
+.cst-alvo { fill: transparent; }
+/* O nome do setor também clica: é nele que a pessoa mira, não no pontinho. */
+.cst-ativo { fill: var(--cst-ouro-forte); filter: url(#cst-brilho); }
+.cst-planejado, .cst-pronto { fill: #5b6f62; }
+.cst-rot { font-size: 15px; font-weight: 600; fill: var(--cst-texto); }
+.cst-rot-planejado, .cst-rot-pronto { font-size: 13.5px; font-weight: 500; fill: var(--cst-fraco); }
+.cst-centro { font-size: 17px; font-weight: 700; fill: #f3e6c6; }
+.cst-centro-sub { font-size: 9.5px; fill: #9fb0a4; letter-spacing: .22em; }
+
+/* Apontar um setor acende as linhas dele. Só CSS: a tela não precisa de JavaScript. */
+.cst-no { cursor: pointer; }
+.cst-no-parado { cursor: default; }
+a.cst-no:hover .cst-ponto, a.cst-no:focus-visible .cst-ponto { fill: #fff6dd; }
+a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
+.cst-no:focus { outline: none; }
+.cst-desenho:has(.cst-no-food_truck:hover) .cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-de-food_truck { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-administrativo:hover) .cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-de-administrativo { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-agenda:hover) .cst-de-agenda, .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-de-agenda { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-patrimonio:hover) .cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-de-patrimonio { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-obras:hover) .cst-de-obras, .cst-desenho:has(.cst-no-obras:focus-visible) .cst-de-obras { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-restaurante:hover) .cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-de-restaurante { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-juridico:hover) .cst-de-juridico, .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-de-juridico { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-morador:hover) .cst-de-morador, .cst-desenho:has(.cst-no-morador:focus-visible) .cst-de-morador { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-financeiro:hover) .cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-de-financeiro { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-seguranca:hover) .cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-de-seguranca { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-manutencao:hover) .cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-de-manutencao { stroke-opacity: .85; stroke-width: 2; }
+.cst-desenho:has(.cst-no-food_truck:hover) .cst-elo-vivo.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:hover) .cst-raio-vivo.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-elo-vivo.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-raio-vivo.cst-de-food_truck { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-administrativo:hover) .cst-elo-vivo.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:hover) .cst-raio-vivo.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-elo-vivo.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-raio-vivo.cst-de-administrativo { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-agenda:hover) .cst-elo-vivo.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:hover) .cst-raio-vivo.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-elo-vivo.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-raio-vivo.cst-de-agenda { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-patrimonio:hover) .cst-elo-vivo.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:hover) .cst-raio-vivo.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-elo-vivo.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-raio-vivo.cst-de-patrimonio { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-obras:hover) .cst-elo-vivo.cst-de-obras, .cst-desenho:has(.cst-no-obras:hover) .cst-raio-vivo.cst-de-obras, .cst-desenho:has(.cst-no-obras:focus-visible) .cst-elo-vivo.cst-de-obras, .cst-desenho:has(.cst-no-obras:focus-visible) .cst-raio-vivo.cst-de-obras { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-restaurante:hover) .cst-elo-vivo.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:hover) .cst-raio-vivo.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-elo-vivo.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-raio-vivo.cst-de-restaurante { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-juridico:hover) .cst-elo-vivo.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:hover) .cst-raio-vivo.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-elo-vivo.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-raio-vivo.cst-de-juridico { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-morador:hover) .cst-elo-vivo.cst-de-morador, .cst-desenho:has(.cst-no-morador:hover) .cst-raio-vivo.cst-de-morador, .cst-desenho:has(.cst-no-morador:focus-visible) .cst-elo-vivo.cst-de-morador, .cst-desenho:has(.cst-no-morador:focus-visible) .cst-raio-vivo.cst-de-morador { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-financeiro:hover) .cst-elo-vivo.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:hover) .cst-raio-vivo.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-elo-vivo.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-raio-vivo.cst-de-financeiro { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-seguranca:hover) .cst-elo-vivo.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:hover) .cst-raio-vivo.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-elo-vivo.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-raio-vivo.cst-de-seguranca { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-manutencao:hover) .cst-elo-vivo.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:hover) .cst-raio-vivo.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-elo-vivo.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-raio-vivo.cst-de-manutencao { stroke: var(--cst-ouro-forte); }
+.cst-desenho:has(.cst-no-food_truck:hover) .cst-elo.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:hover) .cst-raio.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-elo.cst-de-food_truck, .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-raio.cst-de-food_truck { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-administrativo:hover) .cst-elo.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:hover) .cst-raio.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-elo.cst-de-administrativo, .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-raio.cst-de-administrativo { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-agenda:hover) .cst-elo.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:hover) .cst-raio.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-elo.cst-de-agenda, .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-raio.cst-de-agenda { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-patrimonio:hover) .cst-elo.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:hover) .cst-raio.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-elo.cst-de-patrimonio, .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-raio.cst-de-patrimonio { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-obras:hover) .cst-elo.cst-de-obras, .cst-desenho:has(.cst-no-obras:hover) .cst-raio.cst-de-obras, .cst-desenho:has(.cst-no-obras:focus-visible) .cst-elo.cst-de-obras, .cst-desenho:has(.cst-no-obras:focus-visible) .cst-raio.cst-de-obras { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-restaurante:hover) .cst-elo.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:hover) .cst-raio.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-elo.cst-de-restaurante, .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-raio.cst-de-restaurante { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-juridico:hover) .cst-elo.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:hover) .cst-raio.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-elo.cst-de-juridico, .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-raio.cst-de-juridico { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-morador:hover) .cst-elo.cst-de-morador, .cst-desenho:has(.cst-no-morador:hover) .cst-raio.cst-de-morador, .cst-desenho:has(.cst-no-morador:focus-visible) .cst-elo.cst-de-morador, .cst-desenho:has(.cst-no-morador:focus-visible) .cst-raio.cst-de-morador { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-financeiro:hover) .cst-elo.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:hover) .cst-raio.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-elo.cst-de-financeiro, .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-raio.cst-de-financeiro { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-seguranca:hover) .cst-elo.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:hover) .cst-raio.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-elo.cst-de-seguranca, .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-raio.cst-de-seguranca { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+.cst-desenho:has(.cst-no-manutencao:hover) .cst-elo.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:hover) .cst-raio.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-elo.cst-de-manutencao, .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-raio.cst-de-manutencao { stroke: rgba(141, 162, 148, .55); stroke-width: 1.4; }
+
+.cst-legenda { position: absolute; left: 22px; bottom: 16px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .7rem; color: var(--cst-fraco); }
+.cst-chave::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.cst-chave-ativo::before { background: var(--cst-ouro-forte); }
+.cst-chave-previsto::before { background: #5b6f62; }
+.cst-chave-elo::before { width: 20px; height: 0; border-radius: 0; border-top: 1.6px dashed rgba(159, 216, 173, .75); vertical-align: 3px; }
+
+/* Entre o celular e a tela de trabalho o desenho ainda encolhe bastante: o texto compensa,
+   senão o nome do setor sai com uns 10 px. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .cst-largo .cst-rot { font-size: 22px; }
+  .cst-largo .cst-rot-planejado, .cst-largo .cst-rot-pronto { font-size: 20px; }
+  .cst-largo .cst-centro { font-size: 24px; }
+  .cst-largo .cst-centro-sub { font-size: 14px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .cst-largo .cst-rot { font-size: 18px; }
+  .cst-largo .cst-rot-planejado, .cst-largo .cst-rot-pronto { font-size: 16.5px; }
+  .cst-largo .cst-centro { font-size: 20px; }
+  .cst-largo .cst-centro-sub { font-size: 11.5px; }
+}
+/* Dois arranjos do mesmo desenho: o largo para telas de trabalho, o estreito para o celular. */
+.cst-estreito { display: none; }
+@media (max-width: 700px) {
+  .cst { padding-bottom: 64px; }
+  .cst-largo { display: none; }
+  .cst-estreito { display: block; }
+  /* O quadro estreito tem 700 de largura e cabe em ~345: o texto dobra para sair legível. */
+  .cst-estreito .cst-rot { font-size: 30px; }
+  .cst-estreito .cst-rot-planejado, .cst-estreito .cst-rot-pronto { font-size: 28px; }
+  .cst-estreito .cst-centro { font-size: 34px; }
+  .cst-estreito .cst-centro-sub { font-size: 17px; }
+  .cst-estreito .cst-ponto { r: 14; }
+  .cst-estreito .cst-ativo { r: 19; filter: url(#cst-brilho-e); }
+  .cst-estreito .cst-alvo { r: 46; }
+}

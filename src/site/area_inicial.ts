@@ -17,6 +17,9 @@ export async function areaInicialDoContexto(ctx: Contexto): Promise<string> {
   if (permissoes.has('gestao.mapa') && (permissoes.has('ocorrencias.administrar') || permissoes.has('servicos.decidir'))) {
     return '/admin/painel';
   }
+  // Diretoria: a tela dela é a constelação dos setores. Perfil de consulta, sem as permissões
+  // operacionais do administrador.
+  if (permissoes.has('gestao.mapa')) return '/diretoria/mapa';
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) return '/portal/food-truck';
   return '/portal';
 }

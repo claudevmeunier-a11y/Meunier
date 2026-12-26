@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { saudacaoSaoPaulo } from '../src/painel/datas.js';
 import { quandoEscrito, estadoDoModulo, estruturaDoMapa, ESTADOS_MODULO, ROTULO_ESTADO } from '../src/painel/mapa_gestao.js';
 import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, semMenuLateral } from '../src/painel/departamentos.js';
@@ -183,8 +184,9 @@ describe('mapa de gestão do Golden Park', () => {
 });
 
 describe('o painel acompanha o que está acontecendo', () => {
+  // O painel vive no Início do Administrativo; a tela da Diretoria é a constelação.
   it('a tela se atualiza sozinha a cada 30 segundos', () => {
-    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
+    const pagina = readFileSync('app/admin/painel/page.tsx', 'utf8');
     expect(pagina).toContain('RecarregarPeriodico');
     expect(pagina).toContain('segundos={30}');
     // Dados sempre frescos: a página não pode ser servida de cache.
@@ -217,7 +219,7 @@ describe('cabeçalho do painel', () => {
     expect(c).toContain('${saudacao}, ${nome}!');
     // Sem nome cadastrado, cumprimenta assim mesmo, em vez de deixar vírgula solta.
     expect(c).toContain('${saudacao}!');
-    const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
+    const pagina = readFileSync('app/admin/painel/page.tsx', 'utf8');
     expect(pagina).toContain('nomeDeBoasVindasDaConta');
     expect(pagina).toContain('saudacaoSaoPaulo()');
   });
@@ -252,11 +254,16 @@ describe('imports do mapa', () => {
    * O build de produção usa Turbopack, que não resolve import com extensão `.js` em TypeScript.
    * O typecheck e o vitest aceitam, então o erro só aparecia na Vercel, depois do push.
    */
-  it('nenhum import leva extensão .js', () => {
-    for (const arq of ['src/painel/mapa_gestao.ts', 'src/site/mapa-gestao.tsx', 'app/diretoria/mapa/page.tsx']) {
-      const linhas = readFileSync(arq, 'utf8').split('\n').filter((l) => /^import .*\.js';?$/.test(l.trim()));
-      expect(linhas, `${arq} importa com .js, e o Turbopack não resolve isso`).toEqual([]);
+  it('nenhum arquivo de src/ ou app/ importa com extensão .js', () => {
+    const arquivos = execSync("find src app -name '*.ts' -o -name '*.tsx'", { encoding: 'utf8' })
+      .split('\n').filter(Boolean);
+    const maus: string[] = [];
+    for (const arq of arquivos) {
+      for (const linha of readFileSync(arq, 'utf8').split('\n')) {
+        if (/^\s*import .*from '\.{1,2}\/[^']*\.js';?\s*$/.test(linha)) maus.push(`${arq}: ${linha.trim()}`);
+      }
     }
+    expect(maus, 'o Turbopack não resolve isto, e o build na Vercel quebra').toEqual([]);
   });
 });
 

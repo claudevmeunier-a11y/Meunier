@@ -3917,6 +3917,133 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .painel-mapa-atalhos a:focus-visible {
     outline: 3px solid var(--pm-ouro-forte)
 }
+:where(html[data-tema="escuro"]) .cst {
+    background: radial-gradient(720px 500px at 50% 50%, #17402c 0%, #0e2a1d 54%, #06160f 100%)
+}
+:where(html[data-tema="escuro"]) .cst-topo {
+    color: var(--cst-texto)
+}
+:where(html[data-tema="escuro"]) .cst-raio {
+    fill: none;
+    stroke: rgba(255, 255, 255, .07)
+}
+:where(html[data-tema="escuro"]) .cst-raio-vivo {
+    fill: none;
+    stroke: rgba(240, 207, 128, .28)
+}
+:where(html[data-tema="escuro"]) .cst-elo {
+    fill: none;
+    stroke: rgba(255, 255, 255, .05)
+}
+:where(html[data-tema="escuro"]) .cst-elo-vivo {
+    fill: none;
+    stroke: rgba(159, 216, 173, .5)
+}
+:where(html[data-tema="escuro"]) .cst-alvo {
+    fill: transparent
+}
+:where(html[data-tema="escuro"]) .cst-ativo {
+    fill: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-planejado, :where(html[data-tema="escuro"]) .cst-pronto {
+    fill: hsl(120 5% 76%)
+}
+:where(html[data-tema="escuro"]) .cst-rot {
+    fill: var(--cst-texto)
+}
+:where(html[data-tema="escuro"]) .cst-rot-planejado, :where(html[data-tema="escuro"]) .cst-rot-pronto {
+    fill: var(--cst-fraco)
+}
+:where(html[data-tema="escuro"]) .cst-centro {
+    fill: #f3e6c6
+}
+:where(html[data-tema="escuro"]) .cst-centro-sub {
+    fill: #9fb0a4
+}
+:where(html[data-tema="escuro"]) a.cst-no:hover .cst-ponto, :where(html[data-tema="escuro"]) a.cst-no:focus-visible .cst-ponto {
+    fill: #fff6dd
+}
+:where(html[data-tema="escuro"]) .cst-no:focus {
+    outline: none
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:hover) .cst-elo-vivo.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:hover) .cst-raio-vivo.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-elo-vivo.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-raio-vivo.cst-de-food_truck {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:hover) .cst-elo-vivo.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:hover) .cst-raio-vivo.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-elo-vivo.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-raio-vivo.cst-de-administrativo {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:hover) .cst-elo-vivo.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:hover) .cst-raio-vivo.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-elo-vivo.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-raio-vivo.cst-de-agenda {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:hover) .cst-elo-vivo.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:hover) .cst-raio-vivo.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-elo-vivo.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-raio-vivo.cst-de-patrimonio {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:hover) .cst-elo-vivo.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:hover) .cst-raio-vivo.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:focus-visible) .cst-elo-vivo.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:focus-visible) .cst-raio-vivo.cst-de-obras {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:hover) .cst-elo-vivo.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:hover) .cst-raio-vivo.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-elo-vivo.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-raio-vivo.cst-de-restaurante {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:hover) .cst-elo-vivo.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:hover) .cst-raio-vivo.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-elo-vivo.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-raio-vivo.cst-de-juridico {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:hover) .cst-elo-vivo.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:hover) .cst-raio-vivo.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:focus-visible) .cst-elo-vivo.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:focus-visible) .cst-raio-vivo.cst-de-morador {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:hover) .cst-elo-vivo.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:hover) .cst-raio-vivo.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-elo-vivo.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-raio-vivo.cst-de-financeiro {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:hover) .cst-elo-vivo.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:hover) .cst-raio-vivo.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-elo-vivo.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-raio-vivo.cst-de-seguranca {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:hover) .cst-elo-vivo.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:hover) .cst-raio-vivo.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-elo-vivo.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-raio-vivo.cst-de-manutencao {
+    stroke: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:hover) .cst-elo.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:hover) .cst-raio.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-elo.cst-de-food_truck, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-food_truck:focus-visible) .cst-raio.cst-de-food_truck {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:hover) .cst-elo.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:hover) .cst-raio.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-elo.cst-de-administrativo, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-administrativo:focus-visible) .cst-raio.cst-de-administrativo {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:hover) .cst-elo.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:hover) .cst-raio.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-elo.cst-de-agenda, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-agenda:focus-visible) .cst-raio.cst-de-agenda {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:hover) .cst-elo.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:hover) .cst-raio.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-elo.cst-de-patrimonio, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-patrimonio:focus-visible) .cst-raio.cst-de-patrimonio {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:hover) .cst-elo.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:hover) .cst-raio.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:focus-visible) .cst-elo.cst-de-obras, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-obras:focus-visible) .cst-raio.cst-de-obras {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:hover) .cst-elo.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:hover) .cst-raio.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-elo.cst-de-restaurante, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-restaurante:focus-visible) .cst-raio.cst-de-restaurante {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:hover) .cst-elo.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:hover) .cst-raio.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-elo.cst-de-juridico, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-juridico:focus-visible) .cst-raio.cst-de-juridico {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:hover) .cst-elo.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:hover) .cst-raio.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:focus-visible) .cst-elo.cst-de-morador, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-morador:focus-visible) .cst-raio.cst-de-morador {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:hover) .cst-elo.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:hover) .cst-raio.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-elo.cst-de-financeiro, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-financeiro:focus-visible) .cst-raio.cst-de-financeiro {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:hover) .cst-elo.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:hover) .cst-raio.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-elo.cst-de-seguranca, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-seguranca:focus-visible) .cst-raio.cst-de-seguranca {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:hover) .cst-elo.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:hover) .cst-raio.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-elo.cst-de-manutencao, :where(html[data-tema="escuro"]) .cst-desenho:has(.cst-no-manutencao:focus-visible) .cst-raio.cst-de-manutencao {
+    stroke: rgba(141, 162, 148, .55)
+}
+:where(html[data-tema="escuro"]) .cst-legenda {
+    color: var(--cst-fraco)
+}
+:where(html[data-tema="escuro"]) .cst-chave-ativo::before {
+    background: var(--cst-ouro-forte)
+}
+:where(html[data-tema="escuro"]) .cst-chave-previsto::before {
+    background: #5b6f62
+}
+:where(html[data-tema="escuro"]) .cst-chave-elo::before {
+    border-top: 1.6px dashed rgba(159, 216, 173, .75)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

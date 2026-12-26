@@ -145,3 +145,28 @@ para o padrão ser levado a outra tela sem copiar valor de cor.
 3. Bloco de assunto que ainda não tem tela **não vira link** para lugar nenhum.
 4. Nada de valor de cor solto na página: use as variáveis do contêiner.
 5. Depois de mexer em cores, rodar `npm run tema-escuro` e versionar o resultado.
+
+## 19. Constelação dos setores (padrão aprovado em 26/12/2026)
+
+Tela principal da Diretoria (`/diretoria/mapa`). O Golden Park no centro e os setores em volta,
+ligados pelo que conversa entre si. O Administrativo continua com o painel em blocos (seção 18):
+a Diretoria enxerga o conjunto, o Administrativo opera o dia a dia.
+
+| Classe | Papel |
+| --- | --- |
+| `.cst` | Quadro escuro, mesmo fundo do painel em blocos |
+| `.cst-largo` / `.cst-estreito` | Os dois arranjos do desenho: tela de trabalho e celular |
+| `.cst-ponto`, `.cst-ativo` | O ponto do setor; dourado quando em operação |
+| `.cst-alvo` | Alvo de toque invisível, bem maior que o ponto |
+| `.cst-elo-vivo` / `.cst-elo` | Conversa que já existe / que virá |
+| `.cst-de-<setor>` | Marca cada linha com os setores que ela liga, para o realce |
+
+Regras:
+1. O estado e o endereço de cada setor vêm de `estruturaDoMapa()`, nunca escritos na tela.
+2. Só é desenhada como viva a ligação entre dois setores em operação, e cada uma traz o motivo.
+3. Ao apontar um setor, a ligação prevista acende em tom apagado, nunca em dourado: em dourado ela
+   passaria por conversa que já acontece.
+4. O nome do setor clica junto com o ponto. É nele que a pessoa mira.
+5. Onze nomes não cabem num telefone no arranjo em círculo: a tela estreita tem arranjo próprio,
+   em duas colunas, conferido de 360 px para cima.
+6. O realce é só CSS (`:has`). A tela não precisa de JavaScript.
