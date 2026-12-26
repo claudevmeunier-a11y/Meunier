@@ -4,7 +4,7 @@
 - O morador ganha **"Minha obra"**: envia o projeto, anexa documentos, responde pendências e acompanha o andamento.
 - O Setor de Obras conduz em **"Processos de obra"**: conferência, pedido de correção, envio ao Jurídico,
   aprovação ou recusa, início, vistorias e conclusão. O Jurídico dá o parecer no mesmo histórico.
-- O quadro de pendências do setor passa a incluir esses processos.
+- A tela do Setor de Obras separa as pendências em duas frentes: **Fiscalização de obras** e **Autorização de mudança**.
 - Não envia e-mail nem controla validade de documentos ou prazos legais.
 - **Para funcionar no site, falta aplicar a migração 0136 no banco de produção (só com autorização).**
 

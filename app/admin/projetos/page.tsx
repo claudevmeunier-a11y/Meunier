@@ -37,18 +37,22 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      {permissoes.has('obras.processos') && <p><a className="botao" href="/admin/projetos/processos">Processos de obra</a></p>}
-
-      <section className="perfis-bloco" aria-label="Pendências do setor">
-        <header className="perfis-faixa"><span>Pendências do setor ({alertas.length})</span></header>
-        {alertas.length === 0 ? (
-          <p className="perfis-vazio">Nada pede atenção.</p>
-        ) : (
-          <ul className="perfis-conteudo">
-            {alertas.map((a, i) => <li key={i}>{a.href ? <a href={a.href}>{a.texto}</a> : a.texto}</li>)}
-          </ul>
-        )}
-      </section>
+      {[
+        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), link: permissoes.has('obras.processos') ? { href: '/admin/projetos/processos', rotulo: 'Processos de obra' } : null },
+        { titulo: 'Autorização de mudança', itens: alertas.filter((a) => a.tipo.startsWith('mudanca_')), link: permissoes.has('mudancas.obras') ? { href: '/admin/servicos#mudancas', rotulo: 'Ver todas as autorizações' } : null },
+      ].map((frente) => (
+        <section key={frente.titulo} className="perfis-bloco" aria-label={frente.titulo}>
+          <header className="perfis-faixa"><span>{frente.titulo} ({frente.itens.length})</span></header>
+          <div className="perfis-conteudo">
+            {frente.itens.length === 0 ? <p>Nada pede atenção.</p> : (
+              <ul>
+                {frente.itens.map((a, i) => <li key={i}>{a.href ? <a href={a.href}>{a.texto}</a> : a.texto}</li>)}
+              </ul>
+            )}
+            {frente.link && <p><a className="botao" href={frente.link.href}>{frente.link.rotulo}</a></p>}
+          </div>
+        </section>
+      ))}
 
       {permissoes.has('projetos.enviar') && (
         <section className="perfis-bloco" aria-label="Cadastrar projeto">

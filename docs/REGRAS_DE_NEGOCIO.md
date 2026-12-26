@@ -46,3 +46,4 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Etapas: conferência (Obras) ↔ pendência (morador) ou parecer (Jurídico) → aprovado ou recusado → em execução → concluído.
 - Projeto é obrigatório na abertura; ART/RRT é opcional e a falta aparece sinalizada para Obras.
 - O Jurídico só vê os processos encaminhados a ele. Documentos e histórico não são apagados.
+- O Setor de Obras tem duas frentes: fiscalização de obras e autorização de mudança (dono, 26/12/2026).
