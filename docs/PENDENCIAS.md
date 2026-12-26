@@ -65,7 +65,6 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Publicar e conferir se `CRON_SECRET`, `MEUNIER_ORG_ID` e as variáveis `ZOHO_*` estão na Vercel.
 - [ ] Fase 2 (aguarda aprovação): lançar no Financeiro os documentos conferidos.
 - [ ] Fase 3 (aguarda aprovação): integrar com Jurídico, Obras, Documentos e arquivos e Food Truck.
-- [ ] Decidir se os demais e-mails enviados (fora da contabilidade) também devem ser lidos.
 - [ ] O botão de captura vale para qualquer organização com o módulo, mas a caixa é só a do Golden
   Park: restringir a `MEUNIER_ORG_ID` antes de entrar um segundo cliente.
 

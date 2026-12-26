@@ -130,6 +130,7 @@ export async function listarMensagens(
       fromAddress?: string;
       receivedTime?: string;
       toAddress?: string;
+      ccAddress?: string;
       sentDateInGMT?: string;
     }[]
   >(`/accounts/${encodeURIComponent(accountId)}/messages/view?${q}`, o);
@@ -139,7 +140,8 @@ export async function listarMensagens(
     remetente: endereco(m.fromAddress ?? ''),
     // Numa pasta de enviados não há hora de recebimento: vale a de envio.
     recebidoEm: dataDoZoho(m.receivedTime ?? m.sentDateInGMT),
-    destinatario: endereco(m.toAddress ?? ''),
+    // Todos os destinatários, inclusive os em cópia.
+    destinatario: enderecos(`${m.toAddress ?? ''},${m.ccAddress ?? ''}`),
   }));
 }
 
@@ -147,6 +149,11 @@ export async function listarMensagens(
 export function endereco(bruto: string): string {
   const m = bruto.match(/<([^>]+)>/);
   return (m ? m[1] : bruto).trim().toLowerCase();
+}
+
+/** Os endereços de uma lista de destinatários, separados por vírgula. */
+export function enderecos(bruto: string): string {
+  return (bruto.toLowerCase().replace(/&(lt|gt|quot);/g, ' ').match(/[^\s,;<>"']+@[^\s,;<>"']+/g) ?? []).join(',');
 }
 
 /** O horário vem em milissegundos desde a época, às vezes como texto. */

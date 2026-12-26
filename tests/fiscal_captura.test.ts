@@ -176,26 +176,21 @@ describe('rotina automática', () => {
 });
 
 describe('repasse à contabilidade', () => {
-  it('reconhece o destinatário pelo domínio', () => {
+  it('reconhece os dois endereços, mesmo entre vários destinatários', () => {
     expect(paraAContabilidade('contabilidade@siscarcondominios.com.br')).toBe(true);
-    expect(paraAContabilidade('  BOLETO@SiscarCondominios.com.BR ')).toBe(true);
+    expect(paraAContabilidade('  Financeiro@SiscarCondominios.com.BR ')).toBe(true);
+    expect(paraAContabilidade('outro@x.br,financeiro@siscarcondominios.com.br')).toBe(true);
   });
 
-  it('não confunde um domínio parecido com o da contabilidade', () => {
-    // O que importa é o domínio inteiro, não o começo nem o que contém.
-    expect(paraAContabilidade('alguem@siscarcondominios.com.br.golpe.com')).toBe(false);
-    expect(paraAContabilidade('alguem@falsosiscarcondominios.com.br')).toBe(false);
-    expect(paraAContabilidade('siscarcondominios.com.br@outro.com')).toBe(false);
-  });
-
-  it('trata endereço vazio ou torto sem quebrar', () => {
+  it('não aceita outro endereço nem um parecido', () => {
+    expect(paraAContabilidade('boleto@siscarcondominios.com.br')).toBe(false);
+    expect(paraAContabilidade('financeiro@siscarcondominios.com.br.golpe.com')).toBe(false);
+    expect(paraAContabilidade('xfinanceiro@siscarcondominios.com.br')).toBe(false);
     expect(paraAContabilidade('')).toBe(false);
-    expect(paraAContabilidade('sem arroba')).toBe(false);
-    expect(paraAContabilidade('@siscarcondominios.com.br')).toBe(false);
   });
 
-  it('aceita outro domínio quando a associação trocar de administradora', () => {
-    expect(paraAContabilidade('nota@outra.com.br', 'outra.com.br')).toBe(true);
-    expect(paraAContabilidade('nota@siscarcondominios.com.br', 'outra.com.br')).toBe(false);
+  it('aceita outros endereços quando a associação trocar de administradora', () => {
+    expect(paraAContabilidade('nota@outra.com.br', ['nota@outra.com.br'])).toBe(true);
+    expect(paraAContabilidade('financeiro@siscarcondominios.com.br', ['nota@outra.com.br'])).toBe(false);
   });
 });

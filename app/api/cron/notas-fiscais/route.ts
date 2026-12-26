@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 /**
- * Captura diária das notas na caixa da administração. Exige CRON_SECRET no cabeçalho.
+ * Captura diária, só dos e-mails enviados à contabilidade pela caixa da administração. Exige CRON_SECRET no cabeçalho.
  * A caixa é de uma única associação (MEUNIER_ORG_ID): a rotina nunca percorre as demais organizações.
  */
 export async function GET(req: Request) {
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     const r = await capturarNotas(
       obterPool(),
       { organizacaoId, usuarioId: null, rotina: true },
-      { comRepasse: true, limitePorPasta: 25 },
+      { pastas: [], comRepasse: true, limitePorPasta: 25 },
     );
     // Nomes de arquivos e assuntos ficam fora da resposta.
     return NextResponse.json({ ...r, falhas: r.falhas.length });

@@ -1,7 +1,8 @@
 # Changelog
 
 ## 26/12/2026 — Agente financeiro, fase 1: captura automática do e-mail
-- Uma rotina diária lê a caixa adm@ (boletos, notas e os envios à contabilidade), sem mover nem apagar nada.
+- Uma rotina diária lê, na caixa adm@, só os e-mails enviados a financeiro@ e contabilidade@siscarcondominios.com.br,
+  sem mover nem apagar nada.
 - O botão "Buscar notas no e-mail" passa a olhar também os enviados.
 - Financeiro mostra os documentos a conferir; Notas fiscais mostra o que já foi à contabilidade.
 

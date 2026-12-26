@@ -1120,3 +1120,7 @@ Pedido do dono. Rota `/api/cron/notas-fiscais` (diária, 7h45 de Brasília, só 
 `MEUNIER_ORG_ID`), captura sem usuário quando o módulo Financeiro está ativo, bloco no Financeiro e
 coluna "Contabilidade" em Notas fiscais. Testado com caixa simulada; não testado contra o Zoho real
 nem no navegador.
+
+Ajuste (decisão do dono): a rotina lê só os enviados a financeiro@ e contabilidade@siscarcondominios.com.br
+(antes: qualquer endereço do domínio, além das pastas de boletos). Vale também destinatário em cópia.
+O botão manual continua lendo também as pastas de notas e boletos.

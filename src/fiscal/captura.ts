@@ -40,14 +40,18 @@ export const PASTAS_PADRAO = ['Notas fiscais e boletos', 'Boletos e faturas'];
  */
 export const PASTAS_ENVIADOS = ['Sent', 'Enviados', 'Itens enviados'];
 
-/** Para quem o repasse é feito. Confere o domínio, não o endereço exato. */
-export const DOMINIO_CONTABILIDADE = 'siscarcondominios.com.br';
+/** Para quem o repasse é feito: só estes dois endereços (decisão do dono). */
+export const ENDERECOS_CONTABILIDADE = [
+  'financeiro@siscarcondominios.com.br',
+  'contabilidade@siscarcondominios.com.br',
+];
 
-/** O destinatário é a contabilidade? Compara só o domínio, em minúsculas. */
-export function paraAContabilidade(destinatario: string, dominio = DOMINIO_CONTABILIDADE): boolean {
-  const limpo = destinatario.trim().toLowerCase();
-  const arroba = limpo.lastIndexOf('@');
-  return arroba > 0 && limpo.slice(arroba + 1) === dominio.toLowerCase();
+/** Algum destinatário é a contabilidade? Compara o endereço inteiro, em minúsculas. */
+export function paraAContabilidade(destinatarios: string, enderecos = ENDERECOS_CONTABILIDADE): boolean {
+  return destinatarios
+    .toLowerCase()
+    .split(/[\s,;<>"']+/)
+    .some((d) => enderecos.includes(d));
 }
 
 /** Extensões que a captura sabe ler. O resto é ignorado em silêncio. */
@@ -74,8 +78,8 @@ export type OpcoesCaptura = {
   comRepasse?: boolean;
   /** Nomes das pastas de enviados. */
   pastasEnviados?: string[];
-  /** Domínio da contabilidade, se não for o padrão. */
-  dominioContabilidade?: string;
+  /** Endereços da contabilidade, se não forem os padrão. */
+  enderecosContabilidade?: string[];
   /** Quantas mensagens olhar por pasta, da mais recente para a mais antiga. */
   limitePorPasta?: number;
   /** Para testes: como transformar um PDF em texto. */
@@ -103,7 +107,7 @@ export async function capturarNotas(
   const todas = await listarPastas(conta.accountId, conexao);
   const bate = (nomes: string[], nome: string) => nomes.some((n) => n.toLowerCase() === nome.toLowerCase());
   const nomesEnviados = o.pastasEnviados ?? PASTAS_ENVIADOS;
-  const dominio = o.dominioContabilidade ?? DOMINIO_CONTABILIDADE;
+  const contabilidade = o.enderecosContabilidade ?? ENDERECOS_CONTABILIDADE;
   const pastas = [
     ...todas.filter((p) => bate(nomesDePasta, p.nome)).map((p) => ({ ...p, enviados: false })),
     ...(o.comRepasse ? todas.filter((p) => bate(nomesEnviados, p.nome)).map((p) => ({ ...p, enviados: true })) : []),
@@ -128,7 +132,7 @@ export async function capturarNotas(
     for (const mensagem of mensagens) {
       // Nos enviados só interessa o que foi para a contabilidade: o resto da
       // correspondência da administração não tem por que ser lido.
-      if (pasta.enviados && !paraAContabilidade(mensagem.destinatario, dominio)) continue;
+      if (pasta.enviados && !paraAContabilidade(mensagem.destinatario, contabilidade)) continue;
       r.mensagensVistas += 1;
       let anexos;
       try {
