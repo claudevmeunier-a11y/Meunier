@@ -58,3 +58,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 
 ## Mudança (Guia da autorização de mudança rev. 02)
 - Só em dia útil: segunda a quinta, 07h00 às 15h30; sexta, 07h00 às 15h00.
+
+## Agenda de vistorias (Setor de Obras)
+- Locais acompanhados: obra, reforma ou casa desabitada. Só quem tem `obras.processos`.
+- Cada visita registrada marca a próxima para 7 dias depois (dia sem expediente passa para o próximo útil).
+- Uma visita por local por dia. "Com pendência" abre a orientação verbal (itens OB), na mesma transação.
+- Obra concluída ou casa ocupada sai da agenda; o histórico das visitas não é apagado.

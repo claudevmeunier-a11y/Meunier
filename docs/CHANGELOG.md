@@ -9,6 +9,9 @@
 - Melhorias sugeridas para o módulo de Contratos anotadas em PENDENCIAS. Sem mudança no sistema.
 
 
+## Agenda de vistorias (26/12/2026) — ainda não publicada
+- Setor de Obras: visitas semanais de obras, reformas e casas desabitadas, com registro em um toque.
+
 ## 26/12/2026 — Backup diário automático
 - Rotina no GitHub copia o banco de produção, cifra e guarda no Cloudflare R2 (14 dias; mensais sem
   prazo). Só passa a funcionar depois de cadastrados os três segredos.

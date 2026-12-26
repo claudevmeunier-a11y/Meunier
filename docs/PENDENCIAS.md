@@ -51,11 +51,13 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   se o texto mudar, não há como saber qual versão cada um viu.
 
 ## Processos de obra
-- [ ] Autorizar a migração 0136 em produção antes (ou junto) da publicação.
+- [x] Migração 0136 aplicada em produção (26/12/2026).
 - [ ] Confirmar etapas, documentos obrigatórios e com validade, casos que vão ao Jurídico e prazos.
 - [ ] Decidir se haverá aviso por e-mail ao morador a cada mudança de etapa.
 
-- [ ] Autorizar também a migração 0137 (fiscalização) em produção.
+- [x] Migração 0137 aplicada em produção (26/12/2026).
+- [ ] Agenda de vistorias: testar, autorizar a publicação e a migração 0138 em produção.
+  Vistorias, revisão semanal e e-mail de pendências seguem normais (sem congelamento).
 - [ ] Confirmar a aprovação do Manual de infrações rev. 03 (o PDF recebido está sem data e assinaturas).
 - [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
 - [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
