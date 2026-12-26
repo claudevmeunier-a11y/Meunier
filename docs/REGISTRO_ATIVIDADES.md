@@ -1096,3 +1096,6 @@ administração. `src/servicos/food_truck_vigia.ts` (permissão `food_truck.gere
 Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez por dia.
 
 `npm test` 1111 passando e 6 ignorados, typecheck limpo. Tela não conferida em navegador.
+
+## 26/12/2026 — Logo centralizada nos e-mails (Claude Code)
+Pedido do dono. Ajuste no cabeçalho de `htmlDoAviso` (`src/servicos/email_visual.ts`).

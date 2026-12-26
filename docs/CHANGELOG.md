@@ -1,5 +1,9 @@
 # Changelog
 
+## 26/12/2026 — Logo centralizada nos e-mails
+- A logo fica ao centro do cabeçalho em todos os e-mails visuais do Food Truck. O lembrete de
+  confirmação já era assim.
+
 ## 26/12/2026 — Contratos: vencimento lido do PDF
 - No cadastro, o campo Vencimento pode ficar em branco: o sistema lê a data (ou o prazo) no texto do PDF.
   Se a data informada divergir da lida, mantém a informada e avisa.
