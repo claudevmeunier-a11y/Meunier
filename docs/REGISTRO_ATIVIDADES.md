@@ -1083,3 +1083,10 @@ Pendente de decisão: a tela de Regras de uso do Administrativo ficou sem botão
 ## 26/12/2026 — Regras de uso só no Food Truck (Claude Code)
 Decisão do dono. Removido o item da navegação geral; no Administrativo, o botão passou para o menu
 de dentro do Food Truck, que abre a mesma tela do fornecedor. Corrigido em PENDENCIAS: o texto não é editável pela administração.
+
+## 26/12/2026 — Vigia da agenda do Food Truck (Claude Code)
+Pedido do dono: "agente da agenda do food truck", escolhida a opção de vigiar a agenda e avisar a
+administração. `src/servicos/food_truck_vigia.ts` (permissão `food_truck.gerenciar`) e quadro no
+Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez por dia.
+
+`npm test` 1111 passando e 6 ignorados, typecheck limpo. Tela não conferida em navegador.

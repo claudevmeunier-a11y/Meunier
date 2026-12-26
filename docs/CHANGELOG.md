@@ -1,5 +1,11 @@
 # Changelog
 
+## 26/12/2026 — Vigia da agenda do Food Truck
+- O Dashboard do Food Truck do Administrativo ganha o quadro **"Alertas da agenda"** (próximos 14
+  dias): vagas excedidas, divergências com o Google Agenda, eventos sem fornecedor ou categoria,
+  visitas de hoje sem confirmação e dias sem nenhum Food Truck.
+- Somente leitura, sem IA e sem serviço novo. Não envia e-mail.
+
 ## 26/12/2026 — Regras de uso só no login do Food Truck
 - "Regras de uso" sai da navegação geral e da grade do Gestor do sistema; no Administrativo passa a
   ser um botão do menu de dentro do Food Truck. No fornecedor continua como está.
