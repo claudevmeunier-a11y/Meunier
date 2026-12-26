@@ -30,8 +30,8 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 
 ## Decisões já tomadas (não reabrir sem motivo)
 - **As Regras de uso são o regulamento do Food Truck** (decisão do dono em 25/12/2026). Não há PDF
-  a receber: o texto vive no sistema, é editável pela administração em Food Truck → Regras de uso,
-  e o fornecedor dá ciência no agendamento.
+  a receber: o texto vive no sistema, aparece no login do Food Truck e no menu do Food Truck do Administrativo (26/12/2026) e o fornecedor
+  dá ciência no agendamento. Os números vêm da Parametrização; o texto muda no código.
 
 ## Técnicas
 - [ ] Levar o padrão de painel escuro em blocos (DESIGN_SYSTEM seção 18) às telas do Administrativo,

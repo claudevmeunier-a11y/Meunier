@@ -1079,3 +1079,7 @@ conta em `/admin/painel`, `/meu-perfil` e `/admin/food-truck`.
 Pendente de decisão: a tela de Regras de uso do Administrativo ficou sem botão.
 
 `npm test` 1110 passando, typecheck limpo, build completo.
+
+## 26/12/2026 — Regras de uso só no Food Truck (Claude Code)
+Decisão do dono. Removido o item da navegação geral; no Administrativo, o botão passou para o menu
+de dentro do Food Truck, que abre a mesma tela do fornecedor. Corrigido em PENDENCIAS: o texto não é editável pela administração.

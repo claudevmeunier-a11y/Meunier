@@ -7,6 +7,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { parametrosFoodTruck } from '@/src/servicos/food_truck_parametros';
 import { numerosDasRegras, perguntasFrequentes } from '@/src/servicos/food_truck_regras';
 import { ConteudoRegras } from '@/app/portal/food-truck/regras/conteudo';
+import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Regras de uso · Golden Park Ecolazer Residence' };
@@ -24,5 +25,10 @@ export default async function Pagina() {
   try { await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.gerenciar')); }
   catch (e) { if (e instanceof ErroAutorizacao) return <p role="alert">Sua conta não tem acesso ao Controle de Food Trucks.</p>; throw e; }
   const p = await parametrosFoodTruck(pool, sessao.ctx.organizacaoId);
-  return <ConteudoRegras n={numerosDasRegras(p)} faq={perguntasFrequentes(p)} />;
+  return (
+    <>
+      <NavegacaoFoodTruck atual="regras" />
+      <ConteudoRegras n={numerosDasRegras(p)} faq={perguntasFrequentes(p)} />
+    </>
+  );
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 26/12/2026 — Regras de uso só no login do Food Truck
+- "Regras de uso" sai da navegação geral e da grade do Gestor do sistema; no Administrativo passa a
+  ser um botão do menu de dentro do Food Truck. No fornecedor continua como está.
+
 ## 26/12/2026 — Início do Administrativo sem atalhos; "Meu perfil" na foto
 - Saem do Início do Administrativo os botões "Regras de uso" e "Meu perfil".
 - Corrigido: para o administrador, o menu da foto nas telas `/admin` mostrava só "Sair", e a tela

@@ -12,6 +12,7 @@ const AREAS = [
   { chave: 'comparecimento', rotulo: 'Comparecimento', href: '/admin/food-truck/comparecimento' },
   { chave: 'historico', rotulo: 'Histórico', href: '/admin/food-truck/historico' },
   { chave: 'parametrizacao', rotulo: 'Parametrização', href: '/admin/food-truck/parametrizacao' },
+  { chave: 'regras', rotulo: 'Regras de uso', href: '/admin/food-truck/regras' },
 ] as const;
 
 export function NavegacaoFoodTruck({ atual }: { atual: (typeof AREAS)[number]['chave'] }) {
