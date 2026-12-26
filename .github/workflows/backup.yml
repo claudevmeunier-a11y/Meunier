@@ -1,0 +1,55 @@
+name: Backup diário
+
+# Todo dia copia o banco de produção, cifra e guarda no Cloudflare R2 (ver BACKUP_RECUPERACAO.md).
+# Também pode ser disparado à mão: Actions → Backup diário → Run workflow.
+on:
+  schedule:
+    - cron: '17 5 * * *' # 02:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
+    env:
+      # Identificadores, não são segredos.
+      R2_ACCOUNT_ID: 66b2ba74e0ce95f5ba9d0d11d909d30b
+      R2_BUCKET: meunier-backups
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir segredos
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          MEUNIER_CHAVE_BACKUP: ${{ secrets.MEUNIER_CHAVE_BACKUP }}
+          R2_TOKEN: ${{ secrets.R2_TOKEN }}
+        run: |
+          for v in BACKUP_DATABASE_URL MEUNIER_CHAVE_BACKUP R2_TOKEN; do
+            [ -n "${!v}" ] || { echo "::error::Segredo ausente: $v. NENHUM backup foi feito."; exit 1; }
+          done
+
+      - name: Ferramentas do PostgreSQL 18 (mesma versão da produção)
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+
+      - name: Copiar, cifrar, conferir e enviar
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          MEUNIER_CHAVE_BACKUP: ${{ secrets.MEUNIER_CHAVE_BACKUP }}
+          R2_TOKEN: ${{ secrets.R2_TOKEN }}
+        run: |
+          mkdir backups && cd backups
+          ../scripts/backup_rotina.sh "$BACKUP_DATABASE_URL" . 14
+          if [ "$(date -u +%d)" = "01" ]; then
+            for f in meunier-*; do ../scripts/enviar_r2.sh "$f" "mensal-$f"; done
+          fi
+          ../scripts/limpar_r2.sh 14

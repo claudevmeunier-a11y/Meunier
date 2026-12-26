@@ -12,6 +12,9 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Conteúdo oficial do site (textos, contatos, horários, fotos).
 
 ## Ações do proprietário
+- [ ] **Backup:** cadastrar `BACKUP_DATABASE_URL`, `MEUNIER_CHAVE_BACKUP` e `R2_TOKEN` no GitHub e rodar
+  "Backup diário" uma vez (ver BACKUP_RECUPERACAO.md). Sem isso, nenhuma cópia é feita.
+- [ ] Depois da primeira cópia, testar a restauração em base separada.
 - [ ] Ativar o pedido de cadastro de Food Truck por e-mail (código pronto e desligado):
   1. No Zoho, criar o apelido foodtruck@goldenpark.eco.br na caixa adm@.
   2. No Zoho (Developer Space / integrações), criar o aviso automático (webhook) de e-mails recebidos nesse apelido para `https://goldenpark.eco.br/api/food-truck/pedido-cadastro`, com o token. Se o plano não tiver webhook, avisar o Claude Code para usar consulta periódica.

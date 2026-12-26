@@ -1097,26 +1097,17 @@ Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez po
 
 `npm test` 1111 passando e 6 ignorados, typecheck limpo. Tela não conferida em navegador.
 
-### 2026-12-26 — Claude Code — Vigia do Setor de Obras
-- Atividade: quadro "Pendências do setor" na tela do Setor de Obras (opção escolhida pelo dono).
-- Arquivos modificados: `src/projetos/vigia.ts`, `app/admin/projetos/page.tsx`, `tests/projetos_vigia.test.ts`, documentação.
-- Decisões técnicas: somente leitura, sem IA; mudanças só aparecem para quem tem `mudancas.obras`.
-- Testes realizados: `npm test` e typecheck (testes de backup rodados à parte com chave descartável). Tela não conferida em navegador.
-- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
-- Pendências e próxima etapa: dono pediu acompanhamento de documentos, aprovação de projetos e de toda a obra, com encaminhamento ao Jurídico. Aguarda definição das etapas.
 
-### 2026-12-26 — Claude Code — Processos de obra pelo site
-- Atividade: pedido do dono para o morador abrir o processo no site e as etapas correrem no sistema.
-- Arquivos modificados: migração 0136, `src/obras/`, `app/portal/obras/`, `app/admin/projetos/processos/`, `src/site/processo-obra.tsx`, papéis, menu e página inicial de Obras e Jurídico, vigia.
-- Decisões técnicas: fluxo provisório proposto ao dono; novas permissões `obras.solicitar`, `obras.processos`, `obras.juridico`; sem IA e sem serviço novo.
-- Testes realizados: `npm test` (1117 passando, 6 ignorados), typecheck e build. Telas não conferidas em navegador.
-- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
-- Pendências e próxima etapa: migração em produção e confirmação das regras.
+## 26/12/2026 — Logo centralizada nos e-mails (Claude Code)
+Pedido do dono. Ajuste no cabeçalho de `htmlDoAviso` (`src/servicos/email_visual.ts`).
 
-### 2026-12-26 — Claude Code — Fiscalização de obras e regras de mudança
-- Atividade: aplicar o manual de infrações, os formulários e os guias enviados pelo dono.
-- Arquivos modificados: migração 0137, `src/obras/` (calendário, manual, fiscalização), `app/admin/projetos/`, vigia, `src/servicos/servico.ts`, testes de mudança (datas passam a ser dias úteis).
-- Decisões técnicas: catálogo por organização, carregado por botão; nomes de signatários não entram no código; sem dependência nova.
-- Testes realizados: `npm test` (1119 passando, 6 ignorados), typecheck e build. Telas não conferidas em navegador.
-- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
-- Pendências e próxima etapa: ver PENDENCIAS.
+## 26/12/2026 — Backup diário (Claude Code)
+Pedido do dono. `.github/workflows/backup.yml`, `scripts/limpar_r2.sh` e `R2_TOKEN` em `enviar_r2.sh`.
+Envio e limpeza testados no bucket real com arquivos sintéticos, apagados em seguida. O workflow em si
+ainda não rodou: faltam os segredos. Restauração de cópia de produção ainda não testada.
+
+## 26/12/2026 — Concordância obrigatória e teste de ponta a ponta do Food Truck (Claude Code)
+Pedido do dono. Percurso testado no navegador com dados sintéticos: ficha, bloqueio antes da
+aprovação, aprovação, agendamento, visão da administração, cancelamento e as telas dos dois acessos.
+O Google Agenda foi simulado (não há credencial no teste). Sem o Google, o agendamento falha por
+inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e envio de e-mails.
