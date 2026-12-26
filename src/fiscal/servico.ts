@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { registrar } from '../auditoria/registro';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { comOrganizacao } from '../nucleo/db';
-import { ErroValidacao } from '../nucleo/erros';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import type { DocumentoCompleto } from './anexo';
 
 /** Os documentos fiscais são do financeiro: só quem tem fiscal.ver enxerga. */
@@ -15,6 +15,8 @@ export type DocumentoGravado = DocumentoCompleto & {
   arquivoNome: string;
   arquivoSha256: string;
   arquivoBytes: number | null;
+  /** Quando foi visto num e-mail à contabilidade. */
+  repassadoEm: string | null;
 };
 
 export type ParaGravar = DocumentoCompleto & {
@@ -35,6 +37,18 @@ export type ParaGravar = DocumentoCompleto & {
   repassadoEm?: string;
 };
 
+/**
+ * Quem grava: uma pessoa, conferida pela permissão, ou a rotina automática do
+ * servidor, que não tem usuário e só vale com o módulo Financeiro ativo.
+ */
+export type Autor = Contexto | { organizacaoId: string; usuarioId: null; rotina: true };
+
+export async function exigirRegistro(c: pg.PoolClient, autor: Autor): Promise<void> {
+  if (!('rotina' in autor)) return exigir(c, autor, 'fiscal.registrar');
+  const r = await c.query(`SELECT plataforma.modulo_ativo($1, 'financeiro') AS ativo`, [autor.organizacaoId]);
+  if (!r.rows[0]?.ativo) throw new ErroAutorizacao('Módulo financeiro inativo');
+}
+
 /** Hash do anexo: é ele que impede o mesmo documento de entrar duas vezes. */
 export function impressao(conteudo: Buffer): string {
   return createHash('sha256').update(conteudo).digest('hex');
@@ -46,13 +60,13 @@ export function impressao(conteudo: Buffer): string {
  */
 export async function registrarDocumento(
   pool: pg.Pool,
-  ctx: Contexto,
+  ctx: Autor,
   d: ParaGravar,
 ): Promise<{ id: string; novo: boolean }> {
   if (d.valor !== null && d.valor < 0) throw new ErroValidacao('valor do documento não pode ser negativo');
   const sha = impressao(d.conteudo);
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'fiscal.registrar');
+    await exigirRegistro(c, ctx);
     const r = await c.query(
       `INSERT INTO servicos.documentos_fiscais
          (organizacao_id, tipo, emitente_nome, emitente_cnpj, numero, serie, chave_acesso,

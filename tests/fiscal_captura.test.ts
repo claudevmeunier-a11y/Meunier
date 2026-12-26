@@ -158,6 +158,23 @@ describe('acesso', () => {
   });
 });
 
+describe('rotina automática', () => {
+  it('captura sem usuário quando o módulo financeiro está ativo', async () => {
+    const autor = { organizacaoId: ctx.organizacaoId, usuarioId: null, rotina: true as const };
+    const r = await capturarNotas(bancos.app, autor, opcoes({ comRepasse: true }));
+    expect(r.anexosLidos).toBeGreaterThan(0);
+  });
+
+  it('não abre a caixa para organização sem o módulo', async () => {
+    const semModulo = await novaOrganizacao();
+    let tocouNoEmail = false;
+    const espiao = (async () => { tocouNoEmail = true; throw new Error('não deveria'); }) as unknown as typeof fetch;
+    const autor = { organizacaoId: semModulo.id, usuarioId: null, rotina: true as const };
+    await expect(capturarNotas(bancos.app, autor, opcoes({ buscar: espiao }))).rejects.toThrow('inativo');
+    expect(tocouNoEmail).toBe(false);
+  });
+});
+
 describe('repasse à contabilidade', () => {
   it('reconhece o destinatário pelo domínio', () => {
     expect(paraAContabilidade('contabilidade@siscarcondominios.com.br')).toBe(true);

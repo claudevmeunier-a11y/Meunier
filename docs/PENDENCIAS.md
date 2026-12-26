@@ -61,6 +61,14 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
 - [ ] Autorização de mudança: incluir transportadora e placa do veículo no pedido.
 
+## Agente financeiro
+- [ ] Publicar e conferir se `CRON_SECRET`, `MEUNIER_ORG_ID` e as variáveis `ZOHO_*` estão na Vercel.
+- [ ] Fase 2 (aguarda aprovação): lançar no Financeiro os documentos conferidos.
+- [ ] Fase 3 (aguarda aprovação): integrar com Jurídico, Obras, Documentos e arquivos e Food Truck.
+- [ ] Decidir se os demais e-mails enviados (fora da contabilidade) também devem ser lidos.
+- [ ] O botão de captura vale para qualquer organização com o módulo, mas a caixa é só a do Golden
+  Park: restringir a `MEUNIER_ORG_ID` antes de entrar um segundo cliente.
+
 ## Contratos (propostas do trabalho jurídico, 26/12/2026)
 Sugestões registradas a pedido do proprietário. Nenhuma está aprovada como fase: não implementar sem
 aprovação. O módulo já tem cadastro com PDF cifrado, alertas de 60 e 30 dias e leitura do vencimento

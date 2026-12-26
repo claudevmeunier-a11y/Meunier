@@ -3,6 +3,8 @@ import { carregarReferencia, listarDemonstrativos } from '@/src/financeiro/servi
 import { classificar } from '@/src/financeiro/classificacao';
 import { calcularIndicadores } from '@/src/financeiro/indicadores';
 import { resumir, totalGrupo } from '@/src/financeiro/modelo';
+import Link from 'next/link';
+import { listarDocumentos } from '@/src/fiscal/servico';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -34,6 +36,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       return [m.competencia, { classificacao: c, indicadores: calcularIndicadores(m, c, UNIDADES) }];
     }),
   );
+  const documentos = permissoes.has('fiscal.ver') ? await listarDocumentos(pool, ctx) : null;
+  const aConferir = documentos?.filter((d) => d.pendencia !== '') ?? [];
+  const semEnvio = documentos?.filter((d) => !d.repassadoEm).length ?? 0;
   const pendencias = [...new Set([...analise.values()].flatMap((a) => a.classificacao.pendencias))].sort();
 
   return (
@@ -65,6 +70,29 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           )}
         </div>
       </section>
+
+      {documentos && (
+        <section className="perfis-bloco" aria-label="Documentos recebidos por e-mail">
+          <header className="perfis-faixa"><Icone chave="doc" /><span>Documentos recebidos por e-mail</span></header>
+          <div className="perfis-conteudo">
+            <p>
+              {documentos.length} guardados · {aConferir.length} a conferir · {semEnvio} sem envio visto à contabilidade.
+              Nada daqui entra no demonstrativo sem conferência.
+            </p>
+            {aConferir.length > 0 && (
+              <ul className="fin-adm-pendencias">
+                {aConferir.slice(0, 10).map((d) => (
+                  <li key={d.id}>
+                    {d.emitenteNome || d.arquivoNome}
+                    {d.valor === null ? '' : ` · ${reais.format(d.valor)}`} · {d.pendencia}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link className="botao" href="/admin/notas-fiscais">Ver notas fiscais</Link>
+          </div>
+        </section>
+      )}
 
       {pendencias.length > 0 && (
         <section className="perfis-bloco" aria-label="Contas sem classificação">
