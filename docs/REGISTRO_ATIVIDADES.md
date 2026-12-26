@@ -1114,3 +1114,8 @@ inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e e
 
 ## 26/12/2026 — Propostas para o módulo de Contratos (Claude Code)
 Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jurídico. Só documentação; nada implementado.
+
+## 26/12/2026 — Agenda pendente e filtro de e-mail no Food Truck (Claude Code)
+Proposto pelo agente do Food Truck e aprovado pelo dono. A nova tentativa roda na rotina de hora em
+hora e **depende do `CRON_SECRET` em Production**; sem ele, a visita fica reservada e aparece no
+alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testado contra o Google real.

@@ -68,6 +68,9 @@ export async function criarEventoComHorario(
  * sem eventoId, cria. Marca o evento como da integração (extendedProperties.private) para que a reconciliação nunca toque
  * em eventos manuais ou de outros módulos. Devolve o id do evento.
  */
+/** O Google não pode prender o agendamento: passado este prazo, a publicação fica para depois. */
+const PRAZO_GOOGLE_MS = 10_000;
+
 export async function publicarEventoAgenda(
   p: { calendarId: string; publicacao: Publicacao; eventoId?: string | null; marcador: { tipo: string; referencia: string } },
   opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
@@ -90,6 +93,7 @@ export async function publicarEventoAgenda(
   if (p.eventoId) {
     const r = await buscar(`${base}/${encodeURIComponent(p.eventoId)}`, {
       method: 'PATCH',
+      signal: AbortSignal.timeout(PRAZO_GOOGLE_MS),
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(corpo),
     });
@@ -99,11 +103,27 @@ export async function publicarEventoAgenda(
   }
   const r = await buscar(base, {
     method: 'POST',
+    signal: AbortSignal.timeout(PRAZO_GOOGLE_MS),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo),
   });
   if (!r.ok) throw new Error(`Falha ao criar evento na agenda (${r.status})`);
   return ((await r.json()) as { id: string }).id;
+}
+
+/** Id do evento que o sistema já criou com este marcador, ou null. */
+export async function buscarEventoPorMarcador(
+  p: { calendarId: string; tipo: string; referencia: string },
+  opcoes: { credenciais?: CredenciaisGoogle; buscar?: Buscar } = {},
+): Promise<string | null> {
+  const buscar = opcoes.buscar ?? fetch;
+  const token = await obterToken(opcoes.credenciais ?? lerCredenciais(), buscar);
+  const q = new URLSearchParams([['privateExtendedProperty', `referencia=${p.referencia}`], ['privateExtendedProperty', `tipo=${p.tipo}`]]);
+  const r = await buscar(`${API}/calendars/${encodeURIComponent(p.calendarId)}/events?${q}`, {
+    headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(PRAZO_GOOGLE_MS),
+  });
+  if (!r.ok) throw new Error(`Falha ao consultar a agenda (${r.status})`);
+  return ((await r.json()) as { items?: { id: string }[] }).items?.[0]?.id ?? null;
 }
 
 /** Paleta de cores de eventos da conta (colors.get, campo "event"), para validar os colorId configurados. */

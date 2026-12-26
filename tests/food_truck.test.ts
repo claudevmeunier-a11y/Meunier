@@ -98,20 +98,20 @@ describe('agendamento de Food Truck', () => {
 });
 
 describe('agendamento com evento na agenda', () => {
-  it('desfaz a marcação quando a agenda falha e guarda o id do evento quando funciona', async () => {
+  it('mantém a marcação quando a agenda falha e guarda o id do evento quando funciona', async () => {
     const org = await novaOrganizacao();
     const quem = await novoUsuario('foodtruck_evento');
     const data = '2030-05-02';
-    await expect(
-      agendarFoodTruck(app, org.id, {
-        data, categoria: 'doce', nome: 'Falha', agendadoPor: quem.id,
-        criarEvento: async () => { throw new Error('agenda fora'); },
-      }),
-    ).rejects.toThrow('agenda fora');
-    expect((await vagasDoDia(app, org.id, data)).doce).toBe(1);
+    const semEvento = await agendarFoodTruck(app, org.id, {
+      data, categoria: 'doce', nome: 'Falha', agendadoPor: quem.id,
+      criarEvento: async () => { throw new Error('agenda fora'); },
+    });
+    const pendente = await bancos.dono.query('SELECT evento_id FROM servicos.agendamentos_food_truck WHERE id = $1', [semEvento]);
+    expect(pendente.rows[0].evento_id).toBeNull();
+    expect((await vagasDoDia(app, org.id, data)).doce).toBe(0);
 
     await agendarFoodTruck(app, org.id, {
-      data, categoria: 'doce', nome: 'Ok', agendadoPor: quem.id,
+      data: '2030-05-09', categoria: 'doce', nome: 'Ok', agendadoPor: quem.id,
       criarEvento: async () => 'evt-1',
     });
     const r = await bancos.dono.query('SELECT evento_id FROM servicos.agendamentos_food_truck WHERE nome = $1', ['Ok']);
