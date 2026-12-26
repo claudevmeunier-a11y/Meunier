@@ -1111,3 +1111,6 @@ Pedido do dono. Percurso testado no navegador com dados sintéticos: ficha, bloq
 aprovação, aprovação, agendamento, visão da administração, cancelamento e as telas dos dois acessos.
 O Google Agenda foi simulado (não há credencial no teste). Sem o Google, o agendamento falha por
 inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e envio de e-mails.
+
+## 26/12/2026 — Propostas para o módulo de Contratos (Claude Code)
+Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jurídico. Só documentação; nada implementado.

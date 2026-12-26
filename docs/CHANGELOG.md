@@ -1,5 +1,8 @@
 # Changelog
 
+## 26/12/2026 — Contratos: propostas registradas
+- Melhorias sugeridas para o módulo de Contratos anotadas em PENDENCIAS. Sem mudança no sistema.
+
 
 ## 26/12/2026 — Backup diário automático
 - Rotina no GitHub copia o banco de produção, cifra e guarda no Cloudflare R2 (14 dias; mensais sem
