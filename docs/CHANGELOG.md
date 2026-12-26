@@ -1,5 +1,12 @@
 # Changelog
 
+## 26/12/2026 — Início do Administrativo sem atalhos; "Meu perfil" na foto
+- Saem do Início do Administrativo os botões "Regras de uso" e "Meu perfil".
+- Corrigido: para o administrador, o menu da foto nas telas `/admin` mostrava só "Sair", e a tela
+  "Meu perfil" trazia o menu lateral de volta. Agora nenhum perfil desse layout tem menu lateral, e a
+  foto sempre abre "Meu perfil" e "Sair".
+- A tela `/admin/food-truck/regras` continua existindo, mas sem botão que leve a ela.
+
 ## 26/12/2026 — O Mapa de gestão é página inicial, não módulo
 - O **card "Mapa de gestão" sai da grade do Gestor do sistema**: ele não é um módulo da
   plataforma, é a tela inicial de quem dirige. O item foi removido da navegação, que é de onde a

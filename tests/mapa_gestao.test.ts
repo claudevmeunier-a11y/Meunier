@@ -34,7 +34,6 @@ describe('mapa de gestão do Golden Park', () => {
     const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
     const layout = readFileSync('app/diretoria/layout.tsx', 'utf8');
     expect(pagina).toContain("permissoes.has('gestao.mapa')");
-    expect(layout).toContain('semLateral');
     // E a permissão nasce com a Diretoria, não com o Administrativo.
     const modelos = readFileSync('src/identidade/modelos.ts', 'utf8');
     const diretoria = modelos.slice(modelos.indexOf("codigo: 'diretoria'"), modelos.indexOf("codigo: 'gestor_sistema'"));
@@ -317,20 +316,13 @@ describe('telas com navegação própria no alto', () => {
 });
 
 describe('nada fica sem caminho quando o menu lateral sai', () => {
-  it('o painel leva a Meu perfil e às telas que não são setores (regra 19)', () => {
+  /** Decisão do dono em 26/12/2026: sem linha de atalhos; "Meu perfil" fica na foto do perfil. */
+  it('o Início não tem linha de atalhos: nem Regras de uso, nem Meu perfil', () => {
     const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
-    expect(p).toContain("{ rotulo: 'Meu perfil', href: '/meu-perfil' }");
-    // Os atalhos saem da navegação permitida: nada escrito à mão, nada sem permissão.
-    expect(p).toContain('navegacaoPermitida');
-    expect(p).toContain('atalhos={atalhos}');
+    expect(p).not.toContain('atalhos={atalhos}');
     const c = readFileSync('src/site/mapa-gestao.tsx', 'utf8');
-    expect(c).toContain('painel-mapa-atalhos');
-  });
-
-  it('o setor que já é bloco não vira atalho repetido', () => {
-    const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
-    for (const id of ['agenda', 'food_trucks', 'mapa_gestao']) expect(p).toContain(`'${id}'`);
-    expect(p).toContain('jaNosBlocos');
+    expect(c).not.toContain('painel-mapa-atalhos');
+    expect(readFileSync('app/globals.css', 'utf8')).not.toContain('painel-mapa-atalhos');
   });
 
   it('"Sair" fica no menu da foto do perfil quando não há menu lateral', () => {

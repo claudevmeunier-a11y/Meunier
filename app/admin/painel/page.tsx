@@ -21,7 +21,7 @@ import { mapaDeGestao } from '@/src/painel/mapa_gestao';
 import { MapaGestao } from '@/src/site/mapa-gestao';
 import { RecarregarPeriodico } from '@/src/site/recarregar-periodico';
 import { saudacaoSaoPaulo } from '@/src/painel/datas';
-import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, navegacaoPermitida } from '@/src/painel/departamentos';
+import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,13 +60,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     const mapa = await mapaDeGestao(obterPool(), ctx, hoje, permissoes);
     const nome = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
     // Sem menu lateral, as telas que não são setores precisam de caminho aqui (regra 19).
-    const jaNosBlocos = new Set(['agenda', 'food_trucks', 'mapa_gestao', 'visao_geral']);
-    const atalhos = [
-      ...navegacaoPermitida(DEPARTAMENTOS.administracao!, permissoes)
-        .filter((i) => MENU_ADMINISTRATIVO_LIBERADO.includes(i.id) && !jaNosBlocos.has(i.id))
-        .map(({ rotulo, href }) => ({ rotulo, href })),
-      { rotulo: 'Meu perfil', href: '/meu-perfil' },
-    ];
     return (
       <div className="perfis-tela">
         <div className="perfis-titulo">
@@ -74,7 +67,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
           <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
         <RecarregarPeriodico segundos={30} />
-        <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} saudacao={saudacaoSaoPaulo()} nome={nome} atalhos={atalhos} />
+        <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} saudacao={saudacaoSaoPaulo()} nome={nome} />
       </div>
     );
   }

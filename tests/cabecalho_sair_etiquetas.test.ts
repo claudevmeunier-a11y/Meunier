@@ -56,7 +56,10 @@ describe('"Sair" abaixo da foto do perfil', () => {
   /** Regra 19: todo perfil chega em "Meu perfil". Sem menu lateral, o caminho é este menu. */
   it('sem menu lateral, "Meu perfil" fica no menu da conta', () => {
     const layout = readFileSync('src/site/admin/layout-admin.tsx', 'utf8');
-    expect(layout).toContain("perfilHref={gestor || semLateral ? '/meu-perfil' : null}");
+    // Vale para qualquer tela deste layout, inclusive a do próprio Meu perfil: decidir pelo
+    // caminho deixou o administrador sem o botão nas telas /admin.
+    expect(layout).toContain('perfilHref="/meu-perfil"');
+    expect(layout).toMatch(/<EstruturaAdmin semLateral /);
   });
 });
 

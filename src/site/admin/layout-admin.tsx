@@ -12,7 +12,7 @@ import { abrirNotificacaoAcao, marcarTodasLidasAcao } from '@/app/admin/notifica
 import { areaInicialDasPermissoes } from '../area_inicial';
 
 /** Monta o layout administrativo do departamento com o menu filtrado pelas permissões da conta. */
-export async function LayoutAdmin({ ctx, departamento = 'administracao', semLateral = false, children }: { ctx: Contexto; departamento?: string; semLateral?: boolean; children: ReactNode }) {
+export async function LayoutAdmin({ ctx, departamento = 'administracao', children }: { ctx: Contexto; departamento?: string; children: ReactNode }) {
   const dep = DEPARTAMENTOS[departamento]!;
   const [permissoes, nome] = await Promise.all([
     comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx)),
@@ -36,7 +36,7 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', semLate
     // na ordem alfabética junto com os demais.
     { id: 'meu-perfil', rotulo: 'Meu perfil', href: '/meu-perfil', icone: 'pessoa' as const },
   ];
-  // O gestor navega pela grade da tela inicial: sem lateral, e a logomarca volta
-  // para a grade em vez de ir ao portal do morador.
-  return <EstruturaAdmin semLateral={gestor || semLateral} departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={gestor || semLateral ? '/meu-perfil' : null} inicio={areaInicialDasPermissoes(permissoes)} topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
+  // Nenhum perfil deste layout usa menu lateral, em qualquer tela (inclusive Meu perfil): navega-se
+  // pela tela inicial, e "Meu perfil" e "Sair" ficam na foto do perfil.
+  return <EstruturaAdmin semLateral departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref="/meu-perfil" inicio={areaInicialDasPermissoes(permissoes)} topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
 }

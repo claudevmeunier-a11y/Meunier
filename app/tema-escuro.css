@@ -3915,19 +3915,6 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .ag-vazio {
     color: var(--pm-fraco)
 }
-:where(html[data-tema="escuro"]) .painel-mapa-atalhos {
-    border-top: 1px solid rgba(255, 255, 255, .08)
-}
-:where(html[data-tema="escuro"]) .painel-mapa-atalhos a {
-    color: var(--pm-ouro);
-    border: 1px solid rgba(240, 207, 128, .28)
-}
-:where(html[data-tema="escuro"]) .painel-mapa-atalhos a:hover {
-    background: rgba(240, 207, 128, .1)
-}
-:where(html[data-tema="escuro"]) .painel-mapa-atalhos a:focus-visible {
-    outline: 3px solid var(--pm-ouro-forte)
-}
 :where(html[data-tema="escuro"]) .cst {
     background: radial-gradient(720px 500px at 50% 50%, #17402c 0%, #0e2a1d 54%, #06160f 100%)
 }

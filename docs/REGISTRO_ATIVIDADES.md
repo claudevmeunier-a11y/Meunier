@@ -1068,3 +1068,14 @@ constelação pela logomarca.
 
 `npm test` 1111 passando, typecheck limpo, build completo.
 
+## 26/12/2026 — Atalhos do Início e "Meu perfil" do administrador (Claude Code)
+Pedido do dono pela foto do iPad. A linha de atalhos ficou vazia e foi removida (componente e CSS).
+
+Achado: o `perfilHref` do `LayoutAdmin` dependia de uma informação que só o navegador tem (o
+caminho), então o administrador ficou sem "Meu perfil" na foto nas telas `/admin`. Os testes ao vivo
+anteriores cobriram Gestor, Diretoria e fornecedor, mas não o administrador. Conferido agora com essa
+conta em `/admin/painel`, `/meu-perfil` e `/admin/food-truck`.
+
+Pendente de decisão: a tela de Regras de uso do Administrativo ficou sem botão.
+
+`npm test` 1110 passando, typecheck limpo, build completo.

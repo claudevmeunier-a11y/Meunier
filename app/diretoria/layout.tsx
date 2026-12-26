@@ -10,5 +10,5 @@ import { LayoutAdmin } from '@/src/site/admin/layout-admin';
 export default async function DiretoriaLayout({ children }: { children: ReactNode }) {
   const sessao = await sessaoBase();
   if (!sessao) return children;
-  return <LayoutAdmin ctx={sessao.ctx} semLateral>{children}</LayoutAdmin>;
+  return <LayoutAdmin ctx={sessao.ctx}>{children}</LayoutAdmin>;
 }
