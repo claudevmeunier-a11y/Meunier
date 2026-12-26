@@ -1,4 +1,5 @@
 import { listarProjetos, TIPOS_PROJETO } from '@/src/projetos/servico';
+import { vigiarSetorObras } from '@/src/projetos/vigia';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -22,6 +23,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!permissoes.has('projetos.ver')) return <p role="alert">Sua conta não tem permissão para os projetos.</p>;
   const { ok, erro } = await searchParams;
   const projetos = await listarProjetos(pool, ctx);
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const alertas = await vigiarSetorObras(pool, ctx, hoje);
 
   return (
     <div className="perfis-tela">
@@ -33,6 +36,17 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      <section className="perfis-bloco" aria-label="Pendências do setor">
+        <header className="perfis-faixa"><span>Pendências do setor ({alertas.length})</span></header>
+        {alertas.length === 0 ? (
+          <p className="perfis-vazio">Nada pede atenção.</p>
+        ) : (
+          <ul className="perfis-conteudo">
+            {alertas.map((a, i) => <li key={i}>{a.href ? <a href={a.href}>{a.texto}</a> : a.texto}</li>)}
+          </ul>
+        )}
+      </section>
 
       {permissoes.has('projetos.enviar') && (
         <section className="perfis-bloco" aria-label="Cadastrar projeto">

@@ -1,5 +1,10 @@
 # Changelog
 
+## 26/12/2026 — Vigia do Setor de Obras
+- A tela do Setor de Obras ganha o quadro **"Pendências do setor"**: mudanças paradas no setor
+  (destacando data vencida ou nos próximos 7 dias) e exclusões de projeto aguardando a Diretoria.
+- Somente leitura, sem IA e sem serviço novo. Não envia e-mail.
+
 ## 26/12/2026 — Contratos: vencimento lido do PDF
 - No cadastro, o campo Vencimento pode ficar em branco: o sistema lê a data (ou o prazo) no texto do PDF.
   Se a data informada divergir da lida, mantém a informada e avisa.

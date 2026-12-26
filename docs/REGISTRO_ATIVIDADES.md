@@ -1096,3 +1096,11 @@ administração. `src/servicos/food_truck_vigia.ts` (permissão `food_truck.gere
 Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez por dia.
 
 `npm test` 1111 passando e 6 ignorados, typecheck limpo. Tela não conferida em navegador.
+
+### 2026-12-26 — Claude Code — Vigia do Setor de Obras
+- Atividade: quadro "Pendências do setor" na tela do Setor de Obras (opção escolhida pelo dono).
+- Arquivos modificados: `src/projetos/vigia.ts`, `app/admin/projetos/page.tsx`, `tests/projetos_vigia.test.ts`, documentação.
+- Decisões técnicas: somente leitura, sem IA; mudanças só aparecem para quem tem `mudancas.obras`.
+- Testes realizados: `npm test` e typecheck (testes de backup rodados à parte com chave descartável). Tela não conferida em navegador.
+- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
+- Pendências e próxima etapa: dono pediu acompanhamento de documentos, aprovação de projetos e de toda a obra, com encaminhamento ao Jurídico. Aguarda definição das etapas.
