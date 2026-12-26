@@ -1,5 +1,10 @@
 # Changelog
 
+## 26/12/2026 — Contratos: vencimento lido do PDF
+- No cadastro, o campo Vencimento pode ficar em branco: o sistema lê a data (ou o prazo) no texto do PDF.
+  Se a data informada divergir da lida, mantém a informada e avisa.
+- Sem IA e sem serviço novo. PDF apenas digitalizado (imagem) não é lido.
+
 ## 26/12/2026 — Vigia da agenda do Food Truck
 - O Dashboard do Food Truck do Administrativo ganha o quadro **"Alertas da agenda"** (próximos 14
   dias): vagas excedidas, divergências com o Google Agenda, eventos sem fornecedor ou categoria,

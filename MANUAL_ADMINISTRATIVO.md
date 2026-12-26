@@ -182,3 +182,6 @@ Em **Unidades**, abra **Ver detalhes por quadra e pendências de cadastro**. A t
 - Fica no último cartão do início do portal. O morador toca na pergunta para ver a resposta.
 - Entram só dúvidas comuns a qualquer morador, sem nomes nem unidades. Para mudar um texto, é preciso atualizar o sistema (`src/site/faq.ts`).
 - A caixa de busca no topo do portal encontra a resposta pelas palavras digitadas.
+
+## Contratos
+No cadastro, o campo **Vencimento** pode ficar em branco: o sistema lê a data no PDF. Confira sempre no documento. PDF apenas digitalizado (foto ou scanner sem texto) não é lido; informe a data.
