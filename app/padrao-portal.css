@@ -20,9 +20,12 @@
 .admin-estrutura > .admin-topo .admin-conta-fixa { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #fff; }
 .admin-estrutura > .admin-topo .admin-conta-fixa .admin-avatar { order: 1; }
 .admin-estrutura > .admin-topo .admin-conta-menu { color: var(--ds-texto); }
+.admin-fornecedor > .admin-topo .admin-conta { position: relative; }
 .admin-estrutura > .admin-topo .admin-conta-identidade {
   display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto;
+  cursor: pointer; list-style: none; min-height: 44px;
 }
+.admin-estrutura > .admin-topo .admin-conta-identidade::-webkit-details-marker { display: none; }
 .admin-estrutura > .admin-topo .admin-conta-identidade .admin-avatar {
   flex: 0 0 42px; border: 1px solid #c9a040;
 }
@@ -37,7 +40,7 @@
 .admin-lateral { display: flex; flex-direction: column; }
 .admin-lateral > nav { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .admin-lateral .admin-menu { flex: 1 1 auto; display: flex; flex-direction: column; }
-.admin-lateral .admin-menu > li:last-child { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--ds-borda); }
+.admin-lateral .admin-menu > li:has(.admin-saida) { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--ds-borda); }
 .admin-lateral .admin-saida-form { margin: 0; }
 .admin-lateral .admin-saida {
   width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;

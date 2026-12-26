@@ -9,7 +9,7 @@ describe('"Sair" abaixo da foto do perfil', () => {
   /** Decisão do dono em 26/12/2026: nas telas sem menu lateral, o "Sair" sai do cabeçalho. */
   it('nas telas sem menu lateral, o "Sair" fica dentro do menu da conta', () => {
     expect(estrutura).toContain('admin-saida-conta');
-    expect(estrutura).toMatch(/admin-conta-menu[\s\S]{0,400}semLateral && <form action=\{sairAcao\}/);
+    expect(estrutura).toMatch(/admin-conta-menu[\s\S]{0,400}naConta && <form action=\{sairAcao\}/);
   });
 
   it('não sobrou botão de sair solto no cabeçalho', () => {
@@ -18,7 +18,7 @@ describe('"Sair" abaixo da foto do perfil', () => {
   });
 
   it('a foto do perfil abre o menu quando há "Sair" ou "Meu perfil" para mostrar', () => {
-    expect(estrutura).toContain('(perfilHref || semLateral) ? <details className="admin-conta"');
+    expect(estrutura).toContain('(perfilHref || naConta) ? <details className="admin-conta"');
     // Sem nada para mostrar, continua sendo só a foto, sem menu.
     expect(estrutura).toContain('admin-conta-fixa');
   });
@@ -28,8 +28,17 @@ describe('"Sair" abaixo da foto do perfil', () => {
     expect(menu.indexOf('perfilRotulo')).toBeLessThan(menu.indexOf('sairAcao'));
   });
 
-  it('o menu lateral continua com o seu próprio "Sair" por último', () => {
+  it('o menu lateral continua com o seu próprio "Sair" por último, onde ele existe', () => {
     expect(estrutura).toContain('admin-saida-form');
+    expect(estrutura).toContain('{!naConta && <li>');
+  });
+
+  /** No portal do fornecedor, "Meu perfil" e "Sair" saem da lateral e vão para a foto. */
+  it('o portal do fornecedor segue a mesma regra', () => {
+    expect(estrutura).toContain('const naConta = semLateral || menuFornecedor;');
+    const portal = readFileSync('src/site/layout-portal.tsx', 'utf8');
+    expect(portal).toContain('perfilHref="/portal/food-truck/ficha"');
+    expect(portal).not.toContain("rotulo: 'Meu perfil', href: '/portal/food-truck/ficha'");
   });
 
   it('o botão dentro do menu tem estilo próprio, não herda o de fora', () => {

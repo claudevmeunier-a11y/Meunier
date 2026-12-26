@@ -323,9 +323,10 @@ describe('nada fica sem caminho quando o menu lateral sai', () => {
     expect(p).toContain('jaNosBlocos');
   });
 
-  it('"Sair" fica no cabeçalho quando não há menu lateral', () => {
+  it('"Sair" fica no menu da foto do perfil quando não há menu lateral', () => {
     const e = readFileSync('src/site/admin/estrutura-admin.tsx', 'utf8');
-    expect(e).toContain('semLateral && <form action={sairAcao}');
+    expect(e).toContain('naConta && <form action={sairAcao}');
+    expect(e).toContain('const naConta = semLateral || menuFornecedor;');
   });
 
   it('quem administra entra direto no painel, e não no portal do morador', () => {

@@ -1026,3 +1026,26 @@ sistema, e agora os dois têm o mesmo nome. Vale aposentar o PDF.
 Conferido no app rodando: o menu abre abaixo da foto, com "Meu perfil" e "Sair", dentro da tela, e
 o "Sair" leva ao login. `npm test` 1108 passando, typecheck limpo, build completo.
 
+## 26/12/2026 — "Meu perfil" e "Sair" na foto, no portal do fornecedor (Claude Code)
+O dono pediu a mesma regra das outras telas no login do Food Truck. Em 25/12 ele tinha pedido para
+não mexer nesse portal "por enquanto"; agora é o ajuste que ele tinha anunciado.
+
+Em vez de repetir a condição, o componente passou a ter uma só: `naConta = semLateral ||
+menuFornecedor`. Ela decide onde "Meu perfil" e "Sair" vivem, e vale para o Gestor do sistema, o
+Administrativo, a Diretoria e o fornecedor. O portal do morador segue com o "Sair" na lateral.
+
+O cabeçalho do fornecedor manteve o desenho: a mesma classe de estilo foi para o botão que abre o
+menu, em vez de reescrever o CSS.
+
+Defeito achado ao conferir na tela: a regra `.admin-lateral .admin-menu > li:last-child
+{ margin-top: auto }` existia para prender o "Sair" no rodapé, mas mirava o último item. Tirando o
+"Sair" da lateral, ela empurrou "Regras de uso" para o pé da coluna. Passou a mirar o próprio
+"Sair" (`li:has(.admin-saida)`), e o teste que guardava a regra antiga foi atualizado.
+
+Seis testes guardavam os textos antigos do componente e foram atualizados com o motivo.
+
+Conferido no app rodando, com conta só de fornecedor: lateral com cinco itens colados no topo,
+menu da foto com "Meu perfil" e "Sair", fechado com altura zero.
+
+`npm test` 1109 passando, typecheck limpo, build completo.
+

@@ -12,7 +12,8 @@ it('agrupa os horários na leitura e na edição sem remover as respostas longas
 it('mantém o seletor de tema imediatamente antes do nome do fornecedor', () => {
   const layout = readFileSync(new URL('../src/site/admin/estrutura-admin.tsx', import.meta.url), 'utf8');
   expect(layout).not.toContain('className="admin-tema-lateral"');
-  expect(layout).toContain('className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome"');
+  expect(layout).toContain('{menuFornecedor && <BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" />}');
+  expect(layout).toMatch(/admin-tema-fornecedor[\s\S]{0,400}admin-conta-nome/);
 });
 
 it('não exibe especialidade ou entrega residencial na ficha do fornecedor', () => {

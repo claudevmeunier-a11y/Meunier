@@ -60,6 +60,9 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
   const caminho = usePathname() ?? '';
   // Telas com navegação própria no alto dispensam o menu lateral.
   const semLateral = semLateralPedido || semMenuLateral(caminho ?? '');
+  // Onde "Meu perfil" e "Sair" ficam: no menu da foto do perfil nas telas sem menu lateral e no
+  // portal do fornecedor; no rodapé do menu lateral nos demais.
+  const naConta = semLateral || menuFornecedor;
   const router = useRouter();
   const [recolhido, setRecolhido] = useState(false);
   const [aberto, setAberto] = useState(false); // gaveta no celular
@@ -148,8 +151,8 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
                 </li>
               );
             })}
-            {/* Sair: sempre o último item, em todos os perfis. */}
-            <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>
+            {/* Sair: último item do menu lateral, onde ele não está na foto do perfil. */}
+            {!naConta && <li><form action={sairAcao} className="admin-saida-form"><button type="submit" className="admin-menu-item admin-saida" title={recolhido ? 'Sair' : undefined}><Icone chave="saida" /><span className="admin-menu-rotulo">Sair</span></button></form></li>}
           </ul>
           {visiveis.length === 0 && <p className="admin-menu-vazio" role="status">Nenhum item encontrado.</p>}
         </nav>
@@ -192,15 +195,17 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : (perfilHref || semLateral) ? <details className="admin-conta" ref={contaRef}>
-          <summary aria-label={`Conta de ${nomeUsuario}`}>
+        {menuFornecedor && <BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" />}
+        {(perfilHref || naConta) ? <details className="admin-conta" ref={contaRef}>
+          <summary className={menuFornecedor ? 'admin-conta-identidade' : undefined} aria-label={`Conta de ${nomeUsuario}`}>
+            {!ocultarNome && menuFornecedor && <span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span>}
             <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
-            {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
+            {!ocultarNome && !menuFornecedor && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
             {perfilHref && <Link href={perfilHref}>{perfilRotulo}</Link>}
-            {/* Nas telas sem menu lateral o "Sair" vive aqui: é o último item, abaixo da foto. */}
-            {semLateral && <form action={sairAcao} className="admin-saida-conta">
+            {/* "Sair" é o último item, abaixo da foto do perfil. */}
+            {naConta && <form action={sairAcao} className="admin-saida-conta">
               <button type="submit" className="admin-saida-botao"><Icone chave="saida" /><span>Sair</span></button>
             </form>}
           </div>

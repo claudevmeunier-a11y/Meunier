@@ -1,5 +1,14 @@
 # Changelog
 
+## 26/12/2026 — "Meu perfil" e "Sair" na foto do perfil, também no Food Truck
+- No portal do fornecedor do Food Truck, **"Meu perfil" e "Sair" saem do menu lateral** e passam a
+  abrir no menu da foto do perfil, como nas demais telas. A lateral fica só com a navegação:
+  Controle, Agendamento, Histórico de visitas, Minhas avaliações e Regras de uso.
+- Corrigido de passagem: a regra que fixava o "Sair" no rodapé da lateral pegava o **último item**,
+  fosse ele qual fosse. Sem o "Sair" ali, ela jogava "Regras de uso" para o pé da coluna. Agora a
+  regra olha o próprio "Sair".
+- Regras 17 e 19 do CLAUDE.md incluem o portal do fornecedor.
+
 ## 26/12/2026 — "Sair" na foto do perfil, termo "Regras de uso" e ajustes de tela
 - Nas telas sem menu lateral (Gestor do sistema, Administrativo e Diretoria), o **"Sair" sai do
   cabeçalho** e passa a ser o último item do menu que abre ao clicar na foto do perfil. "Meu perfil"
