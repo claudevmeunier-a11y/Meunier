@@ -1104,3 +1104,11 @@ Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez po
 - Testes realizados: `npm test` e typecheck (testes de backup rodados à parte com chave descartável). Tela não conferida em navegador.
 - Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
 - Pendências e próxima etapa: dono pediu acompanhamento de documentos, aprovação de projetos e de toda a obra, com encaminhamento ao Jurídico. Aguarda definição das etapas.
+
+### 2026-12-26 — Claude Code — Processos de obra pelo site
+- Atividade: pedido do dono para o morador abrir o processo no site e as etapas correrem no sistema.
+- Arquivos modificados: migração 0136, `src/obras/`, `app/portal/obras/`, `app/admin/projetos/processos/`, `src/site/processo-obra.tsx`, papéis, menu e página inicial de Obras e Jurídico, vigia.
+- Decisões técnicas: fluxo provisório proposto ao dono; novas permissões `obras.solicitar`, `obras.processos`, `obras.juridico`; sem IA e sem serviço novo.
+- Testes realizados: `npm test` (1117 passando, 6 ignorados), typecheck e build. Telas não conferidas em navegador.
+- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
+- Pendências e próxima etapa: migração em produção e confirmação das regras.

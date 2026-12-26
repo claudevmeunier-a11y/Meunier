@@ -21,7 +21,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'obras',
     nome: 'Setor de Obras',
-    permissoes: ['mudancas.obras', 'servicos.decidir', 'projetos.ver', 'projetos.enviar', 'projetos.pedir_exclusao'],
+    permissoes: ['obras.processos', 'mudancas.obras', 'servicos.decidir', 'projetos.ver', 'projetos.enviar', 'projetos.pedir_exclusao'],
   },
   {
     codigo: 'candidato',
@@ -36,7 +36,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'morador',
     nome: 'Morador',
-    permissoes: ['portal.acessar', 'biblioteca.ver', 'reservas.ver', 'reservas.solicitar', 'food_truck.avaliar'],
+    permissoes: ['portal.acessar', 'biblioteca.ver', 'reservas.ver', 'reservas.solicitar', 'food_truck.avaliar', 'obras.solicitar'],
   },
   {
     codigo: 'food_truck',
@@ -47,7 +47,7 @@ export const MODELOS_PAPEL = [
   {
     codigo: 'juridico',
     nome: 'Setor jurídico',
-    permissoes: ['documentos_unidade.juridico', 'unidades.ver', 'financeiro.ver'],
+    permissoes: ['documentos_unidade.juridico', 'unidades.ver', 'financeiro.ver', 'obras.juridico'],
   },
   {
     codigo: 'restaurante',

@@ -46,3 +46,8 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Versionar a ciência das Regras de uso pelo fornecedor: guardar qual versão do texto ele
   aceitou, e não só a data. Hoje fica `regulamento_aceito_em` na ficha e o aceite no agendamento;
   se o texto mudar, não há como saber qual versão cada um viu.
+
+## Processos de obra
+- [ ] Autorizar a migração 0136 em produção antes (ou junto) da publicação.
+- [ ] Confirmar etapas, documentos obrigatórios e com validade, casos que vão ao Jurídico e prazos.
+- [ ] Decidir se haverá aviso por e-mail ao morador a cada mudança de etapa.

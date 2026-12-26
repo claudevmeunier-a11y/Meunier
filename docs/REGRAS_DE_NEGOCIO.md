@@ -40,3 +40,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 
 ## Reservas
 Áreas: tênis 01–04, areia 01–04, Golden Gourmet e Golden Kids, conforme regras aprovadas (PROMPT_MESTRE §15). Não ativar reservas paralelas ao Sentinel sem definir integração ou migração.
+
+## Processos de obra nas casas (provisório, a confirmar pelo dono)
+- Só abre processo quem tem vínculo ativo com a casa; cada morador vê apenas os processos que abriu.
+- Etapas: conferência (Obras) ↔ pendência (morador) ou parecer (Jurídico) → aprovado ou recusado → em execução → concluído.
+- Projeto é obrigatório na abertura; ART/RRT é opcional e a falta aparece sinalizada para Obras.
+- O Jurídico só vê os processos encaminhados a ele. Documentos e histórico não são apagados.

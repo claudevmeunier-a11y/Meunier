@@ -37,6 +37,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
+      {permissoes.has('obras.processos') && <p><a className="botao" href="/admin/projetos/processos">Processos de obra</a></p>}
+
       <section className="perfis-bloco" aria-label="Pendências do setor">
         <header className="perfis-faixa"><span>Pendências do setor ({alertas.length})</span></header>
         {alertas.length === 0 ? (

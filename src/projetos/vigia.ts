@@ -5,10 +5,10 @@ import { somarDias } from '../servicos/food_truck_janela';
 
 export const DIAS_URGENCIA = 7;
 
-export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'exclusao_pedida';
+export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'processo_conferencia' | 'processo_juridico' | 'exclusao_pedida';
 export type AlertaObras = { tipo: TipoAlertaObras; texto: string; href: string | null };
 
-const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'exclusao_pedida'];
+const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'processo_conferencia', 'processo_juridico', 'exclusao_pedida'];
 const dataBr = (d: string) => d.split('-').reverse().join('/');
 
 /**
@@ -20,7 +20,22 @@ export async function vigiarSetorObras(pool: pg.Pool, ctx: Contexto, hoje: strin
     await exigir(c, ctx, 'projetos.ver');
     const alertas: AlertaObras[] = [];
 
-    if ((await permissoesEfetivas(c, ctx)).has('mudancas.obras')) {
+    const permissoes = await permissoesEfetivas(c, ctx);
+    if (permissoes.has('obras.processos')) {
+      const processos = (await c.query(
+        `SELECT id, protocolo, unidade_identificador, etapa, floor(extract(epoch FROM now() - atualizado_em) / 86400)::int AS dias
+           FROM servicos.processos_obra WHERE organizacao_id = $1 AND etapa IN ('conferencia','juridico') ORDER BY atualizado_em`,
+        [ctx.organizacaoId])).rows;
+      for (const p of processos) {
+        // O que está com o Jurídico só vira pendência depois de parado além do prazo de atenção.
+        if (p.etapa === 'juridico' && p.dias < DIAS_URGENCIA) continue;
+        const onde = p.etapa === 'juridico' ? 'no Jurídico' : 'aguardando conferência';
+        alertas.push({ tipo: p.etapa === 'juridico' ? 'processo_juridico' : 'processo_conferencia',
+          texto: `Obra ${p.protocolo} (${p.unidade_identificador}): ${onde} há ${p.dias} dia(s).`, href: `/admin/projetos/processos/${p.id}` });
+      }
+    }
+
+    if (permissoes.has('mudancas.obras')) {
       const limite = somarDias(hoje, DIAS_URGENCIA);
       const mudancas = (await c.query(
         `SELECT id, protocolo, unidade_identificador, to_char(data_prevista,'YYYY-MM-DD') AS data

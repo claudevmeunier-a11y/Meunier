@@ -25,6 +25,9 @@ export function areaInicialDasPermissoes(permissoes: ReadonlySet<string>): strin
   // Diretoria: a tela dela é a constelação dos setores. Perfil de consulta, sem as permissões
   // operacionais do administrador.
   if (permissoes.has('gestao.mapa')) return '/diretoria/mapa';
+  // Setor de Obras e Jurídico (contas sem portal do morador) entram direto no seu trabalho.
+  if (!permissoes.has('portal.acessar') && permissoes.has('obras.processos')) return '/admin/projetos';
+  if (!permissoes.has('portal.acessar') && permissoes.has('obras.juridico')) return '/admin/projetos/processos';
   if (!permissoes.has('portal.acessar') && permissoes.has('food_truck.agendar')) return '/portal/food-truck';
   return '/portal';
 }
