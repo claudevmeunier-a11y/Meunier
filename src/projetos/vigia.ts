@@ -2,13 +2,14 @@ import type pg from 'pg';
 import { comOrganizacao } from '../nucleo/db';
 import { exigir, permissoesEfetivas, type Contexto } from '../autorizacao/permissoes';
 import { somarDias } from '../servicos/food_truck_janela';
+import { somarDiasUteis } from '../obras/calendario';
 
 export const DIAS_URGENCIA = 7;
 
-export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'processo_conferencia' | 'processo_juridico' | 'exclusao_pedida';
+export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'processo_conferencia' | 'processo_juridico' | 'fiscalizacao' | 'exclusao_pedida';
 export type AlertaObras = { tipo: TipoAlertaObras; texto: string; href: string | null };
 
-const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'processo_conferencia', 'processo_juridico', 'exclusao_pedida'];
+const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'processo_conferencia', 'processo_juridico', 'fiscalizacao', 'exclusao_pedida'];
 const dataBr = (d: string) => d.split('-').reverse().join('/');
 
 /**
@@ -32,6 +33,21 @@ export async function vigiarSetorObras(pool: pg.Pool, ctx: Contexto, hoje: strin
         const onde = p.etapa === 'juridico' ? 'no Jurídico' : 'aguardando conferência';
         alertas.push({ tipo: p.etapa === 'juridico' ? 'processo_juridico' : 'processo_conferencia',
           texto: `Obra ${p.protocolo} (${p.unidade_identificador}): ${onde} há ${p.dias} dia(s).`, href: `/admin/projetos/processos/${p.id}` });
+      }
+    }
+
+    if (permissoes.has('obras.processos')) {
+      const casos = (await c.query(
+        `SELECT id, unidade_identificador AS unidade, codigo, etapa, revisita_em::text AS revisita, emitida_em::text AS emitida,
+                recebida_em::text AS recebida, prazo_fim::text AS prazo
+           FROM servicos.fiscalizacoes WHERE organizacao_id = $1 AND setor = 'obras' AND etapa IN ('orientacao','notificada','multada') ORDER BY criado_em`,
+        [ctx.organizacaoId])).rows;
+      for (const f of casos) {
+        const aviso = f.etapa === 'orientacao' ? (f.revisita <= hoje ? 'fazer a nova vistoria' : null)
+          : f.etapa === 'multada' && somarDias(f.emitida, 10) <= hoje ? '10 dias desde a multa: se não sanado, cabe nova multa'
+          : !f.recebida ? (somarDiasUteis(f.emitida, 4) <= hoje ? 'sem recebimento: enviar pelos Correios com AR' : null)
+          : f.etapa === 'notificada' && f.prazo < hoje ? 'prazo vencido: vistoriar e levar à multa' : null;
+        if (aviso) alertas.push({ tipo: 'fiscalizacao', texto: `${f.unidade} · ${f.codigo}: ${aviso}.`, href: `/admin/projetos/fiscalizacao/${f.id}` });
       }
     }
 

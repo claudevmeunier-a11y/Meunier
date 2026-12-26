@@ -1112,3 +1112,11 @@ Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez po
 - Testes realizados: `npm test` (1117 passando, 6 ignorados), typecheck e build. Telas não conferidas em navegador.
 - Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
 - Pendências e próxima etapa: migração em produção e confirmação das regras.
+
+### 2026-12-26 — Claude Code — Fiscalização de obras e regras de mudança
+- Atividade: aplicar o manual de infrações, os formulários e os guias enviados pelo dono.
+- Arquivos modificados: migração 0137, `src/obras/` (calendário, manual, fiscalização), `app/admin/projetos/`, vigia, `src/servicos/servico.ts`, testes de mudança (datas passam a ser dias úteis).
+- Decisões técnicas: catálogo por organização, carregado por botão; nomes de signatários não entram no código; sem dependência nova.
+- Testes realizados: `npm test` (1119 passando, 6 ignorados), typecheck e build. Telas não conferidas em navegador.
+- Resultado da publicação: ramo `claude/bold-goodall-0akleh`, sem PR.
+- Pendências e próxima etapa: ver PENDENCIAS.

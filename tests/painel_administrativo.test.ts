@@ -73,7 +73,7 @@ describe('painel administrativo (banco)', () => {
     const org = await orgComModulos();
     const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
     const hoje = hojeSaoPaulo();
-    await solicitarAutorizacaoMudanca(bancos.app, org.id, { nome: 'Pessoa Nova', email: 'nova@teste.invalid', unidade: 'Q1-L1', dataPrevista: '2027-01-10', cpf: CPF_TESTE, condicao: 'inquilino' }, async () => {});
+    await solicitarAutorizacaoMudanca(bancos.app, org.id, { nome: 'Pessoa Nova', email: 'nova@teste.invalid', unidade: 'Q1-L1', dataPrevista: '2027-01-13', cpf: CPF_TESTE, condicao: 'inquilino' }, async () => {});
     await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Analise', email: 'analise@teste.invalid', unidade: 'Q1-L2', dataPrevista: '2027-01-11' });
     const p3 = await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Recusa', email: 'recusa@teste.invalid', unidade: 'Q1-L3', dataPrevista: '2027-01-12' });
     const id3 = (await bancos.dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [p3])).rows[0].id;
@@ -117,7 +117,7 @@ describe('painel administrativo (banco)', () => {
     const org = await orgComModulos();
     const ctx = { organizacaoId: org.id, usuarioId: org.admin.id };
     const hoje = hojeSaoPaulo();
-    const prot = await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Prazo', email: 'prazo@teste.invalid', unidade: 'Q2-L1', dataPrevista: '2027-01-10' });
+    const prot = await pedidoConfirmado(bancos.app, org, { nome: 'Pessoa Prazo', email: 'prazo@teste.invalid', unidade: 'Q2-L1', dataPrevista: '2027-01-13' });
     await expect(definirPrazo(bancos.app, ctx, 'mudanca', 0)).rejects.toThrow('1 a 180');
     await expect(definirPrazo(bancos.app, ctx, 'outro', 5)).rejects.toThrow('inválido');
     await definirPrazo(bancos.app, ctx, 'mudanca', 3);

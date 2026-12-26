@@ -38,8 +38,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
       {[
-        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), link: permissoes.has('obras.processos') ? { href: '/admin/projetos/processos', rotulo: 'Processos de obra' } : null },
-        { titulo: 'Autorização de mudança', itens: alertas.filter((a) => a.tipo.startsWith('mudanca_')), link: permissoes.has('mudancas.obras') ? { href: '/admin/servicos#mudancas', rotulo: 'Ver todas as autorizações' } : null },
+        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), links: permissoes.has('obras.processos') ? [{ href: '/admin/projetos/fiscalizacao', rotulo: 'Fiscalização de obras' }, { href: '/admin/projetos/processos', rotulo: 'Processos de obra' }] : [] },
+        { titulo: 'Autorização de mudança', itens: alertas.filter((a) => a.tipo.startsWith('mudanca_')), links: permissoes.has('mudancas.obras') ? [{ href: '/admin/servicos#mudancas', rotulo: 'Ver todas as autorizações' }] : [] },
       ].map((frente) => (
         <section key={frente.titulo} className="perfis-bloco" aria-label={frente.titulo}>
           <header className="perfis-faixa"><span>{frente.titulo} ({frente.itens.length})</span></header>
@@ -49,7 +49,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 {frente.itens.map((a, i) => <li key={i}>{a.href ? <a href={a.href}>{a.texto}</a> : a.texto}</li>)}
               </ul>
             )}
-            {frente.link && <p><a className="botao" href={frente.link.href}>{frente.link.rotulo}</a></p>}
+            {frente.links.map((l) => <p key={l.href}><a className="botao" href={l.href}>{l.rotulo}</a></p>)}
           </div>
         </section>
       ))}

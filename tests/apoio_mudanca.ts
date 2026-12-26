@@ -1,3 +1,4 @@
+import { somarDiasUteis } from '../src/obras/calendario.js';
 import { bancos, novoUsuario } from './apoio.js';
 import { aceitarPreRequisito } from '../src/servicos/pre_requisitos.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -38,3 +39,6 @@ export async function aceitarTodosPreRequisitos(org: { id: string; admin: { id: 
     await aceitarPreRequisito(bancos.app, ctx, unidade, item, ontem);
   }
 }
+
+/** Próximo dia útil: mudança não pode cair em fim de semana ou feriado. */
+export const proximoDiaUtil = () => somarDiasUteis(new Date().toISOString().slice(0, 10), 1);

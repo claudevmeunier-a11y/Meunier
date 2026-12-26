@@ -5,11 +5,11 @@ import { criarUnidade } from '../src/cadastro/servico.js';
 import { aceitarPreRequisito, pendenciasDoPedido } from '../src/servicos/pre_requisitos.js';
 import { anexarDocumentoMudanca, decidirAutorizacaoMudanca } from '../src/servicos/servico.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
-import { CPF_TESTE, contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
+import { proximoDiaUtil, CPF_TESTE, contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 
 const app = bancos.app;
 const PDF = Buffer.from('%PDF-1.4 teste');
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 const ontem = () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 
 describe('pré-requisitos da mudança por unidade', () => {

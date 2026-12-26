@@ -21,6 +21,7 @@ export default async function Pagina() {
         <h1>Processos de obra</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      <p><a className="botao" href="/admin/projetos/fiscalizacao">Fiscalização de obras</a></p>
       <section className="perfis-bloco" aria-label="Processos">
         <header className="perfis-faixa"><span>Processos ({lista.length})</span></header>
         {lista.length === 0 && <p className="perfis-vazio">Nenhum processo.</p>}

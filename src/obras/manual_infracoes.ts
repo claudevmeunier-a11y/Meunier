@@ -1,0 +1,52 @@
+/**
+ * Manual de infrações do Golden Park, rev. 03 (novembro de 2026). Só é carregado na organização
+ * quando um setor pede; depois disso vale o que está no banco dela.
+ */
+export const MANUAL_REVISAO = 'rev. 03';
+
+// código, título, dispositivo, providência, dias, contagem
+export const MANUAL_INFRACOES: readonly (readonly [string, string, string, string, number, 'uteis' | 'corridos' | 'imediato'])[] = [
+  ['OB-01', 'Obra sem projeto aprovado', 'Estatuto, arts. 50, 53 e 61; RI II, f; RI XI.4, 4.1', 'Paralisar a obra e protocolar o projeto na administração para análise e aprovação da Comissão de Obras.', 5, 'uteis'],
+  ['OB-02', 'Obra em desacordo com o projeto aprovado', 'Estatuto, arts. 51 e 61; RI XI.4, 4.1', 'Adequar a obra ao projeto aprovado ou protocolar projeto de modificação para aprovação da Comissão de Obras.', 5, 'uteis'],
+  ['OB-03', 'Construção sobre os recuos obrigatórios', 'GP e GP I: RI XI.2, 2.1 e 2.1.1; GP II: RI XI.3, 3.1 e 3.1.2', 'Adequar a construção aos recuos mínimos, apresentando levantamento da situação à Comissão de Obras.', 5, 'uteis'],
+  ['OB-04', 'Muro ou fechamento frontal irregular', 'GP e GP I: RI XI.2, 2.3; GP II: RI XI.3, 3.3', 'Remover ou adequar o fechamento ao permitido no Regulamento Interno.', 5, 'uteis'],
+  ['OB-05', 'Uso irregular do recuo de frente', 'GP e GP I: RI XI.2, 2.4 e 2.4.1; GP II: RI XI.3, 3.1, f, 3.1.1 e 3.4', 'Restabelecer o jardim e a área permeável mínima e o nível original das divisas no recuo de frente.', 5, 'uteis'],
+  ['OB-06', 'Área permeável abaixo de 15%', 'GP e GP I: RI XI.2, 2.5; GP II: RI XI.3, 3.5', 'Adequar o lote para manter no mínimo 15% de área permeável.', 5, 'uteis'],
+  ['OB-07', 'Material descarregado fora do lote', 'RI XI.6, 6.11.1', 'Recolher os materiais para dentro do lote e limpar o local.', 5, 'uteis'],
+  ['OB-08', 'Preparo de massa ou concreto na via', 'RI XI.6, 6.11.2', 'Cessar o preparo fora do lote e limpar e reparar a calçada ou a via.', 5, 'uteis'],
+  ['OB-09', 'Vias e áreas comuns sujas pela obra', 'Estatuto, art. 62; RI XI.6, 6.11.3', 'Limpar as vias e áreas comuns afetadas e manter a limpeza durante a obra.', 5, 'uteis'],
+  ['OB-10', 'Entulho fora de caçamba', 'RI XI.6, 6.11.4', 'Depositar o entulho em caçamba junto à obra e providenciar sua remoção.', 5, 'uteis'],
+  ['OB-11', 'Sobra de terra ou escavação não removida', 'RI XI.6, 6.7 e 6.7.1', 'Remover a sobra de material para fora do empreendimento.', 5, 'corridos'],
+  ['OB-12', 'Terraplenagem sem autorização', 'RI XI.6, 6.7', 'Paralisar o serviço e protocolar pedido de autorização à Diretoria.', 5, 'uteis'],
+  ['OB-13', 'Caminhão de materiais fora do horário', 'RI X.7', 'Respeitar o horário de entregas; exceções somente com autorização da Diretoria.', 0, 'imediato'],
+  ['OB-14', 'Placa ou anúncio não permitido', 'RI XI.6, 6.8 e 6.8.1', 'Retirar o letreiro ou anúncio.', 5, 'uteis'],
+  ['OB-15', 'Lote usado como depósito de materiais', 'RI XI.6, 6.11', 'Retirar os materiais e restabelecer a limpeza e a conservação do lote.', 5, 'uteis'],
+  ['OB-16', 'Ligações aéreas ou caixa de energia fora do padrão', 'RI XI.1, 1.5 e 1.6', 'Adequar as ligações para subterrâneas e a caixa de energia ao padrão CPFL.', 5, 'uteis'],
+  ['OB-17', 'Operários sem cadastro', 'RI IV.7, VI.1 e X.1', 'Cadastrar todos os operários e prestadores na administração.', 5, 'uteis'],
+  ['OB-18', 'Dano a área comum ou a lote vizinho', 'Estatuto, arts. 56, 58, 59 e 60; RI XI.6, 6.12', 'Reparar o dano, refazendo o que foi danificado. Não reparado no prazo, a Associação poderá executar o reparo e cobrar os custos acrescidos de 100% (art. 59).', 10, 'corridos'],
+  ['OB-99', 'Outros (descrever)', 'Preencher manualmente', 'Preencher manualmente', 5, 'uteis'],
+  ['JU-01', 'Lote sem limpeza', 'RI II, k', 'Roçar e limpar o lote e remover o lixo e o entulho.', 5, 'uteis'],
+  ['JU-02', 'Má conservação da aparência externa', 'RI II, h', 'Providenciar a conservação da fachada, do jardim e das áreas externas.', 5, 'uteis'],
+  ['JU-03', 'Lixo fora do local ou do horário', 'RI III, f; RI X.6', 'Depositar o lixo em sacos, no local e nos dias de coleta indicados.', 0, 'imediato'],
+  ['JU-04', 'Lixo, entulho ou podas em área comum', 'RI III, c', 'Remover o material da área comum.', 5, 'uteis'],
+  ['JU-05', 'Som alto ou perturbação do sossego', 'RI III, e', 'Cessar o incômodo e respeitar o sossego dos vizinhos.', 0, 'imediato'],
+  ['JU-06', 'Velocidade acima de 30 km/h', 'RI III, h', 'Respeitar o limite de 30 km/h.', 0, 'imediato'],
+  ['JU-07', 'Veículo conduzido por menor ou não habilitado', 'RI III, i', 'Cessar a condução por pessoa não habilitada.', 0, 'imediato'],
+  ['JU-08', 'Animal solto ou em área comum', 'Estatuto, art. 52; RI III, j', 'Manter o animal confinado no lote e conduzi-lo pelas vias apenas com guia (e focinheira acima de 30 cm).', 0, 'imediato'],
+  ['JU-09', 'Dejetos de animal não recolhidos', 'RI X.6.2', 'Recolher os dejetos do animal.', 0, 'imediato'],
+  ['JU-10', 'Canil, galinheiro ou similar', 'Estatuto, art. 52; RI III, d; RI XI.6, 6.9', 'Desativar e remover a instalação.', 5, 'uteis'],
+  ['JU-11', 'Veículo de carga estacionado na via', 'RI XI.6, 6.10', 'Retirar o veículo da via.', 0, 'imediato'],
+  ['JU-12', 'Material inflamável ou perigoso', 'RI III, a', 'Retirar o material perigoso do lote.', 0, 'imediato'],
+  ['JU-13', 'Cão de raça agressiva', 'RI I, h', 'Retirar o animal do empreendimento.', 5, 'uteis'],
+  ['JU-14', 'Uso não residencial do imóvel', 'RI I, c; RI XI.1, 1.1 e 1.4', 'Cessar a atividade não residencial no imóvel.', 5, 'uteis'],
+  ['JU-15', 'Roupas ou tapetes em local visível', 'RI III, g', 'Retirar as peças dos locais visíveis.', 0, 'imediato'],
+  ['JU-16', 'Uso de empregados da Associação', 'RI III, b; RI VII.2', 'Cessar o uso de empregados da Associação para fins particulares.', 0, 'imediato'],
+  ['JU-17', 'Uso indevido de área comum', 'RI II, g; RI VIII.2; RI IX.3', 'Respeitar as normas e os horários de uso das áreas comuns.', 0, 'imediato'],
+  ['JU-18', 'Conduta inadequada de empregado ou prestador', 'RI X.1; Estatuto, art. 60', 'Orientar ou afastar o empregado ou prestador responsável.', 5, 'uteis'],
+  ['JU-19', 'Empregado ou prestador sem cadastro', 'RI IV.7, VI.1 e VI.2', 'Cadastrar o empregado ou prestador, ou comunicar a dispensa, na administração.', 5, 'uteis'],
+  ['JU-20', 'Ocupante sem ciência das normas', 'RI II, a e d; Estatuto, art. 73', 'Entregar ao ocupante cópia do Estatuto e do Regulamento Interno e protocolar o termo de ciência na administração.', 5, 'uteis'],
+  ['JU-21', 'Transferência do lote não comunicada', 'Estatuto, art. 69', 'Comunicar a transferência por escrito, com cópia do documento do negócio.', 5, 'uteis'],
+  ['JU-22', 'Dano a área comum por morador ou visitante', 'Estatuto, arts. 56, 59 e 60', 'Reparar o dano. Não reparado no prazo, a Associação poderá executar o reparo e cobrar os custos acrescidos de 100% (art. 59).', 10, 'corridos'],
+  ['JU-23', 'Taxa associativa em atraso', 'Estatuto, arts. 10, b, 45 e 46', 'Quitar o débito, com multa de 10%, correção pelo IGP-M/FGV e juros de 1% ao mês (art. 46), ou procurar a administração para acordo.', 5, 'uteis'],
+  ['JU-99', 'Outros (descrever)', 'Preencher manualmente', 'Preencher manualmente', 5, 'uteis'],
+];

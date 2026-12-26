@@ -1,5 +1,14 @@
 # Changelog
 
+## 26/12/2026 — Fiscalização de obras e regras de mudança
+- Nova tela **"Fiscalização de obras"**: orientação verbal, notificação de infração, protocolo de entrega, multa
+  (com nova multa a cada 10 dias corridos), notificação extrajudicial e regularização, com fotos e histórico.
+- Lista de infrações do Manual rev. 03 e prazos em dias úteis com os feriados de Mirassol.
+- O quadro de pendências avisa nova vistoria, envio por AR, prazo vencido e nova multa.
+- Mudança não pode mais ser pedida para sábado, domingo ou feriado; a decisão aprovada mostra o horário permitido.
+- O sistema não gera os formulários oficiais de notificação: eles continuam sendo preenchidos nos modelos em PDF.
+- **Para funcionar no site, faltam as migrações 0136 e 0137 em produção (só com autorização).**
+
 ## 26/12/2026 — Processos de obra pelo site
 - O morador ganha **"Minha obra"**: envia o projeto, anexa documentos, responde pendências e acompanha o andamento.
 - O Setor de Obras conduz em **"Processos de obra"**: conferência, pedido de correção, envio ao Jurídico,

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { pedidoConfirmado } from './apoio_mudanca.js';
+import { proximoDiaUtil, pedidoConfirmado } from './apoio_mudanca.js';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
@@ -8,7 +8,7 @@ import { pedidosParaVerificarPosse, verificarPosse } from '../src/servicos/posse
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 
 describe('administradora: verificação do documento de posse ou de aluguel', () => {
   let org: Awaited<ReturnType<typeof novaOrganizacao>>;

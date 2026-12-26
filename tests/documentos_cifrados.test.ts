@@ -1,4 +1,4 @@
-import { pedidoConfirmado } from './apoio_mudanca.js';
+import { proximoDiaUtil, pedidoConfirmado } from './apoio_mudanca.js';
 import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, curto, fecharBancos, novaOrganizacao } from './apoio.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
@@ -7,7 +7,7 @@ import { anexarDocumentoMudanca, conteudoDocumentoMudanca, solicitarAutorizacaoM
 afterAll(fecharBancos);
 
 const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(40, 0x20)]);
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 
 describe('documentos cifrados em repouso', () => {
   it('o banco guarda o arquivo cifrado e a leitura devolve o original', async () => {

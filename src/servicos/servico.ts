@@ -1,3 +1,4 @@
+import { horarioDeMudanca } from '../obras/calendario';
 import { randomBytes, randomInt } from 'node:crypto';
 import { hojeEmSaoPaulo } from '../cadastro/aniversarios';
 import type pg from 'pg';
@@ -140,6 +141,7 @@ export async function solicitarAutorizacaoMudanca(
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new ErroValidacao('E-mail inválido');
   if (!unidade || unidade.length > 40) throw new ErroValidacao('Informe a unidade (identificador)');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dataPrevista)) throw new ErroValidacao('Data prevista inválida');
+  if (!horarioDeMudanca(p.dataPrevista)) throw new ErroValidacao('Não há mudança em sábado, domingo ou feriado. Escolha um dia útil');
   const cpf = validarCpf(p.cpf ?? '');
   if (!cpf) throw new ErroValidacao('CPF inválido');
   if (p.condicao !== 'proprietario' && p.condicao !== 'inquilino' && p.condicao !== 'morador') throw new ErroValidacao('Informe se você é morador, proprietário ou inquilino');
@@ -245,6 +247,7 @@ export async function decidirAutorizacaoMudanca(
       `Solicitante: ${p.nome}`,
       `Unidade: ${p.unidade_identificador}`,
       `Data prevista da mudança: ${p.data_prevista}`,
+      ...(decisao === 'aprovada' && horarioDeMudanca(p.data_prevista) ? [`Horário permitido: ${horarioDeMudanca(p.data_prevista)}`] : []),
       '',
       `Decisão: ${decisao === 'aprovada' ? 'APROVADA' : 'RECUSADA'}`,
       `Data da decisão: ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`,

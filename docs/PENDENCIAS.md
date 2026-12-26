@@ -51,3 +51,9 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Autorizar a migração 0136 em produção antes (ou junto) da publicação.
 - [ ] Confirmar etapas, documentos obrigatórios e com validade, casos que vão ao Jurídico e prazos.
 - [ ] Decidir se haverá aviso por e-mail ao morador a cada mudança de etapa.
+
+- [ ] Autorizar também a migração 0137 (fiscalização) em produção.
+- [ ] Confirmar a aprovação do Manual de infrações rev. 03 (o PDF recebido está sem data e assinaturas).
+- [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
+- [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
+- [ ] Autorização de mudança: incluir transportadora e placa do veículo no pedido.

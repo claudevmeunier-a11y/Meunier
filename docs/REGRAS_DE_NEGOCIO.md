@@ -47,3 +47,14 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Projeto é obrigatório na abertura; ART/RRT é opcional e a falta aparece sinalizada para Obras.
 - O Jurídico só vê os processos encaminhados a ele. Documentos e histórico não são apagados.
 - O Setor de Obras tem duas frentes: fiscalização de obras e autorização de mudança (dono, 26/12/2026).
+
+## Fiscalização de obras (Manual de infrações rev. 03 e guias de notificação)
+- Sequência: orientação verbal (nova vistoria em 7 dias) → notificação de infração → multa → extrajudicial (só Jurídico).
+- O prazo da notificação conta do recebimento protocolado, a partir do dia seguinte. Sem retirada em 3 dias úteis, AR no 4º.
+- Multa: taxa vigente × 1 a 10, em dobro na reincidência; 10% de desconto até o vencimento (15 dias corridos da emissão,
+  igual ao prazo de recurso); exige assinatura do Diretor Presidente; nova multa a cada 10 dias corridos sem sanar.
+- Obras vê os próprios casos; o Jurídico vê os seus e os de Obras que chegaram à multa.
+- Carnaval considerado segunda e terça-feira.
+
+## Mudança (Guia da autorização de mudança rev. 02)
+- Só em dia útil: segunda a quinta, 07h00 às 15h30; sexta, 07h00 às 15h00.
