@@ -40,7 +40,7 @@ export function htmlDoAviso(assunto: string, texto: string, acoes?: { confirmar:
 <body style="margin:0;padding:0;background:#f4f2ec;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ec;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e4dfd2">
-<tr><td style="background:${VERDE};padding:20px 24px" align="left"><img src="${logo}" alt="Golden Park Ecolazer Residence" height="60" style="display:block;height:60px;width:auto;border:0"></td></tr>
+<tr><td style="background:${VERDE};padding:20px 24px" align="center"><img src="${logo}" alt="Golden Park Ecolazer Residence" height="60" style="display:block;margin:0 auto;height:60px;width:auto;border:0"></td></tr>
 <tr><td style="height:4px;background:${DOURADO};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
