@@ -44,6 +44,7 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 ## Processos de obra nas casas (provisório, a confirmar pelo dono)
 - Só abre processo quem tem vínculo ativo com a casa; cada morador vê apenas os processos que abriu.
 - Etapas: conferência (Obras) ↔ pendência (morador) ou parecer (Jurídico) → aprovado ou recusado → em execução → concluído.
+- Quem aprova ou recusa é a Comissão de Obras (Estatuto arts. 50 e 53; RI XI.4); o Setor de Obras dá apoio técnico e registra a decisão.
 - Projeto é obrigatório na abertura; ART/RRT é opcional e a falta aparece sinalizada para Obras.
 - O Jurídico só vê os processos encaminhados a ele. Documentos e histórico não são apagados.
 - O Setor de Obras tem duas frentes: fiscalização de obras e autorização de mudança (dono, 26/12/2026).
