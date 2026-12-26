@@ -1049,3 +1049,11 @@ menu da foto com "Meu perfil" e "Sair", fechado com altura zero.
 
 `npm test` 1109 passando, typecheck limpo, build completo.
 
+
+### 2026-12-26 — Claude Code — CLAUDE.md com comandos e arquitetura
+- Atividade: comando /init; completar o CLAUDE.md existente.
+- Arquivos modificados: CLAUDE.md, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md.
+- Decisões técnicas: regras existentes mantidas; só foram acrescentadas seções.
+- Testes realizados: `npm test` (1109 passaram, 6 ignorados) e `npm run typecheck` sem erros.
+- Resultado da publicação: ramo `claude/elegant-lovelace-kdv8q1`, sem PR e sem merge.
+- Pendências e próxima etapa: abrir PR se o proprietário pedir.

@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Instruções operacionais — MEUNIER
 
 Especificação completa: [PROMPT_MESTRE.md](PROMPT_MESTRE.md). Em conflito, a especificação prevalece.
@@ -69,5 +73,46 @@ Hierarquia recomendada (ver [ARQUITETURA.md](docs/ARQUITETURA.md)):
 Padronização (fases e critérios): ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), seção 14.
 
 ## Comandos
-- `npm test` antes de qualquer commit.
-- `npm run typecheck` antes de qualquer commit.
+Requer Node 22.9+ e PostgreSQL 16 local (`service postgresql start`). Os testes leem `.env.test`
+(modelo em `.env.example`; a base deve ser `meunier_test`).
+
+| Comando | Função |
+|---|---|
+| `npm test` | Recria `meunier_test`, aplica as migrações e roda tudo (obrigatório antes do commit) |
+| `npm test -- tests/reservas.test.ts` | Um arquivo |
+| `npm test -- tests/reservas.test.ts -t "morador pede"` | Um caso (trecho do nome) |
+| `npm run typecheck` | Obrigatório antes do commit; se falhar por tipos gerados antigos, apagar `.next/types` e `.next/dev/types` |
+| `npm run dev` | Servidor local (precisa de `DATABASE_URL`, `MEUNIER_ORG_ID`, `MEUNIER_CHAVE_CIFRA`) |
+| `npm run migrar` | Aplica migrações pendentes (`DATABASE_OWNER_URL`) |
+| `npm run demo` | Dados sintéticos |
+| `npm run tema-escuro` | Obrigatório após mexer em `app/globals.css` (há teste que confere) |
+
+- Não há lint.
+- Os testes de backup precisam de `pg_dump`/`pg_restore` 16 e de `MEUNIER_CHAVE_BACKUP`.
+- `npm run build` depende de baixar fontes do Google; se a rede bloquear, quem confere é a prévia da Vercel.
+- Esta versão do Next.js difere da conhecida: ler o guia em `node_modules/next/dist/docs/` antes de escrever código Next.
+
+## Arquitetura do código
+Monólito Next.js (App Router) sobre PostgreSQL, com SQL direto (`pg`), sem ORM.
+
+- `app/`: páginas e Server Actions (`acoes.ts`). Só tratam sessão, formulário e redirecionamento
+  (`?ok=` / `?erro=`); a regra fica em `src/`. Áreas: site público, `/admin`, `/portal`, `/diretoria`.
+- `src/<domínio>/`: funções `f(pool, ctx, ...)`, com `ctx = { organizacaoId, usuarioId }`. Cada uma
+  abre `comOrganizacao` (`src/nucleo/db.ts`), chama `exigir` (`src/autorizacao/permissoes.ts`) e
+  registra auditoria (`src/auditoria/registro.ts`). Erros esperados: `src/nucleo/erros.ts`.
+- `src/site/`: interface compartilhada, menus e sessão (`sessao.ts`: `exigirAdministracao`,
+  `exigirAcessoPortal`). A organização do site vem de `MEUNIER_ORG_ID`.
+- `db/migrations/NNNN_nome.sql`: esquema, RLS, grants, permissões e catálogo. O RLS usa
+  `plataforma.contexto_organizacao()`. Migração aplicada não se edita; cria-se a próxima.
+- Três papéis de banco: dono (migrações), `meunier_app` (site, sujeito a RLS) e `meunier_plataforma`.
+- Permissão nova: inserir na migração (vale para organizações existentes) **e** em
+  `src/identidade/modelos.ts` (organizações novas).
+- Imports: em `app/` e `src/`, sem extensão (`.js` quebra o build do Turbopack); em `app/`, via `@/src/...`.
+- Componente `'use client'` só exporta componentes e tipos para o servidor (há teste).
+- Testes usam banco real, sem mocks; `tests/apoio.ts` cria organização e usuários sintéticos. Rodam em sequência.
+- Rotinas agendadas: `app/api/cron/*`, configuradas em `vercel.json`.
+
+## Publicação
+- `main` publica em produção (Vercel). Merge só com autorização expressa; nunca trabalhar direto no `main`.
+- Migração em produção (Neon) exige autorização expressa, é aplicada **antes** do merge que depende dela,
+  uma por transação, registrando em `public.schema_migrations`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 26/12/2026 — CLAUDE.md com comandos e arquitetura
+- O CLAUDE.md passou a trazer os comandos (inclusive rodar um teste só), o mapa da arquitetura e as
+  regras de publicação. Nenhuma mudança no sistema.
+
 ## 26/12/2026 — "Meu perfil" e "Sair" na foto do perfil, também no Food Truck
 - No portal do fornecedor do Food Truck, **"Meu perfil" e "Sair" saem do menu lateral** e passam a
   abrir no menu da foto do perfil, como nas demais telas. A lateral fica só com a navegação:
