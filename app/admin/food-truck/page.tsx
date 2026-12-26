@@ -3,6 +3,7 @@ import { Anel, BarraDividida, BarraParte, BarrasEvolucao, IconeKpi, NumeroAnimad
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
+import { DIAS_VIGIADOS, vigiarAgendaFoodTruck } from '@/src/servicos/food_truck_vigia';
 import { listarFichasAdmin, visitasMarcadasAdmin, visitasParaFaltaAdmin } from '@/src/servicos/food_truck_admin';
 import { indicadoresMensaisFoodTruck, historicoMensalFoodTruck, periodoHistoricoFoodTruck, programacaoDoDia, fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { parametrosFoodTruck, textoHorario } from '@/src/servicos/food_truck_parametros';
@@ -71,6 +72,7 @@ export default async function Pagina({ searchParams }: {
     agendaDoMes(pool, ctx.organizacaoId, ctx.usuarioId, ano, mes, true),
     historicoMensalFoodTruck(pool, ctx, anoAtual, mesAtual, periodoEvolucao.inicio, periodoEvolucao.fim),
   ]);
+  const alertas = modoAgenda ? [] : await vigiarAgendaFoodTruck(pool, ctx, hoje);
   const fornecedoresPorCategoria = CATEGORIAS_FT.map((categoria) => ({
     categoria,
     total: fichas.filter((f) => f.tipoComida === categoria).length,
@@ -246,6 +248,16 @@ export default async function Pagina({ searchParams }: {
 
       {!modoAgenda && (
         <div className="ft-dashboard-unico">
+          <section className="ig-painel" aria-labelledby="ft-alertas" style={{ marginBottom: 18 }}>
+            <h3 id="ft-alertas">Alertas da agenda · próximos {DIAS_VIGIADOS} dias ({alertas.length})</h3>
+            {alertas.length === 0 ? <p>Nada pede atenção.</p> : (
+              <ul style={{ maxHeight: 260, overflowY: 'auto', margin: 0, paddingLeft: 18 }}>
+                {alertas.map((a, i) => (
+                  <li key={i}><a href={`${CAMINHO}?aba=agenda&mes=${a.data.slice(0, 7)}&data=${a.data}`}><strong>{dataBr(a.data)}</strong></a> · {a.texto}</li>
+                ))}
+              </ul>
+            )}
+          </section>
           <section aria-labelledby="ft-fornecedores-dashboard">
             <h2 id="ft-fornecedores-dashboard" className="sr-only">Panorama dos fornecedores</h2>
             <div className="ig-paineis">
