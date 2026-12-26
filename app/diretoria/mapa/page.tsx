@@ -26,10 +26,7 @@ export default async function Pagina() {
 
   return (
     <div className="perfis-tela">
-      <div className="perfis-titulo">
-        <h1>Mapa de gestão</h1>
-        <span className="perfis-titulo-linha" aria-hidden="true" />
-      </div>
+      <h1 className="sr-only">Mapa de gestão</h1>
       <Constelacao />
     </div>
   );

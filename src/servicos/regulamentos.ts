@@ -15,10 +15,10 @@ export type RegulamentoInfo = { chave: ChaveRegulamento; arquivoNome: string; at
 export async function salvarRegulamento(
   pool: pg.Pool, ctx: Contexto, p: { chave: string; arquivoNome: string; arquivo: Buffer },
 ): Promise<void> {
-  if (!(p.chave in CHAVES_REGULAMENTO)) throw new ErroValidacao('Regulamento inválido');
-  if (p.arquivo.length === 0) throw new ErroValidacao('Envie o arquivo do regulamento');
+  if (!(p.chave in CHAVES_REGULAMENTO)) throw new ErroValidacao('Documento inválido');
+  if (p.arquivo.length === 0) throw new ErroValidacao('Envie o arquivo das Regras de uso');
   if (p.arquivo.length > TAMANHO_MAXIMO) throw new ErroValidacao('O arquivo deve ter até 5 MB');
-  if (p.arquivo.subarray(0, 5).toString('latin1') !== '%PDF-') throw new ErroValidacao('O regulamento deve ser um PDF');
+  if (p.arquivo.subarray(0, 5).toString('latin1') !== '%PDF-') throw new ErroValidacao('As Regras de uso devem ser um PDF');
   const nome = p.arquivoNome.trim().slice(0, 200) || 'regulamento.pdf';
   await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     await exigir(c, ctx, 'regulamentos.gerenciar');
@@ -47,14 +47,14 @@ export async function lerRegulamento(pool: pg.Pool, ctx: Contexto, chave: string
   return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
     if (chave === 'food_truck') await exigir(c, ctx, 'food_truck.agendar');
     else if (chave === 'areas_comuns') await exigir(c, ctx, 'portal.acessar');
-    else throw new ErroValidacao('Regulamento inválido');
+    else throw new ErroValidacao('Documento inválido');
     const r = await c.query('SELECT arquivo_nome, arquivo FROM servicos.regulamentos WHERE organizacao_id = $1 AND chave = $2', [ctx.organizacaoId, chave]);
     const l = r.rows[0];
     return l ? { nome: l.arquivo_nome as string, dados: l.arquivo as Buffer } : null;
   });
 }
 
-export const MENSAGEM_REGULAMENTO_PENDENTE = 'O regulamento do Food Truck foi atualizado. Leia e aceite a nova versão para fazer novos agendamentos.';
+export const MENSAGEM_REGULAMENTO_PENDENTE = 'As Regras de uso do Food Truck foram atualizadas. Leia e aceite a nova versão para fazer novos agendamentos.';
 
 /**
  * Versão do regulamento do Food Truck que a pessoa ainda precisa aceitar. Null quando está em dia,
@@ -92,13 +92,13 @@ export async function aceitarRegulamentoFoodTruck(pool: pg.Pool, ctx: Contexto, 
          FROM servicos.regulamentos WHERE organizacao_id = $1 AND chave = 'food_truck' FOR SHARE`,
       [ctx.organizacaoId],
     )).rows[0];
-    if (!r) throw new ErroValidacao('O regulamento ainda não foi publicado pela Administração.');
-    if (r.versao !== versao) throw new ErroValidacao('O regulamento foi atualizado agora há pouco. Leia a nova versão antes de aceitar.');
+    if (!r) throw new ErroValidacao('As Regras de uso ainda não foram publicadas pela Administração.');
+    if (r.versao !== versao) throw new ErroValidacao('As Regras de uso foram atualizadas agora há pouco. Leia a nova versão antes de aceitar.');
     const f = await c.query(
       'UPDATE servicos.fichas_food_truck SET regulamento_aceito_em = now() WHERE organizacao_id = $1 AND usuario_id = $2',
       [ctx.organizacaoId, ctx.usuarioId],
     );
-    if (f.rowCount !== 1) throw new ErroValidacao('Envie o cadastro do Food Truck antes de aceitar o regulamento.');
+    if (f.rowCount !== 1) throw new ErroValidacao('Envie o cadastro do Food Truck antes de aceitar as Regras de uso.');
     await registrar(c, {
       organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'regulamento_aceito', alvoTipo: 'regulamento', alvoId: 'food_truck',
       dados: { arquivo: r.arquivo_nome, versao: r.versao, sha256: r.sha256 },

@@ -88,7 +88,7 @@ function textoResposta(nome: string, link: string): string {
     `   ${link}`,
     '2. Entre no site com este e-mail e a senha criada.',
     '3. Preencha "Meu cadastro": nome fantasia, categoria, WhatsApp, CPF do responsável, veículo e documentos.',
-    '4. Aceite o regulamento.',
+    '4. Aceite as Regras de uso.',
     '5. Aguarde a aprovação da Administração. Você receberá um e-mail quando o cadastro for aprovado; a partir daí poderá agendar visitas.',
     '',
     'Se o link expirar, use "Esqueci minha senha" na página de entrada para receber um novo.',

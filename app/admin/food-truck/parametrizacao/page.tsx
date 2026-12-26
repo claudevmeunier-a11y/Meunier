@@ -91,7 +91,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                 </div>
                 <Caixa rotulo="Cancelar as visitas já marcadas no período" nome="cancelaApartir" valor={p.cancelaApartir} opcoes={OPCOES_PARAMETROS.cancelaApartir} texto={(n) => (n === 0 ? 'Nunca' : `A partir da ${n}ª falta`)} />
               </fieldset>
-              <p className="ft-param-nota">As mudanças valem assim que salvas e ficam na auditoria. Bloqueios já aplicados não mudam. Se alterar as regras de falta, atualize também o regulamento em PDF, em Configurações.</p>
+              <p className="ft-param-nota">As mudanças valem assim que salvas e ficam na auditoria. Bloqueios já aplicados não mudam. Se alterar as regras de falta, atualize também as Regras de uso em PDF, em Configurações.</p>
               <button className="botao" type="submit">Salvar regras</button>
             </form>
           ) : (

@@ -3599,6 +3599,17 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
     background: var(--ds-dourado);
     color: var(--ds-verde-escuro)
 }
+:where(html[data-tema="escuro"]) .admin-conta-menu .admin-saida-botao {
+    border: 0;
+    background: none;
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .admin-conta-menu .admin-saida-botao:hover {
+    background: #202b25
+}
+:where(html[data-tema="escuro"]) .admin-conta-menu > a + .admin-saida-conta {
+    border-top: 1px solid hsl(43 15% 28%)
+}
 :where(html[data-tema="escuro"]) .admin-saida-botao {
     border: 1px solid hsl(43 15% 28%);
     background: #18211c;

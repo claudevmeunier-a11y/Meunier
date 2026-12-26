@@ -20,7 +20,7 @@ function textoPrimeiroAcesso(nome: string, link: string): string {
     `Para criar sua senha de acesso, use o endereço abaixo. Ele vale por 72 horas e só pode ser usado uma vez:`,
     link,
     '',
-    'Depois de entrar, confira sua ficha e o regulamento. Qualquer dúvida, é só responder esta mensagem.',
+    'Depois de entrar, confira sua ficha e as Regras de uso. Qualquer dúvida, é só responder esta mensagem.',
     '',
     'Associação Golden Park',
   ].join('\n');

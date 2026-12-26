@@ -101,13 +101,13 @@ export async function aceitarRegulamentoAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
   try {
-    if (fd.get('aceite') !== 'on') throw new ErroValidacao('Marque que leu e concorda com o regulamento.');
+    if (fd.get('aceite') !== 'on') throw new ErroValidacao('Marque que leu e concorda com as Regras de uso.');
     await aceitarRegulamentoFoodTruck(obterPool(), sessao.ctx, String(fd.get('versao') ?? ''));
     await tentarNotificacoesFoodTruck(obterPool(), sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível registrar o aceite.');
   }
-  voltar('ok', 'Aceite do regulamento registrado.');
+  voltar('ok', 'Aceite das Regras de uso registrado.');
 }
 
 export async function agendarAcao(fd: FormData): Promise<void> {

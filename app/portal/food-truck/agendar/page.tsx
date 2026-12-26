@@ -228,7 +228,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
               ) : motivoLimite ? (
                 <div className="ft-acao-dia">
                   <div className="perfis-aviso" role="status">
-                    <strong>Conforme as regras do regulamento:</strong> {motivoLimite}
+                    <strong>Conforme as Regras de uso:</strong> {motivoLimite}
                   </div>
                   {situacaoDaFila?.minha?.estado === 'convocada' && (
                     <form action={recusarVagaAcao}>
@@ -265,7 +265,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                     <input type="hidden" name="data" value={dataSelecionada} />
                     <label className="ft-ciente">
                       <input type="checkbox" name="cienteRegras" required />
-                      <span>Li o <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">regulamento do Food Truck</a> e estou ciente das regras de agendamento.</span>
+                      <span>Li o <a href="/portal/regulamento/food_truck?modo=visualizar" target="_blank" rel="noopener">Regras de uso do Food Truck</a> e estou ciente das regras de agendamento.</span>
                     </label>
                   </form>
                   <button className="ft-btn-par ft-btn-confirmar" type="submit" form="form-agendar">Agendar visita</button>

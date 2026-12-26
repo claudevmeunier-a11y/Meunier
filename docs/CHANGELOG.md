@@ -1,5 +1,22 @@
 # Changelog
 
+## 26/12/2026 — "Sair" na foto do perfil, termo "Regras de uso" e ajustes de tela
+- Nas telas sem menu lateral (Gestor do sistema, Administrativo e Diretoria), o **"Sair" sai do
+  cabeçalho** e passa a ser o último item do menu que abre ao clicar na foto do perfil. "Meu perfil"
+  entra no mesmo menu, o que devolve o caminho da ficha nessas telas (regra 19).
+  Regras 17 e 19 do CLAUDE.md atualizadas.
+- Corrigido: esse menu aparecia mesmo fechado. O navegador não esconde sozinho um conteúdo
+  posicionado em absoluto dentro de um `<details>`. Nunca tinha aparecido porque o menu não era
+  usado por nenhuma tela.
+- As **etiquetas** ("Unidades · 655", "Regime · competência" e outras pastilhas do sistema) passam
+  a centrar o próprio texto. Esticadas pelo vizinho mais alto da linha, o texto ficava colado no
+  topo: 5 px acima e 9 px abaixo no Radar financeiro.
+- No Food Truck e no Administrativo, o que o usuário lê é **"Regras de uso"**, não "regulamento".
+  Trocado em telas, botões, mensagens de erro e e-mails. Os nomes técnicos (rota, tabela, coluna,
+  função) continuam como estão.
+- A tela da Diretoria não repete mais o título "Mapa de gestão": a constelação já se apresenta.
+  O título continua na aba e para leitores de tela.
+
 ## 26/12/2026 — Correção: blocos do portal passavam por cima do menu lateral
 - No iPad deitado (e em qualquer tela acima de 600 px) os blocos das telas do portal — Regras de
   uso, Agendamento, Histórico, Meu perfil, portal do morador e Restaurante — se esticavam pela

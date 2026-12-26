@@ -14,7 +14,7 @@ describe('mapa de gestão do Golden Park', () => {
     expect(menu).toContain("rotulo: 'Mapa de gestão'");
     expect(menu).toContain("href: '/diretoria/mapa'");
     expect(MENU_ADMINISTRATIVO_LIBERADO).toContain('mapa_gestao');
-    expect(pagina).toContain('<h1>Mapa de gestão</h1>');
+    expect(pagina).toContain('<h1 className="sr-only">Mapa de gestão</h1>');
     expect(pagina).toContain("title: 'Mapa de gestão");
   });
 

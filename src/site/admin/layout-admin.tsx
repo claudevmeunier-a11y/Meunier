@@ -37,5 +37,5 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', semLate
   ];
   // O gestor navega pela grade da tela inicial: sem lateral, e a logomarca volta
   // para a grade em vez de ir ao portal do morador.
-  return <EstruturaAdmin semLateral={gestor || semLateral} departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={null} inicio="/admin/painel" topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
+  return <EstruturaAdmin semLateral={gestor || semLateral} departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={gestor || semLateral ? '/meu-perfil' : null} inicio="/admin/painel" topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
 }

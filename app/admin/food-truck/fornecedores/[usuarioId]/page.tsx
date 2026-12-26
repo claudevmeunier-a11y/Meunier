@@ -232,7 +232,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                 <label className="ft-editar-largo">Observação sobre encomendas e entrega<input name="observacaoComercial" maxLength={200} defaultValue={f.comercial.observacaoComercial ?? ''} /></label>
                 <label className="ft-editar-largo ft-editar-check"><input type="checkbox" name="whatsappDivulgacao" defaultChecked={f.comercial.whatsappDivulgacao} /> Fornecedor autoriza divulgar o WhatsApp na Agenda Oficial</label>
               </fieldset>
-              <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite do regulamento. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
+              <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite das Regras de uso. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
               <button className="botao" type="submit">Salvar alterações</button>
             </form>
           </details>
@@ -344,7 +344,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               <input type="hidden" name="usuarioId" value={usuarioId} />
               <p className="ft-param-nota">
                 O fornecedor recebe um link para criar a própria senha, válido por 72 horas e de uso único. Nenhuma senha
-                vai por e-mail. Depois de entrar, ele completa a ficha e aceita o regulamento; a aprovação continua sendo sua.
+                vai por e-mail. Depois de entrar, ele completa a ficha e aceita as Regras de uso; a aprovação continua sendo sua.
                 {semEmail && ' Como ele ainda está sem e-mail, informe abaixo o endereço que ele passou.'}
               </p>
               <label>E-mail informado pelo fornecedor{semEmail ? '' : ' (deixe em branco para usar o atual)'}

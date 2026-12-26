@@ -996,3 +996,33 @@ voltar a depender de uma classe que ninguém aplica.
 
 `npm test` 1091 passando, typecheck limpo, build completo.
 
+## 26/12/2026 — "Sair" na conta, etiquetas e termo "Regras de uso" (Claude Code)
+Quatro pedidos do dono, pelas fotos do iPad.
+
+**"Sair" abaixo da foto do perfil.** Esbarrava em duas regras escritas: a 17 dizia que "Sair" nunca
+fica no menu da conta e que no Gestor do sistema ele fica no cabeçalho; a 19 dizia que a foto do
+cabeçalho não abre menu. As duas eram decisões do próprio dono, e ele as mudou: as regras foram
+reescritas no CLAUDE.md com a data. Ao fazer, apareceu que sem menu lateral não havia caminho para
+"Meu perfil" — eu mesmo tinha criado esse buraco ao trocar a tela da Diretoria pela constelação.
+"Meu perfil" entrou no mesmo menu.
+
+Defeito achado no caminho: o menu da conta ficava visível mesmo fechado. O navegador não esconde
+o conteúdo de um `<details>` fechado quando ele está posicionado em absoluto. Nunca tinha
+aparecido porque `perfilHref` era sempre `null` e esse ramo do componente nunca era usado.
+
+**Etiquetas com o texto no topo.** Medido no Radar financeiro: 5 px acima, 9 px abaixo. A pastilha
+esticava até a altura do seletor de período, mais alto. Resolvido com `inline-flex` centrado, nas
+seis pastilhas de texto do sistema, não só na do Radar.
+
+**Termo "Regras de uso".** Varridas as telas do Food Truck e do Administrativo. Trocado em telas,
+botões, mensagens de erro e e-mails. Nomes técnicos ficaram: rota, tabela, coluna, função e
+componente ainda dizem "regulamento", e nada disso aparece na tela.
+
+Fica uma coisa a decidir: o aceite por PDF continua existindo em paralelo às Regras de uso do
+sistema, e agora os dois têm o mesmo nome. Vale aposentar o PDF.
+
+**Título da constelação** saiu da tela; continua na aba e para leitor de tela.
+
+Conferido no app rodando: o menu abre abaixo da foto, com "Meu perfil" e "Sair", dentro da tela, e
+o "Sair" leva ao login. `npm test` 1108 passando, typecheck limpo, build completo.
+

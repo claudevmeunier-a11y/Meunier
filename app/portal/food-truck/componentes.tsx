@@ -29,21 +29,21 @@ export function AceiteRegulamento({ versao }: { versao: string }) {
     <section className="perfis-bloco portal-bloco" aria-labelledby="aceite-regulamento">
       <header className="perfis-faixa">
         <svg {...ICONE}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-        <h2 id="aceite-regulamento">Regulamento atualizado</h2>
+        <h2 id="aceite-regulamento">Regras de uso atualizadas</h2>
       </header>
       <div className="perfis-corpo">
         <form action={aceitarRegulamentoAcao} className="perfis-form">
           <input type="hidden" name="versao" value={versao} />
           <div className="ft-aceite">
             <p className="ft-aceite-aviso">
-              Para fazer novos agendamentos, <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>leia a versão atual do regulamento (PDF)</BotaoVisualizarDocumento> e confirme o aceite. As visitas já marcadas continuam valendo.
+              Para fazer novos agendamentos, <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regras de uso do Food Truck', categoria: 'Regras de uso', vigente: true, permitirImpressao: true }}>leia a versão atual das Regras de uso (PDF)</BotaoVisualizarDocumento> e confirme o aceite. As visitas já marcadas continuam valendo.
             </p>
             <label className="ft-aceite-linha">
               <input type="checkbox" name="aceite" required />
-              <span>Li o regulamento e concordo com as regras de agendamento, cancelamento e falta.</span>
+              <span>Li as Regras de uso e concordo com as regras de agendamento, cancelamento e falta.</span>
             </label>
           </div>
-          <button className="perfis-cadastrar" type="submit">Aceitar regulamento</button>
+          <button className="perfis-cadastrar" type="submit">Aceitar as Regras de uso</button>
         </form>
       </div>
     </section>

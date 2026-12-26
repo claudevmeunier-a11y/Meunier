@@ -54,7 +54,7 @@
 .rf-marca h1 { margin: 0; font-size: 1.05rem; letter-spacing: .2px; color: var(--rf-texto); }
 .rf-marca small { display: block; color: var(--rf-suave); font-size: .72rem; letter-spacing: .4px; text-transform: uppercase; }
 .rf-etiquetas { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-.rf-etiqueta { border: 1px solid var(--rf-borda); border-radius: 999px; padding: 4px 11px; font-size: .75rem; color: var(--rf-suave); }
+.rf-etiqueta { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--rf-borda); border-radius: 999px; padding: 4px 11px; font-size: .75rem; color: var(--rf-suave); }
 .rf-etiqueta b { color: var(--rf-texto); font-weight: 600; }
 
 /* O seletor de período tem o desenho das etiquetas ao lado: ele é uma delas,

@@ -192,21 +192,22 @@ export function EstruturaAdmin({ departamento, itens, nomeUsuario, avisos, ocult
             <Link href="/admin/notificacoes" className="admin-notif-todas">Ver histórico</Link>
           </div>
         </details>}
-        {semLateral && <form action={sairAcao} className="admin-saida-topo">
-          <button type="submit" className="admin-saida-botao"><Icone chave="saida" /><span>Sair</span></button>
-        </form>}
-        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : !perfilHref ? <div className="admin-conta admin-conta-fixa">
-          <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
-          {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
-        </div> : <details className="admin-conta" ref={contaRef}>
+        {menuFornecedor ? <div className="admin-conta-identidade"><BotaoTema className="botao-tema admin-tema admin-tema-fornecedor" /><span className="admin-conta-nome" title={nomeUsuario}>{nomeUsuario}</span><span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span></div> : (perfilHref || semLateral) ? <details className="admin-conta" ref={contaRef}>
           <summary aria-label={`Conta de ${nomeUsuario}`}>
             <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
             {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
           </summary>
           <div className="admin-conta-menu">
-            <Link href={perfilHref}>{perfilRotulo}</Link>
+            {perfilHref && <Link href={perfilHref}>{perfilRotulo}</Link>}
+            {/* Nas telas sem menu lateral o "Sair" vive aqui: é o último item, abaixo da foto. */}
+            {semLateral && <form action={sairAcao} className="admin-saida-conta">
+              <button type="submit" className="admin-saida-botao"><Icone chave="saida" /><span>Sair</span></button>
+            </form>}
           </div>
-        </details>}
+        </details> : <div className="admin-conta admin-conta-fixa">
+          <span className="admin-avatar" aria-hidden="true">{fotoUrl ? <img src={fotoUrl} alt="" /> : iniciais}</span>
+          {!ocultarNome && <span className="admin-conta-nome">{nomeUsuario}</span>}
+        </div>}
       </header>
 
       <div className="admin-conteudo">{children}</div>

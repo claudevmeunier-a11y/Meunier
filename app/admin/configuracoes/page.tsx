@@ -57,18 +57,18 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       )}
       {permissoes.has('regulamentos.gerenciar') && (
         <section className="perfis-bloco" aria-labelledby="cfg-regulamentos">
-              <header className="perfis-faixa"><span id="cfg-regulamentos">Regulamentos (PDF)</span></header>
+              <header className="perfis-faixa"><span id="cfg-regulamentos">Regras de uso (PDF)</span></header>
               <div className="perfis-conteudo">
                 <p>
                   <strong>Food Truck:</strong>{' '}
-                  {regFoodTruck ? <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regulamento do Food Truck', categoria: 'Regulamentos', vigente: true, permitirImpressao: true }}>{regFoodTruck.arquivoNome}</BotaoVisualizarDocumento> : 'nenhum enviado'}
+                  {regFoodTruck ? <BotaoVisualizarDocumento className="dv-link" doc={{ url: '/portal/regulamento/food_truck?modo=visualizar', urlDownload: '/portal/regulamento/food_truck', nome: 'Regras de uso do Food Truck', categoria: 'Regras de uso', vigente: true, permitirImpressao: true }}>{regFoodTruck.arquivoNome}</BotaoVisualizarDocumento> : 'nenhum enviado'}
                   {regFoodTruck && <small> · atualizado em {regFoodTruck.atualizadoEm}</small>}
                 </p>
                 <form action={enviarRegulamentoAcao}>
                   <input type="hidden" name="chave" value="food_truck" />
                   <p><label>Enviar novo PDF (até 5 MB)<br /><input name="arquivo" type="file" accept="application/pdf" required /></label></p>
                   <p><small>Ao trocar o PDF, todos os fornecedores precisam aceitar a nova versão antes de novos agendamentos.</small></p>
-                  <button className="botao" type="submit">Enviar regulamento</button>
+                  <button className="botao" type="submit">Enviar as Regras de uso</button>
                 </form>
               </div>
         </section>

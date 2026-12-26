@@ -89,7 +89,7 @@ export function textoPrimeiroAcesso(nome: string, link: string): string {
     'Para começar, crie sua senha pelo endereço abaixo. Ele vale por 72 horas e só pode ser usado uma vez:',
     link,
     '',
-    'Depois de entrar, complete sua ficha — inclusive o tipo principal do seu Food Truck — e aceite o regulamento.',
+    'Depois de entrar, complete sua ficha — inclusive o tipo principal do seu Food Truck — e aceite as Regras de uso.',
     'Assim que a Administração aprovar o cadastro, você já pode agendar suas visitas.',
     '',
     'Qualquer dúvida, é só responder esta mensagem.',
