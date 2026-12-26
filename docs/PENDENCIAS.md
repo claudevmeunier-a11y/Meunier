@@ -57,7 +57,7 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 
 - [x] Migração 0137 aplicada em produção (26/12/2026).
 - [ ] Agenda de vistorias: testar, autorizar a publicação e a migração 0138 em produção.
-  Congelada até 11/01/2027 (férias). A revisão semanal e o e-mail de pendências seguem normais.
+  Vistorias, revisão semanal e e-mail de pendências seguem normais (sem congelamento).
 - [ ] Confirmar a aprovação do Manual de infrações rev. 03 (o PDF recebido está sem data e assinaturas).
 - [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
 - [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
