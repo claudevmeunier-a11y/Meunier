@@ -118,7 +118,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
     if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de escolher a data.');
-    if (fd.get('cienteRegras') !== 'on') throw new ErroValidacao('Confirme que está ciente das regras e políticas para agendamento de visitas.');
+    if (fd.get('cienteRegras') !== 'on') throw new ErroValidacao('Marque que leu e concorda com as Regras de uso.');
     await agendarFoodTruck(pool, sessao.ctx.organizacaoId, {
       data: String(fd.get('data') ?? ''),
       categoria: ficha.tipoComida as CategoriaFoodTruck,
@@ -242,10 +242,12 @@ export async function confirmarVagaAcao(fd: FormData): Promise<void> {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
     if (!ficha) throw new ErroValidacao('Preencha a ficha do Food Truck antes de confirmar a vaga.');
+    if (fd.get('cienteRegras') !== 'on') throw new ErroValidacao('Marque que leu e concorda com as Regras de uso.');
     const r = await aceitarConvocacao(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId, new Date(), {
       nome: ficha.nome,
       criarEvento: ({ data: dataEvento }) => publicarVisita(ficha, dataEvento, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
     });
+    await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => registrarCienciaDoAgendamento(c, sessao.ctx.organizacaoId, sessao.ctx.usuarioId));
     await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
     voltarAgenda(r.data, 'ok', 'Visita confirmada. Ela já aparece na agenda da associação.');
   } catch (erro) {
