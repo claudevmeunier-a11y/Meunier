@@ -6,6 +6,7 @@ import { comOrganizacao } from '../src/nucleo/db';
 import { vigiarSetorObras } from '../src/projetos/vigia';
 import { carregarManual, painelFiscalizacao } from '../src/obras/fiscalizacao';
 import { incluirNaAgenda, painelAgenda, proximaVisita, retirarDaAgenda, visitaComPendencia, visitaSemPendencia } from '../src/obras/agenda';
+import { visitasDoCalendario } from '../src/obras/painel';
 
 const app = bancos.app;
 
@@ -60,5 +61,13 @@ describe('agenda de vistorias', () => {
     const fim = await painelAgenda(app, obras);
     expect(fim.locais).toEqual([]);
     expect(fim.unidades.map((u) => u.id)).toContain(unidadeId);
+  });
+});
+
+describe('calendário do Setor de Obras', () => {
+  it('junta as visitas por dia e mostra as vencidas primeiro', () => {
+    const { linhas, vencidas } = visitasDoCalendario([{ proximaEm: '2027-03-01' }, { proximaEm: '2027-03-05' }, { proximaEm: '2027-03-05' }], '2027-03-02');
+    expect(vencidas).toBe(1);
+    expect(linhas.map((l) => `${l.quando}: ${l.titulo}`)).toEqual(['atraso: 1 vistoria vencida', 'sex 5: 2 vistorias']);
   });
 });

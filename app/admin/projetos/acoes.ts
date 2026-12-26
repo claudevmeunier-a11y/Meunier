@@ -5,7 +5,7 @@ import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 
 function voltar(tipo: 'ok' | 'erro', msg: string): never {
-  redirect(`/admin/projetos?${tipo}=${encodeURIComponent(msg)}`);
+  redirect(`/admin/projetos/cadastro?${tipo}=${encodeURIComponent(msg)}`);
 }
 
 export async function cadastrarAcao(fd: FormData): Promise<void> {
