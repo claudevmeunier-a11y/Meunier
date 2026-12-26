@@ -3174,3 +3174,17 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
   .cst-estreito .cst-ativo { r: 19; filter: url(#cst-brilho-e); }
   .cst-estreito .cst-alvo { r: 46; }
 }
+
+/* Agenda de vistorias: usada no celular durante a visita, com muitas casas por tela. */
+.agenda-vistorias .perfis-titulo h1 { font-size: 1.5rem; }
+.agenda-vistorias .perfis-faixa { min-height: 0; padding: 6px 12px; }
+.agenda-vistorias .perfis-faixa span { font-size: 1.05rem; }
+.agenda-vistorias .perfis-linha { flex-wrap: wrap; gap: 4px 10px; padding: 7px 12px; }
+.agenda-vistorias .perfis-dados { flex: 1 1 140px; gap: 0; }
+.agenda-vistorias .perfis-nome { font-size: .95rem; }
+.agenda-vistorias .perfis-papel, .agenda-vistorias .perfis-data { font-size: .8rem; }
+.agenda-acoes { display: contents; }
+.agenda-acoes .botao { min-height: 36px; padding: 5px 12px; font-size: .85rem; }
+.agenda-acoes summary { font-size: .8rem; padding: 4px 0; }
+.agenda-acoes details[open] { flex-basis: 100%; }
+.agenda-acoes p { margin: 0; }

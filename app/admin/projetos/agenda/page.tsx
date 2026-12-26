@@ -32,12 +32,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     <li className="perfis-linha" key={l.unidadeId}>
       <div className="perfis-dados">
         <span className="perfis-nome">{l.unidade}</span>
-        <span className="perfis-papel">{TIPOS_LOCAL[l.tipo]} · visita em {dataBr(l.proximaEm)}</span>
-        <span className="perfis-data">{l.ultimaEm
-          ? `Última: ${dataBr(l.ultimaEm)}, ${l.ultimoResultado === 'com_pendencia' ? 'com pendência' : 'sem pendência'}`
-          : 'Ainda sem visita registrada'}</span>
+        <span className="perfis-papel">{TIPOS_LOCAL[l.tipo]} · visita {dataBr(l.proximaEm)}</span>
+        {l.ultimaEm && <span className="perfis-data">Última: {dataBr(l.ultimaEm)}, {l.ultimoResultado === 'com_pendencia' ? 'com pendência' : 'sem pendência'}</span>}
       </div>
-      <div>
+      <div className="agenda-acoes">
         {l.ultimaEm === hoje ? <p><small>Visita de hoje registrada.</small></p> : (
           <>
             <form action={semPendenciaAcao}>
@@ -73,7 +71,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   );
 
   return (
-    <div className="perfis-tela">
+    <div className="perfis-tela agenda-vistorias">
       <div className="perfis-titulo">
         <h1>Agenda de vistorias</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
