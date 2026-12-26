@@ -1,5 +1,9 @@
 # Changelog
 
+## 26/12/2026 — Backup diário automático
+- Rotina no GitHub copia o banco de produção, cifra e guarda no Cloudflare R2 (14 dias; mensais sem
+  prazo). Só passa a funcionar depois de cadastrados os três segredos.
+
 ## 26/12/2026 — Concordância com as Regras de uso em toda confirmação
 - Agendar, confirmar vaga liberada pela fila e confirmar presença pelo link do e-mail passam a exigir
   "Li e concordo com as Regras de uso", com conferência no servidor.

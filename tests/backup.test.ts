@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -72,6 +72,25 @@ describe('backup e restauração', () => {
     await expect(stat(velho)).rejects.toThrow();
     const recentes = (await readdir(dir)).filter((f) => f.endsWith('.dump.enc'));
     expect(recentes.length).toBeGreaterThan(0);
+  });
+
+  it('a limpeza do R2 apaga só cópias diárias vencidas', async () => {
+    const bin = await mkdtemp(join(tmpdir(), 'meunier-curl-'));
+    const hoje = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+    const chaves = ['meunier-19990101T000000Z.dump.enc', 'meunier-19990101T000000Z.dump.enc.sha256',
+      `meunier-${hoje}T000000Z.dump.enc`, 'mensal-meunier-19990101T000000Z.dump.enc', 'outro.txt'];
+    // curl falso: devolve a listagem e registra o que seria apagado.
+    await writeFile(join(bin, 'curl'), `#!/usr/bin/env bash
+case "$*" in
+  *DELETE*) echo "\${@: -1}" >> "${bin}/apagados"; echo '{"success":true}';;
+  *) echo '${JSON.stringify({ success: true, result: chaves.map((key) => ({ key })) })}';;
+esac
+`, { mode: 0o755 });
+    await exec('bash', [join(RAIZ, 'scripts/limpar_r2.sh'), '14'], {
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, R2_ACCOUNT_ID: 'conta', R2_BUCKET: 'bucket', R2_TOKEN: '' },
+    });
+    const apagados = (await readFile(join(bin, 'apagados'), 'utf8')).trim().split('\n').map((u) => u.split('/').pop());
+    expect(apagados).toEqual(chaves.slice(0, 2));
   });
 
   it('recusa restaurar backup com soma de integridade adulterada', async () => {

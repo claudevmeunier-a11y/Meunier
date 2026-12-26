@@ -1100,6 +1100,11 @@ Dashboard. A conferência usa a cópia do Google no banco, atualizada uma vez po
 ## 26/12/2026 — Logo centralizada nos e-mails (Claude Code)
 Pedido do dono. Ajuste no cabeçalho de `htmlDoAviso` (`src/servicos/email_visual.ts`).
 
+## 26/12/2026 — Backup diário (Claude Code)
+Pedido do dono. `.github/workflows/backup.yml`, `scripts/limpar_r2.sh` e `R2_TOKEN` em `enviar_r2.sh`.
+Envio e limpeza testados no bucket real com arquivos sintéticos, apagados em seguida. O workflow em si
+ainda não rodou: faltam os segredos. Restauração de cópia de produção ainda não testada.
+
 ## 26/12/2026 — Concordância obrigatória e teste de ponta a ponta do Food Truck (Claude Code)
 Pedido do dono. Percurso testado no navegador com dados sintéticos: ficha, bloqueio antes da
 aprovação, aprovação, agendamento, visão da administração, cancelamento e as telas dos dois acessos.

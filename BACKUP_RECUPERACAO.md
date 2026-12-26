@@ -14,11 +14,31 @@
 - A chave é `MEUNIER_CHAVE_BACKUP`, mantida fora do repositório. **Sem a chave, o backup não é recuperável.** Guarde uma cópia separada e segura.
 - Testado em `tests/backup.test.ts`: geração, restauração em outra base, comparação de contagens, recusa sem chave, retenção e adulteração.
 
-## Armazenamento externo (Cloudflare R2, nível gratuito)
-- Bucket privado `meunier-backups`, na conta padrão.
-- Envio pela API com token de permissão de edição só no R2. O token fica no proxy de rede, não no repositório.
-- Defina `R2_ACCOUNT_ID` e `R2_BUCKET` para ativar o envio na rotina.
-- Teste realizado: envio e remoção de objeto de teste funcionaram.
+## Rotina automática (GitHub Actions)
+`.github/workflows/backup.yml` roda todo dia às 02:17 (Brasília): copia o banco de produção, cifra,
+confere que a cópia abre e envia ao bucket privado `meunier-backups` (Cloudflare R2, nível gratuito,
+até 10 GB). Cópias diárias (`meunier-…`) ficam 14 dias; a do dia 1º ganha uma cópia `mensal-meunier-…`,
+que não é apagada. Se falhar, o GitHub avisa por e-mail quem cuida da rotina; conferir também a aba
+Actions de tempos em tempos (o GitHub pode desligar agendamentos de repositório sem atividade).
+
+### Configuração (uma vez, pelo proprietário)
+GitHub → repositório → Settings → Secrets and variables → Actions → New repository secret:
+
+| Segredo | O que é |
+|---|---|
+| `BACKUP_DATABASE_URL` | Neon → Connect: ramo `production`, papel `neondb_owner`, **sem** "Connection pooling" |
+| `MEUNIER_CHAVE_BACKUP` | Senha longa e aleatória. Guardar cópia fora do GitHub: sem ela a cópia não abre |
+| `R2_TOKEN` | Cloudflare → R2 → Manage API tokens: permissão de leitura e escrita de objetos, só no bucket `meunier-backups` |
+
+Depois: Actions → Backup diário → Run workflow, e conferir que o arquivo apareceu no bucket.
+
+Guardar também a `MEUNIER_CHAVE_CIFRA` da Vercel: sem ela os documentos cifrados dentro do banco não são lidos.
+
+### Restaurar
+1. No R2, baixar o arquivo `.dump.enc` e o `.sha256` para a mesma pasta. Se for cópia mensal, tirar o
+   `mensal-` do nome dos dois.
+2. Criar um banco **novo** (PostgreSQL 18) com os papéis `meunier_app` e `meunier_plataforma`.
+3. Nessa pasta: `MEUNIER_CHAVE_BACKUP=… …/scripts/restaurar.sh <arquivo> <url-do-banco-novo>`.
 
 ## Uso
 ```bash
@@ -36,8 +56,7 @@ Após restaurar em um novo cluster, verifique os papéis de banco (`meunier_app`
 5. Registrar o resultado no CHANGELOG.
 
 ## Pendências
-- **Armazenamento externo:** Cloudflare R2, nível gratuito (até 10 GB). Conta e bucket privado a criar pelo proprietário. Envio automático a implementar após a criação. Ao ultrapassar o limite, só contratar o plano pago com nova autorização expressa.
-- **Agendamento** diário em ambiente de produção (depende da infraestrutura escolhida).
-- **Cópia semanal independente** e retenção mensal.
-- **Backup de documentos** (Fase 4).
-- Teste de restauração em ambiente separado de produção.
+- Cadastrar os três segredos e rodar a primeira cópia.
+- **Testar a restauração de uma cópia real** em base separada (depois, a cada três meses).
+- RPO atual previsto: 24 horas. O Neon, sozinho, permite voltar só 6 horas.
+- Backup de documentos fora do banco (Fase 4).
