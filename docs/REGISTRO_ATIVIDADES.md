@@ -1127,5 +1127,11 @@ Proposto pelo agente do Food Truck e aprovado pelo dono. A nova tentativa roda n
 hora e **depende do `CRON_SECRET` em Production**; sem ele, a visita fica reservada e aparece no
 alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testado contra o Google real.
 
+## 26/12/2026 — Painel do Setor de Obras (Claude Code)
+Pedido do dono. `/admin/projetos` passa a ter o formato do Administrativo (calendário com as vistorias e um
+bloco por tela permitida, inclusive Aviso de saída). A lista de projetos foi para `/admin/projetos/cadastro`.
+Publicada antes, no mesmo dia: a Agenda de vistorias (PR #213, migração 0138), com 63 casas e os itens OB.
+Painel publicado em seguida, com autorização do dono.
+
 ## 26/12/2026 — Requisitos de Documentos registrados (Claude Code)
 Só documentação, em PENDENCIAS. Nada implementado.

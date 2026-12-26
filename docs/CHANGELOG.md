@@ -1,5 +1,8 @@
 # Changelog
 
+## Painel do Setor de Obras (26/12/2026) — publicado
+- Tela inicial do setor com calendário de vistorias e botões conforme a permissão da conta.
+
 ## 26/12/2026 — Requisitos de Documentos
 - Registrados em PENDENCIAS para planejamento. Sem mudança no sistema.
 
@@ -12,7 +15,7 @@
 - Melhorias sugeridas para o módulo de Contratos anotadas em PENDENCIAS. Sem mudança no sistema.
 
 
-## Agenda de vistorias (26/12/2026) — ainda não publicada
+## Agenda de vistorias (26/12/2026) — publicada
 - Setor de Obras: visitas semanais de obras, reformas e casas desabitadas, com registro em um toque.
 
 ## 26/12/2026 — Backup diário automático

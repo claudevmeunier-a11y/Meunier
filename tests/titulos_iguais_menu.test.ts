@@ -9,6 +9,8 @@ const casos: [string, string][] = [
   ['app/admin/usuarios/page.tsx', 'Perfis e acessos'],
   ['app/admin/reservas/page.tsx', 'Reservas'],
   ['app/admin/projetos/page.tsx', 'Setor de Obras'],
+  ['app/admin/projetos/cadastro/page.tsx', 'Projetos'],
+  ['app/admin/projetos/agenda/page.tsx', 'Agenda de vistorias'],
   ['app/admin/posse/page.tsx', 'Verificação de posse'],
   ['app/portal/financeiro/page.tsx', 'Prestação de contas'],
   ['app/portal/food-truck/agendar/page.tsx', 'Agendamento'],

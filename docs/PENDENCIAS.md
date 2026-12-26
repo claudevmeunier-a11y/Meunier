@@ -56,7 +56,10 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Decidir se haverá aviso por e-mail ao morador a cada mudança de etapa.
 
 - [x] Migração 0137 aplicada em produção (26/12/2026).
-- [ ] Agenda de vistorias: testar, autorizar a publicação e a migração 0138 em produção.
+- [x] Agenda de vistorias publicada, com a migração 0138 (26/12/2026).
+- [ ] Criar o login com perfil Setor de Obras (nenhuma conta tem o perfil).
+- [x] Painel do Setor de Obras publicado (26/12/2026).
+- [ ] Definir com Documentos e Arquivos o fechamento do arquivo na saída do morador.
   Vistorias, revisão semanal e e-mail de pendências seguem normais (sem congelamento).
 - [ ] Confirmar a aprovação do Manual de infrações rev. 03 (o PDF recebido está sem data e assinaturas).
 - [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
