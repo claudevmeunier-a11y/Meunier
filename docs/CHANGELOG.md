@@ -1,5 +1,15 @@
 # Changelog
 
+## 26/12/2026 — O Mapa de gestão é página inicial, não módulo
+- O **card "Mapa de gestão" sai da grade do Gestor do sistema**: ele não é um módulo da
+  plataforma, é a tela inicial de quem dirige. O item foi removido da navegação, que é de onde a
+  grade se alimenta.
+- A **logomarca do cabeçalho** passa a levar à página inicial **do próprio perfil**: a grade para o
+  Gestor do sistema, o painel para o Administrativo, a constelação para a Diretoria. Antes levava
+  todo mundo para `/admin/painel`, e a Diretoria caía numa tela que não é a dela.
+- A decisão de qual é a página inicial virou uma função sobre as permissões
+  (`areaInicialDasPermissoes`), para o layout não repetir a consulta que já faz.
+
 ## 26/12/2026 — "Meu perfil" e "Sair" na foto do perfil, também no Food Truck
 - No portal do fornecedor do Food Truck, **"Meu perfil" e "Sair" saem do menu lateral** e passam a
   abrir no menu da foto do perfil, como nas demais telas. A lateral fica só com a navegação:

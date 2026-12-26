@@ -11,6 +11,11 @@ import { obterPool } from '@/src/nucleo/pool';
  */
 export async function areaInicialDoContexto(ctx: Contexto): Promise<string> {
   const permissoes = await comOrganizacao(obterPool(), ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
+  return areaInicialDasPermissoes(permissoes);
+}
+
+/** A mesma decisão, para quem já tem as permissões em mãos e não precisa consultar de novo. */
+export function areaInicialDasPermissoes(permissoes: ReadonlySet<string>): string {
   if (permissoes.has('sistema.configurar')) return '/admin/painel';
   // Quem administra entra no painel, que é a tela de trabalho dele. Antes caía no portal do
   // morador, porque o administrador também tem `portal.acessar`.

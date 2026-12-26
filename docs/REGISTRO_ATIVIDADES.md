@@ -1049,3 +1049,22 @@ menu da foto com "Meu perfil" e "Sair", fechado com altura zero.
 
 `npm test` 1109 passando, typecheck limpo, build completo.
 
+## 26/12/2026 — Mapa de gestão como página inicial (Claude Code)
+O dono: "o mapa de gestão não é um botão, é uma página inicial. Se clicar na logomarca no
+cabeçalho também volta para a página inicial".
+
+O card saiu junto com o item de navegação `mapa_gestao`, que era a única razão de ele existir: o
+Administrativo e a Diretoria não têm menu lateral, e os atalhos do painel já o excluíam. A grade
+do Gestor se alimenta da mesma navegação, então o card sumiu por consequência, não por exceção.
+
+A logomarca apontava para `/admin/painel` em todas as telas. Para a Diretoria isso levava a uma
+tela que não é a dela. Agora usa a mesma regra do login. Para não consultar o banco de novo a cada
+página, a decisão virou `areaInicialDasPermissoes(permissoes)`, função pura sobre as permissões
+que o layout já carregou; `areaInicialDoContexto` passou a chamá-la.
+
+Conferido no app rodando, com duas contas: Gestor do sistema entra na grade, sem o card, e a
+logomarca fica na grade; Diretoria entra na constelação, vai para o Food Truck e volta para a
+constelação pela logomarca.
+
+`npm test` 1111 passando, typecheck limpo, build completo.
+

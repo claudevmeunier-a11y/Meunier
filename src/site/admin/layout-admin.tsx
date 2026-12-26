@@ -9,6 +9,7 @@ import { EstruturaAdmin } from './estrutura-admin';
 import { notificacoesAdministracao } from '@/src/painel/notificacoes';
 import { hojeSaoPaulo } from '@/src/painel/datas';
 import { abrirNotificacaoAcao, marcarTodasLidasAcao } from '@/app/admin/notificacoes/acoes';
+import { areaInicialDasPermissoes } from '../area_inicial';
 
 /** Monta o layout administrativo do departamento com o menu filtrado pelas permissões da conta. */
 export async function LayoutAdmin({ ctx, departamento = 'administracao', semLateral = false, children }: { ctx: Contexto; departamento?: string; semLateral?: boolean; children: ReactNode }) {
@@ -37,5 +38,5 @@ export async function LayoutAdmin({ ctx, departamento = 'administracao', semLate
   ];
   // O gestor navega pela grade da tela inicial: sem lateral, e a logomarca volta
   // para a grade em vez de ir ao portal do morador.
-  return <EstruturaAdmin semLateral={gestor || semLateral} departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={gestor || semLateral ? '/meu-perfil' : null} inicio="/admin/painel" topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
+  return <EstruturaAdmin semLateral={gestor || semLateral} departamento={gestor ? 'Gestor do sistema' : dep.nome} ocultarNome={gestor} perfilHref={gestor || semLateral ? '/meu-perfil' : null} inicio={areaInicialDasPermissoes(permissoes)} topoMenu="/admin/painel" itens={itens} nomeUsuario={nome} avisos={avisos} semBuscaMenu={!gestor} fotoUrl={await urlFotoPerfil(obterPool(), ctx.usuarioId).catch(() => null)}>{children}</EstruturaAdmin>;
 }

@@ -8,21 +8,31 @@ import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, semMenuLateral } from '../
 describe('mapa de gestão do Golden Park', () => {
   const mapa = estruturaDoMapa();
 
-  it('tem o botão no menu, e o título da tela é igual (regra 20)', () => {
+  it('não é um módulo da navegação: é página inicial', () => {
     const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
+    expect(menu).not.toContain("id: 'mapa_gestao'");
+    expect(MENU_ADMINISTRATIVO_LIBERADO).not.toContain('mapa_gestao');
+    const area = readFileSync('src/site/area_inicial.ts', 'utf8');
+    expect(area).toContain("return '/diretoria/mapa'");
+  });
+
+  it('o título da tela e o da aba são o mesmo (regra 20)', () => {
     const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
-    expect(menu).toContain("rotulo: 'Mapa de gestão'");
-    expect(menu).toContain("href: '/diretoria/mapa'");
-    expect(MENU_ADMINISTRATIVO_LIBERADO).toContain('mapa_gestao');
     expect(pagina).toContain('<h1 className="sr-only">Mapa de gestão</h1>');
     expect(pagina).toContain("title: 'Mapa de gestão");
   });
 
+  /** A logomarca do cabeçalho volta para a inicial de cada perfil, não para uma tela fixa. */
+  it('a logomarca leva à página inicial do perfil', () => {
+    const layout = readFileSync('src/site/admin/layout-admin.tsx', 'utf8');
+    expect(layout).toContain('inicio={areaInicialDasPermissoes(permissoes)}');
+    const area = readFileSync('src/site/area_inicial.ts', 'utf8');
+    expect(area).toContain('export function areaInicialDasPermissoes');
+  });
+
   it('o mapa é tela da Diretoria, com permissão própria e sem menu lateral', () => {
-    const menu = readFileSync('src/painel/departamentos.ts', 'utf8');
     const pagina = readFileSync('app/diretoria/mapa/page.tsx', 'utf8');
     const layout = readFileSync('app/diretoria/layout.tsx', 'utf8');
-    expect(menu).toContain("permissoes: ['gestao.mapa']");
     expect(pagina).toContain("permissoes.has('gestao.mapa')");
     expect(layout).toContain('semLateral');
     // E a permissão nasce com a Diretoria, não com o Administrativo.
