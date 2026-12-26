@@ -1111,3 +1111,10 @@ Pedido do dono. Percurso testado no navegador com dados sintéticos: ficha, bloq
 aprovação, aprovação, agendamento, visão da administração, cancelamento e as telas dos dois acessos.
 O Google Agenda foi simulado (não há credencial no teste). Sem o Google, o agendamento falha por
 inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e envio de e-mails.
+
+## 26/12/2026 — Agenda de vistorias (Claude Code)
+Pedido do dono. Dentro do Setor de Obras, botão "Agenda de vistorias": obras, reformas e casas desabitadas
+com visita semanal; "Sem pendência" em um toque ou "Com pendência" (abre a orientação verbal do manual).
+Arquivos: `src/obras/agenda.ts`, `app/admin/projetos/agenda/`, migração `0138`. O vigia avisa visita vencida.
+Não publicada e sem migração em produção. Não lê nem escreve no Trello. Também registrado: as migrações
+0136 e 0137 já foram aplicadas em produção em 26/12/2026.

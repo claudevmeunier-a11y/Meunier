@@ -93,31 +93,34 @@ async function anotar(c: pg.PoolClient, ctx: Contexto, id: string, acao: string,
 }
 
 /** Primeiro passo: orientação verbal na visita, com nova vistoria em uma semana. */
-export async function registrarOrientacao(pool: pg.Pool, ctx: Contexto, v: {
-  unidadeId: string; codigo: string; descricao: string; data: string; anexo?: Anexo;
-}, hoje: string): Promise<string> {
+export async function registrarOrientacao(pool: pg.Pool, ctx: Contexto, v: Orientacao, hoje: string): Promise<string> {
+  return comOrganizacao(pool, ctx.organizacaoId, (c) => orientarEm(c, ctx, v, hoje));
+}
+
+export type Orientacao = { unidadeId: string; codigo: string; descricao: string; data: string; anexo?: Anexo };
+
+/** A mesma orientação dentro de uma transação já aberta (usada pela agenda de vistorias). */
+export async function orientarEm(c: pg.PoolClient, ctx: Contexto, v: Orientacao, hoje: string): Promise<string> {
   const descricao = v.descricao.trim();
   if (!descricao || descricao.length > 3000) throw new ErroValidacao('Descreva o que foi visto (até 3000 caracteres)');
   if (!dataValida(v.data) || v.data > hoje) throw new ErroValidacao('Informe a data da visita');
   if (!UUID.test(v.unidadeId)) throw new ErroValidacao('Escolha a unidade');
-  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    const setores = await setoresDe(c, ctx);
-    const item = (await c.query('SELECT * FROM servicos.infracoes_catalogo WHERE organizacao_id = $1 AND codigo = $2', [ctx.organizacaoId, v.codigo])).rows[0];
-    if (!item) throw new ErroValidacao('Escolha a infração');
-    const setor: Setor = v.codigo.startsWith('OB-') ? 'obras' : 'juridico';
-    if (!setores.includes(setor)) throw new ErroAutorizacao('Esta infração é de outro setor');
-    const unidade = (await c.query('SELECT identificador FROM cadastro.unidades WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, v.unidadeId])).rows[0];
-    if (!unidade) throw new ErroValidacao('Unidade não encontrada');
-    const protocolo = `FS-${hoje.replace(/-/g, '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
-    const id = (await c.query(
-      `INSERT INTO servicos.fiscalizacoes (organizacao_id, protocolo, unidade_id, unidade_identificador, setor, codigo, titulo, descricao,
-         dispositivo, providencia, prazo_dias, contagem, constatada_em, revisita_em, criado_por)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
-      [ctx.organizacaoId, protocolo, v.unidadeId, unidade.identificador, setor, item.codigo, item.titulo, descricao,
-        item.dispositivo, item.providencia, item.prazo_dias, item.contagem, v.data, somarDias(v.data, 7), ctx.usuarioId])).rows[0].id as string;
-    await anotar(c, ctx, id, 'Orientação verbal', { anexo: v.anexo });
-    return id;
-  });
+  const setores = await setoresDe(c, ctx);
+  const item = (await c.query('SELECT * FROM servicos.infracoes_catalogo WHERE organizacao_id = $1 AND codigo = $2', [ctx.organizacaoId, v.codigo])).rows[0];
+  if (!item) throw new ErroValidacao('Escolha a infração');
+  const setor: Setor = v.codigo.startsWith('OB-') ? 'obras' : 'juridico';
+  if (!setores.includes(setor)) throw new ErroAutorizacao('Esta infração é de outro setor');
+  const unidade = (await c.query('SELECT identificador FROM cadastro.unidades WHERE organizacao_id = $1 AND id = $2', [ctx.organizacaoId, v.unidadeId])).rows[0];
+  if (!unidade) throw new ErroValidacao('Unidade não encontrada');
+  const protocolo = `FS-${hoje.replace(/-/g, '')}-${randomBytes(3).toString('hex').toUpperCase()}`;
+  const id = (await c.query(
+    `INSERT INTO servicos.fiscalizacoes (organizacao_id, protocolo, unidade_id, unidade_identificador, setor, codigo, titulo, descricao,
+       dispositivo, providencia, prazo_dias, contagem, constatada_em, revisita_em, criado_por)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+    [ctx.organizacaoId, protocolo, v.unidadeId, unidade.identificador, setor, item.codigo, item.titulo, descricao,
+      item.dispositivo, item.providencia, item.prazo_dias, item.contagem, v.data, somarDias(v.data, 7), ctx.usuarioId])).rows[0].id as string;
+  await anotar(c, ctx, id, 'Orientação verbal', { anexo: v.anexo });
+  return id;
 }
 
 export type AcaoFiscalizacao = 'vistoria' | 'notificar' | 'receber' | 'multar' | 'extrajudicial' | 'regularizar';

@@ -6,10 +6,10 @@ import { somarDiasUteis } from '../obras/calendario';
 
 export const DIAS_URGENCIA = 7;
 
-export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'processo_conferencia' | 'processo_juridico' | 'fiscalizacao' | 'exclusao_pedida';
+export type TipoAlertaObras = 'mudanca_vencida' | 'mudanca_proxima' | 'mudanca_aguardando' | 'processo_conferencia' | 'processo_juridico' | 'fiscalizacao' | 'vistoria_vencida' | 'exclusao_pedida';
 export type AlertaObras = { tipo: TipoAlertaObras; texto: string; href: string | null };
 
-const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'processo_conferencia', 'processo_juridico', 'fiscalizacao', 'exclusao_pedida'];
+const ORDEM: TipoAlertaObras[] = ['mudanca_vencida', 'mudanca_proxima', 'mudanca_aguardando', 'processo_conferencia', 'processo_juridico', 'fiscalizacao', 'vistoria_vencida', 'exclusao_pedida'];
 const dataBr = (d: string) => d.split('-').reverse().join('/');
 
 /**
@@ -49,6 +49,14 @@ export async function vigiarSetorObras(pool: pg.Pool, ctx: Contexto, hoje: strin
           : f.etapa === 'notificada' && f.prazo < hoje ? 'prazo vencido: vistoriar e levar à multa' : null;
         if (aviso) alertas.push({ tipo: 'fiscalizacao', texto: `${f.unidade} · ${f.codigo}: ${aviso}.`, href: `/admin/projetos/fiscalizacao/${f.id}` });
       }
+    }
+
+    if (permissoes.has('obras.processos')) {
+      const visitas = (await c.query(
+        `SELECT unidade_identificador AS unidade, proxima_em::text AS data FROM servicos.vistorias_locais
+          WHERE organizacao_id = $1 AND ativo AND proxima_em < $2 ORDER BY proxima_em, unidade_identificador`,
+        [ctx.organizacaoId, hoje])).rows;
+      for (const v of visitas) alertas.push({ tipo: 'vistoria_vencida', texto: `${v.unidade}: visita de ${dataBr(v.data)} não registrada.`, href: '/admin/projetos/agenda' });
     }
 
     if (permissoes.has('mudancas.obras')) {

@@ -6,6 +6,7 @@ import { criarOrganizacao, criarLicenca, definirModulo } from '../src/plataforma
 import { adicionarParticipante } from '../src/identidade/participacoes';
 import { iniciarCadastroCandidato, concluirCadastroCandidato } from '../src/identidade/cadastro_candidato';
 import { criarUnidade } from '../src/cadastro/servico';
+import { somarDiasUteis } from '../src/obras/calendario';
 import { solicitarAutorizacaoMudanca, confirmarEmailMudanca, confirmarContatoMudanca } from '../src/servicos/servico';
 
 /**
@@ -70,7 +71,7 @@ export async function criarDemonstracao(): Promise<{ protocolo: string; emails: 
     let codigoPedido = '';
     const protocolo = await solicitarAutorizacaoMudanca(app, orgId, {
       nome: 'Candidato (demo)', email: emails.candidato, cpf: CPF_SINTETICO, unidade: 'DEMO-1',
-      dataPrevista: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10), condicao: 'inquilino',
+      dataPrevista: somarDiasUteis(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), 1), condicao: 'inquilino',
     }, async (_e, c) => { codigoPedido = c; });
     await confirmarEmailMudanca(app, orgId, protocolo, emails.candidato, codigoPedido);
     const pedidoId = (await dono.query('SELECT id FROM servicos.autorizacoes_mudanca WHERE protocolo = $1', [protocolo])).rows[0].id as string;

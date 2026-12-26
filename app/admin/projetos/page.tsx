@@ -38,7 +38,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
       {[
-        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), links: permissoes.has('obras.processos') ? [{ href: '/admin/projetos/fiscalizacao', rotulo: 'Fiscalização de obras' }, { href: '/admin/projetos/processos', rotulo: 'Processos de obra' }] : [] },
+        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), links: permissoes.has('obras.processos') ? [{ href: '/admin/projetos/agenda', rotulo: 'Agenda de vistorias' }, { href: '/admin/projetos/fiscalizacao', rotulo: 'Fiscalização de obras' }, { href: '/admin/projetos/processos', rotulo: 'Processos de obra' }] : [] },
         { titulo: 'Autorização de mudança', itens: alertas.filter((a) => a.tipo.startsWith('mudanca_')), links: permissoes.has('mudancas.obras') ? [{ href: '/admin/servicos#mudancas', rotulo: 'Ver todas as autorizações' }] : [] },
       ].map((frente) => (
         <section key={frente.titulo} className="perfis-bloco" aria-label={frente.titulo}>
