@@ -2,6 +2,12 @@
 
 Uma entrada por atividade concluída, mais recente no topo. Modelo em [AGENTS.md](../AGENTS.md).
 
+## 26/12/2026 — Contratos: vencimento lido do PDF (Claude Code)
+Pedido do dono: ao subir o contrato, ler e preencher o vencimento. `src/contratos/leitura.ts`, ação e tela
+de Contratos, `tests/contratos_leitura.test.ts`. Conservador: só preenche com indicação única.
+Pendente: OCR para contratos apenas digitalizados (exige decisão do dono); o módulo não edita contrato já
+cadastrado. `npm test` 1115 passando e 6 ignorados, typecheck limpo. Tela não conferida em navegador.
+
 ### 2026-12-25 — Claude Code — Food Truck: link de primeiro acesso enviado pela Administração
 - Atividade: na ficha do fornecedor, em "Acesso ao portal", a Administração registra o e-mail que o fornecedor informou e envia o link de primeiro acesso (72 h, uso único, sem senha no e-mail).
 - Motivo: ninguém tem acesso ainda. As 111 contas estão ativas, mas nenhuma senha temporária foi entregue e só uma pessoa já teve link; 33 seguem com endereço provisório `pendente.%@cadastro.goldenpark.invalid`. O caminho de "Esqueci minha senha" foi descartado como primeiro contato: o link dura 60 minutos, admite 3 pedidos por hora e confunde quem nunca teve senha. O proprietário preferiu que os 33 informem o e-mail e a associação envie, em vez de convite em lote.

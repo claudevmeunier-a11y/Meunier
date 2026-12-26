@@ -39,7 +39,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <label>Objeto<input name="objeto" required maxLength={500} /></label>
             <label>Setor responsável<input name="setor" required maxLength={100} /></label>
             <label>Início<input type="date" name="inicio" required /></label>
-            <label>Vencimento<input type="date" name="vencimento" required /></label>
+            <label>Vencimento (em branco, o sistema lê do PDF)<input type="date" name="vencimento" /></label>
             <label>Contrato digitalizado (PDF)<input type="file" name="arquivo" accept="application/pdf,.pdf" required /></label>
             <button type="submit">Cadastrar</button>
           </form>
