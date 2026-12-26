@@ -3188,3 +3188,16 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
 .agenda-acoes summary { font-size: .8rem; padding: 4px 0; }
 .agenda-acoes details[open] { flex-basis: 100%; }
 .agenda-acoes p { margin: 0; }
+
+/* Painel do Setor de Obras no celular: blocos baixos, sem o selo de estado (todos operam). */
+@media (max-width: 640px) {
+  .painel-obras .perfis-titulo h1 { font-size: 1.5rem; }
+  .painel-obras .painel-mapa { padding: 10px; }
+  .painel-obras .painel-mapa-topo, .painel-obras .bloco-estado, .painel-obras .bloco-resumo { display: none; }
+  .painel-obras .painel-mapa-grade { gap: 8px; }
+  .painel-obras .bloco { min-height: 0; }
+  .painel-obras .bloco-link { min-height: 0; padding: 10px 12px; gap: 4px; }
+  .painel-obras .bloco-numeros { margin: 0; padding: 0; gap: 14px; }
+  .painel-obras .bloco-numero { flex-direction: row; align-items: baseline; gap: 5px; }
+  .painel-obras .bloco-numero strong { font-size: 1.1rem; }
+}

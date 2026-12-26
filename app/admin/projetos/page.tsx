@@ -20,7 +20,7 @@ export default async function Pagina() {
   const nome = await nomeDeBoasVindasDaConta(pool, ctx.usuarioId);
 
   return (
-    <div className="perfis-tela">
+    <div className="perfis-tela painel-obras">
       <div className="perfis-titulo">
         <h1>Setor de Obras</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
