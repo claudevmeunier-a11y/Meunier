@@ -1,5 +1,9 @@
 # Changelog
 
+## 26/12/2026 — Backup diário automático
+- Rotina no GitHub copia o banco de produção, cifra e guarda no Cloudflare R2 (14 dias; mensais sem
+  prazo). Só passa a funcionar depois de cadastrados os três segredos.
+
 ## 26/12/2026 — Logo centralizada nos e-mails
 - A logo fica ao centro do cabeçalho em todos os e-mails visuais do Food Truck. O lembrete de
   confirmação já era assim.
