@@ -1,4 +1,4 @@
-import { contextoObras, pedidoConfirmado, aceitarTodosPreRequisitos } from './apoio_mudanca.js';
+import { proximoDiaUtil, contextoObras, pedidoConfirmado, aceitarTodosPreRequisitos } from './apoio_mudanca.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -12,7 +12,7 @@ import {
 } from '../src/servicos/servico.js';
 
 const app = bancos.app;
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(40, 0x20)]);
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40, 1)]);
 

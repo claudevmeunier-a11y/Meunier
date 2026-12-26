@@ -16,7 +16,7 @@ async function orgComModulos() {
   return o;
 }
 
-const pedido = { nome: 'Pessoa Balcão', email: 'balcao@teste.invalid', unidade: 'Q5-L5', dataPrevista: '2027-05-01', cpf: CPF_TESTE, condicao: 'inquilino' as const };
+const pedido = { nome: 'Pessoa Balcão', email: 'balcao@teste.invalid', unidade: 'Q5-L5', dataPrevista: '2027-05-03', cpf: CPF_TESTE, condicao: 'inquilino' as const };
 
 describe('nova solicitação aberta pela administração', () => {
   it('registra a origem e quem abriu, envia o código ao solicitante e audita', async () => {

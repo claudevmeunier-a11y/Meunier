@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { aceitarTodosPreRequisitos, contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
+import { proximoDiaUtil, aceitarTodosPreRequisitos, contextoObras, pedidoConfirmado } from './apoio_mudanca.js';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { concluirCadastroCandidato, iniciarCadastroCandidato } from '../src/identidade/cadastro_candidato.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
@@ -8,7 +8,7 @@ import { criarUnidade, minhasUnidades, vincularPessoa } from '../src/cadastro/se
 import { anexarDocumentoMudanca, decidirAutorizacaoMudanca, decidirComunicadoSaida, registrarComunicadoSaida } from '../src/servicos/servico.js';
 
 const app = bancos.app;
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(40, 0x20)]);
 
 describe('morador: documentos e aprovação da autorização de mudança', () => {

@@ -9,7 +9,7 @@ describe('perfil do setor jurídico', () => {
   });
 
   it('acessa documentos jurídicos, unidades e financeiro (cobrança), sem decidir serviços', () => {
-    expect([...(perfil?.permissoes ?? [])]).toEqual(['documentos_unidade.juridico', 'unidades.ver', 'financeiro.ver']);
+    expect([...(perfil?.permissoes ?? [])]).toEqual(['documentos_unidade.juridico', 'unidades.ver', 'financeiro.ver', 'obras.juridico']);
     expect(perfil?.permissoes).not.toContain('servicos.decidir');
     expect(perfil?.permissoes).not.toContain('cadastro.gerenciar');
   });

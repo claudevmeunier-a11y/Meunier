@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao } from './apoio.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
-import { contextoObras, CPF_TESTE, pedidoConfirmado } from './apoio_mudanca.js';
+import { proximoDiaUtil, contextoObras, CPF_TESTE, pedidoConfirmado } from './apoio_mudanca.js';
 import { decidirAutorizacaoMudanca } from '../src/servicos/servico.js';
 import { ErroAutorizacao } from '../src/nucleo/erros.js';
 import { anexarDocumentoMudanca, confirmarContatoMudanca, confirmarEmailMudanca, solicitarAutorizacaoMudanca } from '../src/servicos/servico.js';
 import { ErroValidacao } from '../src/nucleo/erros.js';
 
 const app = bancos.app;
-const amanha = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const amanha = proximoDiaUtil;
 const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(40, 0x20)]);
 const semEnvio = async () => {};
 

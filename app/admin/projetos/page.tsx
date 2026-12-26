@@ -1,4 +1,5 @@
 import { listarProjetos, TIPOS_PROJETO } from '@/src/projetos/servico';
+import { vigiarSetorObras } from '@/src/projetos/vigia';
 import { comOrganizacao } from '@/src/nucleo/db';
 import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
@@ -22,6 +23,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   if (!permissoes.has('projetos.ver')) return <p role="alert">Sua conta não tem permissão para os projetos.</p>;
   const { ok, erro } = await searchParams;
   const projetos = await listarProjetos(pool, ctx);
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const alertas = await vigiarSetorObras(pool, ctx, hoje);
 
   return (
     <div className="perfis-tela">
@@ -33,6 +36,23 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
+
+      {[
+        { titulo: 'Fiscalização de obras', itens: alertas.filter((a) => !a.tipo.startsWith('mudanca_')), links: permissoes.has('obras.processos') ? [{ href: '/admin/projetos/fiscalizacao', rotulo: 'Fiscalização de obras' }, { href: '/admin/projetos/processos', rotulo: 'Processos de obra' }] : [] },
+        { titulo: 'Autorização de mudança', itens: alertas.filter((a) => a.tipo.startsWith('mudanca_')), links: permissoes.has('mudancas.obras') ? [{ href: '/admin/servicos#mudancas', rotulo: 'Ver todas as autorizações' }] : [] },
+      ].map((frente) => (
+        <section key={frente.titulo} className="perfis-bloco" aria-label={frente.titulo}>
+          <header className="perfis-faixa"><span>{frente.titulo} ({frente.itens.length})</span></header>
+          <div className="perfis-conteudo">
+            {frente.itens.length === 0 ? <p>Nada pede atenção.</p> : (
+              <ul>
+                {frente.itens.map((a, i) => <li key={i}>{a.href ? <a href={a.href}>{a.texto}</a> : a.texto}</li>)}
+              </ul>
+            )}
+            {frente.links.map((l) => <p key={l.href}><a className="botao" href={l.href}>{l.rotulo}</a></p>)}
+          </div>
+        </section>
+      ))}
 
       {permissoes.has('projetos.enviar') && (
         <section className="perfis-bloco" aria-label="Cadastrar projeto">
