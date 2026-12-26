@@ -26,6 +26,8 @@ export type FiltrosFornecedores = {
   documento?: 'pendente' | 'enviado';
   operacional?: SituacaoOperacional;
   analise?: 'em_analise' | 'aprovado' | 'correcao';
+  /** Só quem ainda está com o endereço provisório e, por isso, não consegue entrar. */
+  semEmail?: boolean;
   atividade?: 'ativo' | 'inativo';
 };
 
@@ -78,6 +80,7 @@ export async function listarFornecedores(pool: pg.Pool, ctx: Contexto, hoje: str
     else if (filtros.tipoAlimento) { args.push(filtros.tipoAlimento); cond.push(`$${args.length} = ANY(f.tipos_alimento)`); }
     if (filtros.cadastro) cond.push(filtros.cadastro === 'completo' ? COMPLETO_SQL : `NOT ${COMPLETO_SQL}`);
     if (filtros.documento) cond.push(filtros.documento === 'pendente' ? 'f.documento IS NULL' : 'f.documento IS NOT NULL');
+    if (filtros.semEmail) cond.push(`EXISTS (SELECT 1 FROM identidade.usuarios u WHERE u.id = f.usuario_id AND (u.email LIKE '%.invalid' OR u.email LIKE 'pendente.%'))`);
     if (filtros.analise) { args.push(filtros.analise); cond.push(`f.situacao_cadastro = $${args.length}`); }
     if (filtros.atividade) cond.push(filtros.atividade === 'ativo' ? ATIVO_SQL : `NOT ${ATIVO_SQL}`);
     if (filtros.operacional) { args.push(filtros.operacional); cond.push(`${SITUACAO_SQL} = $${args.length}`); }

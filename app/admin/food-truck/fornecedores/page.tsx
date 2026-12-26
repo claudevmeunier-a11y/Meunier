@@ -15,7 +15,7 @@ import { CATEGORIA_FT, OPERACIONAL_FT, dataBrFt, telefoneFt } from '@/src/site/a
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fornecedores · Food Truck · Administração' };
 
-type Busca = { ok?: string; q?: string; categoria?: string; tipoAlimento?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string; atividade?: string };
+type Busca = { ok?: string; q?: string; categoria?: string; tipoAlimento?: string; cadastro?: string; documento?: string; operacional?: string; analise?: string; atividade?: string; email?: string };
 
 function filtrosDe(b: Busca): FiltrosFornecedores {
   return {
@@ -27,6 +27,7 @@ function filtrosDe(b: Busca): FiltrosFornecedores {
     operacional: ['liberado', 'bloqueado'].includes(b.operacional ?? '') ? (b.operacional as FiltrosFornecedores['operacional']) : undefined,
     analise: ['em_analise', 'aprovado', 'correcao'].includes(b.analise ?? '') ? (b.analise as FiltrosFornecedores['analise']) : undefined,
     atividade: b.atividade === 'ativo' || b.atividade === 'inativo' ? b.atividade : undefined,
+    semEmail: b.email === 'sem' || undefined,
   };
 }
 
@@ -42,6 +43,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
   const filtrado = Object.values(filtros).some(Boolean);
   const comFoto = await fornecedoresComFoto(pool, ctx, lista.map((f) => f.usuarioId));
   const emAnalise = filtros.analise ? 0 : (await listarFornecedores(pool, ctx, hoje, { analise: 'em_analise' })).length;
+  const semEmail = filtros.semEmail ? 0 : (await listarFornecedores(pool, ctx, hoje, { semEmail: true })).length;
   // Pedidos por e-mail que podem ser de fornecedores já cadastrados, com e-mail provisório.
   const aguardandoVinculo = (await pedidosAguardandoVinculo(pool, ctx)).length;
 
@@ -55,6 +57,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
 
       {busca.ok && <p className="perfis-aviso" role="status">{busca.ok.slice(0, 200)}</p>}
       {emAnalise > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/fornecedores?analise=em_analise">{emAnalise} {emAnalise === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} análise</Link></p>}
+      {semEmail > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/fornecedores?email=sem">{semEmail} {semEmail === 1 ? 'fornecedor sem e-mail real' : 'fornecedores sem e-mail real'}</Link>: não conseguem entrar. Abra a ficha para informar o endereço.</p>}
       {aguardandoVinculo > 0 && <p className="perfis-aviso" role="status"><Link href="/admin/food-truck/vinculos">{aguardandoVinculo} {aguardandoVinculo === 1 ? 'pedido por e-mail pode ser de fornecedor' : 'pedidos por e-mail podem ser de fornecedores'} já cadastrado{aguardandoVinculo === 1 ? '' : 's'}</Link></p>}
 
       <form className="lista-busca ft-filtros" action="/admin/food-truck/fornecedores" role="search">
@@ -93,6 +96,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
         <label>Frequência
           <select name="atividade" defaultValue={filtros.atividade ?? ''}>
             <option value="">Todos</option><option value="ativo">Ativo</option><option value="inativo">Inativo (90 dias sem agendar)</option>
+          </select>
+        </label>
+        <label>E-mail
+          <select name="email" defaultValue={filtros.semEmail ? 'sem' : ''}>
+            <option value="">Todos</option><option value="sem">Sem e-mail real</option>
           </select>
         </label>
         <div className="ft-filtros-acoes">

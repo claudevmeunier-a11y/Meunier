@@ -62,3 +62,17 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
 - [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
 - [ ] Autorização de mudança: incluir transportadora e placa do veículo no pedido.
+
+## Contratos (propostas do trabalho jurídico, 26/12/2026)
+Sugestões registradas a pedido do proprietário. Nenhuma está aprovada como fase: não implementar sem
+aprovação. O módulo já tem cadastro com PDF cifrado, alertas de 60 e 30 dias e leitura do vencimento
+em PDF com texto.
+
+- [ ] Guardar o prazo de aviso de não renovação e a renovação automática (hoje o módulo parte de
+  contratos sem renovação automática), com alertas sobre esse prazo e também aos 7 dias.
+- [ ] Situação das assinaturas (partes e testemunhas): contrato só "regular" com o PDF assinado.
+- [ ] Ler vencimento de PDF digitalizado (imagem). Avaliar dependência e custo antes.
+- [ ] Campos de risco: multa rescisória e equipamentos em comodato.
+- [ ] Vários anexos por contrato: versões, aditivos e a ata que aprovou.
+- [ ] Lista semanal de pendências de contratos para a administração.
+- [ ] Prazos judiciais (audiências e intimações), com alerta, para evitar revelia.

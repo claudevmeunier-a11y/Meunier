@@ -1118,3 +1118,11 @@ com visita semanal; "Sem pendência" em um toque ou "Com pendência" (abre a ori
 Arquivos: `src/obras/agenda.ts`, `app/admin/projetos/agenda/`, migração `0138`. O vigia avisa visita vencida.
 Não publicada e sem migração em produção. Não lê nem escreve no Trello. Também registrado: as migrações
 0136 e 0137 já foram aplicadas em produção em 26/12/2026.
+
+## 26/12/2026 — Propostas para o módulo de Contratos (Claude Code)
+Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jurídico. Só documentação; nada implementado.
+
+## 26/12/2026 — Agenda pendente e filtro de e-mail no Food Truck (Claude Code)
+Proposto pelo agente do Food Truck e aprovado pelo dono. A nova tentativa roda na rotina de hora em
+hora e **depende do `CRON_SECRET` em Production**; sem ele, a visita fica reservada e aparece no
+alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testado contra o Google real.

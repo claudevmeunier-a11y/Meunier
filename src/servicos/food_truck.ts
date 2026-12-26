@@ -142,7 +142,7 @@ export async function agendarFoodTruck(
     agendadoPor: string;
     /** Momento do pedido (padrão: agora). */
     agora?: Date;
-    /** Cria o evento na agenda; se falhar, a marcação inteira é desfeita. */
+    /** Cria o evento na agenda; se falhar, a marcação vale e a publicação é tentada depois pela rotina. */
     criarEvento?: (dados: { titulo: string; data: string; descricao: string }) => Promise<string>;
   },
 ): Promise<string> {
@@ -185,6 +185,7 @@ export async function agendarFoodTruck(
     if (compromissoGoogle.rowCount) throw new ErroValidacao('Você já possui uma visita na agenda oficial nesta data.');
     const eventoId = p.criarEvento
       ? await p.criarEvento({ titulo: `${EMOJI_CATEGORIA[p.categoria]} ${nome}`, data: p.data, descricao: `Food Truck · ${CATEGORIA_ROTULO[p.categoria]} · visita das ${textoHorario(parametros)}` })
+        .catch((e: unknown) => { console.warn('Visita reservada sem evento na agenda', e instanceof Error ? e.message : e); return null; })
       : null;
     const r = await c.query(
       `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado, hora_inicio, hora_fim)

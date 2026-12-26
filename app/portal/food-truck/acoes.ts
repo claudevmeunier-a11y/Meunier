@@ -114,6 +114,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
   const sessao = await sessaoBase();
   if (!sessao) redirect(`/entrar?destino=${CAMINHO}`);
   const pool = obterPool();
+  let agendaPendente = false;
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
@@ -124,7 +125,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
       categoria: ficha.tipoComida as CategoriaFoodTruck,
       nome: ficha.nome,
       agendadoPor: sessao.ctx.usuarioId,
-      criarEvento: ({ data }) => publicarVisita(ficha, data, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
+      criarEvento: ({ data }) => publicarVisita(ficha, data, sessao.ctx.usuarioId, sessao.ctx.organizacaoId).catch((e: unknown) => { agendaPendente = true; throw e; }),
     });
     // A ciência das regras é confirmada a cada agendamento; fica gravada na ficha.
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => registrarCienciaDoAgendamento(c, sessao.ctx.organizacaoId, sessao.ctx.usuarioId));
@@ -132,7 +133,7 @@ export async function agendarAcao(fd: FormData): Promise<void> {
   } catch (erro) {
     voltar('erro', erro instanceof Error ? erro.message : 'Não foi possível agendar.');
   }
-  voltar('ok', 'Visita agendada. Ela já aparece na agenda da associação.');
+  voltar('ok', agendaPendente ? 'Visita agendada. Ela aparecerá na agenda da associação mais tarde.' : 'Visita agendada. Ela já aparece na agenda da associação.');
 }
 
 /** A pessoa cancela somente a própria visita. A vaga é liberada e o evento sai da agenda. */
@@ -238,6 +239,7 @@ export async function confirmarVagaAcao(fd: FormData): Promise<void> {
   if (!sessao) redirect(`/entrar?destino=${CAMINHO}/agendar`);
   const pool = obterPool();
   const data = String(fd.get('data') ?? '');
+  let agendaPendente = false;
   try {
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => exigir(c, sessao.ctx, 'food_truck.agendar'));
     const ficha = await lerFicha(pool, sessao.ctx.organizacaoId, sessao.ctx.usuarioId);
@@ -245,11 +247,11 @@ export async function confirmarVagaAcao(fd: FormData): Promise<void> {
     if (fd.get('cienteRegras') !== 'on') throw new ErroValidacao('Marque que leu e concorda com as Regras de uso.');
     const r = await aceitarConvocacao(pool, sessao.ctx.organizacaoId, String(fd.get('fila') ?? ''), sessao.ctx.usuarioId, new Date(), {
       nome: ficha.nome,
-      criarEvento: ({ data: dataEvento }) => publicarVisita(ficha, dataEvento, sessao.ctx.usuarioId, sessao.ctx.organizacaoId),
+      criarEvento: ({ data: dataEvento }) => publicarVisita(ficha, dataEvento, sessao.ctx.usuarioId, sessao.ctx.organizacaoId).catch((e: unknown) => { agendaPendente = true; throw e; }),
     });
     await comOrganizacao(pool, sessao.ctx.organizacaoId, (c) => registrarCienciaDoAgendamento(c, sessao.ctx.organizacaoId, sessao.ctx.usuarioId));
     await tentarNotificacoesFoodTruck(pool, sessao.ctx.organizacaoId, enviarEmail, sessao.ctx.usuarioId);
-    voltarAgenda(r.data, 'ok', 'Visita confirmada. Ela já aparece na agenda da associação.');
+    voltarAgenda(r.data, 'ok', agendaPendente ? 'Visita confirmada. Ela aparecerá na agenda da associação mais tarde.' : 'Visita confirmada. Ela já aparece na agenda da associação.');
   } catch (erro) {
     if (erro instanceof Error && 'digest' in erro) throw erro;
     voltarAgenda(data, 'erro', erro instanceof Error ? erro.message : 'Não foi possível confirmar a vaga.');
