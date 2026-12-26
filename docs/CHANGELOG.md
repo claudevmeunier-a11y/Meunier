@@ -1,5 +1,16 @@
 # Changelog
 
+## 26/12/2026 — Correção: blocos do portal passavam por cima do menu lateral
+- No iPad deitado (e em qualquer tela acima de 600 px) os blocos das telas do portal — Regras de
+  uso, Agendamento, Histórico, Meu perfil, portal do morador e Restaurante — se esticavam pela
+  largura da janela e cobriam o menu lateral.
+- Causa: `.portal-bloco` tem uma regra de largura cheia, escrita quando o portal ocupava a página
+  inteira. A trava que a desligava dependia da classe `com-menu-lateral`, que nenhum componente
+  aplica mais. Hoje todas as telas do portal ficam dentro do menu lateral, então a regra estava
+  errada em todas elas.
+- Correção: a largura cheia é desligada dentro de `.admin-conteudo`, que é a coluna de conteúdo de
+  verdade. Conferido de 360 a 1920 px, incluindo iPad em pé e deitado.
+
 ## 26/12/2026
 - A tela principal da Diretoria passa a ser a **constelação dos setores**: o Golden Park no centro,
   os onze setores em volta e as ligações que existem de verdade entre eles. Os setores em operação

@@ -553,10 +553,14 @@ textarea:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 1
 .perfis-acoes > .perfis-ver[open] > summary { background: rgba(199, 166, 107, 0.2); }
 .perfis-faixa > svg { width: 22px; height: 22px; }
 
-/* Portal do morador: no desktop, usa quase toda a largura da tela. */
+/* Portal do morador: no desktop, usa quase toda a largura da tela.
+   Isto só vale quando a tela ocupa a página inteira. Dentro do menu lateral a coluna de conteúdo
+   já define a largura, e esticar o bloco pela viewport o faz passar por cima do menu. */
 @media (min-width: 601px) {
   .portal-tela { max-width: min(1400px, 96vw); }
   .portal-bloco { width: min(1200px, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
+  .admin-conteudo .portal-tela { max-width: none; }
+  .admin-conteudo .portal-bloco { width: auto; position: static; left: auto; transform: none; }
 }
 
 /* Menu lateral das áreas logadas: claro, com as cores do site (sessão apenas) */

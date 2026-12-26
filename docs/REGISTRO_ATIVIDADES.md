@@ -974,3 +974,25 @@ para 2 px, e de 360 a 1000 px nenhum nome sai do quadro nem encosta em outro.
 
 `npm test` 1087 passando, `npm run typecheck` limpo, `npm run build` completo.
 
+## 26/12/2026 — Blocos do portal cobriam o menu lateral (Claude Code)
+O dono mandou a foto do iPad deitado: na tela Regras de uso do Food Truck, as faixas verdes
+passavam por cima do menu e saíam do cartão.
+
+Reproduzido num arquivo HTML com o `globals.css` e a mesma estrutura da tela, em iPad deitado, em
+pé, iPad Pro e iPad mini: a faixa ficava com 1120 px dentro de uma coluna de 836, centrada nela.
+
+Causa: `.portal-bloco` recebe `width: min(1200px, 94vw); left: 50%; transform: translateX(-50%)`,
+uma regra de largura cheia de quando o portal ocupava a página inteira. A trava
+`.com-menu-lateral .portal-bloco` existia para desligá-la, mas nenhum componente aplica mais essa
+classe — e hoje **todas** as telas do portal passam por `LayoutConta` → `EstruturaAdmin`, isto é,
+todas têm menu lateral. A regra estava errada em todas elas; o iPad só deixou isso visível.
+
+Correção: a trava passa a ser `.admin-conteudo .portal-bloco`, que é a coluna de conteúdo de
+verdade, no mesmo media query da regra que ela desliga.
+
+Conferido em 12 larguras, de 360 a 1920 px: nenhuma faixa invade o menu, sai do cartão ou cria
+rolagem lateral. Teste de regressão em `tests/portal_largura.test.ts`, que também falha se a trava
+voltar a depender de uma classe que ninguém aplica.
+
+`npm test` 1091 passando, typecheck limpo, build completo.
+
