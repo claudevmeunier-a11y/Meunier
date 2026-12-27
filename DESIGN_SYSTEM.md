@@ -170,3 +170,26 @@ Regras:
 5. Onze nomes não cabem num telefone no arranjo em círculo: a tela estreita tem arranjo próprio,
    em duas colunas, conferido de 360 px para cima.
 6. O realce é só CSS (`:has`). A tela não precisa de JavaScript.
+
+## 20. Início operacional — piloto Administrativo (27/12/2026)
+
+Proposta visual aprovada para implementação piloto em `/admin/painel`, no perfil operacional
+com `gestao.mapa`. A aprovação de publicação e a expansão para as próximas telas são separadas.
+Não substitui a constelação da Diretoria, o Radar financeiro, nem a grade do Gestor.
+
+- Reaproveitar `EstruturaAdmin`, com logomarca oficial intacta; no piloto, cabeçalho verde
+  institucional com linha dourada, sem duplicar o título, a navegação ou os controles da conta.
+- Primeiro título Início, saudação e data de São Paulo; depois pendências acionáveis e agenda
+  resumida de hoje/amanhã; abaixo, módulos liberados. Os setores previstos ficam recolhidos e
+  sem links. Nenhuma caixa aponta para a própria tela.
+- Usar `painel-inicio-*` como classes reutilizáveis no design system. Cores vêm dos tokens
+  `--ds-*`, versão clara e escura gerada pelo processo existente. Cartões operacionais compactos,
+  grade responsiva (dois por linha no celular), foco visível e texto legível sem depender de cor.
+- Não inventar indicadores: números vêm dos serviços já autorizados; falha de leitura não equivale
+  a zero. Os compromissos do resumo vêm das tabelas do sistema, com acesso à Agenda completa
+  (incluindo as demais fontes existentes). Mostrar até dois por dia e acesso aos restantes.
+- Exibir atalhos somente para telas liberadas e permissões efetivas; o servidor continua validando
+  todos os destinos. Não alterar permissão, autenticação, histórico, integração, dados ou agente.
+- Antes de expandir, validar em computador, tablet, celular a partir de 320 px, temas claro/escuro,
+  teclado, estado vazio/erro, acesso autorizado, testes e homologação. Não publicar sem autorização
+  expressa do proprietário.

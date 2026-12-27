@@ -7,7 +7,7 @@ Atualizado em 22/12/2026. As fases e os critérios de aceite estão em [ROADMAP.
 | Fundação (autenticação, organizações, permissões, auditoria, backup) | Em produção | Fase 1 aceita em 10/12/2026 |
 | Site público e CMS | Em produção | Falta o conteúdo oficial completo |
 | Portal do morador | Em produção | Visão geral da unidade, ficha completa (responsável, cônjuge, dependentes), comunicados, serviços online |
-| Administração (painel, cadastros, unidades, usuários) | Em produção | Menu lateral único em todas as telas |
+| Administração (painel, cadastros, unidades, usuários) | Em produção | Piloto visual do Início em homologação; sem alterar as demais telas e permissões |
 | Contratos | Em produção (parcial) | Ver ROADMAP, Fase 5 |
 | Biblioteca documental | Em andamento | |
 | Food Truck (Central administrativa, portal do fornecedor, fila, notificações por e-mail) | Em produção | Integração com o Google Agenda (publicação, cores, conciliação); ajustes na ficha (e-mail e retirada de entrega residencial) em homologação |

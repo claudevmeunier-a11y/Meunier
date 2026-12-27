@@ -17,8 +17,9 @@ import type { ChaveIcone } from '@/src/site/areas';
 import { AgendaResumo } from './agenda-resumo';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { GradeGestor } from '@/src/site/admin/grade-gestor';
-import { mapaDeGestao } from '@/src/painel/mapa_gestao';
-import { MapaGestao } from '@/src/site/mapa-gestao';
+import { agendaDoCentro } from '@/src/painel/mapa_gestao';
+import { modulosDoInicio } from '@/src/painel/inicio_administrativo';
+import { InicioAdministrativo, type PendenciaInicio } from '@/src/site/admin/inicio-administrativo';
 import { RecarregarPeriodico } from '@/src/site/recarregar-periodico';
 import { saudacaoSaoPaulo } from '@/src/painel/datas';
 import { DEPARTAMENTOS, navegacaoPermitida } from '@/src/painel/departamentos';
@@ -33,7 +34,7 @@ export const dynamic = 'force-dynamic';
 const OUTROS_MODULOS_NO_INICIO = false;
 
 const IC = { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-export const metadata = { title: 'Food Truck · Administração' };
+export const metadata = { title: 'Início · Administração' };
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<BuscaOcorrencias> }) {
   const { ctx } = await exigirAdministracao();
@@ -53,21 +54,29 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<B
     );
   }
 
-  // Tela inicial do Administrativo: o mesmo painel da Diretoria. Os dois olham para os mesmos
-  // números, e daqui se entra direto no setor. Quem não tem a permissão continua vendo a tela
-  // antiga, para nenhuma conta ficar sem início.
+  // Piloto visual do Início Administrativo. O mapa da Diretoria e o Gestor permanecem distintos.
   if (permissoes.has('gestao.mapa')) {
-    const mapa = await mapaDeGestao(obterPool(), ctx, hoje, permissoes);
-    const nome = await nomeDeBoasVindasDaConta(obterPool(), ctx.usuarioId);
-    // Sem menu lateral, as telas que não são setores precisam de caminho aqui (regra 19).
+    const pool = obterPool();
+    const nome = await nomeDeBoasVindasDaConta(pool, ctx.usuarioId);
+    const modulos = modulosDoInicio(permissoes);
+    const verAgenda = modulos.ativos.some((m) => m.href === '/admin/agenda');
+    const verFoodTruck = modulos.ativos.some((m) => m.href === '/admin/food-truck');
+    const [agenda, ft, cadastros] = await Promise.all([
+      verAgenda ? agendaDoCentro(pool, ctx, hoje, permissoes, true).catch(() => null) : undefined,
+      verFoodTruck ? indicadoresFoodTruck(pool, ctx, hoje).catch(() => null) : undefined,
+      verFoodTruck ? listarFornecedores(pool, ctx, hoje, { analise: 'em_analise' }).then((f) => f.length).catch(() => null) : undefined,
+    ]);
+    const pendencias: PendenciaInicio[] = verFoodTruck ? [
+      { rotulo: 'Cadastros aguardando análise', valor: cadastros ?? null, href: '/admin/food-truck/fornecedores?analise=em_analise', icone: 'doc' },
+      { rotulo: 'Faltas para tratar', valor: ft?.faltasPendentes ?? null, href: '/admin/food-truck/comparecimento?situacao=aguardando', icone: 'relogio', critica: true },
+    ] : [];
     return (
-      <div className="perfis-tela">
+      <div className="perfis-tela painel-inicio-tela">
         <div className="perfis-titulo">
           <h1>Início</h1>
-          <span className="perfis-titulo-linha" aria-hidden="true" />
         </div>
         <RecarregarPeriodico segundos={30} />
-        <MapaGestao modulos={mapa.modulos} agenda={mapa.agenda} saudacao={saudacaoSaoPaulo()} nome={nome} />
+        <InicioAdministrativo hoje={hoje} nome={nome} saudacao={saudacaoSaoPaulo()} modulos={modulos} agenda={agenda} pendencias={pendencias} />
       </div>
     );
   }

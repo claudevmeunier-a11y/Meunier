@@ -37,6 +37,7 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   dá ciência no agendamento. Os números vêm da Parametrização; o texto muda no código.
 
 ## Técnicas
+- [ ] Validar e aprovar publicação do Início Administrativo piloto (DESIGN_SYSTEM seção 20); depois aplicar o padrão por módulo, em etapas. Não configurar agentes em paralelo ao Claude Code.
 - [ ] Levar o padrão de painel escuro em blocos (DESIGN_SYSTEM seção 18) às telas do Administrativo,
   Food Truck e Morador, com cada setor abrindo no painel da própria ferramenta. Aprovado pelo dono
   em 25/12/2026; é alteração grande, uma fase só para ela.

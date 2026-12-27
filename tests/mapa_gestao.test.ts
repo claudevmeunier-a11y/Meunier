@@ -288,10 +288,10 @@ describe('imports do mapa', () => {
 });
 
 describe('o painel é a tela inicial do Administrativo e da Diretoria', () => {
-  it('o Início do Administrativo mostra o mesmo painel', () => {
+  it('o Início do Administrativo mostra o piloto operacional próprio', () => {
     const p = readFileSync('app/admin/painel/page.tsx', 'utf8');
     expect(p).toContain("permissoes.has('gestao.mapa')");
-    expect(p).toContain('<MapaGestao');
+    expect(p).toContain('<InicioAdministrativo');
     expect(p).toContain('RecarregarPeriodico');
     // Regra 20: o botão do menu chama-se "Início", e o título da tela acompanha.
     expect(p).toContain('<h1>Início</h1>');
