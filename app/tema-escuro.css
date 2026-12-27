@@ -4042,6 +4042,24 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .cst-chave-elo::before {
     border-top: 1.6px dashed rgba(159, 216, 173, .75)
 }
+:where(html[data-tema="escuro"]) .frota-cartao .frota-total {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .frota-detalhes {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .frota-barra {
+    border-bottom: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .frota-abastecimento {
+    background: var(--ds-status-andamento)
+}
+:where(html[data-tema="escuro"]) .frota-despesa {
+    background: var(--ds-status-pendencia)
+}
+:where(html[data-tema="escuro"]) .frota-servico {
+    background: var(--ds-verde)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

@@ -1146,4 +1146,12 @@ simulada; não testado contra o Zoho real nem no navegador.
 Pedido do dono. Seção "Veículos" no portal (só da própria unidade, com teste), botão fora dos menus
 (migração 0139 desativa o atalho) e link em "Cadastros" para a administração continuar cadastrando.
 Removidas marcas de conflito de merge que estavam no CHANGELOG, mantendo os dois trechos.
-Typecheck e testes rodados em banco local com dados sintéticos; não conferido no navegador. Não publicado.
+Typecheck e testes rodados em banco local com dados sintéticos; não conferido no navegador.
+Publicado em 27/12 (PR #216) e migração 0139 aplicada em produção, com autorização do dono.
+
+## 27/12/2026 — Controle de frota (Claude Code)
+Pedido do dono: tela como o relatório geral do Drivvo. Esquema `frota` (migração 0140), permissões
+`frota.ver` e `frota.gerenciar`, `src/frota/` e `/admin/frota`. Nomes de motoristas não são importados.
+Testado e conferido no navegador com dados sintéticos. Publicado em 27/12 e migração 0140 aplicada
+em produção, com autorização do dono.
+Lançamento manual e controle de revisões ficam para as próximas etapas.

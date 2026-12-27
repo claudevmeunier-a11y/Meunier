@@ -48,7 +48,7 @@ export type ModuloDoMapa = {
  * que o estado é calculado.
  */
 const MODULOS: readonly { id: string; nome: string; icone: ChaveIcone; resumo: string; telas: readonly string[] }[] = [
-  { id: 'administrativo', nome: 'Administrativo', icone: 'doc', resumo: 'Ocorrências, unidades, comunicados, reservas e estoque. Aprova as fichas e cuida dos agendamentos e das faltas.', telas: ['ocorrencias', 'unidades', 'comunicados', 'reservas', 'posse', 'estoque'] },
+  { id: 'administrativo', nome: 'Administrativo', icone: 'doc', resumo: 'Ocorrências, unidades, comunicados, reservas, estoque e frota. Aprova as fichas e cuida dos agendamentos e das faltas.', telas: ['ocorrencias', 'unidades', 'comunicados', 'reservas', 'posse', 'estoque', 'frota'] },
   { id: 'agenda', nome: 'Agenda', icone: 'calendario', resumo: 'Eventos da associação e a agenda que o morador vê.', telas: ['agenda'] },
   { id: 'morador', nome: 'Morador', icone: 'pessoas', resumo: 'Portal do morador: comunicados, unidade, agenda e solicitações.', telas: [] },
   { id: 'financeiro', nome: 'Financeiro', icone: 'moeda', resumo: 'Arrecadação, tesouraria, notas fiscais e contratos.', telas: ['financeiro', 'contabilidade', 'tesouraria', 'notas_fiscais', 'contratos'] },
