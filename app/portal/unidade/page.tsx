@@ -2,6 +2,7 @@ import type { ChaveIcone } from '@/src/site/areas';
 import { redirect } from 'next/navigation';
 import { minhasUnidades } from '@/src/cadastro/servico';
 import { minhaFicha, ROTULOS_CATEGORIA } from '@/src/cadastro/ficha';
+import { veiculosDaMinhaUnidade } from '@/src/servicos/veiculos';
 import { listarDocumentosUnidade } from '@/src/cadastro/documentos_unidade';
 import { CamposFicha } from '@/src/site/campos-ficha';
 import { TIPOS_PORTAL } from '@/src/site/tipos-pessoa';
@@ -33,6 +34,7 @@ const ATALHOS_UNIDADE: { titulo: string; icone: ChaveIcone; href: string | null 
   { titulo: 'Ocorrências e reclamações', icone: 'megafone', href: '/portal/servicos' },
   { titulo: 'Notificações e infrações', icone: 'escudo', href: '/portal/unidade/notificacoes' },
   { titulo: 'Dependentes', icone: 'pessoas', href: '#dependentes' },
+  { titulo: 'Veículos', icone: 'caixa', href: '#veiculos' },
   { titulo: 'Encomendas', icone: 'pacote', href: null },
   { titulo: 'Reservas', icone: 'calendario', href: null },
   { titulo: 'Aviso de saída', icone: 'saida', href: '/portal/saida' },
@@ -49,10 +51,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   let unidades;
   const fichas: Record<string, Item[]> = {};
   const documentos: Record<string, Awaited<ReturnType<typeof listarDocumentosUnidade>>> = {};
+  const veiculos: Record<string, Awaited<ReturnType<typeof veiculosDaMinhaUnidade>>> = {};
   try {
     unidades = await minhasUnidades(obterPool(), sessao.ctx);
     for (const v of unidades) {
       fichas[v.unidade.id] = await minhaFicha(obterPool(), sessao.ctx, v.unidade.id);
+      veiculos[v.unidade.id] = await veiculosDaMinhaUnidade(obterPool(), sessao.ctx, v.unidade.id);
       documentos[v.unidade.id] = await listarDocumentosUnidade(obterPool(), sessao.ctx, v.unidade.id);
     }
   } catch (erro) {
@@ -97,7 +101,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         const itens = fichas[v.unidade.id] ?? [];
         const docsObras = (documentos[v.unidade.id] ?? []).filter((d) => d.setor === 'obras');
         const dependentes = itens.filter((i) => i.categoria === 'dependente');
-        // Veículos e pets ficam fora da tela até a integração por API; os registros existentes continuam guardados.
+        // Os veículos vêm do cadastro da unidade (seção própria). Os itens antigos de veículo e pet da ficha continuam guardados, fora da tela.
+        const daUnidade = veiculos[v.unidade.id] ?? [];
         const outros = itens.filter((i) => !['dependente', 'veiculo', 'pet'].includes(i.categoria));
         return (
           <div key={v.vinculoId}>
@@ -134,6 +139,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             <section className="perfis-bloco portal-bloco" id="dependentes" aria-labelledby="sec-dependentes">
               <header className="perfis-faixa"><h2 id="sec-dependentes">Dependentes</h2></header>
               {dependentes.length === 0 ? <p className="perfis-corpo">Nenhum dependente cadastrado.</p> : <ul className="perfis-lista">{dependentes.map(linhaItem)}</ul>}
+            </section>
+
+            <section className="perfis-bloco portal-bloco" id="veiculos" aria-labelledby="sec-veiculos">
+              <header className="perfis-faixa"><h2 id="sec-veiculos">Veículos</h2></header>
+              {daUnidade.length === 0 ? <p className="perfis-corpo">Nenhum veículo cadastrado nesta unidade.</p> : (
+                <ul className="perfis-lista">
+                  {daUnidade.map((c) => <li className="perfis-linha" key={c.id}><span>{c.placa} · {c.modelo} · {c.cor}</span></li>)}
+                </ul>
+              )}
             </section>
 
             <section className="perfis-bloco portal-bloco" id="obras" aria-labelledby="sec-obras">

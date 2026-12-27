@@ -1,11 +1,14 @@
 # Changelog
 
-<<<<<<< HEAD
+## 27/12/2026 — Veículos dos moradores dentro de "Minha unidade"
+- O morador vê em "Minha unidade" os veículos cadastrados na própria casa.
+- O botão saiu do menu. A administração chega ao cadastro por "Cadastros" > "Veículos dos moradores".
+
 ## 27/12/2026 — Financeiro: documentos do e-mail
 - O botão "Buscar notas no e-mail" passa a olhar também os enviados a financeiro@ e
   contabilidade@siscarcondominios.com.br.
 - Financeiro mostra os documentos a conferir; Notas fiscais mostra o que já foi à contabilidade.
-=======
+
 ## Painel do Setor de Obras (26/12/2026) — publicado
 - Tela inicial do setor com calendário de vistorias e botões conforme a permissão da conta.
 
@@ -16,7 +19,6 @@
 - Se o Google Agenda falhar, a visita é reservada assim mesmo e a rotina do Food Truck publica o
   evento depois, sem duplicar. O fornecedor é avisado de que a agenda será atualizada mais tarde.
 - Fornecedores: aviso e filtro "Sem e-mail real", para completar os cadastros antes de liberar o acesso.
->>>>>>> origin/main
 
 ## 26/12/2026 — Contratos: propostas registradas
 - Melhorias sugeridas para o módulo de Contratos anotadas em PENDENCIAS. Sem mudança no sistema.
