@@ -1,6 +1,10 @@
 # Changelog
 
-## 27/12/2026 — Controle de frota: importação segura (homologação)
+## 27/12/2026 — Controle de frota: valor líquido sem sinal negativo
+- O cartão de saldo mostra Custo líquido quando os gastos superam as receitas e Receita líquida quando ocorre o contrário, com valor positivo. Os demais indicadores e o saldo de origem são preservados.
+- Registradas as próximas etapas: lançamentos no portal e leitura de notas de abastecimento pelo agente.
+
+## 27/12/2026 — Controle de frota: importação segura (publicada, PR #218)
 - O histórico importado do Drivvo não é mais apagado: o arquivo completo é comparado com os registros existentes, e somente novos lançamentos são incluídos. Arquivos incompletos, divergentes ou com veículo/medidor incompatível são bloqueados. O lote é atômico.
 - Tela reorganizada para computador e celular, com importação em destaque, orientações, confirmação do histórico completo e contagem de novos registros e preservados. Os lembretes continuam no Drivvo.
 

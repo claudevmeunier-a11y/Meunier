@@ -3,7 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFrota, lancamentosDoVeiculo } from '@/src/frota/servico';
-import { montarPainel, type Mes } from '@/src/frota/painel';
+import { montarPainel, resultadoLiquido, type Mes } from '@/src/frota/painel';
 import { importarDrivvoAcao } from './acoes';
 import { ImportacaoDrivvo } from './importacao';
 
@@ -69,6 +69,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const escolhido = frota.find((v) => v.id === veiculo) ?? frota[0];
   const painel = escolhido ? montarPainel(await lancamentosDoVeiculo(pool, ctx, escolhido.id)) : null;
   const unidade = escolhido?.medidor ?? 'km';
+  const liquido = painel ? resultadoLiquido(painel) : null;
 
   return (
     <div className="perfis-tela">
@@ -83,7 +84,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
 
       {permissoes.has('frota.gerenciar') && <ImportacaoDrivvo action={importarDrivvoAcao} abrir={!escolhido || Boolean(erro)} />}
 
-      {escolhido && painel && (
+      {escolhido && painel && liquido && (
         <>
           <form method="get" action="/admin/frota" className="perfis-bloco">
             <header className="perfis-faixa"><h2>Veículo e período do histórico</h2></header>
@@ -102,7 +103,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </form>
 
           <div className="frota-grade">
-            <Cartao titulo="Saldo" total={reais(painel.saldo)} detalhes={[['Por dia', reais(painel.receitaPorDia - painel.custoPorDia)], [`Por ${unidade}`, reais(painel.receitaPorMedida - painel.custoPorMedida)]]} />
+            <Cartao titulo={liquido.titulo} total={reais(liquido.total)} detalhes={[['Por dia', reais(liquido.porDia)], [`Por ${unidade}`, reais(liquido.porMedida)]]} />
             <Cartao titulo={unidade === 'h' ? 'Horas de uso' : 'Distância'} total={`${numero(painel.distancia)} ${unidade}`} detalhes={[['Média diária', `${numero(painel.mediaDiaria)} ${unidade}`]]} />
             <Cartao titulo="Custo" total={reais(painel.custo)} detalhes={[['Por dia', reais(painel.custoPorDia)], [`Por ${unidade}`, reais(painel.custoPorMedida)]]} />
             <Cartao titulo="Receita" total={reais(painel.receita)} detalhes={[['Por dia', reais(painel.receitaPorDia)], [`Por ${unidade}`, reais(painel.receitaPorMedida)]]} />
