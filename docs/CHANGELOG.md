@@ -1,13 +1,29 @@
 # Changelog
 
+<<<<<<< HEAD
 ## 27/12/2026 — Financeiro: documentos do e-mail
 - O botão "Buscar notas no e-mail" passa a olhar também os enviados a financeiro@ e
   contabilidade@siscarcondominios.com.br.
 - Financeiro mostra os documentos a conferir; Notas fiscais mostra o que já foi à contabilidade.
+=======
+## Painel do Setor de Obras (26/12/2026) — publicado
+- Tela inicial do setor com calendário de vistorias e botões conforme a permissão da conta.
+
+## 26/12/2026 — Requisitos de Documentos
+- Registrados em PENDENCIAS para planejamento. Sem mudança no sistema.
+
+## 26/12/2026 — Agendamento não depende do Google; fornecedores sem e-mail
+- Se o Google Agenda falhar, a visita é reservada assim mesmo e a rotina do Food Truck publica o
+  evento depois, sem duplicar. O fornecedor é avisado de que a agenda será atualizada mais tarde.
+- Fornecedores: aviso e filtro "Sem e-mail real", para completar os cadastros antes de liberar o acesso.
+>>>>>>> origin/main
 
 ## 26/12/2026 — Contratos: propostas registradas
 - Melhorias sugeridas para o módulo de Contratos anotadas em PENDENCIAS. Sem mudança no sistema.
 
+
+## Agenda de vistorias (26/12/2026) — publicada
+- Setor de Obras: visitas semanais de obras, reformas e casas desabitadas, com registro em um toque.
 
 ## 26/12/2026 — Backup diário automático
 - Rotina no GitHub copia o banco de produção, cifra e guarda no Cloudflare R2 (14 dias; mensais sem

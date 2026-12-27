@@ -51,11 +51,16 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   se o texto mudar, não há como saber qual versão cada um viu.
 
 ## Processos de obra
-- [ ] Autorizar a migração 0136 em produção antes (ou junto) da publicação.
+- [x] Migração 0136 aplicada em produção (26/12/2026).
 - [ ] Confirmar etapas, documentos obrigatórios e com validade, casos que vão ao Jurídico e prazos.
 - [ ] Decidir se haverá aviso por e-mail ao morador a cada mudança de etapa.
 
-- [ ] Autorizar também a migração 0137 (fiscalização) em produção.
+- [x] Migração 0137 aplicada em produção (26/12/2026).
+- [x] Agenda de vistorias publicada, com a migração 0138 (26/12/2026).
+- [ ] Criar o login com perfil Setor de Obras (nenhuma conta tem o perfil).
+- [x] Painel do Setor de Obras publicado (26/12/2026).
+- [ ] Definir com Documentos e Arquivos o fechamento do arquivo na saída do morador.
+  Vistorias, revisão semanal e e-mail de pendências seguem normais (sem congelamento).
 - [ ] Confirmar a aprovação do Manual de infrações rev. 03 (o PDF recebido está sem data e assinaturas).
 - [ ] Conferir o registro CAU de quem assina: os formulários trazem duas grafias diferentes.
 - [ ] Decidir se o sistema deve gerar as notificações oficiais (2 vias) e a autorização de mudança.
@@ -84,3 +89,14 @@ em PDF com texto.
 - [ ] Vários anexos por contrato: versões, aditivos e a ata que aprovou.
 - [ ] Lista semanal de pendências de contratos para a administração.
 - [ ] Prazos judiciais (audiências e intimações), com alerta, para evitar revelia.
+
+## Para planejar: Documentos e arquivo (requisitos de 26/12/2026, sem fase aprovada)
+Levantados pelo agente de Documentos e Arquivos. Registrar não autoriza implementar.
+- [ ] Controle de entrada e saída de documentos (data, documento, de/para, assinaturas, digitalização, anexo, gaveta/pasta, situação).
+- [ ] Arquivo físico: localização nos armários de Obras (G01-G18) e Jurídico (J01-J18).
+- [ ] Dupla conferência de assinaturas antes de arquivar, com "Arquivado por" e data no rodapé; faltando, volta às pendências com o motivo. Dúvida de leitura vai só ao responsável.
+- [ ] Pendências por setor (Golden Gourmet, Jurídico/Contratos, Obras, Administrativo) com baixa; um e-mail semanal, segunda às 7h30, com urgentes e vencidos destacados.
+- [ ] Alertas de vencimento (60, 30 e 7 dias). O setor decide conteúdo e vencimento; o arquivo guarda e cobra.
+- [ ] Padrão documental: A4, logo padrão, revisão no rodapé, biblioteca do site como versão oficial.
+- [ ] Sigilo: e-mails sem senhas, CPF, saúde, inadimplência ou nomes; mensagens à administração não informam a fonte da consulta.
+- [ ] Saída de morador sem papel: aviso de saída; vistoria de 8 itens (conforme, não, não se aplica; observação, foto, pendências, prazo, nova visita, assinaturas); devolução de TAGs e acessos; declaração de débitos com valores e datas (acesso restrito); relatório de ocorrências; termos do Jurídico. Depende da API financeira da administração; até lá, segue no papel.

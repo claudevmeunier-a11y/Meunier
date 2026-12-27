@@ -595,6 +595,7 @@ export async function aceitarConvocacao(
     const nome = (opcoes.nome ?? '').trim() || 'Food Truck';
     const eventoId = opcoes.criarEvento
       ? await opcoes.criarEvento({ titulo: `${EMOJI_CATEGORIA[f.categoria]} ${nome}`, data: f.data, descricao: `Food Truck · visita das ${textoHorario(parametros)}` })
+        .catch((e: unknown) => { console.warn('Visita reservada sem evento na agenda', e instanceof Error ? e.message : e); return null; })
       : null;
     const r = await c.query(
       `INSERT INTO servicos.agendamentos_food_truck (organizacao_id, data, categoria, nome, agendado_por, evento_id, estado, hora_inicio, hora_fim)

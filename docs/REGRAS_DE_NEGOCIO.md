@@ -44,6 +44,7 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 ## Processos de obra nas casas (provisório, a confirmar pelo dono)
 - Só abre processo quem tem vínculo ativo com a casa; cada morador vê apenas os processos que abriu.
 - Etapas: conferência (Obras) ↔ pendência (morador) ou parecer (Jurídico) → aprovado ou recusado → em execução → concluído.
+- Quem aprova ou recusa é a Comissão de Obras (Estatuto arts. 50 e 53; RI XI.4); o Setor de Obras dá apoio técnico e registra a decisão.
 - Projeto é obrigatório na abertura; ART/RRT é opcional e a falta aparece sinalizada para Obras.
 - O Jurídico só vê os processos encaminhados a ele. Documentos e histórico não são apagados.
 - O Setor de Obras tem duas frentes: fiscalização de obras e autorização de mudança (dono, 26/12/2026).
@@ -58,3 +59,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 
 ## Mudança (Guia da autorização de mudança rev. 02)
 - Só em dia útil: segunda a quinta, 07h00 às 15h30; sexta, 07h00 às 15h00.
+
+## Agenda de vistorias (Setor de Obras)
+- Locais acompanhados: obra, reforma ou casa desabitada. Só quem tem `obras.processos`.
+- Cada visita registrada marca a próxima para 7 dias depois (dia sem expediente passa para o próximo útil).
+- Uma visita por local por dia. "Com pendência" abre a orientação verbal (itens OB), na mesma transação.
+- Obra concluída ou casa ocupada sai da agenda; o histórico das visitas não é apagado.

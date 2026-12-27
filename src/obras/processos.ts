@@ -27,8 +27,8 @@ type Papel = 'obras.processos' | 'obras.juridico' | 'obras.solicitar';
 export const ACOES_OBRA = {
   pedir_complemento: { rotulo: 'Pedir correção ou documento', papel: 'obras.processos', de: 'conferencia', para: 'pendencia', exigeTexto: true },
   enviar_juridico: { rotulo: 'Encaminhar ao Jurídico', papel: 'obras.processos', de: 'conferencia', para: 'juridico', exigeTexto: true },
-  aprovar: { rotulo: 'Aprovar projeto', papel: 'obras.processos', de: 'conferencia', para: 'aprovado', exigeTexto: false },
-  recusar: { rotulo: 'Recusar projeto', papel: 'obras.processos', de: 'conferencia', para: 'recusado', exigeTexto: true },
+  aprovar: { rotulo: 'Registrar aprovação da Comissão de Obras', papel: 'obras.processos', de: 'conferencia', para: 'aprovado', exigeTexto: false },
+  recusar: { rotulo: 'Registrar recusa da Comissão de Obras', papel: 'obras.processos', de: 'conferencia', para: 'recusado', exigeTexto: true },
   parecer: { rotulo: 'Enviar parecer', papel: 'obras.juridico', de: 'juridico', para: 'conferencia', exigeTexto: true },
   responder: { rotulo: 'Devolver para conferência', papel: 'obras.solicitar', de: 'pendencia', para: 'conferencia', exigeTexto: true },
   iniciar: { rotulo: 'Registrar início da obra', papel: 'obras.processos', de: 'aprovado', para: 'execucao', exigeTexto: false },

@@ -1112,8 +1112,29 @@ aprovação, aprovação, agendamento, visão da administração, cancelamento e
 O Google Agenda foi simulado (não há credencial no teste). Sem o Google, o agendamento falha por
 inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e envio de e-mails.
 
+## 26/12/2026 — Agenda de vistorias (Claude Code)
+Pedido do dono. Dentro do Setor de Obras, botão "Agenda de vistorias": obras, reformas e casas desabitadas
+com visita semanal; "Sem pendência" em um toque ou "Com pendência" (abre a orientação verbal do manual).
+Arquivos: `src/obras/agenda.ts`, `app/admin/projetos/agenda/`, migração `0138`. O vigia avisa visita vencida.
+Não publicada e sem migração em produção. Não lê nem escreve no Trello. Também registrado: as migrações
+0136 e 0137 já foram aplicadas em produção em 26/12/2026.
+
 ## 26/12/2026 — Propostas para o módulo de Contratos (Claude Code)
 Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jurídico. Só documentação; nada implementado.
+
+## 26/12/2026 — Agenda pendente e filtro de e-mail no Food Truck (Claude Code)
+Proposto pelo agente do Food Truck e aprovado pelo dono. A nova tentativa roda na rotina de hora em
+hora e **depende do `CRON_SECRET` em Production**; sem ele, a visita fica reservada e aparece no
+alerta "sem evento no Google Agenda", mas não é publicada sozinha. Não testado contra o Google real.
+
+## 26/12/2026 — Painel do Setor de Obras (Claude Code)
+Pedido do dono. `/admin/projetos` passa a ter o formato do Administrativo (calendário com as vistorias e um
+bloco por tela permitida, inclusive Aviso de saída). A lista de projetos foi para `/admin/projetos/cadastro`.
+Publicada antes, no mesmo dia: a Agenda de vistorias (PR #213, migração 0138), com 63 casas e os itens OB.
+Painel publicado em seguida, com autorização do dono.
+
+## 26/12/2026 — Requisitos de Documentos registrados (Claude Code)
+Só documentação, em PENDENCIAS. Nada implementado.
 
 ## 27/12/2026 — Agente financeiro (Claude Code)
 Pedido do dono. Bloco de documentos no Financeiro, coluna "Contabilidade" em Notas fiscais e botão de
