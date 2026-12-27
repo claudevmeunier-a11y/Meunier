@@ -1193,3 +1193,10 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes: 1148 passaram, 6 ignorados em 188 arquivos (PostgreSQL 17 local), typecheck e build ok. Navegador com login e eventos/fornecedor sintéticos em 1440/1280/1024/768/430/390/375/320 px no claro e 1280/390/320 no escuro, sem overflow; agenda e frota acessíveis, setores previstos recolhidos, frota ocultada e acesso direto recusado após revogação apenas no teste.
 - Publicação: homologação no ramo chatgpt/inicio-admin-piloto; aguarda autorização expressa, sem produção ou migração.
 - Próxima etapa: validar o piloto com o proprietário e padronizar as telas por módulo.
+
+## 27/12/2026 — ChatGPT — Ficha Food Truck: retirar situação de aceite fixo
+- Atividade: retirar da ficha administrativa do fornecedor a linha "Regulamento", exibida como aceite registrado ou pendente. Proprietário reafirmou ciência das Regras de uso em cada reserva.
+- Arquivos: ficha administrativa, teste de regressão da nomenclatura e documentação.
+- Decisão: remover apenas a apresentação do aceite fixo nesta ficha; preservar ciência obrigatória desmarcada a cada agendamento e confirmação de vaga no portal, sua validação no servidor, histórico e validações legadas. Não alterar regras de capacidade, fila, agendamentos, integrações ou banco.
+- Testes: 1150 aprovados, 6 ignorados (188 arquivos, PostgreSQL 17 local), typecheck e build ok. Navegador com login sintético Administrativo: linha removida mesmo quando há PDF legado pendente, demais dados preservados, 1280/390/320 px sem overflow. Fornecedor: caixa desmarcada e obrigatória em duas datas; tentativa de contornar validação HTML sem aceite recusada pelo servidor, zero visitas criadas.
+- Publicação: ramo chatgpt/aceite-por-reserva, homologação; aguarda autorização expressa.

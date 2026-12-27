@@ -1,5 +1,8 @@
 # Changelog
 
+## 27/12/2026 — Food Truck: aceite no agendamento
+- Retirado o indicador de aceite do regulamento na ficha administrativa do fornecedor. A ciência das Regras de uso permanece obrigatória a cada agendamento e confirmação de vaga pelo fornecedor; histórico preservado.
+
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
 - Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.
