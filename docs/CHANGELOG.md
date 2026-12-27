@@ -1,5 +1,9 @@
 # Changelog
 
+## 27/12/2026 — Controle de frota: importação segura (homologação)
+- O histórico importado do Drivvo não é mais apagado: o arquivo completo é comparado com os registros existentes, e somente novos lançamentos são incluídos. Arquivos incompletos, divergentes ou com veículo/medidor incompatível são bloqueados. O lote é atômico.
+- Tela reorganizada para computador e celular, com importação em destaque, orientações, confirmação do histórico completo e contagem de novos registros e preservados. Os lembretes continuam no Drivvo.
+
 ## 27/12/2026 — Controle de frota: painel do veículo
 - Nova tela "Controle de frota" (Administrativo): escolha do veículo, saldo, distância, custo, receita
   e gráfico mensal.

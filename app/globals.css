@@ -3203,9 +3203,9 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
 }
 
 /* Controle de frota: painel do veículo */
-.frota-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
-.frota-cartao .frota-total { margin: 2px 0 12px; white-space: nowrap; font-size: 1.5rem; font-weight: 700; color: var(--ds-verde-escuro); }
-.frota-detalhes { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-top: 10px; border-top: 1px solid var(--ds-borda); }
+.frota-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px; }
+.frota-cartao .frota-total { margin: 2px 0 12px; overflow-wrap: anywhere; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 700; color: var(--ds-verde-escuro); }
+.frota-detalhes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 0; padding-top: 10px; border-top: 1px solid var(--ds-borda); }
 .frota-detalhes dd { margin: 0; font-weight: 700; }
 .frota-grafico { display: flex; align-items: flex-end; gap: 6px; list-style: none; margin: 0; padding: 0; overflow-x: auto; }
 .frota-grafico li { flex: 1 0 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -3217,3 +3217,32 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
 .frota-legenda { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 14px 0 0; padding: 0; }
 .frota-legenda li { display: flex; align-items: center; gap: 6px; }
 .frota-legenda span { width: 12px; height: 12px; border-radius: 50%; }
+
+/* Importação da frota: usa os tokens e componentes do formulário compartilhado. */
+.frota-seletor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.frota-seletor select, .frota-importacao select { min-height: 46px; width: 100%; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--ds-dourado); border-radius: 10px; font: inherit; }
+.frota-periodo { margin: 8px 0 0; overflow-wrap: anywhere; }
+.frota-importacao > summary { cursor: pointer; justify-content: space-between; list-style: none; }
+.frota-importacao > summary::-webkit-details-marker { display: none; }
+.frota-importacao > summary:focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: -4px; }
+.frota-importacao[open] > summary > span { transform: rotate(180deg); }
+.frota-orientacao { border: 1px solid var(--ds-borda); border-left: 4px solid var(--ds-dourado); border-radius: 8px; padding: 12px 14px; margin: 0 0 18px; }
+.frota-orientacao strong { color: var(--ds-verde-escuro); }
+.frota-orientacao p { margin: 6px 0 0; }
+.frota-importacao-campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.frota-importacao-campos input { min-width: 0; }
+.frota-confirmacao { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--ds-borda); padding: 14px 0; }
+.frota-confirmacao input { flex: 0 0 auto; margin-top: 4px; }
+.frota-importacao-rodape { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.frota-importacao-rodape p { margin: 0; }
+.frota-importacao-rodape button { flex-shrink: 0; justify-content: center; }
+@media (max-width: 600px) {
+  .frota-seletor, .frota-importacao-campos { grid-template-columns: minmax(0, 1fr); }
+  .frota-importacao-rodape { align-items: stretch; flex-direction: column; }
+  .frota-grade { gap: 0 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frota-cartao .perfis-corpo { padding: 12px; }
+  .frota-cartao .perfis-faixa { padding: 10px 12px; }
+  .frota-cartao .perfis-faixa h2 { font-size: 1rem; }
+  .frota-detalhes { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 350px) { .frota-grade { grid-template-columns: minmax(0, 1fr); } }

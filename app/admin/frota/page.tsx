@@ -5,6 +5,7 @@ import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFrota, lancamentosDoVeiculo } from '@/src/frota/servico';
 import { montarPainel, type Mes } from '@/src/frota/painel';
 import { importarDrivvoAcao } from './acoes';
+import { ImportacaoDrivvo } from './importacao';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Controle de frota · Administração' };
@@ -78,21 +79,25 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      {!escolhido && <p className="perfis-corpo">Nenhum veículo ainda. Importe o arquivo do Drivvo abaixo.</p>}
+      {!escolhido && <section className="perfis-bloco"><p className="perfis-vazio">Nenhum veículo cadastrado. {permissoes.has('frota.gerenciar') ? 'Importe o histórico completo do Drivvo para começar.' : 'Aguarde a importação pela administração.'}</p></section>}
+
+      {permissoes.has('frota.gerenciar') && <ImportacaoDrivvo action={importarDrivvoAcao} abrir={!escolhido || Boolean(erro)} />}
 
       {escolhido && painel && (
         <>
           <form method="get" action="/admin/frota" className="perfis-bloco">
+            <header className="perfis-faixa"><h2>Veículo e período do histórico</h2></header>
             <div className="perfis-corpo">
-              <label htmlFor="frota-veiculo">Veículo</label>{' '}
-              <select id="frota-veiculo" name="veiculo" defaultValue={escolhido.id}>
-                {frota.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
-              </select>{' '}
-              <button type="submit" className="botao">Ver painel</button>
-              <p className="perfis-papel">
-                {[escolhido.modelo, escolhido.placa].filter(Boolean).join(' · ')}
-                {painel.inicio && painel.fim && ` · ${painel.registros} registros (${dataBr(painel.inicio)} a ${dataBr(painel.fim)})`}
-              </p>
+              <div className="frota-seletor">
+                <label className="perfis-campo" htmlFor="frota-veiculo"><span className="perfis-campo-rotulo">Veículo</span>
+                  <select id="frota-veiculo" name="veiculo" defaultValue={escolhido.id}>
+                    {frota.map((v) => <option key={v.id} value={v.id}>{v.nome}</option>)}
+                  </select>
+                </label>
+                <button type="submit" className="botao">Ver painel</button>
+              </div>
+              <p className="perfis-papel frota-periodo">{[escolhido.modelo, escolhido.placa, unidade === 'h' ? 'Horas' : 'Quilômetros'].filter(Boolean).join(' · ')}</p>
+              <p className="perfis-papel frota-periodo"><strong>{painel.registros} registros</strong>{painel.inicio && painel.fim && ` · ${dataBr(painel.inicio)} a ${dataBr(painel.fim)}`}</p>
             </div>
           </form>
 
@@ -107,22 +112,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </>
       )}
 
-      {permissoes.has('frota.gerenciar') && (
-        <details className="perfis-bloco">
-          <summary className="perfis-corpo">Importar do Drivvo</summary>
-          <form action={importarDrivvoAcao} className="perfis-form perfis-corpo">
-            <p><label>Arquivos CSV <input type="file" name="arquivos" accept=".csv,text/csv" multiple required /></label></p>
-            <p><label>Medidor{' '}
-              <select name="medidor" defaultValue="km">
-                <option value="km">Quilômetros (moto e carro)</option>
-                <option value="h">Horas (trator e máquina)</option>
-              </select>
-            </label></p>
-            <p className="perfis-papel">Importar de novo o mesmo veículo atualiza os dados, sem duplicar.</p>
-            <button type="submit" className="perfis-cadastrar">Importar</button>
-          </form>
-        </details>
-      )}
     </div>
   );
 }

@@ -14,7 +14,8 @@ Atualizado em 22/12/2026. As fases e os critérios de aceite estão em [ROADMAP.
 | Agenda Oficial (Google Agenda) | Em produção | Padronização de cores dos eventos existentes, com vínculo por nome e telefone |
 | Reservas | Em andamento | Depende da definição com o Sentinel |
 | Financeiro do morador (prestação de contas) | Em produção | Envio mensal pela administração, com leitura do PDF da administradora |
-| Financeiro gerencial, frotas, processos | Pendente | Fases 6 a 8 |
+| Financeiro gerencial e processos | Pendente | Fases 6 a 8 |
+| Controle de frota | Em produção (parcial) | Painel e importação Drivvo publicados no PR #217; proteção contra perda de histórico e layout em homologação. Lançamento manual e revisões pendentes. |
 | Olívia e integrações | Pendente | Fase 10 |
 | Gestor do Sistema (dashboard de governança) | Parcial | Recursos futuros no ROADMAP |
 

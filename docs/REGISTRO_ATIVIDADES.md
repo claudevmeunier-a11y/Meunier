@@ -1155,3 +1155,11 @@ Pedido do dono: tela como o relatório geral do Drivvo. Esquema `frota` (migraç
 Testado e conferido no navegador com dados sintéticos. Publicado em 27/12 e migração 0140 aplicada
 em produção, com autorização do dono.
 Lançamento manual e controle de revisões ficam para as próximas etapas.
+
+## 27/12/2026 — ChatGPT — Proteção do histórico e layout da frota
+- Atividade: correção solicitada pelo proprietário após identificar o risco de perda com CSV filtrado.
+- Arquivos: `src/frota/servico.ts`, `src/frota/conferencia.ts`, `app/admin/frota/`, `app/globals.css`, `app/tema-escuro.css`, `tests/frota.test.ts` e documentação.
+- Decisões: comparar todas as ocorrências por campos persistidos (inclusive lançamentos iguais legítimos), preservar IDs/dados locais e incluir apenas novos registros. Sem ID de origem estável, divergência é bloqueada para conferência administrativa; nunca se exclui histórico. Lote atômico e serializado por organização; validação de nome, placa e medidor, sem alteração de esquema.
+- Testes: `npm test`: 1139 aprovados, 6 ignorados em 187 arquivos (PostgreSQL 17 local); typecheck, build e fluxo real da tela local (CSV completo, reimportação, rejeição parcial e atualização; larguras 1280, 390 e 320 px).
+- Publicação: ramo `chatgpt/frota-importacao-segura`, para homologação; sem merge em produção até autorização expressa.
+- Próxima etapa: validar preview e obter aprovação para publicar; correções retroativas de lançamentos divergentes exigem conferência separada.
