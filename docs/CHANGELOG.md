@@ -1,5 +1,10 @@
 # Changelog
 
+## 27/12/2026 — Controle de frota: painel do veículo
+- Nova tela "Controle de frota" (Administrativo): escolha do veículo, saldo, distância, custo, receita
+  e gráfico mensal.
+- Importação do CSV do Drivvo; reimportar não duplica.
+
 ## 27/12/2026 — Veículos dos moradores dentro de "Minha unidade"
 - O morador vê em "Minha unidade" os veículos cadastrados na própria casa.
 - O botão saiu do menu. A administração chega ao cadastro por "Cadastros" > "Veículos dos moradores".
