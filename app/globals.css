@@ -3246,3 +3246,65 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
   .frota-detalhes { flex-direction: column; gap: 6px; }
 }
 @media (max-width: 350px) { .frota-grade { grid-template-columns: minmax(0, 1fr); } }
+
+/* Padrão de início operacional: resumos compactos e atalhos sem repetir a navegação. */
+.painel-inicio-tela { max-width: 1120px; }
+.painel-inicio-tela .perfis-titulo { margin-bottom: 6px; }
+.painel-inicio-tela .perfis-titulo h1 { font-size: clamp(1.65rem, 2.6vw, 2rem); }
+.painel-inicio { display: grid; gap: 20px; min-width: 0; color: var(--ds-texto); }
+.painel-inicio-saudacao { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.painel-inicio-saudacao p { font-size: 1.12rem; font-weight: 600; color: var(--ds-verde-escuro); margin: 0; }
+.painel-inicio-saudacao time { font-size: .88rem; color: var(--ds-status-inicio); }
+.painel-inicio-resumos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.painel-inicio-resumos > :only-child { grid-column: 1/-1; }
+.painel-inicio-bloco { min-width: 0; background: var(--ds-bege); border: 1px solid var(--ds-borda); border-radius: 14px; padding: 16px; }
+.painel-inicio-bloco h2, .painel-inicio-titulo-secao { display: flex; align-items: center; gap: 8px; color: var(--ds-verde-escuro); font-size: 1.05rem; margin: 0 0 12px; }
+.painel-inicio-bloco h2 svg { color: var(--ds-dourado); flex: none; }
+.painel-inicio-secao-topo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; justify-content: space-between; }
+.painel-inicio-secao-topo a, .painel-inicio-dia a { color: var(--ds-verde); font-size: .83rem; font-weight: 600; padding: 8px 0; }
+.painel-inicio-lista, .painel-inicio-grade, .painel-inicio-outros ul, .painel-inicio-dia ul { list-style: none; padding: 0; margin: 0; }
+.painel-inicio-lista li + li { border-top: 1px solid var(--ds-borda); }
+.painel-inicio-lista a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 9px; align-items: center; min-height: 48px; font-size: .9rem; text-decoration: none; color: var(--ds-texto); padding: 8px 0; overflow-wrap: anywhere; }
+.painel-inicio-lista strong { padding: 4px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.painel-inicio-icone { width: 36px; height: 36px; border-radius: 10px; background: var(--ds-status-ok-fundo); color: var(--ds-verde); display: grid; place-items: center; flex: none; }
+.painel-inicio-vazio, .painel-inicio-nota { color: var(--ds-status-inicio); font-size: .88rem; margin: 9px 0; overflow-wrap: anywhere; }
+.painel-inicio-vazio { display: flex; align-items: center; gap: 8px; }
+.painel-inicio-vazio svg { color: var(--ds-status-ok); flex: none; }
+.painel-inicio-dia { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--ds-borda); font-size: .88rem; }
+.painel-inicio-dia h3 { font-size: .88rem; color: var(--ds-verde-escuro); margin: 0; }
+.painel-inicio-dia p { color: var(--ds-status-inicio); margin: 0; }
+.painel-inicio-dia li { overflow-wrap: anywhere; line-height: 1.35; }
+.painel-inicio-dia li + li { margin-top: 5px; }
+.painel-inicio-dia > a { grid-column: 2; }
+.painel-inicio-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.painel-inicio-cartao { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 76px; height: 100%; box-sizing: border-box; border: 1px solid var(--ds-borda); border-radius: 12px; background: #fff; color: var(--ds-verde-escuro); padding: 12px; text-decoration: none; font-size: .9rem; overflow-wrap: anywhere; }
+.painel-inicio-cartao:hover, .painel-inicio-outros summary:hover { background: var(--ds-cinza-claro); border-color: var(--ds-dourado); }
+.painel-inicio :is(a, summary):focus-visible { outline: 3px solid var(--ds-dourado); outline-offset: 2px; }
+.painel-inicio-outros { background: #fff; border: 1px solid var(--ds-borda); border-radius: 12px; }
+.painel-inicio-outros summary { padding: 13px 16px; cursor: pointer; color: var(--ds-verde-escuro); font-weight: 600; border-radius: 12px; }
+.painel-inicio-outros summary span { font-weight: 400; float: right; color: var(--ds-status-inicio); }
+.painel-inicio-outros ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 12px; gap: 8px 16px; }
+.painel-inicio-outros li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: .86rem; border-top: 1px solid var(--ds-borda); padding: 9px 0; }
+.painel-inicio-outros small { color: var(--ds-status-inicio); }
+@media (max-width: 840px) {
+  .painel-inicio-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .painel-inicio-resumos { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .painel-inicio { gap: 16px; }
+}
+@media (max-width: 480px) {
+  .painel-inicio-bloco { padding: 12px; }
+  .painel-inicio-cartao { grid-template-columns: minmax(0, 1fr) auto; align-content: center; min-height: 88px; padding: 10px; gap: 5px; font-size: .84rem; }
+  .painel-inicio-cartao .painel-inicio-icone { grid-column: 1/-1; width: 30px; height: 30px; }
+  .painel-inicio-cartao strong { min-width: 0; }
+  .painel-inicio-outros ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Variante piloto do cabeçalho institucional: usa a mesma EstruturaAdmin e a marca original. */
+.admin-estrutura:has(.painel-inicio-tela) .admin-topo { background: var(--ds-verde-escuro); color: #fff; border-bottom: 2px solid var(--ds-dourado); }
+.admin-estrutura:has(.painel-inicio-tela) .admin-marca { background: transparent; }
+.admin-estrutura:has(.painel-inicio-tela) .admin-departamento { color: #fff; border-left-color: var(--ds-dourado); }
+.admin-estrutura:has(.painel-inicio-tela) .admin-tema { color: #fff; }
+.admin-estrutura:has(.painel-inicio-tela) .admin-conteudo { background: transparent; border: 0; margin-left: 12px; }
+@media (max-width: 767px) {
+  .admin-estrutura:has(.painel-inicio-tela) .admin-conteudo { margin-left: 8px; }
+}

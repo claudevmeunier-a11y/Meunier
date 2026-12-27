@@ -4076,6 +4076,100 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .frota-confirmacao {
     border-top: 1px solid hsl(43 15% 28%)
 }
+:where(html[data-tema="escuro"]) .painel-inicio {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-saudacao p {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-saudacao time {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-bloco {
+    background: #101713;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-bloco h2, :where(html[data-tema="escuro"]) .painel-inicio-titulo-secao {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-bloco h2 svg {
+    color: hsl(42 55% 72%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-secao-topo a, :where(html[data-tema="escuro"]) .painel-inicio-dia a {
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-lista li + li {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-lista a {
+    color: hsl(120 5% 89%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-icone {
+    background: hsl(120 31% 17%);
+    color: hsl(141 33% 76%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-vazio, :where(html[data-tema="escuro"]) .painel-inicio-nota {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-vazio svg {
+    color: hsl(123 46% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-dia {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-dia h3 {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-dia p {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-cartao {
+    border: 1px solid hsl(43 15% 28%);
+    background: #18211c;
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-cartao:hover, :where(html[data-tema="escuro"]) .painel-inicio-outros summary:hover {
+    background: #202b25;
+    border-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-inicio :is(a, summary):focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-outros {
+    background: #18211c;
+    border: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-outros summary {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-outros summary span {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-outros li {
+    border-top: 1px solid hsl(43 15% 28%)
+}
+:where(html[data-tema="escuro"]) .painel-inicio-outros small {
+    color: hsl(120 5% 75%)
+}
+:where(html[data-tema="escuro"]) .admin-estrutura:has(.painel-inicio-tela) .admin-topo {
+    background: var(--ds-verde-escuro);
+    color: #fff;
+    border-bottom: 2px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-estrutura:has(.painel-inicio-tela) .admin-marca {
+    background: transparent
+}
+:where(html[data-tema="escuro"]) .admin-estrutura:has(.painel-inicio-tela) .admin-departamento {
+    color: #fff;
+    border-left-color: var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .admin-estrutura:has(.painel-inicio-tela) .admin-tema {
+    color: #fff
+}
+:where(html[data-tema="escuro"]) .admin-estrutura:has(.painel-inicio-tela) .admin-conteudo {
+    background: transparent;
+    border: 0
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }

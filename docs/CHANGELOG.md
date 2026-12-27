@@ -1,5 +1,9 @@
 # Changelog
 
+## 27/12/2026 — Início Administrativo: piloto de padronização visual
+- Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
+- Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.
+
 ## 27/12/2026 — Ficha Food Truck: e-mail e entrega residencial
 - Administrativo pode alterar somente o e-mail de login do fornecedor na ficha, sem depender da gestão geral de usuários. Validação de vínculo e duplicidade, auditoria e invalidação de sessões/links antigos.
 - Retirado o campo de entrega nas residências da ficha e da divulgação estruturada na Agenda Oficial. Dados históricos preservados; não altera eventos existentes em lote.

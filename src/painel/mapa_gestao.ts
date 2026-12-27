@@ -230,6 +230,7 @@ export async function agendaDoCentro(
   ctx: Contexto,
   hoje: string,
   permissoes: ReadonlySet<string>,
+  somenteHojeEAmanha = false,
 ): Promise<AgendaDoMapa> {
   const [, mes, dia] = hoje.split('-').map(Number);
   const cabecalho = {
@@ -248,9 +249,10 @@ export async function agendaDoCentro(
          SELECT data, 'Food Truck — ' || nome AS titulo FROM servicos.agendamentos_food_truck
           WHERE data >= $1::date AND estado IN ('agendada', 'confirmada')
        ) tudo
+       WHERE (NOT $2::boolean OR data <= $1::date + 1)
        ORDER BY data, titulo
-       LIMIT 4`,
-      [hoje],
+       LIMIT CASE WHEN $2::boolean THEN NULL ELSE 4 END`,
+      [hoje, somenteHojeEAmanha],
     );
     return r.rows as { data: Date | string; titulo: string }[];
   });
