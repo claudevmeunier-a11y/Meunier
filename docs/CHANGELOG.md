@@ -1,5 +1,8 @@
 # Changelog
 
+## 27/12/2026 — Controle de frota: cartão na tela inicial do Administrativo
+- Novo cartão `Controle de frota` logo após o Administrativo, com acesso direto à tela da frota. Só aparece aos perfis com permissão de consulta; sem mudar permissões ou a constelação da Diretoria.
+
 ## 27/12/2026 — Controle de frota: valor líquido sem sinal negativo
 - O cartão de saldo mostra Custo líquido quando os gastos superam as receitas e Receita líquida quando ocorre o contrário, com valor positivo. Os demais indicadores e o saldo de origem são preservados.
 - Registradas as próximas etapas: lançamentos no portal e leitura de notas de abastecimento pelo agente.

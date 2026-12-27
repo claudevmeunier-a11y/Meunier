@@ -1169,5 +1169,12 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Arquivos: `src/frota/painel.ts`, `app/admin/frota/page.tsx`, `tests/frota.test.ts` e documentação.
 - Decisão: custo líquido em valor positivo se custos superam receitas; receita líquida positiva se receitas superam custos; zero no equilíbrio. Não alterar saldo de origem, dados, permissões ou importador. Próxima fase registrada, não implementada.
 - Testes: `npm test`: 1140 aprovados, 6 ignorados (187 arquivos, PostgreSQL 17); typecheck e build ok; navegador com dois veículos sintéticos, custo líquido R$ 50 e receita líquida R$ 100, sem sinal negativo e sem overflow no celular.
-- Publicação: ramo `chatgpt/frota-custo-liquido`, aguardando homologação e autorização expressa; sem alteração de produção por esta etapa.
+- Publicação: PR #219 integrado em 27/12 após autorização expressa; Vercel READY no domínio oficial, commit 3c5f994.
 - Próxima etapa: confirmar critérios e fluxo de lançamento de abastecimentos/manutenções e leitura segura de notas.
+
+## 27/12/2026 — ChatGPT — Cartão Controle de frota na tela inicial
+- Atividade: inserir uma caixa própria de Controle de frota na tela inicial do Administrativo, com link direto para `/admin/frota`.
+- Arquivos: `src/painel/departamentos.ts`, `src/painel/mapa_gestao.ts`, `tests/mapa_gestao.test.ts` e documentação.
+- Decisão: reutilizar os cartões do painel institucional, logo após Administrativo; mostrar apenas a quem tem a permissão existente `frota.ver`. Sem alteração de permissões, banco, constelação da Diretoria ou área do Gestor.
+- Testes: 1141 aprovados, 6 ignorados em 187 arquivos (PostgreSQL 17 local); typecheck e build ok. Navegador com conta administrativa sintética em celular: Início, cartão e navegação à frota; após retirar permissão só no banco de teste, cartão ausente e acesso direto negado. Sem overflow.
+- Publicação: ramo `chatgpt/frota-cartao-inicio` em homologação, aguardando autorização expressa para produção.
