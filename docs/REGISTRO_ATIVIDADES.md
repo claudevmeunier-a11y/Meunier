@@ -1161,5 +1161,13 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Arquivos: `src/frota/servico.ts`, `src/frota/conferencia.ts`, `app/admin/frota/`, `app/globals.css`, `app/tema-escuro.css`, `tests/frota.test.ts` e documentação.
 - Decisões: comparar todas as ocorrências por campos persistidos (inclusive lançamentos iguais legítimos), preservar IDs/dados locais e incluir apenas novos registros. Sem ID de origem estável, divergência é bloqueada para conferência administrativa; nunca se exclui histórico. Lote atômico e serializado por organização; validação de nome, placa e medidor, sem alteração de esquema.
 - Testes: `npm test`: 1139 aprovados, 6 ignorados em 187 arquivos (PostgreSQL 17 local); typecheck, build e fluxo real da tela local (CSV completo, reimportação, rejeição parcial e atualização; larguras 1280, 390 e 320 px).
-- Publicação: ramo `chatgpt/frota-importacao-segura`, para homologação; sem merge em produção até autorização expressa.
-- Próxima etapa: validar preview e obter aprovação para publicar; correções retroativas de lançamentos divergentes exigem conferência separada.
+- Publicação: PR #218 integrado em 27/12 após autorização expressa; Vercel READY em produção, domínio goldenpark.eco.br, commit 4727a3f.
+- Próxima etapa: correções retroativas de lançamentos divergentes exigem conferência separada.
+
+## 27/12/2026 — ChatGPT — Resultado líquido da frota e próximos lançamentos
+- Atividade: atender a solicitação do proprietário de retirar o sinal negativo da apresentação e registrar as próximas etapas de lançamento pelo portal e leitura de notas de abastecimento.
+- Arquivos: `src/frota/painel.ts`, `app/admin/frota/page.tsx`, `tests/frota.test.ts` e documentação.
+- Decisão: custo líquido em valor positivo se custos superam receitas; receita líquida positiva se receitas superam custos; zero no equilíbrio. Não alterar saldo de origem, dados, permissões ou importador. Próxima fase registrada, não implementada.
+- Testes: `npm test`: 1140 aprovados, 6 ignorados (187 arquivos, PostgreSQL 17); typecheck e build ok; navegador com dois veículos sintéticos, custo líquido R$ 50 e receita líquida R$ 100, sem sinal negativo e sem overflow no celular.
+- Publicação: ramo `chatgpt/frota-custo-liquido`, aguardando homologação e autorização expressa; sem alteração de produção por esta etapa.
+- Próxima etapa: confirmar critérios e fluxo de lançamento de abastecimentos/manutenções e leitura segura de notas.

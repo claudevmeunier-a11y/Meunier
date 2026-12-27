@@ -47,3 +47,14 @@ export function montarPainel(lancamentos: readonly Lancamento[]): Painel {
     meses: [...porMes.values()].sort((a, b) => a.mes.localeCompare(b.mes)),
   };
 }
+
+/** Exibe a natureza do resultado sem sinal negativo e sem alterar o saldo contábil. */
+export function resultadoLiquido(p: Painel): { titulo: 'Custo líquido' | 'Receita líquida'; total: number; porDia: number; porMedida: number } {
+  const saldoCentavos = Math.round(p.saldo * 100);
+  return {
+    titulo: saldoCentavos > 0 ? 'Receita líquida' : 'Custo líquido',
+    total: Math.abs(saldoCentavos) / 100,
+    porDia: saldoCentavos === 0 ? 0 : Math.abs(p.receitaPorDia - p.custoPorDia),
+    porMedida: saldoCentavos === 0 ? 0 : Math.abs(p.receitaPorMedida - p.custoPorMedida),
+  };
+}

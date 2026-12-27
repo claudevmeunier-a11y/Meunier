@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { lerDrivvo } from '../src/frota/drivvo.js';
-import { montarPainel } from '../src/frota/painel.js';
+import { montarPainel, resultadoLiquido } from '../src/frota/painel.js';
 import { importarDrivvo, importarLoteDrivvo, lancamentosDoVeiculo, listarFrota } from '../src/frota/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
@@ -41,6 +41,19 @@ describe('controle de frota', () => {
     expect(p.meses.map((m) => [m.mes, m.abastecimento, m.despesa])).toEqual([
       ['2026-02', 50, 100], ['2026-03', 0, 100], ['2026-04', 0, 100], ['2026-05', 0, 100],
     ]);
+  });
+
+  it('exibe custo ou receita líquida positiva sem alterar o saldo de origem', () => {
+    const lancamentos = lerDrivvo(CSV).lancamentos;
+    const p = montarPainel(lancamentos);
+    expect(p.saldo).toBe(-450);
+    expect(resultadoLiquido(p)).toMatchObject({ titulo: 'Custo líquido', total: 450, porMedida: 2.25 });
+    const receita = { tipo: 'receita' as const, data: '2026-02-19', medicao: 0, valor: 600, parcelas: 1, primeiraParcela: null };
+    const superavit = montarPainel([...lancamentos, receita]);
+    expect(superavit.saldo).toBe(150);
+    expect(resultadoLiquido(superavit)).toMatchObject({ titulo: 'Receita líquida', total: 150, porMedida: 0.75 });
+    const equilibrado = montarPainel([...lancamentos, { ...receita, valor: 450 }]);
+    expect(resultadoLiquido(equilibrado)).toEqual({ titulo: 'Custo líquido', total: 0, porDia: 0, porMedida: 0 });
   });
 
   it('recusa arquivo que não é do Drivvo', () => {

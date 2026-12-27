@@ -67,7 +67,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Obra concluída ou casa ocupada sai da agenda; o histórico das visitas não é apagado.
 
 
-## Controle de frota — importação Drivvo (correção em homologação)
+## Controle de frota — importação Drivvo (publicada, PR #218)
 - Exportar o histórico completo sem filtro, um CSV por veículo; guardar os originais. Importar lote com o mesmo tipo de medidor.
 - Reimportação compara as ocorrências dos registros anteriores e inclui somente os novos, preservando dados locais. Se faltar um lançamento ou houver divergência, rejeitar o lote inteiro; não substituir o histórico ou duplicar registros para encobrir divergências. Conferir o arquivo original antes de corrigir lançamento retroativo.
 - Nome/placa incompatíveis ou medidor divergente bloqueiam a gravação. Lembretes de IPVA/licenciamento ficam no Drivvo; os dados importados não comprovam pagamento bancário.
+
+- Apresentação do resultado líquido (ajuste em homologação): mostrar custo líquido positivo se custo ≥ receita; se receita > custo, mostrar receita líquida positiva. O saldo calculado permanece receita menos custo, sem mudança dos registros ou das regras de cálculo.
