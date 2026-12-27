@@ -43,10 +43,6 @@
     {
       "path": "/api/cron/agenda-google",
       "schedule": "30 9 * * *"
-    },
-    {
-      "path": "/api/cron/notas-fiscais",
-      "schedule": "45 10 * * *"
     }
   ]
 }

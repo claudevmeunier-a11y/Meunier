@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { registrar } from '../auditoria/registro';
+import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { comOrganizacao } from '../nucleo/db';
 import {
   baixarAnexo,
@@ -12,7 +13,7 @@ import {
 } from '../servicos/zoho_mail';
 import { lerAnexo } from './anexo';
 import { textoComLayout } from './pdf';
-import { exigirRegistro, impressao, registrarDocumento, type Autor } from './servico';
+import { impressao, registrarDocumento } from './servico';
 
 /**
  * Captura das notas que chegam por e-mail.
@@ -92,7 +93,7 @@ export type OpcoesCaptura = {
  */
 export async function capturarNotas(
   pool: pg.Pool,
-  ctx: Autor,
+  ctx: Contexto,
   o: OpcoesCaptura = {},
 ): Promise<Resultado> {
   const conexao = { credenciais: o.credenciais, buscar: o.buscar };
@@ -101,7 +102,7 @@ export async function capturarNotas(
   const limite = o.limitePorPasta ?? 100;
 
   // A permissão é conferida antes de tocar no e-mail: sem ela, nada é lido.
-  await comOrganizacao(pool, ctx.organizacaoId, (c) => exigirRegistro(c, ctx));
+  await comOrganizacao(pool, ctx.organizacaoId, (c) => exigir(c, ctx, 'fiscal.registrar'));
 
   const conta = await obterConta(conexao);
   const todas = await listarPastas(conta.accountId, conexao);

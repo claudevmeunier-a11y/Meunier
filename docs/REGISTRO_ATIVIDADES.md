@@ -1115,12 +1115,8 @@ inteiro. Não testados no navegador: vaga liberada pela fila, link do e-mail e e
 ## 26/12/2026 — Propostas para o módulo de Contratos (Claude Code)
 Pedido do dono: registrar em PENDENCIAS as melhorias sugeridas pelo trabalho jurídico. Só documentação; nada implementado.
 
-## 26/12/2026 — Agente financeiro, fase 1 (Claude Code)
-Pedido do dono. Rota `/api/cron/notas-fiscais` (diária, 7h45 de Brasília, só a organização de
-`MEUNIER_ORG_ID`), captura sem usuário quando o módulo Financeiro está ativo, bloco no Financeiro e
-coluna "Contabilidade" em Notas fiscais. Testado com caixa simulada; não testado contra o Zoho real
-nem no navegador.
-
-Ajuste (decisão do dono): a rotina lê só os enviados a financeiro@ e contabilidade@siscarcondominios.com.br
-(antes: qualquer endereço do domínio, além das pastas de boletos). Vale também destinatário em cópia.
-O botão manual continua lendo também as pastas de notas e boletos.
+## 27/12/2026 — Agente financeiro (Claude Code)
+Pedido do dono. Bloco de documentos no Financeiro, coluna "Contabilidade" em Notas fiscais e botão de
+captura lendo os enviados a financeiro@ e contabilidade@ (inclusive em cópia). A rotina diária chegou a
+ser feita no ramo e foi retirada antes da publicação: só o Administrativo lê a caixa. Testado com caixa
+simulada; não testado contra o Zoho real nem no navegador.

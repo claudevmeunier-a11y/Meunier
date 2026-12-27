@@ -62,11 +62,14 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Autorização de mudança: incluir transportadora e placa do veículo no pedido.
 
 ## Agente financeiro
-- [ ] Publicar e conferir se `CRON_SECRET`, `MEUNIER_ORG_ID` e as variáveis `ZOHO_*` estão na Vercel.
-- [ ] Fase 2 (aguarda aprovação): lançar no Financeiro os documentos conferidos.
-- [ ] Fase 3 (aguarda aprovação): integrar com Jurídico, Obras, Documentos e arquivos e Food Truck.
-- [ ] O botão de captura vale para qualquer organização com o módulo, mas a caixa é só a do Golden
-  Park: restringir a `MEUNIER_ORG_ID` antes de entrar um segundo cliente.
+Decisão do dono (27/12/2026): só o agente Administrativo lê a caixa adm@ e repassa ao Financeiro o que
+for financeiro. Não criar leitura automática da caixa no Financeiro (risco de leitura dupla).
+- [ ] Criar o repasse Administrativo → Financeiro (ainda não existe).
+- [ ] Lançar pagamentos e notas fiscais, com conferência.
+- [ ] Balancete do mês e projeção de pagamentos.
+- [ ] O botão "Buscar notas no e-mail" continua lendo a caixa: retirar quando o repasse existir?
+- [ ] O botão vale para qualquer organização com o módulo, mas a caixa é só a do Golden Park:
+  restringir a `MEUNIER_ORG_ID` antes de entrar um segundo cliente.
 
 ## Contratos (propostas do trabalho jurídico, 26/12/2026)
 Sugestões registradas a pedido do proprietário. Nenhuma está aprovada como fase: não implementar sem
