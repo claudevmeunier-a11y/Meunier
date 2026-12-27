@@ -97,6 +97,19 @@ export function estruturaDoMapa(): ModuloDoMapa[] {
   });
 }
 
+/** Atalho próprio da tela inicial administrativa, sem acrescentar um setor à constelação da Diretoria. */
+export function estruturaDoPainelAdministrativo(permissoes: ReadonlySet<string>): ModuloDoMapa[] {
+  const modulos = estruturaDoMapa();
+  const item = DEPARTAMENTOS.administracao.navegacao.find((n) => n.id === 'frota');
+  // A liberação do atalho não concede acesso: o perfil precisa ter frota.ver efetiva.
+  if (!item || !MENU_ADMINISTRATIVO_LIBERADO.includes(item.id) || !item.permissoes.some((p) => permissoes.has(p))) return modulos;
+  modulos.splice(1, 0, {
+    id: item.id, nome: item.rotulo, icone: item.icone, href: item.href, estado: 'ativo',
+    resumo: 'Histórico dos veículos, abastecimentos, serviços e custos da frota.', numeros: [],
+  });
+  return modulos;
+}
+
 export type MapaDeGestao = {
   agenda: AgendaDoMapa;
   modulos: ModuloDoMapa[];
@@ -115,7 +128,7 @@ export async function mapaDeGestao(
   hoje: string,
   permissoes: ReadonlySet<string>,
 ): Promise<MapaDeGestao> {
-  const modulos = estruturaDoMapa();
+  const modulos = estruturaDoPainelAdministrativo(permissoes);
   const ft = modulos.find((m) => m.id === 'food_truck');
   // Os números pedem a permissão do módulo. Quem não a tem vê o mapa com o cartão sem números,
   // em vez de um erro: a estrutura da associação não é informação restrita, os números dela são.

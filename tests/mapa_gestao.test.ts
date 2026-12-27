@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { saudacaoSaoPaulo } from '../src/painel/datas.js';
-import { quandoEscrito, estadoDoModulo, estruturaDoMapa, ESTADOS_MODULO, ROTULO_ESTADO } from '../src/painel/mapa_gestao.js';
+import { quandoEscrito, estadoDoModulo, estruturaDoMapa, estruturaDoPainelAdministrativo, ESTADOS_MODULO, ROTULO_ESTADO } from '../src/painel/mapa_gestao.js';
 import { DEPARTAMENTOS, MENU_ADMINISTRATIVO_LIBERADO, semMenuLateral } from '../src/painel/departamentos.js';
 
 describe('mapa de gestão do Golden Park', () => {
@@ -50,6 +50,17 @@ describe('mapa de gestão do Golden Park', () => {
     expect(ordem.indexOf('financeiro')).toBeLessThan(ordem.indexOf('obras'));
     expect(ordem.indexOf('food_truck')).toBeGreaterThan(ordem.indexOf('juridico'));
     expect(ordem[ordem.length - 1]).toBe('restaurante');
+  });
+
+  it('mostra Controle de frota na tela inicial somente para quem tem permissão de consulta', () => {
+    const comFrota = estruturaDoPainelAdministrativo(new Set(['gestao.mapa', 'frota.ver']));
+    const card = comFrota.find((m) => m.id === 'frota');
+    expect(card).toMatchObject({ nome: 'Controle de frota', href: '/admin/frota', estado: 'ativo' });
+    expect(comFrota[1]).toBe(card);
+    expect(card?.numeros).toEqual([]);
+    expect(estruturaDoPainelAdministrativo(new Set(['gestao.mapa'])).some((m) => m.id === 'frota')).toBe(false);
+    expect(estruturaDoMapa().some((m) => m.id === 'frota')).toBe(false); // constelação intacta
+    expect(MENU_ADMINISTRATIVO_LIBERADO).toContain('frota');
   });
 
   it('todo módulo tem um dos três estados previstos', () => {

@@ -24,3 +24,4 @@ Nunca usar dados reais nos testes. Contas de demonstração locais usam o domín
 
 | 27/12/2026 | ChatGPT | Controle de frota: importação segura e layout | `npm test`: 1139 aprovados, 6 ignorados (187 arquivos, PostgreSQL 17 local); typecheck e build ok; fluxo real sintético completo/parcial/atualizado com preservação, 1280/390/320 px, sem overflow horizontal | Homologação, sem produção |
 | 27/12/2026 | ChatGPT | Frota: indicador líquido positivo | `npm test`: 1140 aprovados, 6 ignorados (187 arquivos); typecheck e build ok; navegador local com custo e receita líquidos positivos, sem overflow em 390 px | Homologação, sem produção |
+| 27/12/2026 | ChatGPT | Frota: cartão na tela inicial administrativa | 1141 testes aprovados, 6 ignorados (187 arquivos); typecheck/build ok; login sintético e clique no cartão em 390 px; sem permissão, cartão ausente e acesso negado | Homologação |

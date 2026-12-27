@@ -15,7 +15,7 @@ Atualizado em 22/12/2026. As fases e os critérios de aceite estão em [ROADMAP.
 | Reservas | Em andamento | Depende da definição com o Sentinel |
 | Financeiro do morador (prestação de contas) | Em produção | Envio mensal pela administração, com leitura do PDF da administradora |
 | Financeiro gerencial e processos | Pendente | Fases 6 a 8 |
-| Controle de frota | Em produção (parcial) | Painel e importação Drivvo publicados no PR #217; proteção de histórico e layout publicados no PR #218. Lançamento pelo portal, revisões e leitura de notas pendentes. Indicador de custo líquido em homologação. |
+| Controle de frota | Em produção (parcial) | Painel e importação Drivvo publicados no PR #217; proteção de histórico e layout publicados no PR #218. Lançamento pelo portal, revisões e leitura de notas pendentes. Indicador de custo líquido publicado no PR #219. Cartão próprio na tela inicial em homologação. |
 | Olívia e integrações | Pendente | Fase 10 |
 | Gestor do Sistema (dashboard de governança) | Parcial | Recursos futuros no ROADMAP |
 
