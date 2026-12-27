@@ -1184,4 +1184,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Arquivos: ficha e ações do fornecedor, serviços `food_truck_primeiro_acesso`, `food_truck_ficha`, publicação e telas da Agenda, testes e documentação.
 - Decisões: edição dedicada pelo `food_truck.gerenciar`, fornecedor com vínculo vigente; contas com outros papéis exigem gestão de usuários, e gestores suas permissões específicas. Valida e-mail e unicidade, revoga sessões antigas e links de redefinição, preserva senha e demais dados. Auditoria/notificação existente, sem envio de novo convite pela ação de salvar. Entrega residencial retirada de leitura, edição e divulgação estruturada; coluna histórica preservada, sem alterar agendamentos ou publicar eventos em lote.
 - Testes: 1145 aprovados, 6 ignorados (187 arquivos PostgreSQL 17 local), typecheck/build ok. Navegador em celular com login Administrativo sintético: alteração de e-mail, duplicado recusado, campo ausente e sem overflow; testes de autorização e invalidação de sessão/token.
-- Publicação: ramo `chatgpt/foodtruck-email-admin`, homologação; aguarda aprovação expressa para produção.
+- Publicação: PR #221 integrado em 27/12 após autorização expressa; Vercel READY no domínio oficial, commit 310494c.
+
+## 27/12/2026 — ChatGPT — Simplificação do painel de custos da frota
+- Atividade: eliminar Receita e resultado líquido redundante, colocar as três categorias da legenda em uma linha e retirar o botão Drivvo, conforme pedido do proprietário.
+- Arquivos: `app/admin/frota/page.tsx`, `app/globals.css`, `tests/frota.test.ts`, documentação.
+- Decisões: manter distância/horas, custo bruto, custo por dia e por medidor; históricos e dados internos continuam intactos. Serviço Drivvo protegido mantido para importação excepcional solicitada pelo proprietário via chat. Registrar próxima fase manual e automática: agente Administrativo lê notas do e-mail, captura km impresso nas de abastecimento e anotado nas demais, identifica veículo, valida, deduplica, registra documento e auditoria. Não ativar lançamento automático nesta etapa.
+- Testes: 1146 testes aprovados, 6 ignorados, 187 arquivos (PostgreSQL 17 local), typecheck/build ok. Navegador com histórico sintético de 12 meses, receita legada não abatida do custo, 1280/390/375/320 px, três itens numa linha sem overflow; sem botão e sem cartão de receita.
+- Publicação: ramo `chatgpt/frota-painel-custos`, aguarda CI/preview e autorização expressa.

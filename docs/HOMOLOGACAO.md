@@ -27,3 +27,5 @@ Nunca usar dados reais nos testes. Contas de demonstração locais usam o domín
 | 27/12/2026 | ChatGPT | Frota: cartão na tela inicial administrativa | 1141 testes aprovados, 6 ignorados (187 arquivos); typecheck/build ok; login sintético e clique no cartão em 390 px; sem permissão, cartão ausente e acesso negado | Homologação |
 
 | 27/12/2026 | ChatGPT | Food Truck: e-mail e retirada de entrega residencial | 1145 testes aprovados, 6 ignorados (187 arquivos); typecheck/build ok; navegador com Administrador sintético em 390 px, endereço atualizado, duplicidade recusada e campo ausente | Homologação |
+
+| 27/12/2026 | ChatGPT | Frota: painel simplificado e legenda em uma linha | 1146 testes aprovados, 6 ignorados (187 arquivos); typecheck/build ok; 1280/390/375/320 px, legenda em uma linha e histórico sintético intacto | Homologação |

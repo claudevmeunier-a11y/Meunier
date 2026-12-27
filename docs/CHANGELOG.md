@@ -1,5 +1,9 @@
 # Changelog
 
+## 27/12/2026 — Frota: painel enxuto para custos
+- Cartões Distância/Horas de uso e Custo (total, por dia e por medidor); retirada a Receita e o cartão líquido redundante, pois a frota da associação não gera receita. As informações históricas e cálculos de origem permanecem.
+- Legenda Abastecimento, Despesa e Serviço em uma única linha no celular e computador. Retirado o botão de importação de histórico do Drivvo; lançamentos manuais e notas do agente Administrativo são a próxima etapa, ainda não operacional.
+
 ## 27/12/2026 — Ficha Food Truck: e-mail e entrega residencial
 - Administrativo pode alterar somente o e-mail de login do fornecedor na ficha, sem depender da gestão geral de usuários. Validação de vínculo e duplicidade, auditoria e invalidação de sessões/links antigos.
 - Retirado o campo de entrega nas residências da ficha e da divulgação estruturada na Agenda Oficial. Dados históricos preservados; não altera eventos existentes em lote.

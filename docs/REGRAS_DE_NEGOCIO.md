@@ -78,3 +78,6 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 ## Food Truck — ajuste de ficha (27/12/2026)
 - O Administrativo pode editar o e-mail de login diretamente na ficha do fornecedor vinculado e ativo; não recebe gestão geral de usuários. Validar endereço e duplicidade, registrar auditoria e invalidar sessões/links antigos quando o endereço muda. Contas com outros papéis requerem gestão de usuários; senha, ficha e visitas não mudam.
 - Retirar informação estruturada de entrega nas residências na ficha e divulgação da Agenda. Preservar o dado legado no banco, sem exibir ou sobrescrever nos novos salvamentos; não alterar eventos externos já publicados em lote.
+
+
+- Frota (decisão 27/12): por se tratar de veículos operacionais da associação, o painel mostra apenas custo bruto e distância/horas de uso, sem o cartão de receita ou resultado líquido redundante. A retirada do botão de importação do Drivvo é visual; o histórico já existente e o serviço protegido de importação permanecem para eventual recuperação administrada. Nenhum lançamento histórico é excluído.

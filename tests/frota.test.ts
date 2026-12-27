@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { lerDrivvo } from '../src/frota/drivvo.js';
 import { montarPainel, resultadoLiquido } from '../src/frota/painel.js';
@@ -54,6 +55,18 @@ describe('controle de frota', () => {
     expect(resultadoLiquido(superavit)).toMatchObject({ titulo: 'Receita líquida', total: 150, porMedida: 0.75 });
     const equilibrado = montarPainel([...lancamentos, { ...receita, valor: 450 }]);
     expect(resultadoLiquido(equilibrado)).toEqual({ titulo: 'Custo líquido', total: 0, porDia: 0, porMedida: 0 });
+  });
+
+  it('painel mostra custo e distância, sem receita nem importação, e legenda em linha única', () => {
+    const pagina = readFileSync('app/admin/frota/page.tsx', 'utf8');
+    expect(pagina).toContain('titulo="Custo"');
+    expect(pagina).toContain("'Distância'");
+    expect(pagina).not.toContain('titulo="Receita"');
+    expect(pagina).not.toContain('<ImportacaoDrivvo');
+    expect(pagina).toContain('reais(painel.custo)');
+    const css = readFileSync('app/globals.css', 'utf8');
+    expect(css).toMatch(/\.frota-legenda \{[^}]*flex-wrap: nowrap/);
+    expect(css).toMatch(/\.frota-legenda li \{[^}]*white-space: nowrap/);
   });
 
   it('recusa arquivo que não é do Drivvo', () => {

@@ -3,9 +3,7 @@ import { permissoesEfetivas } from '@/src/autorizacao/permissoes';
 import { obterPool } from '@/src/nucleo/pool';
 import { exigirAdministracao } from '@/src/site/sessao';
 import { listarFrota, lancamentosDoVeiculo } from '@/src/frota/servico';
-import { montarPainel, resultadoLiquido, type Mes } from '@/src/frota/painel';
-import { importarDrivvoAcao } from './acoes';
-import { ImportacaoDrivvo } from './importacao';
+import { montarPainel, type Mes } from '@/src/frota/painel';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Controle de frota · Administração' };
@@ -69,7 +67,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const escolhido = frota.find((v) => v.id === veiculo) ?? frota[0];
   const painel = escolhido ? montarPainel(await lancamentosDoVeiculo(pool, ctx, escolhido.id)) : null;
   const unidade = escolhido?.medidor ?? 'km';
-  const liquido = painel ? resultadoLiquido(painel) : null;
 
   return (
     <div className="perfis-tela">
@@ -80,11 +77,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       {ok && <p role="status" className="perfis-aviso">{ok}</p>}
       {erro && <p role="alert" className="perfis-aviso perfis-aviso-erro">{erro}</p>}
 
-      {!escolhido && <section className="perfis-bloco"><p className="perfis-vazio">Nenhum veículo cadastrado. {permissoes.has('frota.gerenciar') ? 'Importe o histórico completo do Drivvo para começar.' : 'Aguarde a importação pela administração.'}</p></section>}
+      {!escolhido && <section className="perfis-bloco"><p className="perfis-vazio">Nenhum veículo cadastrado. O histórico e os lançamentos da frota serão exibidos aqui.</p></section>}
 
-      {permissoes.has('frota.gerenciar') && <ImportacaoDrivvo action={importarDrivvoAcao} abrir={!escolhido || Boolean(erro)} />}
 
-      {escolhido && painel && liquido && (
+      {escolhido && painel && (
         <>
           <form method="get" action="/admin/frota" className="perfis-bloco">
             <header className="perfis-faixa"><h2>Veículo e período do histórico</h2></header>
@@ -103,10 +99,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           </form>
 
           <div className="frota-grade">
-            <Cartao titulo={liquido.titulo} total={reais(liquido.total)} detalhes={[['Por dia', reais(liquido.porDia)], [`Por ${unidade}`, reais(liquido.porMedida)]]} />
             <Cartao titulo={unidade === 'h' ? 'Horas de uso' : 'Distância'} total={`${numero(painel.distancia)} ${unidade}`} detalhes={[['Média diária', `${numero(painel.mediaDiaria)} ${unidade}`]]} />
             <Cartao titulo="Custo" total={reais(painel.custo)} detalhes={[['Por dia', reais(painel.custoPorDia)], [`Por ${unidade}`, reais(painel.custoPorMedida)]]} />
-            <Cartao titulo="Receita" total={reais(painel.receita)} detalhes={[['Por dia', reais(painel.receitaPorDia)], [`Por ${unidade}`, reais(painel.receitaPorMedida)]]} />
           </div>
 
           {painel.meses.length > 0 && <Grafico meses={painel.meses} />}
