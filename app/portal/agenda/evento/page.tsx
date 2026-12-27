@@ -37,7 +37,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     ['O que oferece', ft.descricao],
     ['Formas de pagamento', ft.formasPagamento.map((f) => FORMAS_PAGAMENTO[f as keyof typeof FORMAS_PAGAMENTO] ?? f).join(', ') || null],
     ['Aceita encomendas antecipadas', simNao(ft.aceitaEncomendas)],
-    ['Faz entrega nas residências', simNao(ft.fazEntrega)],
     ['Observação', ft.observacaoComercial],
   ] as [string, React.ReactNode][]).filter(([, v]) => v) : ([
     ['Local', e.local],

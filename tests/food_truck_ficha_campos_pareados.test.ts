@@ -45,3 +45,15 @@ it('simplifica a ficha, mantém as respostas alinhadas e oferece seleção múlt
   expect(css).toContain('grid-template-columns: var(--ft-ficha-rotulo) minmax(0, 1fr)');
   expect(ler('app/portal/food-truck/campo-arquivo.tsx')).toContain('accept="application/pdf,.pdf"');
 });
+
+
+it('Administração edita o e-mail diretamente na ficha; entrega residencial não aparece nos formulários ou Agenda', () => {
+  const ficha = readFileSync(new URL('../app/admin/food-truck/fornecedores/[usuarioId]/page.tsx', import.meta.url), 'utf8');
+  expect(ficha).toContain('action={salvarEmailFornecedorAcao}');
+  expect(ficha).toContain('Editar e-mail');
+  expect(ficha).not.toContain('name="fazEntrega"');
+  expect(ficha).not.toContain('Faz entrega nas residências');
+  for (const path of ['app/portal/agenda/evento/page.tsx', 'src/site/agenda-mes.tsx', 'app/admin/agenda/page.tsx']) {
+    expect(readFileSync(new URL('../' + path, import.meta.url), 'utf8')).not.toContain('ft.fazEntrega');
+  }
+});

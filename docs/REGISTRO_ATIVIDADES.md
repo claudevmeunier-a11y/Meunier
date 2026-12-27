@@ -1177,4 +1177,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Arquivos: `src/painel/departamentos.ts`, `src/painel/mapa_gestao.ts`, `tests/mapa_gestao.test.ts` e documentação.
 - Decisão: reutilizar os cartões do painel institucional, logo após Administrativo; mostrar apenas a quem tem a permissão existente `frota.ver`. Sem alteração de permissões, banco, constelação da Diretoria ou área do Gestor.
 - Testes: 1141 aprovados, 6 ignorados em 187 arquivos (PostgreSQL 17 local); typecheck e build ok. Navegador com conta administrativa sintética em celular: Início, cartão e navegação à frota; após retirar permissão só no banco de teste, cartão ausente e acesso direto negado. Sem overflow.
-- Publicação: ramo `chatgpt/frota-cartao-inicio` em homologação, aguardando autorização expressa para produção.
+- Publicação: PR #220 integrado em 27/12 após autorização expressa; Vercel READY em goldenpark.eco.br, commit aec6985.
+
+## 27/12/2026 — ChatGPT — Ficha do Food Truck: e-mail e entrega residencial
+- Atividade: corrigir a edição do e-mail pelo login Administrativo e retirar o campo de entrega residencial indicado pelo proprietário.
+- Arquivos: ficha e ações do fornecedor, serviços `food_truck_primeiro_acesso`, `food_truck_ficha`, publicação e telas da Agenda, testes e documentação.
+- Decisões: edição dedicada pelo `food_truck.gerenciar`, fornecedor com vínculo vigente; contas com outros papéis exigem gestão de usuários, e gestores suas permissões específicas. Valida e-mail e unicidade, revoga sessões antigas e links de redefinição, preserva senha e demais dados. Auditoria/notificação existente, sem envio de novo convite pela ação de salvar. Entrega residencial retirada de leitura, edição e divulgação estruturada; coluna histórica preservada, sem alterar agendamentos ou publicar eventos em lote.
+- Testes: 1145 aprovados, 6 ignorados (187 arquivos PostgreSQL 17 local), typecheck/build ok. Navegador em celular com login Administrativo sintético: alteração de e-mail, duplicado recusado, campo ausente e sem overflow; testes de autorização e invalidação de sessão/token.
+- Publicação: ramo `chatgpt/foodtruck-email-admin`, homologação; aguarda aprovação expressa para produção.

@@ -1,8 +1,9 @@
 import type pg from 'pg';
 import { comOrganizacao, transacao } from '../nucleo/db';
-import { ErroValidacao } from '../nucleo/erros';
+import { ErroAutorizacao, ErroValidacao } from '../nucleo/erros';
 import { exigir, type Contexto } from '../autorizacao/permissoes';
 import { registrar } from '../auditoria/registro';
+import { usuariosGestores } from '../identidade/gestao_usuarios';
 import { hashToken, novoToken } from '../seguranca/cripto';
 
 /**
@@ -21,27 +22,50 @@ const VALIDADE_HORAS = 72;
 
 export type ResultadoPrimeiroAcesso = { nome: string; email: string; token: string };
 
-/** Troca o e-mail de acesso do fornecedor, quando ele informa o endereço verdadeiro. */
+/** Troca somente o e-mail de acesso de um fornecedor vinculado à organização. */
 export async function definirEmailFornecedor(pool: pg.Pool, ctx: Contexto, usuarioId: string, email: string): Promise<void> {
   const novo = email.trim().toLowerCase();
-  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(novo) || novo.length > 200) throw new ErroValidacao('Informe um e-mail válido.');
-  await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
-    await exigir(c, ctx, 'food_truck.gerenciar');
-    const f = (await c.query(
-      `SELECT u.email AS atual FROM servicos.fichas_food_truck f JOIN identidade.usuarios u ON u.id = f.usuario_id
-        WHERE f.organizacao_id = $1 AND f.usuario_id = $2`,
-      [ctx.organizacaoId, usuarioId],
-    )).rows[0];
-    if (!f) throw new ErroValidacao('Fornecedor não encontrado.');
-    if (f.atual === novo) return;
-    const emUso = (await c.query('SELECT 1 FROM identidade.usuarios WHERE email = $1 AND id <> $2', [novo, usuarioId])).rowCount;
-    if (emUso) throw new ErroValidacao('Este e-mail já é usado por outra conta. Confira o endereço informado pelo fornecedor.');
-    await c.query('UPDATE identidade.usuarios SET email = $2 WHERE id = $1', [usuarioId, novo]);
-    await registrar(c, {
-      organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.email_acesso_definido',
-      alvoTipo: 'pessoa', alvoId: usuarioId, dados: { provisorioAntes: String(f.atual).startsWith('pendente.') },
+  try {
+    await comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+      await exigir(c, ctx, 'food_truck.gerenciar');
+      if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(novo) || novo.length > 200) throw new ErroValidacao('Informe um e-mail válido.');
+      const f = (await c.query(
+        `SELECT u.email AS atual, p.id AS participacao_id FROM servicos.fichas_food_truck f
+          JOIN identidade.usuarios u ON u.id = f.usuario_id
+          JOIN identidade.participacoes p ON p.organizacao_id = f.organizacao_id AND p.usuario_id = f.usuario_id
+             AND p.ativo AND p.excluido_em IS NULL
+         WHERE f.organizacao_id = $1 AND f.usuario_id = $2 FOR UPDATE OF u`,
+        [ctx.organizacaoId, usuarioId],
+      )).rows[0];
+      if (!f) throw new ErroValidacao('Fornecedor não encontrado ou sem vínculo ativo.');
+      const papeis = (await c.query(
+        `SELECT DISTINCT p.codigo FROM identidade.participacao_papeis_vigentes pr
+           JOIN identidade.papeis p ON p.organizacao_id = pr.organizacao_id AND p.id = pr.papel_id
+          WHERE pr.organizacao_id = $1 AND pr.participacao_id = $2`, [ctx.organizacaoId, f.participacao_id],
+      )).rows.map((r) => String(r.codigo));
+      if (!papeis.includes('food_truck')) throw new ErroAutorizacao('A conta não tem vínculo vigente de fornecedor.');
+      // A autorização restrita do Food Truck não permite assumir controle de outra função interna.
+      if (papeis.some((p) => p !== 'food_truck')) await exigir(c, ctx, 'usuarios.gerenciar');
+      if ((await usuariosGestores(c, ctx.organizacaoId)).has(usuarioId)) await exigir(c, ctx, 'sistema.configurar');
+      if (f.atual === novo) return;
+      const emUso = (await c.query('SELECT 1 FROM identidade.usuarios WHERE email = $1 AND id <> $2', [novo, usuarioId])).rowCount;
+      if (emUso) throw new ErroValidacao('Este e-mail já é usado por outra conta. Confira o endereço informado pelo fornecedor.');
+      if (novo.startsWith('pendente.') || novo.endsWith('.invalid') || novo.endsWith('@invalido.local')) throw new ErroValidacao('Informe o e-mail real fornecido pelo responsável.');
+      // Tal como na edição geral de usuários, o endereço antigo não pode manter links ou sessões válidos.
+      await c.query('UPDATE identidade.redefinicoes_senha SET usado_em = now() WHERE usuario_id = $1 AND usado_em IS NULL', [usuarioId]);
+      if (usuarioId !== ctx.usuarioId) await c.query('UPDATE identidade.sessoes SET revogada_em = now() WHERE usuario_id = $1 AND revogada_em IS NULL', [usuarioId]);
+      await c.query("SELECT set_config('app.food_truck_notificacao', 'administracao', true)");
+      await c.query('UPDATE identidade.usuarios SET email = $2 WHERE id = $1', [usuarioId, novo]);
+      await registrar(c, {
+        organizacaoId: ctx.organizacaoId, usuarioId: ctx.usuarioId, acao: 'food_truck.email_acesso_definido',
+        alvoTipo: 'pessoa', alvoId: usuarioId, dados: { provisorioAntes: String(f.atual).startsWith('pendente.') || String(f.atual).endsWith('.invalid') },
+      });
     });
-  });
+  } catch (erro) {
+    // A unicidade também é garantida no banco se dois operadores salvarem o mesmo endereço juntos.
+    if ((erro as { code?: string })?.code === '23505') throw new ErroValidacao('Este e-mail já é usado por outra conta. Confira o endereço.');
+    throw erro;
+  }
 }
 
 /**
