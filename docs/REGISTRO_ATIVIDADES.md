@@ -1135,3 +1135,9 @@ Painel publicado em seguida, com autorização do dono.
 
 ## 26/12/2026 — Requisitos de Documentos registrados (Claude Code)
 Só documentação, em PENDENCIAS. Nada implementado.
+
+## 27/12/2026 — Agente financeiro (Claude Code)
+Pedido do dono. Bloco de documentos no Financeiro, coluna "Contabilidade" em Notas fiscais e botão de
+captura lendo os enviados a financeiro@ e contabilidade@ (inclusive em cópia). A rotina diária chegou a
+ser feita no ramo e foi retirada antes da publicação: só o Administrativo lê a caixa. Testado com caixa
+simulada; não testado contra o Zoho real nem no navegador.

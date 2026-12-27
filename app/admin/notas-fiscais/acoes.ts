@@ -12,7 +12,7 @@ export async function buscarNotasAcao(): Promise<void> {
   const { ctx } = await exigirAdministracao();
   let mensagem: string;
   try {
-    const r = await capturarNotas(obterPool(), ctx);
+    const r = await capturarNotas(obterPool(), ctx, { comRepasse: true });
     const partes = [`${r.mensagensVistas} mensagens conferidas`];
     if (r.documentosNovos) partes.push(`${r.documentosNovos} documentos novos`);
     if (r.documentosRelidos) partes.push(`${r.documentosRelidos} já guardados`);

@@ -15,6 +15,8 @@ export type DocumentoGravado = DocumentoCompleto & {
   arquivoNome: string;
   arquivoSha256: string;
   arquivoBytes: number | null;
+  /** Quando foi visto num e-mail à contabilidade. */
+  repassadoEm: string | null;
 };
 
 export type ParaGravar = DocumentoCompleto & {

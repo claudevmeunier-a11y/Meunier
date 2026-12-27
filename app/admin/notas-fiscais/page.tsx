@@ -118,7 +118,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
             <thead>
               <tr>
                 <th scope="col">Emitente</th><th scope="col">Documento</th><th scope="col">Emissão</th>
-                <th scope="col">Vencimento</th><th scope="col">Valor</th>
+                <th scope="col">Vencimento</th><th scope="col">Valor</th><th scope="col">Contabilidade</th>
               </tr>
             </thead>
             <tbody>
@@ -136,6 +136,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
                   <td>{dia(d.emissao)}</td>
                   <td>{dia(d.vencimento)}</td>
                   <td>{d.valor === null ? '—' : reais.format(d.valor)}</td>
+                  <td>{d.repassadoEm ? `Enviado em ${dia(d.repassadoEm)}` : 'Sem envio visto'}</td>
                 </tr>
               ))}
             </tbody>
