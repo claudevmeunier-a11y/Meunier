@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { bancos, fecharBancos, novaOrganizacao, novoUsuario } from './apoio.js';
 import { lerDrivvo } from '../src/frota/drivvo.js';
 import { montarPainel } from '../src/frota/painel.js';
-import { importarDrivvo, lancamentosDoVeiculo, listarFrota } from '../src/frota/servico.js';
+import { importarDrivvo, importarLoteDrivvo, lancamentosDoVeiculo, listarFrota } from '../src/frota/servico.js';
 import { ErroAutorizacao, ErroValidacao } from '../src/nucleo/erros.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 
@@ -55,6 +55,54 @@ describe('controle de frota', () => {
     expect(await lancamentosDoVeiculo(bancos.app, ctx, id)).toHaveLength(4);
     const outra = await orgComModulo();
     expect(await lancamentosDoVeiculo(bancos.app, outra.ctx, id)).toEqual([]);
+  });
+
+  it('bloqueia CSV parcial mesmo com registros novos e preserva IDs, valores e lançamentos locais', async () => {
+    const { ctx } = await orgComModulo();
+    const { id } = await importarDrivvo(bancos.app, ctx, CSV, 'km');
+    await bancos.dono.query(`INSERT INTO frota.lancamentos (organizacao_id, veiculo_id, tipo, data, valor, origem)
+      VALUES ($1, $2, 'despesa', '2026-03-01', 25, 'sistema')`, [ctx.organizacaoId, id]);
+    const ler = async () => (await bancos.dono.query('SELECT id, valor, origem FROM frota.lancamentos WHERE organizacao_id = $1 AND veiculo_id = $2 ORDER BY id', [ctx.organizacaoId, id])).rows;
+    const antes = await ler();
+    const parcial = CSV.replace('"1000","2026-01-01 08:00:00"\n', '') + '"1500","2026-03-01 09:00:00"\n"1600","2026-03-02 09:00:00"\n';
+    await expect(importarDrivvo(bancos.app, ctx, parcial, 'km')).rejects.toThrow('ausente(s)');
+    await expect(importarDrivvo(bancos.app, ctx, CSV.replace('"400"', '"450"'), 'km')).rejects.toBeInstanceOf(ErroValidacao);
+    await expect(importarDrivvo(bancos.app, ctx, CSV, 'h')).rejects.toThrow('medidor');
+    await expect(importarDrivvo(bancos.app, ctx, CSV.replace('TST1A23', 'TST7B89'), 'km')).rejects.toThrow('placa');
+    expect(await ler()).toEqual(antes);
+    const completo = CSV + '"1500","2026-03-01 09:00:00"\n';
+    const resultado = await importarDrivvo(bancos.app, ctx, completo, 'km');
+    expect(resultado).toMatchObject({ novos: 1, preservados: 4, total: 5 });
+    expect(await ler()).toHaveLength(6);
+    expect(await ler()).toEqual(expect.arrayContaining(antes));
+    expect(await importarDrivvo(bancos.app, ctx, completo, 'km')).toMatchObject({ novos: 0, preservados: 5 });
+  });
+
+  it('não permite duplicar veículo pela placa e desfaz lote inteiro se algum arquivo for parcial', async () => {
+    const { ctx } = await orgComModulo();
+    const { id } = await importarDrivvo(bancos.app, ctx, CSV, 'km');
+    const outro = CSV.replace('Moto de teste', 'A - carro de teste').replace('TST1A23', 'TST2B34');
+    await expect(importarLoteDrivvo(bancos.app, ctx, [outro, CSV.replace('"1000","2026-01-01 08:00:00"\n', '')], 'km')).rejects.toBeInstanceOf(ErroValidacao);
+    expect(await listarFrota(bancos.app, ctx)).toHaveLength(1);
+    expect(await lancamentosDoVeiculo(bancos.app, ctx, id)).toHaveLength(4);
+    await expect(importarDrivvo(bancos.app, ctx, CSV.replace('Moto de teste', 'Outro nome'), 'km')).rejects.toThrow('placa');
+    expect(await listarFrota(bancos.app, ctx)).toHaveLength(1);
+  });
+
+  it('serializa reimportações concorrentes e preserva a multiplicidade de lançamentos iguais', async () => {
+    const { ctx } = await orgComModulo();
+    const completo = CSV + '"1200","2026-02-19 08:00:00"\n';
+    const resultados = await Promise.all([importarDrivvo(bancos.app, ctx, completo, 'km'), importarDrivvo(bancos.app, ctx, completo, 'km')]);
+    expect(resultados.map((r) => r.novos).sort()).toEqual([0, 5]);
+    expect(await lancamentosDoVeiculo(bancos.app, ctx, resultados[0].id)).toHaveLength(5);
+    await expect(importarDrivvo(bancos.app, ctx, CSV, 'km')).rejects.toBeInstanceOf(ErroValidacao);
+  });
+
+  it('reimporta valores decimais arredondados pelo banco sem falsos conflitos', async () => {
+    const { ctx } = await orgComModulo();
+    const decimal = CSV.replace('"50","0"', '"10.075","0"').replace('"1100"', '"1100.05"');
+    await importarDrivvo(bancos.app, ctx, decimal, 'km');
+    expect(await importarDrivvo(bancos.app, ctx, decimal, 'km')).toMatchObject({ novos: 0, preservados: 4 });
   });
 
   it('exige permissão', async () => {

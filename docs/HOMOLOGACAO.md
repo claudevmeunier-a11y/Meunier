@@ -21,3 +21,5 @@ Nunca usar dados reais nos testes. Contas de demonstração locais usam o domín
 | 17/12/2026 | Claude Code | #25 Agenda: vínculo por telefone | 570 testes ok (6 ignorados); typecheck ok | Publicado, deploy ok |
 | 22/12/2026 | Claude Code | #149 Estrutura de colaboração ChatGPT + Claude Code | `npm test` e typecheck | Publicado |
 | 22/12/2026 | Claude Code | Ação "Preparar homologação" | YAML validado; ainda não executada (aguarda segredos) | Ver PR |
+
+| 27/12/2026 | ChatGPT | Controle de frota: importação segura e layout | `npm test`: 1139 aprovados, 6 ignorados (187 arquivos, PostgreSQL 17 local); typecheck e build ok; fluxo real sintético completo/parcial/atualizado com preservação, 1280/390/320 px, sem overflow horizontal | Homologação, sem produção |

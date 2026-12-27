@@ -65,3 +65,9 @@ A especificação completa fica em [PROMPT_MESTRE.md](../PROMPT_MESTRE.md); em c
 - Cada visita registrada marca a próxima para 7 dias depois (dia sem expediente passa para o próximo útil).
 - Uma visita por local por dia. "Com pendência" abre a orientação verbal (itens OB), na mesma transação.
 - Obra concluída ou casa ocupada sai da agenda; o histórico das visitas não é apagado.
+
+
+## Controle de frota — importação Drivvo (correção em homologação)
+- Exportar o histórico completo sem filtro, um CSV por veículo; guardar os originais. Importar lote com o mesmo tipo de medidor.
+- Reimportação compara as ocorrências dos registros anteriores e inclui somente os novos, preservando dados locais. Se faltar um lançamento ou houver divergência, rejeitar o lote inteiro; não substituir o histórico ou duplicar registros para encobrir divergências. Conferir o arquivo original antes de corrigir lançamento retroativo.
+- Nome/placa incompatíveis ou medidor divergente bloqueiam a gravação. Lembretes de IPVA/licenciamento ficam no Drivvo; os dados importados não comprovam pagamento bancário.

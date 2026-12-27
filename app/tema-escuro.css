@@ -4060,6 +4060,22 @@ html[data-tema="escuro"][data-tema="escuro"] .input-senha-olho {
 :where(html[data-tema="escuro"]) .frota-servico {
     background: var(--ds-verde)
 }
+:where(html[data-tema="escuro"]) .frota-seletor select, :where(html[data-tema="escuro"]) .frota-importacao select {
+    border: 1.5px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .frota-importacao > summary:focus-visible {
+    outline: 3px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .frota-orientacao {
+    border: 1px solid hsl(43 15% 28%);
+    border-left: 4px solid var(--ds-dourado)
+}
+:where(html[data-tema="escuro"]) .frota-orientacao strong {
+    color: hsl(144 33% 77%)
+}
+:where(html[data-tema="escuro"]) .frota-confirmacao {
+    border-top: 1px solid hsl(43 15% 28%)
+}
 
 /* Ajustes que a conversão automática não resolve */
 html[data-tema="escuro"] .admin-marca, html[data-tema="escuro"] .dv-folha { background: #f8f7f3; border-radius: 10px; }
