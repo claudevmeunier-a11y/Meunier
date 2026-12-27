@@ -1152,5 +1152,6 @@ Publicado em 27/12 (PR #216) e migração 0139 aplicada em produção, com autor
 ## 27/12/2026 — Controle de frota (Claude Code)
 Pedido do dono: tela como o relatório geral do Drivvo. Esquema `frota` (migração 0140), permissões
 `frota.ver` e `frota.gerenciar`, `src/frota/` e `/admin/frota`. Nomes de motoristas não são importados.
-Testado e conferido no navegador com dados sintéticos. Não publicado; 0140 não aplicada em produção.
+Testado e conferido no navegador com dados sintéticos. Publicado em 27/12 e migração 0140 aplicada
+em produção, com autorização do dono.
 Lançamento manual e controle de revisões ficam para as próximas etapas.
