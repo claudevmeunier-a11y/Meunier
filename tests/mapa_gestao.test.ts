@@ -113,11 +113,11 @@ describe('mapa de gestão do Golden Park', () => {
     }
   });
 
-  it('estoque e frota contam para o Administrativo, não para o Patrimônio', () => {
+  it('estoque conta para o Administrativo, não para o Patrimônio', () => {
     const fonte = readFileSync('src/painel/mapa_gestao.ts', 'utf8');
     const admin = fonte.slice(fonte.indexOf("id: 'administrativo'"), fonte.indexOf("id: 'agenda'"));
     expect(admin).toContain("'estoque'");
-    expect(admin).toContain("'veiculos'");
+    expect(admin).not.toContain("'veiculos'");
     const patrimonio = fonte.slice(fonte.indexOf("id: 'patrimonio'"), fonte.indexOf("id: 'food_truck'"));
     expect(patrimonio).not.toContain("'estoque'");
     expect(patrimonio).not.toContain("'veiculos'");

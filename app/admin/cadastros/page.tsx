@@ -24,6 +24,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <h1>Cadastros</h1>
         <span className="perfis-titulo-linha" aria-hidden="true" />
       </div>
+      {permissoes.has('veiculos.ver') && <p><a className="botao-discreto" href="/admin/veiculos">Veículos dos moradores</a></p>}
       <form method="get" action="/admin/cadastros" className="perfis-bloco">
         <div className="perfis-conteudo">
           <label htmlFor="cad-unidade">Unidade</label>{' '}

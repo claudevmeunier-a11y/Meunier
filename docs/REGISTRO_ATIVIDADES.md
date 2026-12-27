@@ -1141,3 +1141,9 @@ Pedido do dono. Bloco de documentos no Financeiro, coluna "Contabilidade" em Not
 captura lendo os enviados a financeiro@ e contabilidade@ (inclusive em cópia). A rotina diária chegou a
 ser feita no ramo e foi retirada antes da publicação: só o Administrativo lê a caixa. Testado com caixa
 simulada; não testado contra o Zoho real nem no navegador.
+
+## 27/12/2026 — Veículos dos moradores em "Minha unidade" (Claude Code)
+Pedido do dono. Seção "Veículos" no portal (só da própria unidade, com teste), botão fora dos menus
+(migração 0139 desativa o atalho) e link em "Cadastros" para a administração continuar cadastrando.
+Removidas marcas de conflito de merge que estavam no CHANGELOG, mantendo os dois trechos.
+Typecheck e testes rodados em banco local com dados sintéticos; não conferido no navegador. Não publicado.

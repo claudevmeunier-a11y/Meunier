@@ -36,6 +36,24 @@ export async function listarVeiculos(pool: pg.Pool, ctx: Contexto): Promise<Veic
   });
 }
 
+/** Veículos de uma unidade do próprio morador. Exige portal.acessar e vínculo ativo com a unidade. */
+export async function veiculosDaMinhaUnidade(pool: pg.Pool, ctx: Contexto, unidadeId: string): Promise<Veiculo[]> {
+  return comOrganizacao(pool, ctx.organizacaoId, async (c) => {
+    await exigir(c, ctx, 'portal.acessar');
+    const r = await c.query(
+      `SELECT v.id, v.unidade_id, u.identificador AS unidade, v.placa, v.modelo, v.cor
+         FROM cadastro.veiculos v
+         JOIN cadastro.unidades u ON u.organizacao_id = v.organizacao_id AND u.id = v.unidade_id
+        WHERE v.organizacao_id = $1 AND v.unidade_id = $3
+          AND EXISTS (SELECT 1 FROM cadastro.vinculos vi
+                       WHERE vi.organizacao_id = v.organizacao_id AND vi.unidade_id = v.unidade_id AND vi.usuario_id = $2 AND vi.fim IS NULL)
+        ORDER BY v.placa`,
+      [ctx.organizacaoId, ctx.usuarioId, unidadeId],
+    );
+    return r.rows.map((l) => ({ id: l.id, unidadeId: l.unidade_id, unidade: l.unidade, placa: l.placa, modelo: l.modelo, cor: l.cor }));
+  });
+}
+
 /** Cadastra um veículo. Exige veiculos.gerenciar. A placa é única na organização. */
 export async function cadastrarVeiculo(
   pool: pg.Pool, ctx: Contexto, d: { unidadeId: string; placa: string; modelo: string; cor: string },
