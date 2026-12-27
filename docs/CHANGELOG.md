@@ -1,5 +1,9 @@
 # Changelog
 
+## 27/12/2026 — Ficha Food Truck: e-mail e entrega residencial
+- Administrativo pode alterar somente o e-mail de login do fornecedor na ficha, sem depender da gestão geral de usuários. Validação de vínculo e duplicidade, auditoria e invalidação de sessões/links antigos.
+- Retirado o campo de entrega nas residências da ficha e da divulgação estruturada na Agenda Oficial. Dados históricos preservados; não altera eventos existentes em lote.
+
 ## 27/12/2026 — Controle de frota: cartão na tela inicial do Administrativo
 - Novo cartão `Controle de frota` logo após o Administrativo, com acesso direto à tela da frota. Só aparece aos perfis com permissão de consulta; sem mudar permissões ou a constelação da Diretoria.
 

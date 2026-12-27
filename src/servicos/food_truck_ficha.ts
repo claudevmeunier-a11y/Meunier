@@ -432,7 +432,8 @@ export function dadosPublicacaoDaFicha(f: FichaFoodTruck, data: string): DadosPu
     instagram: f.comercial.instagram,
     formasPagamento: f.comercial.formasPagamento,
     aceitaEncomendas: f.comercial.aceitaEncomendas,
-    fazEntrega: f.comercial.fazEntrega,
+    // Campo histórico retirado da divulgação por decisão da administração.
+    fazEntrega: null,
     observacaoComercial: f.comercial.observacaoComercial,
   };
 }
@@ -574,7 +575,7 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
     const m = d.comercial;
     if (m) Object.assign(novo, {
       especialidade: m.especialidade, instagram: m.instagram, formas_pagamento: m.formasPagamento, aceita_encomendas: m.aceitaEncomendas,
-      faz_entrega: m.fazEntrega, observacao_comercial: m.observacaoComercial, whatsapp_divulgacao: m.whatsappDivulgacao,
+      observacao_comercial: m.observacaoComercial, whatsapp_divulgacao: m.whatsappDivulgacao,
     });
     const igual = (a: unknown, b: unknown) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a ?? []) === JSON.stringify(b ?? []) : (a ?? null) === b);
     const alterados = Object.keys(novo).filter((k) => !igual(atual[k], novo[k]));
@@ -589,9 +590,9 @@ export async function editarFichaAdmin(pool: pg.Pool, ctx: Contexto, usuarioId: 
     if (m) {
       await c.query(
         `UPDATE servicos.fichas_food_truck SET especialidade = $3, instagram = $4, formas_pagamento = $5, aceita_encomendas = $6,
-                faz_entrega = $7, observacao_comercial = $8, whatsapp_divulgacao = $9
+                observacao_comercial = $7, whatsapp_divulgacao = $8
           WHERE organizacao_id = $1 AND usuario_id = $2`,
-        [ctx.organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.fazEntrega, m.observacaoComercial, m.whatsappDivulgacao],
+        [ctx.organizacaoId, usuarioId, m.especialidade, m.instagram, m.formasPagamento, m.aceitaEncomendas, m.observacaoComercial, m.whatsappDivulgacao],
       );
     }
     await registrar(c, {

@@ -46,7 +46,6 @@ export async function AgendaMesConsulta(p: {
     ['O que oferece', ft.descricao],
     ['Formas de pagamento', ft.formasPagamento.map((f) => FORMAS_PAGAMENTO[f as keyof typeof FORMAS_PAGAMENTO] ?? f).join(', ') || null],
     ['Aceita encomendas', simNao(ft.aceitaEncomendas)],
-    ['Faz entrega', simNao(ft.fazEntrega)],
     ['Observação', ft.observacaoComercial],
   ] as [string, string | null][]).filter(([, v]) => v) : [];
 

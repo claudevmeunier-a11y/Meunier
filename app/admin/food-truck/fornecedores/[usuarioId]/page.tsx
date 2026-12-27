@@ -15,12 +15,11 @@ import { ICONES_DOC } from '@/src/site/icones_documento';
 import { BotaoConfirmar } from '@/src/site/botao-confirmar';
 import { ROTULO_SITUACAO_CADASTRO } from '@/src/servicos/food_truck_aprovacao';
 import { MODALIDADES_FOOD_TRUCK, lerModalidadeFornecedor } from '@/src/servicos/food_truck_modalidade';
-import { anularPunicaoAcao, enviarPrimeiroAcessoAcao, definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao } from '../acoes';
+import { anularPunicaoAcao, enviarPrimeiroAcessoAcao, definirModalidadeAcao, decidirCadastroAcao, editarFichaAdminAcao, excluirFornecedorAcao, removerFotoFornecedorAcao, salvarFotoFornecedorAcao, salvarEmailFornecedorAcao } from '../acoes';
 import { EditorFotoPerfil } from '@/src/site/editor-foto-perfil';
 import { fornecedoresComFoto } from '@/src/servicos/food_truck_central';
 import { pessoaParaEdicao } from '@/src/identidade/gestao_usuarios';
 import { ErroAutorizacao } from '@/src/nucleo/erros';
-import { editarPessoaAcao } from '@/app/admin/usuarios/[participacao]/acoes';
 import { FormularioSenha } from '@/app/admin/usuarios/[participacao]/formulario-senha';
 import { NavegacaoFoodTruck } from '@/src/site/admin/navegacao_food_truck';
 import { CATEGORIA_FT, OPERACIONAL_FT, SITUACAO_VISITA_FT, dataBrFt, dataHoraBrFt, telefoneFt } from '@/src/site/admin/rotulos_food_truck';
@@ -31,7 +30,7 @@ export const metadata = { title: 'Ficha do fornecedor · Food Truck · Administr
 const UUID = /^[0-9a-f-]{36}$/i;
 const SITUACAO_FILA: Record<string, string> = { aguardando: 'Aguardando vaga', convocada: 'Convocada · aguardando confirmação' };
 
-export default async function Pagina({ params, searchParams }: { params: Promise<{ usuarioId: string }>; searchParams: Promise<{ ok?: string; erro?: string; editar?: string }> }) {
+export default async function Pagina({ params, searchParams }: { params: Promise<{ usuarioId: string }>; searchParams: Promise<{ ok?: string; erro?: string; editar?: string; editarEmail?: string }> }) {
   const { ctx } = await exigirAdministracao();
   const pool = obterPool();
   const permissoes = await comOrganizacao(pool, ctx.organizacaoId, (c) => permissoesEfetivas(c, ctx));
@@ -58,7 +57,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     try { acesso = await pessoaParaEdicao(pool, ctx, participacaoId); } catch (e) { if (!(e instanceof ErroAutorizacao)) throw e; }
   }
   const semEmail = Boolean(acesso && (acesso.email.endsWith('.invalid') || acesso.email.startsWith('pendente.')));
-  const voltarAcesso = `/admin/food-truck/fornecedores/${usuarioId}`;
+  const emailProvisorio = !f.email || f.email.startsWith('pendente.') || f.email.endsWith('.invalid') || f.email.endsWith('@invalido.local');
 
   return (
     <div className="perfis-tela ft-central ft-campos">
@@ -131,7 +130,18 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           <dl className="ft-central-dados">
             {/* Mesma ordem e mesmos títulos da ficha do fornecedor (portal); depois, os dados só da administração. */}
             <div><dt>Nome do Food Truck</dt><dd>{f.nome}</dd></div>
-            <div><dt>E-mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : '—'}</dd></div>
+            <div className="ft-dado-largo"><dt>E-mail (login do fornecedor)</dt><dd>
+              {!emailProvisorio && f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Sem e-mail real informado'}
+              <details className="ft-editar-admin" id="editar-email" open={Boolean(erro && sp.editarEmail)}>
+                <summary>Editar e-mail</summary>
+                <form action={salvarEmailFornecedorAcao} className="ft-editar-admin-form">
+                  <input type="hidden" name="usuarioId" value={usuarioId} />
+                  <label className="ft-editar-largo">Novo e-mail de acesso<input name="email" type="email" required maxLength={200} autoComplete="off" defaultValue={emailProvisorio ? '' : f.email ?? ''} placeholder="Informe o e-mail do fornecedor" /></label>
+                  <p className="ft-editar-largo"><small>Confira o endereço informado pelo fornecedor. Ele será usado para entrar no portal com a senha atual. Se alterado, as sessões e links de redefinição anteriores serão encerrados.</small></p>
+                  <BotaoConfirmar className="botao" mensagem="Confirma alterar o e-mail de acesso deste fornecedor?">Salvar e-mail</BotaoConfirmar>
+                </form>
+              </details>
+            </dd></div>
             <div><dt>Categoria</dt><dd>{CATEGORIA_FT[f.categoria]}</dd></div>
             <div><dt>Número de telefone (WhatsApp)</dt><dd>{telefoneFt(f.whatsapp)}</dd></div>
             <div className="ft-dado-largo"><dt>Tipos de comida</dt><dd>{rotulosTiposAlimento(f.tiposAlimento)}</dd></div>
@@ -152,8 +162,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div><dt>Modalidade de agendamento</dt><dd>{MODALIDADES_FOOD_TRUCK[modalidade]}</dd></div>
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             <div><dt>Aceita encomendas antecipadas</dt><dd>{simNaoTexto(f.comercial.aceitaEncomendas)}</dd></div>
-            <div><dt>Faz entrega nas residências</dt><dd>{simNaoTexto(f.comercial.fazEntrega)}</dd></div>
-            {f.comercial.observacaoComercial && <div className="ft-dado-largo"><dt>Observação sobre encomendas e entrega</dt><dd>{f.comercial.observacaoComercial}</dd></div>}
+            {f.comercial.observacaoComercial && <div className="ft-dado-largo"><dt>Observação sobre encomendas</dt><dd>{f.comercial.observacaoComercial}</dd></div>}
             <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
@@ -217,11 +226,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                     <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
                   </select>
                 </label>
-                <label>Faz entrega nas residências?
-                  <select name="fazEntrega" defaultValue={simNaoValor(f.comercial.fazEntrega)}>
-                    <option value="">Não divulgar</option><option value="sim">Sim</option><option value="nao">Não</option>
-                  </select>
-                </label>
                 <div className="ft-editar-largo">Formas de pagamento
                   <div className="ft-divulgacao-opcoes">
                     {(Object.keys(FORMAS_PAGAMENTO) as Array<keyof typeof FORMAS_PAGAMENTO>).map((k) => (
@@ -229,7 +233,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                     ))}
                   </div>
                 </div>
-                <label className="ft-editar-largo">Observação sobre encomendas e entrega<input name="observacaoComercial" maxLength={200} defaultValue={f.comercial.observacaoComercial ?? ''} /></label>
+                <label className="ft-editar-largo">Observação sobre encomendas<input name="observacaoComercial" maxLength={200} defaultValue={f.comercial.observacaoComercial ?? ''} /></label>
                 <label className="ft-editar-largo ft-editar-check"><input type="checkbox" name="whatsappDivulgacao" defaultChecked={f.comercial.whatsappDivulgacao} /> Fornecedor autoriza divulgar o WhatsApp na Agenda Oficial</label>
               </fieldset>
               <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite das Regras de uso. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
@@ -327,17 +331,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         <section className="painel-cartao" aria-labelledby="ficha-acesso">
           <header className="painel-faixa"><h2 id="ficha-acesso">Acesso ao portal</h2></header>
           <div className="perfis-corpo">
-            <form action={editarPessoaAcao}>
-              <input type="hidden" name="participacao" value={acesso.participacaoId} />
-              <input type="hidden" name="nome" value={acesso.nome} />
-              <input type="hidden" name="voltar" value={voltarAcesso} />
-              <label className="perfis-campo">
-                <span className="perfis-campo-rotulo">E-mail (login)</span>
-                <input name="email" type="email" required maxLength={200} autoComplete="off" defaultValue={acesso.email.endsWith('.invalid') ? '' : acesso.email} placeholder="Informe o e-mail do fornecedor" />
-              </label>
-              {acesso.email.endsWith('.invalid') && <p><small>Ainda sem e-mail: o fornecedor não consegue entrar.</small></p>}
-              <button className="perfis-cadastrar" type="submit">Salvar e-mail</button>
-            </form>
+            <p className="ft-param-nota">O endereço de login pode ser alterado na seção Cadastro, em <a href="#editar-email">Editar e-mail</a>.</p>
 
             <h3 className="ft-acesso-sub">Link de primeiro acesso</h3>
             <form action={enviarPrimeiroAcessoAcao} className="ft-editar-admin-form">

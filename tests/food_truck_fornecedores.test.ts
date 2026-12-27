@@ -4,7 +4,7 @@ import { comOrganizacao } from '../src/nucleo/db.js';
 import { adicionarParticipante } from '../src/identidade/participacoes.js';
 import { criarLicenca, definirModulo } from '../src/plataforma/servico.js';
 import { cadastrarFornecedorAdmin, excluirFornecedorAdmin, fichaFornecedorAdmin, listarFornecedores } from '../src/servicos/food_truck_fornecedores.js';
-import { editarFichaAdmin, lerFicha } from '../src/servicos/food_truck_ficha.js';
+import { editarFichaAdmin, lerFicha, validarComercial, dadosPublicacaoDaFicha } from '../src/servicos/food_truck_ficha.js';
 import { enviarEmailTesteFoodTruck, type Aviso } from '../src/servicos/food_truck_automacao.js';
 import { telefoneFt } from '../src/site/admin/rotulos_food_truck.js';
 
@@ -150,8 +150,11 @@ describe('central de Food Trucks (fase 2): fornecedores', () => {
     const id = await cadastrarFornecedorAdmin(app, ctx, { nome: 'Truck Edita', categoria: 'doce', email: `ed-${Date.now()}@exemplo.test`, whatsapp: '17999990000' });
     const base = { nome: 'Truck Editado', tipoComida: 'salgado', descricao: 'Pastel', whatsapp: '(17) 98888-0000', cardapioUrl: '', responsavelNome: 'Ana Souza',
       placa: 'abc-1d23', tipoVeiculo: 'van', marcaVeiculo: 'Fiat', modeloVeiculo: 'Ducato', corVeiculo: 'Branco', horaInicio: '18:30', horaFim: '21:30' };
-    await editarFichaAdmin(app, ctx, id, base);
+    await comOrganizacao(app, org.id, (c) => c.query('UPDATE servicos.fichas_food_truck SET faz_entrega = true WHERE usuario_id = $1', [id]));
+    await editarFichaAdmin(app, ctx, id, { ...base, comercial: validarComercial({ formasPagamento: ['pix'] }) });
     const f = await lerFicha(app, org.id, id);
+    expect(f?.comercial.fazEntrega).toBe(true); // histórico preservado ao salvar os outros campos
+    expect(dadosPublicacaoDaFicha(f!, HOJE).fazEntrega).toBeNull();
     expect(f).toMatchObject({ nome: 'Truck Editado', tipoComida: 'salgado', whatsapp: '17988880000', placa: 'ABC1D23', responsavelNome: 'Ana Souza', horario: { inicio: '18:30', fim: '21:30' } });
     await expect(editarFichaAdmin(app, ctx, id, { ...base, placa: 'XX' })).rejects.toThrow('Placa');
     await expect(editarFichaAdmin(app, ctx, id, { ...base, cpf: '111' })).rejects.toThrow('CPF');

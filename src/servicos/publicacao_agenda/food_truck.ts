@@ -80,7 +80,6 @@ export function descricaoFoodTruck(d: DadosPublicacaoFoodTruck, ctx: ContextoPub
   if (pagamentos.length) secoes.push(['💳 FORMAS DE PAGAMENTO', pagamentos.join(' · ')]);
   const facilidades: string[] = [];
   if (d.aceitaEncomendas !== null) facilidades.push(`Encomendas antecipadas: ${d.aceitaEncomendas ? 'Sim' : 'Não'}`);
-  if (d.fazEntrega !== null) facilidades.push(`Entrega nas residências: ${d.fazEntrega ? 'Sim' : 'Não'}`);
   if (d.observacaoComercial?.trim()) facilidades.push(d.observacaoComercial.trim());
   if (facilidades.length) secoes.push(['🛍️ FACILIDADES', ...facilidades]);
   secoes.push(['🕒 HORÁRIO DE ATENDIMENTO', `${hora(ctx.horario.inicio)} às ${hora(ctx.horario.fim)}`]);

@@ -85,7 +85,7 @@ export async function editarFichaAdminAcao(fd: FormData): Promise<void> {
       horaInicio: t('horaInicio'), horaFim: t('horaFim'), cpf: fd.has('cpf') ? t('cpf') : undefined,
       comercial: validarComercial({
         especialidade: t('especialidade'), instagram: t('instagram'), formasPagamento: fd.getAll('formasPagamento').map(String),
-        aceitaEncomendas: t('aceitaEncomendas'), fazEntrega: t('fazEntrega'), observacaoComercial: t('observacaoComercial'),
+        aceitaEncomendas: t('aceitaEncomendas'), observacaoComercial: t('observacaoComercial'),
         whatsappDivulgacao: fd.get('whatsappDivulgacao') === 'on',
       }),
     });
@@ -177,6 +177,24 @@ export async function anularPunicaoAcao(fd: FormData): Promise<void> {
   }
   revalidatePath(caminho);
   redirect(`${caminho}?ok=${encodeURIComponent(`Punição anulada para ${nome}. O bloqueio foi removido e a falta deixa de contar para a próxima.`)}#ficha-restricoes`);
+}
+
+/** Altera apenas o e-mail de acesso, pela própria ficha, sem emitir convite ou senha nova. */
+export async function salvarEmailFornecedorAcao(fd: FormData): Promise<void> {
+  const { ctx } = await exigirAdministracao();
+  const usuarioId = String(fd.get('usuarioId') ?? '');
+  const caminho = UUID.test(usuarioId) ? `/admin/food-truck/fornecedores/${usuarioId}` : '/admin/food-truck/fornecedores';
+  try {
+    if (!UUID.test(usuarioId)) throw new ErroValidacao('Fornecedor inválido.');
+    await definirEmailFornecedor(obterPool(), ctx, usuarioId, String(fd.get('email') ?? ''));
+    await tentarNotificacoesFoodTruck(obterPool(), ctx.organizacaoId, enviarEmail, usuarioId);
+  } catch (erro) {
+    if (erro instanceof ErroAutorizacao || erro instanceof ErroValidacao) redirect(`${caminho}?editarEmail=1&erro=${encodeURIComponent(erro.message)}#editar-email`);
+    throw erro;
+  }
+  revalidatePath(caminho);
+  revalidatePath('/admin/food-truck/fornecedores');
+  redirect(`${caminho}?ok=${encodeURIComponent('E-mail de acesso atualizado. O fornecedor deve usar o novo endereço para entrar com a senha atual.')}#editar-email`);
 }
 
 /** Registra o e-mail que o fornecedor informou e, em seguida, manda o link de primeiro acesso. */
