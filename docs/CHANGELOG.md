@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28 — Backup: credenciais restritas
+- R2 pela API S3 com chave só do bucket; papel próprio no Neon; conferência após envio; limites e alerta; teste de restauração pelo GitHub. Ainda não publicado.
+
 ## 2026-12-28 — Subagentes sem terminal
 - Os subagentes deixam de ter terminal e conectores: não publicam nem acessam produção. A sessão principal roda os comandos.
 

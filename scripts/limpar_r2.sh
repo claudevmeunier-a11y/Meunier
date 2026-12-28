@@ -1,27 +1,15 @@
 #!/usr/bin/env bash
-# Apaga do bucket as cópias diárias ("meunier-AAAAMMDDT...") mais antigas que a retenção.
-# As cópias mensais ("mensal-...") e quaisquer outros arquivos nunca são apagados.
-# Uso: scripts/limpar_r2.sh [dias-de-retencao=14]
-# Requer R2_ACCOUNT_ID e R2_BUCKET; R2_TOKEN como em enviar_r2.sh.
+# Retenção no bucket: cópias diárias por N dias (padrão 14) e mensais por 400 dias (12 meses).
+# Outros arquivos nunca são apagados. Uso: scripts/limpar_r2.sh [dias-das-diarias]
 set -euo pipefail
-DIAS="${1:-14}"
-: "${R2_ACCOUNT_ID:?defina R2_ACCOUNT_ID}"
-: "${R2_BUCKET:?defina R2_BUCKET}"
-BASE="https://api.cloudflare.com/client/v4/accounts/$R2_ACCOUNT_ID/r2/buckets/$R2_BUCKET/objects"
-AUTORIZACAO=()
-[ -n "${R2_TOKEN:-}" ] && AUTORIZACAO=(-H "Authorization: Bearer $R2_TOKEN")
-LIMITE="$(date -u -d "$DIAS days ago" +%Y%m%d)"
-
-LISTA="$(curl -sS "${AUTORIZACAO[@]}" --fail-with-body --max-time 60 "$BASE?prefix=meunier-&per_page=1000")"
-VELHOS="$(echo "$LISTA" | LIMITE="$LIMITE" python3 -c '
-import json,os,re,sys
-r=json.load(sys.stdin)
-if not r.get("success"): sys.exit("falha ao listar o bucket")
-for o in r["result"]:
-    m=re.fullmatch(r"meunier-(\d{8})T\d{6}Z\.dump\.enc(\.sha256)?",o["key"])
-    if m and m.group(1)<os.environ["LIMITE"]: print(o["key"])
-')"
-for CHAVE in $VELHOS; do
-  curl -sS "${AUTORIZACAO[@]}" --fail-with-body --max-time 60 -X DELETE "$BASE/$CHAVE" | grep -q '"success": *true' || { echo "falha ao apagar $CHAVE" >&2; exit 1; }
+. "$(dirname "$0")/r2.sh"
+DIARIAS="$(date -u -d "${1:-14} days ago" +%Y%m%d)"
+MENSAIS="$(date -u -d "400 days ago" +%Y%m%d)"
+LISTA="$("$(dirname "$0")/listar_r2.sh")"
+printf '%s\n' "$LISTA" | while read -r _ CHAVE; do
+  [[ "$CHAVE" =~ ^(mensal-)?meunier-([0-9]{8})T[0-9]{6}Z\.dump\.enc(\.sha256)?$ ]] || continue
+  LIMITE="$DIARIAS"; [ -z "${BASH_REMATCH[1]}" ] || LIMITE="$MENSAIS"
+  [[ "${BASH_REMATCH[2]}" < "$LIMITE" ]] || continue
+  r2 "$R2_VAZIO" -X DELETE "$R2_ENDPOINT/$R2_BUCKET/$CHAVE" >/dev/null
   echo "apagado: $CHAVE"
 done

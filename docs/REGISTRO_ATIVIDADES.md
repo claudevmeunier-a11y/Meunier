@@ -1223,3 +1223,12 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes realizados: ensaio em cópia isolada com remoto local; nenhum agente conseguiu enviar (0 referências no remoto). Suíte e tipos.
 - Resultado da publicação: pull request aberto, sem merge.
 - Pendências e próxima etapa: proprietário proteger a `main` (a sessão não tem permissão) e configurar o backup.
+
+### 2026-12-28 — Claude Code — Revisão da rotina de backup
+- Atividade: R2 pela API S3, papel dedicado no banco, limites, alerta e teste de restauração.
+- Arquivos modificados: `scripts/`, `.github/workflows/`, `tests/`, `BACKUP_RECUPERACAO.md`, `docs/`.
+- Decisões técnicas: BYPASSRLS só no papel de backup (sem ele o `pg_dump` falha, não gera cópia parcial); segredos no ambiente `backup`, restrito à `main`.
+- Testes realizados: banco local com o papel dedicado; R2 simulado com conferência da assinatura. R2 e Neon reais não testados.
+- Resultado da publicação: no pull request, sem merge.
+- Pendências e próxima etapa: proprietário cadastrar credenciais e autorizar.
+
