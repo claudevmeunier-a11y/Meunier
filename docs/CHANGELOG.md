@@ -1,5 +1,8 @@
 # Changelog
 
+## 28/12/2026 — Colaboração entre IAs e subagentes tecnológicos
+- Cinco subagentes em `.claude/agents/`, regras de delegação, fluxo de demandas por issue e modelos de issue e pull request. Sem mudança no sistema.
+
 ## 28/12/2026 — Fase 01: proteção
 - Backup: falha passa a abrir issue no GitHub; política com RPO, RTO, acesso e retenção. CI sem execução repetida. Sem mudança no sistema, nas regras ou no banco.
 

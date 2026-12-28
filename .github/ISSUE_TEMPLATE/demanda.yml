@@ -1,0 +1,68 @@
+name: Demanda
+description: Pedido de mudança no Sistema Meunier
+labels: ["estado:a-fazer"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Este repositório é público.** Sem nomes, dados pessoais, valores, senhas ou detalhes de falha de segurança."
+  - type: dropdown
+    id: origem
+    attributes:
+      label: Origem da demanda
+      options:
+        - Proprietário
+        - Operação (setor do cliente)
+        - Tecnologia
+    validations:
+      required: true
+  - type: dropdown
+    id: responsavel
+    attributes:
+      label: Responsável
+      options:
+        - A definir
+        - Claude Code
+        - ChatGPT
+        - Proprietário
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Arquitetura e desenvolvimento
+        - Design e experiência
+        - Banco de dados e segurança
+        - Integrações e IA
+        - Qualidade e infraestrutura
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: "O que precisa mudar e por quê."
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceitação
+      description: "Lista verificável: como saber que ficou pronto."
+    validations:
+      required: true
+  - type: textarea
+    id: limites
+    attributes:
+      label: O que não pode mudar
+      description: "Regras, telas ou dados a preservar."
+    validations:
+      required: false
+  - type: textarea
+    id: arquivos
+    attributes:
+      label: Arquivos prováveis e issues relacionadas
+      description: "Para evitar conflito e duplicidade."
+    validations:
+      required: false

@@ -111,3 +111,7 @@ Levantados pelo agente de Documentos e Arquivos. Registrar não autoriza impleme
 - [ ] Lançamento no próprio portal de abastecimentos, manutenções, despesas e outros registros da frota. Preservar o histórico Drivvo e distinguir a origem (sistema/importação).
 - [ ] Agente de leitura de notas de abastecimento: extrair dados do documento (data, fornecedor, identificação fiscal, combustível, litros, valor unitário e total quando constarem) e associar ao veículo/medidor correto. Validar valores e identificar duplicidades pela chave da nota ou identificador fiscal; encaminhar inconsistências, documentos ilegíveis ou veículo incerto para conferência humana. Vincular documento original, origem e auditoria ao lançamento; distinguir lançamento da comprovação de pagamento. Nenhuma leitura paralela da caixa adm@: se a nota vier por e-mail, respeitar o repasse do agente Administrativo.
 - [ ] Definir os critérios de aceite e permissões, além do fluxo de revisão/estorno, antes de habilitar lançamentos automáticos reais. Fase futura; não implementada nesta correção visual.
+
+## Caixa de 2026 e saldo inicial (suspenso em 28/12/2026)
+- [ ] Proprietário definir o responsável único e autorizar. Até lá, nenhum agente lança em produção. Lembrete agendado desativado.
+- [ ] Caixa: registrar em auditoria a definição do saldo de abertura (hoje sobrescreve sem histórico). Corrigir antes de qualquer carga.

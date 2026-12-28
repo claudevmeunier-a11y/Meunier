@@ -56,6 +56,22 @@ Modelo de registro:
 - Pendências e próxima etapa:
 ```
 
+## Demandas pelo GitHub (ChatGPT e Claude Code)
+1. **Uma issue por demanda**, pelo modelo "Demanda", com origem, responsável, objetivo e critérios de aceitação. Antes de criar, buscar se já existe.
+2. **Etiquetas:** uma de cada grupo `responsavel:`, `origem:`, `estado:` e `area:`.
+3. **Posse:** quem marca `estado:em-andamento` é o único a alterar aqueles arquivos. Antes, conferir issues em andamento e pull requests abertos. Havendo conflito, parar e marcar `estado:aguarda-dono`.
+4. **Ramo:** `claude/<assunto>` ou `chatgpt/<assunto>`.
+5. **Entrega:** pull request ligado à issue (`Refs #n`), com testes e documentação.
+6. **Revisão cruzada:** o outro agente revisa e assina o comentário com o próprio nome. A revisão não substitui a aprovação.
+7. **Aprovação humana obrigatória:** merge, publicação e migração em produção só com o "sim" expresso do proprietário.
+8. **Registro:** `docs/REGISTRO_ATIVIDADES.md`, como descrito acima.
+9. **Sigilo:** issues e pull requests são públicos enquanto o repositório for público. Sem dados pessoais, valores, segredos ou detalhes de falha de segurança.
+10. **Lançamentos financeiros** (caixa, saldo, pagamentos) em produção não são tarefa de agente de tecnologia e exigem responsável único definido pelo proprietário.
+
+Uma issue nova não aciona nenhum agente sozinha: o proprietário pede, ou o agente a lê ao começar o trabalho.
+
+**Tecnologia x operação:** o Sistema Meunier cuida da plataforma. Os agentes operacionais do Golden Park terão orquestrador próprio e pedem mudanças por issue.
+
 ## Segurança e governança
 - Não sobrescrever alterações de outros desenvolvedores.
 - Não usar dados fictícios em indicadores de produção. Dados sintéticos só em desenvolvimento e testes; nunca dados reais nos testes.

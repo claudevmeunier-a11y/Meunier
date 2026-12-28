@@ -1199,3 +1199,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Feito no Neon (reversível): cópia manual `fase01-producao-2026-12-28`; conexões do ramo com dados reais desativadas.
 - Neste ramo, sem publicar: aviso de falha do backup, ajuste do CI e documentação.
 - Não feito: repositório privado (impacta Vercel, CI e proteção da main) e regra da main (só pelo proprietário).
+
+### 2026-12-28 — Claude Code — Subagentes tecnológicos e colaboração com o ChatGPT
+- Atividade: cinco subagentes, regras de delegação, fluxo por issues, modelos de issue e pull request, etiquetas. Carga do caixa suspensa.
+- Arquivos modificados: `.claude/agents/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: sem memória automática nos subagentes (a documentação versionada é a memória); sem acesso a conectores.
+- Testes realizados: delegação aos cinco pelo Claude Code em linha de comando, somente leitura; suíte e tipos conferidos antes do commit.
+- Resultado da publicação: pull request aberto, sem merge.
+- Pendências e próxima etapa: aprovação do proprietário.
