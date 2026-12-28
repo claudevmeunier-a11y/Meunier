@@ -1,0 +1,49 @@
+/* Layout do módulo de frota: não altera as demais telas administrativas. */
+.frota-tela { width: 100%; min-width: 0; }
+.frota-tela .perfis-bloco { margin-bottom: 16px; }
+.frota-tela .frota-grade { gap: 0 14px; }
+.frota-tela .frota-cartao { min-width: 0; }
+.frota-tela .frota-cartao .frota-total { font-variant-numeric: tabular-nums; }
+.frota-tela .frota-grafico-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; }
+.frota-tela .frota-grafico-topo p, .frota-tela .frota-legenda { margin: 0; }
+.frota-tela .frota-grafico-area { position: relative; min-width: 0; }
+.frota-tela .frota-grafico { align-items: stretch; gap: 4px; padding: 2px 2px 6px; }
+.frota-tela .frota-grafico li { flex: 1 0 48px; min-width: 0; display: block; }
+.frota-tela .frota-coluna { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 5px 2px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.frota-tela .frota-coluna:hover, .frota-tela .frota-coluna[data-ativo="sim"] { background: color-mix(in srgb, var(--ds-dourado) 12%, transparent); }
+.frota-tela .frota-coluna:focus-visible { outline: 2px solid var(--ds-dourado); outline-offset: -2px; }
+.frota-tela .frota-barra { width: min(65%, 62px); height: clamp(190px, 30vh, 360px); justify-content: flex-start; }
+.frota-tela .frota-pilha { display: flex; flex-direction: column-reverse; width: 100%; border-radius: 6px 6px 1px 1px; overflow: hidden; flex: 0 0 auto; }
+.frota-tela .frota-pilha > span { flex-basis: 0; min-height: 0; }
+.frota-tela .frota-mes { font-size: .8rem; white-space: nowrap; color: var(--ds-texto); }
+.frota-tela .frota-tooltip { position: absolute; z-index: 3; top: 4px; left: clamp(0px, calc(var(--frota-x) - 132px), max(0px, calc(100% - 270px))); width: min(270px, 100%); box-sizing: border-box; border: 1px solid var(--ds-borda); border-radius: 10px; padding: 12px; background: #fff; color: var(--ds-texto); box-shadow: 0 6px 24px #0003; pointer-events: none; font-size: .86rem; }
+.frota-tela .frota-tooltip > strong { display: block; margin-bottom: 8px; }
+.frota-tela .frota-tooltip dl { display: grid; gap: 6px; margin: 0; }
+.frota-tela .frota-tooltip dl > div { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+.frota-tela .frota-tooltip dt { display: flex; gap: 6px; align-items: center; }
+.frota-tela .frota-tooltip i { display: inline-block; flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; }
+.frota-tela .frota-tooltip dd { margin: 0; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.frota-tela .frota-tooltip-total { border-top: 1px solid var(--ds-borda); padding-top: 6px; font-weight: 700; }
+html[data-tema="escuro"] .frota-tela .frota-tooltip { background: #17211b; }
+@media (min-width: 1024px) {
+  .admin-conteudo:has(.frota-tela) { padding: 20px clamp(24px, 3vw, 58px); }
+  .frota-tela { max-width: 2200px; }
+  .frota-tela .perfis-titulo { margin-bottom: 14px; }
+  .frota-tela .perfis-titulo h1 { font-size: clamp(1.8rem, 1.9vw, 2.5rem); }
+  .frota-tela .perfis-faixa { min-height: 0; padding: 10px 16px; }
+  .frota-tela .perfis-faixa h2 { font-size: 1.15rem; }
+  .frota-tela .perfis-corpo { padding: 14px 16px; }
+  .frota-tela .frota-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .frota-tela .frota-filtro .perfis-corpo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 4px 24px; align-items: center; }
+  .frota-tela .frota-filtro .frota-seletor { grid-row: span 2; }
+  .frota-tela .frota-filtro .frota-periodo { margin: 0; }
+  .frota-tela .frota-grafico li { flex-basis: 72px; }
+  .frota-tela .frota-mes { font-size: .9rem; }
+}
+@media (max-width: 760px) {
+  .frota-tela .frota-grade { gap: 0 8px; }
+  .frota-tela .frota-legenda { gap: 8px 12px; font-size: .82rem; }
+  .frota-tela .frota-grafico li { flex-basis: 46px; }
+  .frota-tela .frota-barra { height: 200px; }
+  .frota-tela .frota-tooltip { font-size: .8rem; }
+}
