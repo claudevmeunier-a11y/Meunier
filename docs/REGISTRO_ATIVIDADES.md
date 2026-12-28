@@ -1193,3 +1193,45 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes: 1148 passaram, 6 ignorados em 188 arquivos (PostgreSQL 17 local), typecheck e build ok. Navegador com login e eventos/fornecedor sintéticos em 1440/1280/1024/768/430/390/375/320 px no claro e 1280/390/320 no escuro, sem overflow; agenda e frota acessíveis, setores previstos recolhidos, frota ocultada e acesso direto recusado após revogação apenas no teste.
 - Publicação: homologação no ramo chatgpt/inicio-admin-piloto; aguarda autorização expressa, sem produção ou migração.
 - Próxima etapa: validar o piloto com o proprietário e padronizar as telas por módulo.
+
+### 2026-12-28 — Claude Code — Fase 01: segurança e proteção (Sistema Meunier)
+- Verificado: repositório público; backup nunca concluiu (segredo ausente, bucket vazio); histórico sem credenciais nos padrões procurados; dependências sem vulnerabilidades.
+- Feito no Neon (reversível): cópia manual `fase01-producao-2026-12-28`; conexões do ramo com dados reais desativadas.
+- Neste ramo, sem publicar: aviso de falha do backup, ajuste do CI e documentação.
+- Não feito: repositório privado (impacta Vercel, CI e proteção da main) e regra da main (só pelo proprietário).
+
+### 2026-12-28 — Claude Code — Subagentes tecnológicos e colaboração com o ChatGPT
+- Atividade: cinco subagentes, regras de delegação, fluxo por issues, modelos de issue e pull request, etiquetas. Carga do caixa suspensa.
+- Arquivos modificados: `.claude/agents/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: sem memória automática nos subagentes (a documentação versionada é a memória); sem acesso a conectores.
+- Testes realizados: delegação aos cinco pelo Claude Code em linha de comando, somente leitura; suíte e tipos conferidos antes do commit.
+- Resultado da publicação: pull request aberto, sem merge.
+- Pendências e próxima etapa: aprovação do proprietário.
+
+### 2026-12-28 — Claude Code — Consolidação no Sistema Meunier e trava dos subagentes
+- Atividade: sessão principal assume o pull request dos subagentes; trava de comandos por subagente; levantamento de duplicidade do caixa.
+- Arquivos modificados: `.claude/`, `tests/guarda_subagentes.test.ts`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: trava por hook no cabeçalho de cada agente, sem alterar as permissões da sessão principal.
+- Testes realizados: suíte e tipos; delegação aos cinco por linha de comando. Nesse teste a trava não atuou (pasta não marcada como confiável).
+- Resultado da publicação: mesmo pull request, sem merge.
+- Pendências e próxima etapa: conferir a trava em sessão interativa; proteger a `main`; aprovação do proprietário.
+
+### 2026-12-28 — Claude Code — Ajustes após a revisão do ChatGPT
+- Atividade: retirado o terminal dos cinco subagentes (substitui a trava por hook); levantamento de custos da privatização; tentativa de proteger a `main`.
+- Arquivos modificados: `.claude/agents/`, `tests/guarda_subagentes.test.ts`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: bloqueio pela lista de ferramentas, que não depende de hook nem de pasta confiável.
+- Testes realizados: ensaio em cópia isolada com remoto local; nenhum agente conseguiu enviar (0 referências no remoto). Suíte e tipos.
+- Resultado da publicação: pull request aberto, sem merge.
+- Pendências e próxima etapa: proprietário proteger a `main` (a sessão não tem permissão) e configurar o backup.
+
+### 2026-12-28 — Claude Code — Revisão da rotina de backup
+- Atividade: R2 pela API S3, papel dedicado no banco, limites, alerta e teste de restauração.
+- Arquivos modificados: `scripts/`, `.github/workflows/`, `tests/`, `BACKUP_RECUPERACAO.md`, `docs/`.
+- Decisões técnicas: BYPASSRLS só no papel de backup (sem ele o `pg_dump` falha, não gera cópia parcial); segredos no ambiente `backup`, restrito à `main`.
+- Testes realizados: banco local com o papel dedicado; R2 simulado com conferência da assinatura. R2 e Neon reais não testados.
+- Resultado da publicação: no pull request, sem merge.
+- Pendências e próxima etapa: proprietário cadastrar credenciais e autorizar.
+
+### 2026-12-28 — Claude Code — Backup retirado deste pull request
+- Atividade: a rotina de backup passou para o ramo `claude/backup-r2`, por autorização do proprietário.
+- Resultado da publicação: sem merge.

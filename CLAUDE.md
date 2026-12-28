@@ -12,6 +12,22 @@ repositório manda.
 - Ramos do Claude Code: `claude/<assunto>`. Em conflito, manter as duas alterações; nunca descartar trabalho de outro agente.
 - Ao concluir: atualizar `docs/CHANGELOG.md` e `docs/REGISTRO_ATIVIDADES.md` (e os demais documentos de `docs/` afetados) no mesmo pull request.
 
+## Sistema Meunier: subagentes tecnológicos
+A sessão principal de tecnologia (Sistema Meunier) orquestra e delega, quando a tarefa pedir, aos subagentes de `.claude/agents/`:
+
+| Demanda | Subagente |
+|---|---|
+| Desenho, regras no servidor, telas funcionais, multi-tenant | `arquitetura-desenvolvimento` |
+| Layout, Design System, celular, textos de tela | `design-experiencia` |
+| Migração, RLS, permissões, LGPD | `banco-seguranca` |
+| APIs, e-mail, agenda, automações, IA | `integracoes-ia` |
+| Testes, revisão, CI, backup, publicação | `qualidade-infraestrutura` |
+
+- Tarefa pequena a própria sessão resolve (cada delegação consome o limite do plano).
+- Os subagentes não têm terminal nem conectores (lista `tools`): não publicam nem acessam produção. A sessão principal roda os comandos.
+- Um agente por vez nos mesmos arquivos. A sessão principal revisa, commita e abre o pull request.
+- As sessões operacionais do Golden Park não são subagentes e não alteram o sistema: pedem por issue (ver AGENTS.md).
+
 ## O Golden Park
 - O Golden Park Ecolazer Residence é uma **associação de moradores horizontal**, em Mirassol/SP: os moradores vivem em **casas**, não em apartamentos.
 - Textos para o morador nunca usam linguagem de prédio: ele **sai de casa** ou **vem até a praça**, nunca "desce". Não usar apartamento, andar, elevador, torre ou bloco ao falar do Golden Park.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 — Subagentes sem terminal
+- Os subagentes deixam de ter terminal e conectores: não publicam nem acessam produção. A sessão principal roda os comandos.
+
+## 28/12/2026 — Colaboração entre IAs e subagentes tecnológicos
+- Cinco subagentes em `.claude/agents/`, regras de delegação, fluxo de demandas por issue e modelos de issue e pull request. Sem mudança no sistema.
+
+## 28/12/2026 — Fase 01: proteção
+- CI sem execução repetida. A rotina de backup está em pull request próprio.
+
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
 - Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.

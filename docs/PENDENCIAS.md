@@ -22,6 +22,11 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   4. Aplicar a migração 0126 em produção (com autorização) e fazer um teste com um e-mail real do proprietário para conferir o formato do aviso do Zoho.
 - [ ] Cadastrar os 4 segredos `HOMOLOGACAO_*` no GitHub e rodar a ação "Preparar homologação" (ver HOMOLOGACAO.md).
 - [ ] Configurar as variáveis do ambiente Preview na Vercel apontando para o ramo `homologacao`.
+- [ ] **Backup nunca rodou**: tratado em pull request próprio (ramo `claude/backup-r2`).
+- [ ] Repositório privado (custos consultados em 28/12): na Vercel Hobby, só publica commit cujo autor é o dono; Vercel Pro US$ 20/mês; proteção da `main` em repositório privado exige GitHub Pro; minutos do Actions passam a ter cota (2.000/mês no gratuito, excedente US$ 0,006/min).
+- [ ] Criar a regra de proteção da `main` no GitHub (Settings → Rules): sem exclusão, sem force push, só por pull request, teste `testes` obrigatório.
+- [ ] Antes de tornar o repositório privado: resolver autor dos commits na Vercel, cota de minutos do GitHub e proteção da `main` (planos pagos).
+- [ ] 28/12: conexões do ramo com dados reais desativadas no Neon (reversível). Falta decidir entre apagar ou anonimizar.
 - [ ] Confirmar se o ramo `homologacao-portais-avaliacoes` (cópia da produção com dados reais, criado em 22/12 por outra sessão) ainda é usado; se não, apagar.
 - [ ] Aplicar "Padronizar eventos existentes" em Configurações → Identidade visual dos eventos (conta Gestor do Sistema).
 - [ ] Definir a categoria dos fornecedores do Google Agenda sem pista no título (ex.: "Nossa…", "Elizab…", "Jujuda…", "YAKIF…", "Albera…", "Don…").
@@ -107,3 +112,9 @@ Levantados pelo agente de Documentos e Arquivos. Registrar não autoriza impleme
 - [ ] Lançamento no próprio portal de abastecimentos, manutenções, despesas e outros registros da frota. Preservar o histórico Drivvo e distinguir a origem (sistema/importação).
 - [ ] Agente de leitura de notas de abastecimento: extrair dados do documento (data, fornecedor, identificação fiscal, combustível, litros, valor unitário e total quando constarem) e associar ao veículo/medidor correto. Validar valores e identificar duplicidades pela chave da nota ou identificador fiscal; encaminhar inconsistências, documentos ilegíveis ou veículo incerto para conferência humana. Vincular documento original, origem e auditoria ao lançamento; distinguir lançamento da comprovação de pagamento. Nenhuma leitura paralela da caixa adm@: se a nota vier por e-mail, respeitar o repasse do agente Administrativo.
 - [ ] Definir os critérios de aceite e permissões, além do fluxo de revisão/estorno, antes de habilitar lançamentos automáticos reais. Fase futura; não implementada nesta correção visual.
+
+## Caixa de 2026 e saldo inicial (suspenso em 28/12/2026)
+- [ ] Risco de duplicidade: o saldo de abertura pode entrar por dois caminhos, o caixa (`db/migrations/0128_caixa.sql`, `src/financeiro/caixa-servico.ts`) e a contabilidade (`db/migrations/0124*`, pedido da sessão Contador). Definir um caminho e um responsável antes de lançar.
+- [ ] O arquivo de carga do caixa não está no repositório; foi gerado em conversa de 24/12. Não há rotina agendada no sistema que carregue o caixa.
+- [ ] Proprietário definir o responsável único e autorizar. Até lá, nenhum agente lança em produção. Lembrete agendado desativado.
+- [ ] Caixa: registrar em auditoria a definição do saldo de abertura (hoje sobrescreve sem histórico). Corrigir antes de qualquer carga.
