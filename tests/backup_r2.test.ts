@@ -49,7 +49,7 @@ beforeAll(async () => {
 afterAll(() => { servidor.close(); });
 beforeEach(() => objetos.clear());
 
-const rodar = (script: string, args: string[] = [], extra: NodeJS.ProcessEnv = {}) =>
+const rodar = (script: string, args: string[] = [], extra: Record<string, string> = {}) =>
   exec('bash', [join(RAIZ, 'scripts', script), ...args], { env: { ...env, ...extra } });
 
 describe('backup no R2 pela API S3', () => {
