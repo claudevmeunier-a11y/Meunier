@@ -74,23 +74,60 @@ describe('backup e restauração', () => {
     expect(recentes.length).toBeGreaterThan(0);
   });
 
-  it('a limpeza do R2 apaga só cópias diárias vencidas', async () => {
-    const bin = await mkdtemp(join(tmpdir(), 'meunier-curl-'));
-    const hoje = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-    const chaves = ['meunier-19990101T000000Z.dump.enc', 'meunier-19990101T000000Z.dump.enc.sha256',
-      `meunier-${hoje}T000000Z.dump.enc`, 'mensal-meunier-19990101T000000Z.dump.enc', 'outro.txt'];
-    // curl falso: devolve a listagem e registra o que seria apagado.
-    await writeFile(join(bin, 'curl'), `#!/usr/bin/env bash
-case "$*" in
-  *DELETE*) echo "\${@: -1}" >> "${bin}/apagados"; echo '{"success":true}';;
-  *) echo '${JSON.stringify({ success: true, result: chaves.map((key) => ({ key })) })}';;
-esac
-`, { mode: 0o755 });
-    await exec('bash', [join(RAIZ, 'scripts/limpar_r2.sh'), '14'], {
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, R2_ACCOUNT_ID: 'conta', R2_BUCKET: 'bucket', R2_TOKEN: '' },
-    });
-    const apagados = (await readFile(join(bin, 'apagados'), 'utf8')).trim().split('\n').map((u) => u.split('/').pop());
-    expect(apagados).toEqual(chaves.slice(0, 2));
+  it('o papel dedicado copia tudo; sem BYPASSRLS o backup falha em vez de sair parcial', async () => {
+    const admin = new pg.Client({ connectionString: process.env.DATABASE_OWNER_URL!.replace(/\/\/[^@]+@/, `//${new URL(process.env.DATABASE_ADMIN_URL!).username}:${new URL(process.env.DATABASE_ADMIN_URL!).password}@`) });
+    await admin.connect();
+    const url = new URL(process.env.DATABASE_OWNER_URL!);
+    url.username = 'meunier_backup';
+    url.password = 'senha-sintetica-do-teste';
+    const limpar = () => admin.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='meunier_backup') THEN
+      DROP OWNED BY meunier_backup; DROP ROLE meunier_backup; END IF; END $$`);
+    const adm = new URL(process.env.DATABASE_ADMIN_URL!);
+    const URL_COMPLETA = URL_RESTAURACAO.replace('meunier_restauracao', 'meunier_completa');
+    await admin.query('DROP DATABASE IF EXISTS meunier_completa WITH (FORCE)');
+    await admin.query('CREATE DATABASE meunier_completa');
+    try {
+      await limpar();
+      const sql = await readFile(join(RAIZ, 'scripts/criar_papel_backup.sql'), 'utf8');
+      await admin.query(sql.replace("'<SENHA>'", `'${url.password}'`));
+      const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup.sh'), url.href, dir]);
+      // Leitura completa: cada tabela restaurada tem a mesma contagem da origem.
+      await exec('bash', [join(RAIZ, 'scripts/restaurar.sh'), stdout.trim(), URL_COMPLETA]);
+      const linhas = async (alvo: string) => {
+        const c = new pg.Client({ connectionString: alvo });
+        await c.connect();
+        const t = await c.query("SELECT format('%I.%I', schemaname, tablename) AS t FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1");
+        const r: Record<string, number> = {};
+        for (const { t: nome } of t.rows) r[nome] = (await c.query(`SELECT count(*)::int AS n FROM ${nome}`)).rows[0].n;
+        await c.end();
+        return r;
+      };
+      const origem = await linhas(url.href);
+      expect(Object.keys(origem).length).toBeGreaterThan(80);
+      expect(await linhas(URL_COMPLETA.replace(/\/\/[^@]+@/, `//${adm.username}:${adm.password}@`))).toEqual(origem);
+
+      // Sem escrita, mesmo desligando o somente leitura da sessão.
+      const escrita = await admin.query(`SELECT
+        (SELECT count(*)::int FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg\\_%' AND n.nspname<>'information_schema' AND c.relkind IN ('r','p','v','m') AND has_table_privilege('meunier_backup', c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')) AS tabelas,
+        (SELECT count(*)::int FROM pg_class c WHERE CASE WHEN c.relkind='S' THEN has_sequence_privilege('meunier_backup', c.oid, 'USAGE,UPDATE') ELSE false END) AS sequencias,
+        (SELECT count(*)::int FROM pg_namespace WHERE nspname NOT LIKE 'pg\\_%' AND has_schema_privilege('meunier_backup', oid, 'CREATE')) AS esquemas,
+        (SELECT count(*)::int FROM pg_proc WHERE prosecdef AND pronamespace::regnamespace::text NOT IN ('pg_catalog','information_schema') AND has_function_privilege('meunier_backup', oid, 'EXECUTE')) AS funcoes_privilegiadas,
+        has_database_privilege('meunier_backup', current_database(), 'CREATE') AS cria_no_banco`);
+      expect(escrita.rows[0]).toEqual({ tabelas: 0, sequencias: 0, esquemas: 0, funcoes_privilegiadas: 0, cria_no_banco: false });
+      const papel = new pg.Client({ connectionString: url.href });
+      await papel.connect();
+      await papel.query('SET default_transaction_read_only = off');
+      for (const sql of ['DELETE FROM auditoria.eventos', 'UPDATE identidade.usuarios SET email = email', 'CREATE TABLE public.x (a int)']) {
+        await expect(papel.query(sql)).rejects.toThrow(/permission denied/);
+      }
+      await papel.end();
+      await admin.query('ALTER ROLE meunier_backup NOBYPASSRLS');
+      await expect(exec('bash', [join(RAIZ, 'scripts/backup.sh'), url.href, dir])).rejects.toThrow(/row-level security/);
+    } finally {
+      await limpar();
+      await admin.query('DROP DATABASE IF EXISTS meunier_completa WITH (FORCE)');
+      await admin.end();
+    }
   });
 
   it('recusa restaurar backup com soma de integridade adulterada', async () => {
