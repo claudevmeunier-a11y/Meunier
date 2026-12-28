@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  issues: write # só para avisar quando a cópia falha
 
 concurrency:
   group: backup
@@ -18,7 +17,6 @@ jobs:
   backup:
     runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main'
-    environment: backup
     timeout-minutes: 30
     env:
       # Identificadores, não são segredos.
@@ -31,10 +29,9 @@ jobs:
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           MEUNIER_CHAVE_BACKUP: ${{ secrets.MEUNIER_CHAVE_BACKUP }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_TOKEN: ${{ secrets.R2_TOKEN }}
         run: |
-          for v in BACKUP_DATABASE_URL MEUNIER_CHAVE_BACKUP R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+          for v in BACKUP_DATABASE_URL MEUNIER_CHAVE_BACKUP R2_TOKEN; do
             [ -n "${!v}" ] || { echo "::error::Segredo ausente: $v. NENHUM backup foi feito."; exit 1; }
           done
 
@@ -48,8 +45,7 @@ jobs:
         env:
           BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
           MEUNIER_CHAVE_BACKUP: ${{ secrets.MEUNIER_CHAVE_BACKUP }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_TOKEN: ${{ secrets.R2_TOKEN }}
         run: |
           mkdir backups && cd backups
           ../scripts/backup_rotina.sh "$BACKUP_DATABASE_URL" . 14
@@ -57,30 +53,3 @@ jobs:
             for f in meunier-*; do ../scripts/enviar_r2.sh "$f" "mensal-$f"; done
           fi
           ../scripts/limpar_r2.sh 14
-
-      - name: Conferir armazenamento
-        env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          codigo=0; scripts/limite_r2.sh || codigo=$?
-          [ "$codigo" -ne 0 ] || exit 0
-          [ "$codigo" -eq 4 ] || exit "$codigo"
-          TITULO="Backup: armazenamento perto do limite"
-          ABERTA="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')"
-          [ -n "$ABERTA" ] || gh issue create -R "$GITHUB_REPOSITORY" --title "$TITULO" --body "O bucket passou de 5 GB (limite gratuito: 10 GB). Rever a retenção."
-
-      - name: Avisar falha do backup
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          TITULO="Backup diário falhou"
-          ABERTA="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')"
-          if [ -n "$ABERTA" ]; then
-            gh issue comment "$ABERTA" -R "$GITHUB_REPOSITORY" --body "Nova falha: $EXECUCAO"
-          else
-            gh issue create -R "$GITHUB_REPOSITORY" --title "$TITULO" --body "Não há cópia de hoje. Execução: $EXECUCAO"
-          fi

@@ -1,8 +1,5 @@
 # Changelog
 
-## 2026-12-28 — Backup: credenciais restritas
-- R2 pela API S3 com chave só do bucket; papel próprio no Neon; conferência após envio; limites e alerta; teste de restauração pelo GitHub. Ainda não publicado.
-
 ## 2026-12-28 — Subagentes sem terminal
 - Os subagentes deixam de ter terminal e conectores: não publicam nem acessam produção. A sessão principal roda os comandos.
 
@@ -10,7 +7,7 @@
 - Cinco subagentes em `.claude/agents/`, regras de delegação, fluxo de demandas por issue e modelos de issue e pull request. Sem mudança no sistema.
 
 ## 28/12/2026 — Fase 01: proteção
-- Backup: falha passa a abrir issue no GitHub; política com RPO, RTO, acesso e retenção. CI sem execução repetida. Sem mudança no sistema, nas regras ou no banco.
+- CI sem execução repetida. A rotina de backup está em pull request próprio.
 
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.

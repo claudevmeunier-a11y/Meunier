@@ -74,26 +74,23 @@ describe('backup e restauração', () => {
     expect(recentes.length).toBeGreaterThan(0);
   });
 
-  it('o papel dedicado copia tudo; sem BYPASSRLS o backup falha em vez de sair parcial', async () => {
-    const admin = new pg.Client({ connectionString: process.env.DATABASE_OWNER_URL!.replace(/\/\/[^@]+@/, `//${new URL(process.env.DATABASE_ADMIN_URL!).username}:${new URL(process.env.DATABASE_ADMIN_URL!).password}@`) });
-    await admin.connect();
-    const url = new URL(process.env.DATABASE_OWNER_URL!);
-    url.username = 'meunier_backup';
-    url.password = 'senha-sintetica-do-teste';
-    const limpar = () => admin.query(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='meunier_backup') THEN
-      DROP OWNED BY meunier_backup; DROP ROLE meunier_backup; END IF; END $$`);
-    try {
-      await limpar();
-      const sql = await readFile(join(RAIZ, 'scripts/criar_papel_backup.sql'), 'utf8');
-      await admin.query(sql.replace("'<SENHA>'", `'${url.password}'`));
-      const { stdout } = await exec('bash', [join(RAIZ, 'scripts/backup.sh'), url.href, dir]);
-      expect((await stat(stdout.trim())).size).toBeGreaterThan(1000);
-      await admin.query('ALTER ROLE meunier_backup NOBYPASSRLS');
-      await expect(exec('bash', [join(RAIZ, 'scripts/backup.sh'), url.href, dir])).rejects.toThrow(/row-level security/);
-    } finally {
-      await limpar();
-      await admin.end();
-    }
+  it('a limpeza do R2 apaga só cópias diárias vencidas', async () => {
+    const bin = await mkdtemp(join(tmpdir(), 'meunier-curl-'));
+    const hoje = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+    const chaves = ['meunier-19990101T000000Z.dump.enc', 'meunier-19990101T000000Z.dump.enc.sha256',
+      `meunier-${hoje}T000000Z.dump.enc`, 'mensal-meunier-19990101T000000Z.dump.enc', 'outro.txt'];
+    // curl falso: devolve a listagem e registra o que seria apagado.
+    await writeFile(join(bin, 'curl'), `#!/usr/bin/env bash
+case "$*" in
+  *DELETE*) echo "\${@: -1}" >> "${bin}/apagados"; echo '{"success":true}';;
+  *) echo '${JSON.stringify({ success: true, result: chaves.map((key) => ({ key })) })}';;
+esac
+`, { mode: 0o755 });
+    await exec('bash', [join(RAIZ, 'scripts/limpar_r2.sh'), '14'], {
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, R2_ACCOUNT_ID: 'conta', R2_BUCKET: 'bucket', R2_TOKEN: '' },
+    });
+    const apagados = (await readFile(join(bin, 'apagados'), 'utf8')).trim().split('\n').map((u) => u.split('/').pop());
+    expect(apagados).toEqual(chaves.slice(0, 2));
   });
 
   it('recusa restaurar backup com soma de integridade adulterada', async () => {

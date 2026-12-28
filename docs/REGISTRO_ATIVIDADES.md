@@ -1232,3 +1232,6 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Resultado da publicação: no pull request, sem merge.
 - Pendências e próxima etapa: proprietário cadastrar credenciais e autorizar.
 
+### 2026-12-28 — Claude Code — Backup retirado deste pull request
+- Atividade: a rotina de backup passou para o ramo `claude/backup-r2`, por autorização do proprietário.
+- Resultado da publicação: sem merge.
