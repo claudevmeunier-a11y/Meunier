@@ -3308,3 +3308,41 @@ a.cst-no:focus-visible .cst-rot { text-decoration: underline; }
 @media (max-width: 767px) {
   .admin-estrutura:has(.painel-inicio-tela) .admin-conteudo { margin-left: 8px; }
 }
+
+
+/* Início administrativo: usa a área disponível no desktop sem mudar a composição móvel. */
+@media (min-width: 1024px) {
+  .admin-estrutura.admin-sem-lateral:has(.painel-inicio-tela) .admin-conteudo {
+    margin: 12px 0;
+    padding: clamp(20px, 2.3vw, 44px) clamp(24px, 3vw, 64px);
+  }
+  .painel-inicio-tela {
+    width: 100%;
+    max-width: 2200px;
+  }
+  .painel-inicio-tela .perfis-titulo { margin-bottom: 10px; }
+  .painel-inicio-tela .perfis-titulo h1 {
+    font-size: clamp(1.85rem, 1.7vw, 2.5rem);
+  }
+  .painel-inicio { gap: clamp(18px, 1.4vw, 28px); }
+  .painel-inicio-saudacao p { font-size: clamp(1.16rem, 1.1vw, 1.4rem); }
+  .painel-inicio-saudacao time { font-size: 1rem; }
+  .painel-inicio-resumos {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(16px, 1.5vw, 30px);
+  }
+  .painel-inicio-bloco { padding: clamp(18px, 1.4vw, 28px); }
+  .painel-inicio-bloco h2, .painel-inicio-titulo-secao { font-size: 1.18rem; margin-bottom: 14px; }
+  .painel-inicio-secao-topo a, .painel-inicio-dia a { font-size: .97rem; }
+  .painel-inicio-lista a { min-height: 58px; font-size: 1.02rem; gap: 12px; }
+  .painel-inicio-lista strong { font-size: 1.12rem; }
+  .painel-inicio-vazio, .painel-inicio-nota { font-size: .98rem; }
+  .painel-inicio-dia { grid-template-columns: 80px minmax(0, 1fr); font-size: 1rem; padding: 12px 0; }
+  .painel-inicio-dia h3 { font-size: .98rem; }
+  .painel-inicio-grade { gap: clamp(16px, 1.3vw, 26px); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .painel-inicio-cartao { min-height: 92px; padding: 16px 20px; gap: 14px; font-size: 1.05rem; }
+  .painel-inicio-icone { width: 42px; height: 42px; }
+  .painel-inicio-outros summary { padding: 17px 20px; font-size: 1.05rem; }
+  .painel-inicio-outros ul { padding: 0 20px 16px; }
+  .painel-inicio-outros li { font-size: .98rem; }
+}
