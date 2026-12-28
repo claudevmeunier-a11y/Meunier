@@ -3,6 +3,12 @@ name: qualidade-infraestrutura
 description: "Qualidade e infraestrutura: testes, revisão, homologação, CI, backup, publicação e monitoramento."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guarda-subagente.sh'
 ---
 
 # Qualidade e Infraestrutura

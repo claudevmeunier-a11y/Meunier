@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28 — Trava dos subagentes
+- Os subagentes passam a ter trava contra commit, push, merge e publicação (ainda a confirmar em sessão interativa).
+
 ## 28/12/2026 — Colaboração entre IAs e subagentes tecnológicos
 - Cinco subagentes em `.claude/agents/`, regras de delegação, fluxo de demandas por issue e modelos de issue e pull request. Sem mudança no sistema.
 

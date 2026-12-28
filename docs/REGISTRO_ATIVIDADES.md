@@ -1207,3 +1207,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes realizados: delegação aos cinco pelo Claude Code em linha de comando, somente leitura; suíte e tipos conferidos antes do commit.
 - Resultado da publicação: pull request aberto, sem merge.
 - Pendências e próxima etapa: aprovação do proprietário.
+
+### 2026-12-28 — Claude Code — Consolidação no Sistema Meunier e trava dos subagentes
+- Atividade: sessão principal assume o pull request dos subagentes; trava de comandos por subagente; levantamento de duplicidade do caixa.
+- Arquivos modificados: `.claude/`, `tests/guarda_subagentes.test.ts`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: trava por hook no cabeçalho de cada agente, sem alterar as permissões da sessão principal.
+- Testes realizados: suíte e tipos; delegação aos cinco por linha de comando. Nesse teste a trava não atuou (pasta não marcada como confiável).
+- Resultado da publicação: mesmo pull request, sem merge.
+- Pendências e próxima etapa: conferir a trava em sessão interativa; proteger a `main`; aprovação do proprietário.

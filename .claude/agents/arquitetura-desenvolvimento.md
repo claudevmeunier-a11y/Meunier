@@ -3,6 +3,12 @@ name: arquitetura-desenvolvimento
 description: "Arquitetura de software e desenvolvimento backend/frontend do Sistema Meunier: desenho, multi-tenant, modularidade, regras no servidor e telas funcionais."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guarda-subagente.sh'
 ---
 
 # Arquitetura e Desenvolvimento

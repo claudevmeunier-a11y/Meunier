@@ -3,6 +3,12 @@ name: design-experiencia
 description: "Design e experiência do usuário: telas, Design System, acessibilidade, celular, textos para o usuário e identidade visual por cliente."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guarda-subagente.sh'
 ---
 
 # Design e Experiência do Usuário

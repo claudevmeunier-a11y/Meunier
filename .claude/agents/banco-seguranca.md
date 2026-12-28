@@ -3,6 +3,12 @@ name: banco-seguranca
 description: "Banco de dados e segurança: migrações, RLS, permissões, auditoria, LGPD e revisão de segurança."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guarda-subagente.sh'
 ---
 
 # Banco de Dados e Segurança

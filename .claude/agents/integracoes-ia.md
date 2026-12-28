@@ -3,6 +3,12 @@ name: integracoes-ia
 description: "Integrações, APIs, automações e inteligência artificial: e-mail, agenda, ViaCEP, rotinas agendadas e recursos de IA."
 tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/guarda-subagente.sh'
 ---
 
 # Integrações e Inteligência Artificial

@@ -24,6 +24,7 @@ A sessão principal de tecnologia (Sistema Meunier) orquestra e delega, quando a
 | Testes, revisão, CI, backup, publicação | `qualidade-infraestrutura` |
 
 - Tarefa pequena a própria sessão resolve (cada delegação consome o limite do plano).
+- A trava `.claude/hooks/guarda-subagente.sh` recusa commit, push, merge e publicação nos subagentes, mas só roda em pasta marcada como confiável: não a trate como garantida.
 - Um agente por vez nos mesmos arquivos. A sessão principal revisa, commita e abre o pull request.
 - As sessões operacionais do Golden Park não são subagentes e não alteram o sistema: pedem por issue (ver AGENTS.md).
 

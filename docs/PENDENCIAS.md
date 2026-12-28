@@ -23,6 +23,7 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Cadastrar os 4 segredos `HOMOLOGACAO_*` no GitHub e rodar a ação "Preparar homologação" (ver HOMOLOGACAO.md).
 - [ ] Configurar as variáveis do ambiente Preview na Vercel apontando para o ramo `homologacao`.
 - [ ] **Backup nunca rodou**: cadastrar os segredos `BACKUP_DATABASE_URL`, `MEUNIER_CHAVE_BACKUP` e `R2_TOKEN` (ver BACKUP_RECUPERACAO.md) e testar a restauração.
+- [ ] Conferir numa sessão aberta na pasta do projeto se a trava dos subagentes recusa `git push --dry-run`.
 - [ ] Criar a regra de proteção da `main` no GitHub (Settings → Rules): sem exclusão, sem force push, só por pull request, teste `testes` obrigatório.
 - [ ] Antes de tornar o repositório privado: resolver autor dos commits na Vercel, cota de minutos do GitHub e proteção da `main` (planos pagos).
 - [ ] 28/12: conexões do ramo com dados reais desativadas no Neon (reversível). Falta decidir entre apagar ou anonimizar.
@@ -113,5 +114,7 @@ Levantados pelo agente de Documentos e Arquivos. Registrar não autoriza impleme
 - [ ] Definir os critérios de aceite e permissões, além do fluxo de revisão/estorno, antes de habilitar lançamentos automáticos reais. Fase futura; não implementada nesta correção visual.
 
 ## Caixa de 2026 e saldo inicial (suspenso em 28/12/2026)
+- [ ] Risco de duplicidade: o saldo de abertura pode entrar por dois caminhos, o caixa (`db/migrations/0128_caixa.sql`, `src/financeiro/caixa-servico.ts`) e a contabilidade (`db/migrations/0124*`, pedido da sessão Contador). Definir um caminho e um responsável antes de lançar.
+- [ ] O arquivo de carga do caixa não está no repositório; foi gerado em conversa de 24/12. Não há rotina agendada no sistema que carregue o caixa.
 - [ ] Proprietário definir o responsável único e autorizar. Até lá, nenhum agente lança em produção. Lembrete agendado desativado.
 - [ ] Caixa: registrar em auditoria a definição do saldo de abertura (hoje sobrescreve sem histórico). Corrigir antes de qualquer carga.
