@@ -1,5 +1,8 @@
 # Changelog
 
+## 28/12/2026 — Fase 01: proteção
+- Backup: falha passa a abrir issue no GitHub; política com RPO, RTO, acesso e retenção. CI sem execução repetida. Sem mudança no sistema, nas regras ou no banco.
+
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
 - Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.

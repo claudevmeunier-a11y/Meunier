@@ -5,7 +5,12 @@
 - Cópia independente semanal.
 - Retenção mensal de longo prazo, conforme política.
 - Teste trimestral de restauração.
-- RPO e RTO: a definir após a escolha do armazenamento externo.
+- RPO (perda máxima aceita): **24 horas** com a cópia diária; até 6 horas atrás, o próprio Neon permite voltar a qualquer instante.
+- RTO (tempo para voltar ao ar): meta de **4 horas**. Ainda não medido com cópia real.
+- Criptografia: AES-256 antes de sair do GitHub Actions; a chave fica só nos segredos e numa cópia guardada pelo proprietário.
+- Acesso: somente o proprietário (GitHub, Cloudflare e Neon). O token do R2 vale só para o bucket `meunier-backups`.
+- Falha: a ação abre (ou comenta) a issue "Backup diário falhou" no GitHub, além do e-mail do próprio GitHub.
+- As cópias mensais não são apagadas; rever o prazo de guarda (LGPD) antes de um ano.
 
 ## Como funciona
 - `scripts/backup.sh`: `pg_dump` em formato custom, **cifrado** com AES-256 (PBKDF2, 200 mil iterações), com soma SHA-256.

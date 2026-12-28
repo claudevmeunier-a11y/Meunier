@@ -1193,3 +1193,9 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes: 1148 passaram, 6 ignorados em 188 arquivos (PostgreSQL 17 local), typecheck e build ok. Navegador com login e eventos/fornecedor sintéticos em 1440/1280/1024/768/430/390/375/320 px no claro e 1280/390/320 no escuro, sem overflow; agenda e frota acessíveis, setores previstos recolhidos, frota ocultada e acesso direto recusado após revogação apenas no teste.
 - Publicação: homologação no ramo chatgpt/inicio-admin-piloto; aguarda autorização expressa, sem produção ou migração.
 - Próxima etapa: validar o piloto com o proprietário e padronizar as telas por módulo.
+
+### 2026-12-28 — Claude Code — Fase 01: segurança e proteção (Sistema Meunier)
+- Verificado: repositório público; backup nunca concluiu (segredo ausente, bucket vazio); histórico sem credenciais nos padrões procurados; dependências sem vulnerabilidades.
+- Feito no Neon (reversível): cópia manual `fase01-producao-2026-12-28`; conexões do ramo com dados reais desativadas.
+- Neste ramo, sem publicar: aviso de falha do backup, ajuste do CI e documentação.
+- Não feito: repositório privado (impacta Vercel, CI e proteção da main) e regra da main (só pelo proprietário).

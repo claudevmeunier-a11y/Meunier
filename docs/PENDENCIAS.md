@@ -22,6 +22,10 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
   4. Aplicar a migração 0126 em produção (com autorização) e fazer um teste com um e-mail real do proprietário para conferir o formato do aviso do Zoho.
 - [ ] Cadastrar os 4 segredos `HOMOLOGACAO_*` no GitHub e rodar a ação "Preparar homologação" (ver HOMOLOGACAO.md).
 - [ ] Configurar as variáveis do ambiente Preview na Vercel apontando para o ramo `homologacao`.
+- [ ] **Backup nunca rodou**: cadastrar os segredos `BACKUP_DATABASE_URL`, `MEUNIER_CHAVE_BACKUP` e `R2_TOKEN` (ver BACKUP_RECUPERACAO.md) e testar a restauração.
+- [ ] Criar a regra de proteção da `main` no GitHub (Settings → Rules): sem exclusão, sem force push, só por pull request, teste `testes` obrigatório.
+- [ ] Antes de tornar o repositório privado: resolver autor dos commits na Vercel, cota de minutos do GitHub e proteção da `main` (planos pagos).
+- [ ] 28/12: conexões do ramo com dados reais desativadas no Neon (reversível). Falta decidir entre apagar ou anonimizar.
 - [ ] Confirmar se o ramo `homologacao-portais-avaliacoes` (cópia da produção com dados reais, criado em 22/12 por outra sessão) ainda é usado; se não, apagar.
 - [ ] Aplicar "Padronizar eventos existentes" em Configurações → Identidade visual dos eventos (conta Gestor do Sistema).
 - [ ] Definir a categoria dos fornecedores do Google Agenda sem pista no título (ex.: "Nossa…", "Elizab…", "Jujuda…", "YAKIF…", "Albera…", "Don…").

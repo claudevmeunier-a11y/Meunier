@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: write # só para avisar quando a cópia falha
 
 concurrency:
   group: backup
@@ -53,3 +54,17 @@ jobs:
             for f in meunier-*; do ../scripts/enviar_r2.sh "$f" "mensal-$f"; done
           fi
           ../scripts/limpar_r2.sh 14
+
+      - name: Avisar falha do backup
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="Backup diário falhou"
+          ABERTA="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$ABERTA" ]; then
+            gh issue comment "$ABERTA" -R "$GITHUB_REPOSITORY" --body "Nova falha: $EXECUCAO"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$TITULO" --body "Não há cópia de hoje. Execução: $EXECUCAO"
+          fi
