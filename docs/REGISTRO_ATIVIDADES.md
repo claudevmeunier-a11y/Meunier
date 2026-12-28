@@ -1215,3 +1215,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes realizados: suíte e tipos; delegação aos cinco por linha de comando. Nesse teste a trava não atuou (pasta não marcada como confiável).
 - Resultado da publicação: mesmo pull request, sem merge.
 - Pendências e próxima etapa: conferir a trava em sessão interativa; proteger a `main`; aprovação do proprietário.
+
+### 2026-12-28 — Claude Code — Ajustes após a revisão do ChatGPT
+- Atividade: retirado o terminal dos cinco subagentes (substitui a trava por hook); levantamento de custos da privatização; tentativa de proteger a `main`.
+- Arquivos modificados: `.claude/agents/`, `tests/guarda_subagentes.test.ts`, `CLAUDE.md`, `docs/`.
+- Decisões técnicas: bloqueio pela lista de ferramentas, que não depende de hook nem de pasta confiável.
+- Testes realizados: ensaio em cópia isolada com remoto local; nenhum agente conseguiu enviar (0 referências no remoto). Suíte e tipos.
+- Resultado da publicação: pull request aberto, sem merge.
+- Pendências e próxima etapa: proprietário proteger a `main` (a sessão não tem permissão) e configurar o backup.

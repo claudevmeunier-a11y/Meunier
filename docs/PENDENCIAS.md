@@ -23,7 +23,7 @@ Atualizar ao concluir ou criar uma atividade. Indicar quem decide quando depende
 - [ ] Cadastrar os 4 segredos `HOMOLOGACAO_*` no GitHub e rodar a ação "Preparar homologação" (ver HOMOLOGACAO.md).
 - [ ] Configurar as variáveis do ambiente Preview na Vercel apontando para o ramo `homologacao`.
 - [ ] **Backup nunca rodou**: cadastrar os segredos `BACKUP_DATABASE_URL`, `MEUNIER_CHAVE_BACKUP` e `R2_TOKEN` (ver BACKUP_RECUPERACAO.md) e testar a restauração.
-- [ ] Conferir numa sessão aberta na pasta do projeto se a trava dos subagentes recusa `git push --dry-run`.
+- [ ] Repositório privado (custos consultados em 28/12): na Vercel Hobby, só publica commit cujo autor é o dono; Vercel Pro US$ 20/mês; proteção da `main` em repositório privado exige GitHub Pro; minutos do Actions passam a ter cota (2.000/mês no gratuito, excedente US$ 0,006/min).
 - [ ] Criar a regra de proteção da `main` no GitHub (Settings → Rules): sem exclusão, sem force push, só por pull request, teste `testes` obrigatório.
 - [ ] Antes de tornar o repositório privado: resolver autor dos commits na Vercel, cota de minutos do GitHub e proteção da `main` (planos pagos).
 - [ ] 28/12: conexões do ramo com dados reais desativadas no Neon (reversível). Falta decidir entre apagar ou anonimizar.
