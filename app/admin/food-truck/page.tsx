@@ -349,10 +349,6 @@ export default async function Pagina({ searchParams }: {
             </div>
               <p style={{ color: '#536d5c', fontSize: '.77rem', marginTop: 10 }}>Categorias referentes aos agendamentos registrados, não à quantidade de fornecedores únicos. Faltas são registros com situação de falta.</p>
             </details>
-            <div className="ig-acoes">
-              <a className="botao" href={`${CAMINHO}?aba=agenda&mes=${mesLink}#agenda-ft`}>Consultar agendamentos</a>
-              <a className="botao" href="/admin/food-truck/fornecedores">Gerenciar fornecedores</a>
-            </div>
           </section>
         </div>
       )}
