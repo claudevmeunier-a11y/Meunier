@@ -28,3 +28,4 @@ Nunca usar dados reais nos testes. Contas de demonstração locais usam o domín
 
 | 27/12/2026 | ChatGPT | Food Truck: e-mail e retirada de entrega residencial | 1145 testes aprovados, 6 ignorados (187 arquivos); typecheck/build ok; navegador com Administrador sintético em 390 px, endereço atualizado, duplicidade recusada e campo ausente | Homologação |
 | 27/12/2026 | ChatGPT | Início Administrativo piloto | 1148 aprovados, 6 ignorados (188 arquivos); typecheck e build ok; login sintético, agenda hoje/amanhã, claro 1440–320 px, escuro 1280/390/320 px, links e revogação de acesso | Homologação, sem produção |
+| 27/12/2026 | ChatGPT | Ficha Food Truck: retirar indicador de aceite | 1150 aprovados, 6 ignorados; typecheck/build ok; ficha sintética 1280/390/320 px, ciência obrigatória em duas datas e servidor recusou submissão sem aceite | Homologação, sem produção |

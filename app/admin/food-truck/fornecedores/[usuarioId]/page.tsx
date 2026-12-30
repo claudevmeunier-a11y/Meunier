@@ -163,7 +163,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             <div className="ft-dado-largo"><dt>Descrição</dt><dd>{f.descricao}</dd></div>
             <div><dt>Aceita encomendas antecipadas</dt><dd>{simNaoTexto(f.comercial.aceitaEncomendas)}</dd></div>
             {f.comercial.observacaoComercial && <div className="ft-dado-largo"><dt>Observação sobre encomendas</dt><dd>{f.comercial.observacaoComercial}</dd></div>}
-            <div><dt>Regulamento</dt><dd>{f.regulamentoAceitoEm ? `Aceito em ${dataHoraBrFt(f.regulamentoAceitoEm)}` : 'Aceite não registrado'}{f.regulamentoPendente ? ' · falta aceitar a versão atual' : ''}</dd></div>
             <div><dt>Última atualização</dt><dd>{dataHoraBrFt(f.atualizadoEm)}</dd></div>
           </dl>
           <details className="ft-editar-admin" id="modalidade">
@@ -236,7 +235,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                 <label className="ft-editar-largo">Observação sobre encomendas<input name="observacaoComercial" maxLength={200} defaultValue={f.comercial.observacaoComercial ?? ''} /></label>
                 <label className="ft-editar-largo ft-editar-check"><input type="checkbox" name="whatsappDivulgacao" defaultChecked={f.comercial.whatsappDivulgacao} /> Fornecedor autoriza divulgar o WhatsApp na Agenda Oficial</label>
               </fieldset>
-              <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro nem o aceite das Regras de uso. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
+              <p className="ft-editar-largo"><small>A alteração fica registrada na auditoria em nome da sua conta. Não muda a análise do cadastro. A ciência das Regras de uso é confirmada no agendamento pelo fornecedor. O documento de identificação continua sendo enviado pelo fornecedor.</small></p>
               <button className="botao" type="submit">Salvar alterações</button>
             </form>
           </details>

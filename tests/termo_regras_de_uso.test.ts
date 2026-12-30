@@ -55,3 +55,31 @@ describe('tela da Diretoria', () => {
     expect(p).toContain("title: 'Mapa de gestão · Golden Park Ecolazer Residence'");
   });
 });
+
+
+describe('ciência das Regras de uso por reserva, não como situação cadastral', () => {
+  it('a ficha administrativa não exibe aceite registrado, pendente ou campo Regulamento', () => {
+    const ficha = readFileSync('app/admin/food-truck/fornecedores/[usuarioId]/page.tsx', 'utf8');
+    expect(ficha).not.toMatch(/<dt>Regulamento<\/dt>|Aceite não registrado|falta aceitar a versão atual|f\.regulamentoAceitoEm|f\.regulamentoPendente/);
+    expect(ficha).toContain('<dt>Última atualização</dt>');
+  });
+
+  it('as duas confirmações do fornecedor exigem ciência explícita no formulário e no servidor', () => {
+    const agenda = readFileSync('app/portal/food-truck/agendar/page.tsx', 'utf8');
+    const aceite = readFileSync('app/portal/food-truck/ciente-regras.tsx', 'utf8');
+    const acoes = readFileSync('app/portal/food-truck/acoes.ts', 'utf8');
+    expect(aceite).toContain('name="cienteRegras" required');
+    expect(aceite).not.toMatch(/defaultChecked|checked=/);
+    for (const acao of ['agendarAcao', 'confirmarVagaAcao']) {
+      const inicioForm = agenda.indexOf(`<form action={${acao}}`);
+      expect(inicioForm).toBeGreaterThan(-1);
+      expect(agenda.slice(inicioForm, agenda.indexOf('</form>', inicioForm))).toContain('<CienteRegras />');
+      const inicio = acoes.indexOf(`export async function ${acao}(`);
+      expect(inicio).toBeGreaterThan(-1);
+      const fim = acoes.indexOf('export async function ', inicio + 1);
+      const corpo = acoes.slice(inicio, fim === -1 ? undefined : fim);
+      expect(corpo).toContain("fd.get('cienteRegras') !== 'on'");
+      expect(corpo).toContain('registrarCienciaDoAgendamento');
+    }
+  });
+});
