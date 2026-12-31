@@ -1201,3 +1201,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes realizados: npm test e npm run typecheck.
 - Resultado da publicação: ramo claude/eloquent-dijkstra-yzymjx, sem PR.
 - Pendências e próxima etapa: criar os demais setores.
+
+### 2026-12-31 — Claude Code — Gerente e subagentes por setor
+- Atividade: definições dos agentes e da skill "cotar".
+- Arquivos modificados: .claude/agents/, .claude/skills/cotar/, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md
+- Decisões técnicas: agentes de setor somente leitura; memória fora do repositório.
+- Testes realizados: npm test e npm run typecheck.
+- Resultado da publicação: ramo claude/eloquent-dijkstra-yzymjx, sem PR.
+- Pendências e próxima etapa: salvar a memória no Drive e transferir as rotinas.

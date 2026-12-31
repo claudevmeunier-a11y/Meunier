@@ -2,6 +2,7 @@
 
 ## 2026-12-31 — Subagente Golden Gourmet
 
+- Criados o Gerente, os subagentes dos demais setores e a skill de cotações.
 - Criado o subagente do Golden Gourmet, com a tarefa de conferir as reservas pelo Trello (somente leitura).
 
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
