@@ -1193,3 +1193,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes: 1148 passaram, 6 ignorados em 188 arquivos (PostgreSQL 17 local), typecheck e build ok. Navegador com login e eventos/fornecedor sintéticos em 1440/1280/1024/768/430/390/375/320 px no claro e 1280/390/320 no escuro, sem overflow; agenda e frota acessíveis, setores previstos recolhidos, frota ocultada e acesso direto recusado após revogação apenas no teste.
 - Publicação: homologação no ramo chatgpt/inicio-admin-piloto; aguarda autorização expressa, sem produção ou migração.
 - Próxima etapa: validar o piloto com o proprietário e padronizar as telas por módulo.
+
+### 2026-12-31 — Claude Code — Subagente Golden Gourmet
+- Atividade: definição do subagente com a tarefa de checar reservas pelo Trello.
+- Arquivos modificados: .claude/agents/golden-gourmet.md, docs/CHANGELOG.md, docs/REGISTRO_ATIVIDADES.md
+- Decisões técnicas: acesso somente de leitura; sem dados pessoais no repositório.
+- Testes realizados: npm test e npm run typecheck.
+- Resultado da publicação: ramo claude/eloquent-dijkstra-yzymjx, sem PR.
+- Pendências e próxima etapa: criar os demais setores.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — Subagente Golden Gourmet
+
+- Criado o subagente do Golden Gourmet, com a tarefa de conferir as reservas pelo Trello (somente leitura).
+
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
 - Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.
