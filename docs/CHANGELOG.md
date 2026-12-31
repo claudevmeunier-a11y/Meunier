@@ -4,6 +4,7 @@
 
 - Criados o Gerente, os subagentes dos demais setores e a skill de cotações.
 - Agente de Arquivo: conferência Trello x Drive, conversão para Markdown e organização.
+- Marketing passa a usar o Canva; Jurídico passa a consultar o Zoho (somente leitura).
 - Criado o subagente do Golden Gourmet, com a tarefa de conferir as reservas pelo Trello (somente leitura).
 
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual

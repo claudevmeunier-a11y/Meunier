@@ -1209,3 +1209,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes realizados: npm test e npm run typecheck.
 - Resultado da publicação: ramo claude/eloquent-dijkstra-yzymjx, sem PR.
 - Pendências e próxima etapa: salvar a memória no Drive e transferir as rotinas.
+
+### 2026-12-31 — Claude Code — Canva no Marketing e Zoho no Jurídico
+- Atividade: liberação pedida pelo dono.
+- Arquivos modificados: .claude/agents/marketing.md, .claude/agents/juridico.md, docs/CHANGELOG.md
+- Decisões técnicas: Zoho limitado a leitura por instrução (a ferramenta permite escrita).
+- Testes realizados: npm test e npm run typecheck.
+- Resultado da publicação: ramo de trabalho, sem PR.
+- Pendências e próxima etapa: nenhuma.
