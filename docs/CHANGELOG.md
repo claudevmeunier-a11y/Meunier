@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28 — Backup restrito e conferido
+- R2 pela API S3 com chave só do bucket; papel próprio no banco; limites, alerta e teste de restauração; falha abre issue. Ainda não publicado.
+
 ## 27/12/2026 — Início Administrativo: piloto de padronização visual
 - Início mais limpo: saudação, pendências reais, resumo da agenda de hoje e amanhã, atalhos compactos autorizados e setores previstos recolhidos. Cabeçalho institucional verde/dourado, temas claro e escuro. Sem mudança de dados, permissões ou agentes.
 - Piloto em homologação; demais telas mantidas e expansão por etapas após aprovação.

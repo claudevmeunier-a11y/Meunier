@@ -1193,3 +1193,11 @@ Lançamento manual e controle de revisões ficam para as próximas etapas.
 - Testes: 1148 passaram, 6 ignorados em 188 arquivos (PostgreSQL 17 local), typecheck e build ok. Navegador com login e eventos/fornecedor sintéticos em 1440/1280/1024/768/430/390/375/320 px no claro e 1280/390/320 no escuro, sem overflow; agenda e frota acessíveis, setores previstos recolhidos, frota ocultada e acesso direto recusado após revogação apenas no teste.
 - Publicação: homologação no ramo chatgpt/inicio-admin-piloto; aguarda autorização expressa, sem produção ou migração.
 - Próxima etapa: validar o piloto com o proprietário e padronizar as telas por módulo.
+
+### 2026-12-28 — Claude Code — Rotina de backup em pull request próprio
+- Atividade: R2 pela API S3, papel restrito, limites, alerta e teste de restauração.
+- Arquivos modificados: `scripts/`, `.github/workflows/`, `tests/`, `BACKUP_RECUPERACAO.md`, `docs/`.
+- Decisões técnicas: segredos só no ambiente `backup`; limite conferido em todo envio.
+- Testes realizados: banco local (todas as tabelas com a mesma contagem; sem escrita) e R2 simulado. R2 e Neon reais não testados.
+- Resultado da publicação: pull request aberto, sem merge.
+- Pendências e próxima etapa: credenciais pelo proprietário e autorização.
